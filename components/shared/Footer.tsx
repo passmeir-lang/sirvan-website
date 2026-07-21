@@ -1,0 +1,110 @@
+import Link from "next/link"
+import { Logo } from "@/components/shared/Logo"
+import { site, waLink } from "@/config/site"
+import { services } from "@/content/services"
+import { cities } from "@/content/cities"
+
+/** فوتر — NAP کامل + لینک‌سازی داخلی خدمات و مناطق (مهم برای سئوی محلی) */
+export function Footer() {
+  return (
+    <footer className="bg-primary-900 pb-24 text-white lg:pb-0">
+      <div className="mx-auto max-w-page px-4 py-14 md:px-8">
+        <div className="grid gap-10 md:grid-cols-4">
+          <div>
+            <Logo className="h-10 w-auto" />
+            <p className="mt-4 max-w-xs text-sm text-white/60">
+              حمل و امداد خودرو با ناوگان کفی مجهز، بیمه حمل و پاسخ‌گویی شبانه‌روزی در
+              تهران و مسیرهای سراسر کشور.
+            </p>
+          </div>
+          <nav aria-label="خدمات">
+            <h2 className="text-sm font-black uppercase text-white/50">خدمات</h2>
+            <ul className="mt-4 space-y-2 text-sm">
+              {services.map((s) => (
+                <li key={s.slug}>
+                  <Link
+                    href={`/services/${s.slug}/`}
+                    className="text-white/80 hover:text-white"
+                  >
+                    {s.title}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/pricing/" className="text-white/80 hover:text-white">
+                  تعرفه‌ها
+                </Link>
+              </li>
+            </ul>
+          </nav>
+          <nav aria-label="مناطق پوشش">
+            <h2 className="text-sm font-black uppercase text-white/50">مناطق پوشش</h2>
+            <ul className="mt-4 space-y-2 text-sm">
+              {cities.slice(0, 6).map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={`/coverage/${c.slug}/`}
+                    className="text-white/80 hover:text-white"
+                  >
+                    {c.title}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href="/coverage/"
+                  className="font-bold text-accent-500 hover:text-accent-600"
+                >
+                  همه مناطق ←
+                </Link>
+              </li>
+            </ul>
+          </nav>
+          <div>
+            <h2 className="text-sm font-black uppercase text-white/50">تماس با ما</h2>
+            <ul className="mt-4 space-y-2 text-sm text-white/80">
+              {site.phones.map((p) => (
+                <li key={p.e164}>
+                  <a
+                    href={`tel:${p.e164}`}
+                    className="ltr-numbers font-bold hover:text-white"
+                  >
+                    {p.display}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a
+                  href={waLink()}
+                  target="_blank"
+                  rel="noopener"
+                  className="hover:text-white"
+                >
+                  پیام در واتساپ
+                </a>
+              </li>
+              <li>{site.hoursHuman}</li>
+              <li>{site.city}</li>
+            </ul>
+          </div>
+        </div>
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50">
+          <p>
+            © {new Date().getFullYear()} {site.name} — همه حقوق محفوظ است.
+          </p>
+          <div className="flex gap-4">
+            <Link href="/about/" className="hover:text-white">
+              درباره ما
+            </Link>
+            <Link href="/faq/" className="hover:text-white">
+              سوالات متداول
+            </Link>
+            <Link href="/privacy/" className="hover:text-white">
+              حریم خصوصی
+            </Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
+}

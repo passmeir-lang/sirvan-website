@@ -1,0 +1,92 @@
+import type { Metadata } from "next"
+import { notFound } from "next/navigation"
+import Link from "next/link"
+import { Clock, MapPin } from "lucide-react"
+import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
+import { Section } from "@/components/shared/Section"
+import { FaqAccordion } from "@/components/shared/FaqAccordion"
+import { CtaBand } from "@/components/shared/CtaBand"
+import { getCity, cities } from "@/content/cities"
+import { services } from "@/content/services"
+
+type Props = { params: Promise<{ slug: string }> }
+
+export function generateStaticParams() {
+  return cities.map((c) => ({ slug: c.slug }))
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const city = getCity(slug)
+  if (!city) return {}
+  return {
+    title: { absolute: city.metaTitle },
+    description: city.metaDescription,
+    alternates: { canonical: `/coverage/${city.slug}/` },
+  }
+}
+
+export default async function CityPage({ params }: Props) {
+  const { slug } = await params
+  const city = getCity(slug)
+  if (!city) notFound()
+
+  return (
+    <>
+      <Breadcrumbs
+        items={[
+          { name: "مناطق پوشش", href: "/coverage/" },
+          { name: city.title, href: `/coverage/${city.slug}/` },
+        ]}
+      />
+      <div className="mx-auto max-w-page px-4 pt-6 md:px-8">
+        <h1 className="text-3xl md:text-4xl">امداد خودرو و خودروبر در {city.title}</h1>
+        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-success-100 px-4 py-1.5 text-sm font-bold text-success-700">
+          <Clock className="h-4 w-4" aria-hidden="true" />
+          میانگین زمان رسیدن: {city.responseTime}
+        </p>
+        <div className="mt-6 max-w-content space-y-4 text-primary-500">
+          {city.intro.map((p) => (
+            <p key={p.slice(0, 24)}>{p}</p>
+          ))}
+        </div>
+      </div>
+      <Section title="محدوده پوشش در این منطقه" tone="soft">
+        <ul className="flex max-w-content flex-wrap gap-3">
+          {city.landmarks.map((l) => (
+            <li
+              key={l}
+              className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-bold shadow-ambient"
+            >
+              <MapPin className="h-4 w-4 text-accent-600" aria-hidden="true" />
+              {l}
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section title={`خدمات ما در ${city.title}`}>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {services.map((s) => (
+            <li key={s.slug}>
+              <Link
+                href={`/services/${s.slug}/`}
+                className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 p-5 transition-shadow hover:shadow-ambient"
+              >
+                <span className="font-bold">{s.title}</span>
+                <span className="text-sm text-primary-500">{s.excerpt}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+      {city.localFaqs.length > 0 && (
+        <Section title="سوالات رایج این منطقه" tone="soft">
+          <div className="max-w-content">
+            <FaqAccordion faqs={city.localFaqs} withSchema />
+          </div>
+        </Section>
+      )}
+      <CtaBand title={`در ${city.title} هستید؟ همین حالا تماس بگیرید`} />
+    </>
+  )
+}

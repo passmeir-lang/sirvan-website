@@ -1,0 +1,5 @@
+# Cloudflare Pages redirects
+# https://developers.cloudflare.com/pages/configuration/redirects/
+
+# Redirect www to apex (uncomment and adjust after connecting the domain)
+# https://www.sirvankhodrobar.ir/* https://sirvankhodrobar.ir/:splat 301

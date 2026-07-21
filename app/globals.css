@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  فونت‌های سلف‌هاست — فایل‌های woff2 را طبق public/fonts/README.md قرار دهید.
+  در نبود فایل فونت، سیستم به Noto Sans Arabic / Tahoma برمی‌گردد و بیلد خراب نمی‌شود.
+*/
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn[wght].woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Estedad";
+  src: url("/fonts/Estedad[wght].woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  body {
+    @apply bg-white font-sans text-primary-900 antialiased;
+    line-height: 1.8; /* متن فارسی به فاصله سطر بیشتر نیاز دارد */
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-bold;
+    line-height: 1.4;
+  }
+  /* فوکس قابل مشاهده برای ناوبری با کیبورد */
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent-500 ring-offset-2;
+  }
+}
+
+@layer utilities {
+  /* شماره تلفن همیشه چپ‌به‌راست */
+  .ltr-numbers {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}

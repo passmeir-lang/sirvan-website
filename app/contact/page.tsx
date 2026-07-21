@@ -1,0 +1,73 @@
+import type { Metadata } from "next"
+import { Clock, MapPin, Phone } from "lucide-react"
+import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
+import { Section } from "@/components/shared/Section"
+import { CallButton } from "@/components/shared/CallButton"
+import { WhatsAppButton } from "@/components/shared/WhatsAppButton"
+import { site, telLink } from "@/config/site"
+
+export const metadata: Metadata = {
+  title: "تماس با ما",
+  description:
+    "تماس با خودروبر سیروان — پاسخگویی شبانه‌روزی برای امداد خودرو و حمل خودرو در تهران و سراسر کشور.",
+  alternates: { canonical: "/contact/" },
+}
+
+export default function ContactPage() {
+  return (
+    <>
+      <Breadcrumbs items={[{ name: "تماس با ما", href: "/contact/" }]} />
+      <div className="mx-auto max-w-page px-4 pt-6 md:px-8">
+        <h1 className="text-3xl md:text-4xl">تماس با ما</h1>
+        <p className="mt-4 max-w-content text-primary-500">
+          در شرایط اضطراری معطل فرم نشوید — مستقیم تماس بگیرید. تلفن‌ها در تمام ساعات
+          شبانه‌روز، حتی ایام تعطیل، پاسخگو هستند.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <CallButton size="lg" showNumber />
+          <WhatsAppButton size="lg" />
+        </div>
+      </div>
+      <Section title="راه‌های تماس" tone="soft">
+        <div className="grid max-w-content gap-4">
+          <div className="rounded-xl bg-white p-6 shadow-ambient">
+            <h3 className="flex items-center gap-2 font-bold">
+              <Phone className="h-5 w-5 text-accent-600" aria-hidden="true" />
+              شماره‌های تماس (لمس کنید)
+            </h3>
+            <ul className="mt-3 grid gap-2">
+              {site.phones.map((p) => (
+                <li key={p.e164}>
+                  <a
+                    href={telLink(p.e164)}
+                    className="ltr-numbers font-bold text-primary-900 underline-offset-4 hover:underline"
+                  >
+                    {p.display}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-sm text-primary-500">مسئول پاسخگویی: آقای خالدیان</p>
+          </div>
+          <div className="rounded-xl bg-white p-6 shadow-ambient">
+            <h3 className="flex items-center gap-2 font-bold">
+              <Clock className="h-5 w-5 text-accent-600" aria-hidden="true" />
+              ساعات کار
+            </h3>
+            <p className="mt-3 text-primary-500">{site.hoursHuman}</p>
+          </div>
+          <div className="rounded-xl bg-white p-6 shadow-ambient">
+            <h3 className="flex items-center gap-2 font-bold">
+              <MapPin className="h-5 w-5 text-accent-600" aria-hidden="true" />
+              محدوده خدمات
+            </h3>
+            <p className="mt-3 text-primary-500">
+              پایگاه اصلی: تهران — پوشش تمام مناطق تهران، کرج و حومه؛ حمل بین‌شهری به
+              سراسر کشور.
+            </p>
+          </div>
+        </div>
+      </Section>
+    </>
+  )
+}

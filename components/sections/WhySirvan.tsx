@@ -1,0 +1,58 @@
+import { Clock4, FileCheck2, HandCoins, Headset, ShieldCheck, Truck } from "lucide-react"
+import { Section } from "@/components/shared/Section"
+
+const REASONS = [
+  {
+    icon: Clock4,
+    title: "واقعاً شبانه‌روزی",
+    text: "نیمه‌شب یا تعطیلات، خطوط ما همیشه پاسخگو است و اعزام در تمام ساعات انجام می‌شود.",
+  },
+  {
+    icon: HandCoins,
+    title: "قیمت شفاف قبل از اعزام",
+    text: "هزینه را پشت تلفن و پیش از حرکت اعلام می‌کنیم؛ در مقصد مبلغ غیرمنتظره‌ای در کار نیست.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "بیمه حمل خودرو",
+    text: "خودروی شما در طول حمل تحت پوشش بیمه است و مسئولیت سلامت آن با ماست.",
+  },
+  {
+    icon: Truck,
+    title: "ناوگان کفی مجهز",
+    text: "حمل با کفی استاندارد و مهاربند تسمه‌ای — امن‌ترین روش برای خودروهای دنده اتوماتیک و لوکس.",
+  },
+  {
+    icon: Headset,
+    title: "همراهی تا پایان کار",
+    text: "از لحظه تماس تا تحویل خودرو، یک کارشناس مشخص پاسخگوی شماست.",
+  },
+  {
+    icon: FileCheck2,
+    title: "مجوز و قرارداد رسمی",
+    text: "فعالیت شفاف با مدارک رسمی — برخلاف امدادهای متفرقه و بدون هویت کنار جاده.",
+  },
+]
+
+/** چرا سیروان — پاسخ به اصلی‌ترین نگرانی بازار: اعتماد */
+export function WhySirvan() {
+  return (
+    <Section
+      title="چرا خودروبر سیروان؟"
+      lead="در بازاری که پر از امدادهای متفرقه و قیمت‌های غیرشفاف است، ما با شفافیت و مسئولیت‌پذیری کار می‌کنیم."
+    >
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {REASONS.map((r) => {
+          const Icon = r.icon
+          return (
+            <li key={r.title} className="rounded-xl border border-primary-900/10 p-6">
+              <Icon className="h-7 w-7 text-accent-600" aria-hidden="true" />
+              <h3 className="mt-4 text-lg">{r.title}</h3>
+              <p className="mt-2 text-sm text-primary-500">{r.text}</p>
+            </li>
+          )
+        })}
+      </ul>
+    </Section>
+  )
+}

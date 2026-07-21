@@ -1,0 +1,83 @@
+import type { Metadata } from "next"
+import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
+import { Section } from "@/components/shared/Section"
+import { CtaBand } from "@/components/shared/CtaBand"
+
+export const metadata: Metadata = {
+  title: "تعرفه‌ها و نحوه محاسبه هزینه",
+  description:
+    "نحوه محاسبه هزینه امداد خودرو و حمل خودرو در خودروبر سیروان: قیمت قطعی قبل از اعزام، بدون هزینه پنهان و بدون تغییر در مقصد.",
+  alternates: { canonical: "/pricing/" },
+}
+
+const factors = [
+  {
+    name: "مسافت",
+    detail:
+      "اصلی‌ترین عامل هزینه. مبلغ از دو بخش ورودی (اعزام و بارگیری) و کیلومتراژ تشکیل می‌شود.",
+  },
+  {
+    name: "نوع خودرو",
+    detail:
+      "سواری، شاسی‌بلند، ونت یا خودروی لوکس کم‌ارتفاع — تجهیزات مورد نیاز متفاوت است.",
+  },
+  {
+    name: "وضعیت خودرو",
+    detail: "خودروی سالم با چرخ آزاد، یا تصادفی با چرخ قفل که نیاز به تجهیزات کمکی دارد.",
+  },
+  {
+    name: "زمان درخواست",
+    detail:
+      "سرویس شبانه یا ایام تعطیل ممکن است تعرفه متفاوتی داشته باشد که همیشه از قبل اعلام می‌شود.",
+  },
+  {
+    name: "نوع حمل",
+    detail:
+      "امداد سیار در محل، یدک‌کش شهری یا خودروبر کفی بین‌شهری — هر کدام تعرفه جداگانه دارد.",
+  },
+]
+
+export default function PricingPage() {
+  return (
+    <>
+      <Breadcrumbs items={[{ name: "تعرفه‌ها", href: "/pricing/" }]} />
+      <div className="mx-auto max-w-page px-4 pt-6 md:px-8">
+        <h1 className="text-3xl md:text-4xl">تعرفه‌ها و نحوه محاسبه هزینه</h1>
+        <p className="mt-4 max-w-content text-primary-500">
+          قیمت حمل خودرو به مسافت، نوع خودرو و شرایط آن بستگی دارد؛ به همین دلیل اعلام یک
+          عدد ثابت بدون دانستن جزئیات، صادقانه نیست. تعهد ما شفافیت است: مبلغ دقیق قبل از
+          اعزام پشت تلفن اعلام می‌شود و در پایان کار تغییر نمی‌کند.
+        </p>
+      </div>
+      <Section title="چه عواملی روی هزینه اثر می‌گذارد؟">
+        <div className="max-w-content overflow-x-auto">
+          <table className="w-full border-collapse text-right">
+            <thead>
+              <tr className="border-b-2 border-primary-900/10">
+                <th className="py-3 pl-4 text-sm font-bold">عامل</th>
+                <th className="py-3 text-sm font-bold">توضیح</th>
+              </tr>
+            </thead>
+            <tbody>
+              {factors.map((f) => (
+                <tr key={f.name} className="border-b border-primary-900/5">
+                  <td className="py-3 pl-4 align-top font-bold">{f.name}</td>
+                  <td className="py-3 text-primary-500">{f.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+      <Section title="تعهدهای ما درباره قیمت" tone="soft">
+        <ul className="grid max-w-content list-inside list-disc gap-2 text-primary-500">
+          <li>اعلام مبلغ قطعی قبل از اعزام — نه «حدودی» و نه «بعد از بارگیری»</li>
+          <li>بدون هزینه پنهان؛ مبلغ توافق‌شده در مقصد تغییر نمی‌کند</li>
+          <li>صدور بارنامه رسمی برای حمل بین‌شهری</li>
+          <li>اگر خدمتی لازم نباشد، صادقانه می‌گوییم — حتی اگر به ضرر ما باشد</li>
+        </ul>
+      </Section>
+      <CtaBand title="برای استعلام قیمت دقیق، همین حالا تماس بگیرید" />
+    </>
+  )
+}
