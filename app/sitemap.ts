@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
 import { site } from "@/config/site"
-import { services } from "@/content/services"
+import { serviceHref, services } from "@/content/services"
+import { segments } from "@/content/segments"
 import { cities } from "@/content/cities"
 import { routes } from "@/content/routes"
 import { posts } from "@/content/blog"
@@ -10,6 +11,8 @@ export const dynamic = "force-static"
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPaths = [
     "",
+    "khodrobar/",
+    "estimate/",
     "services/",
     "coverage/",
     "routes/",
@@ -24,10 +27,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...staticPaths.map((p) => ({
       url: `${site.url}/${p}`,
       changeFrequency: "weekly" as const,
-      priority: p === "" ? 1 : 0.8,
+      priority: p === "" || p === "khodrobar/" ? 1 : 0.8,
     })),
-    ...services.map((s) => ({
-      url: `${site.url}/services/${s.slug}/`,
+    ...services
+      .filter((s) => !s.href)
+      .map((s) => ({
+        url: `${site.url}${serviceHref(s)}`,
+        changeFrequency: "monthly" as const,
+        priority: 0.9,
+      })),
+    ...segments.map((s) => ({
+      url: `${site.url}/khodrobar/${s.slug}/`,
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),

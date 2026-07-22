@@ -1,23 +1,55 @@
 import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, BadgeCheck } from "lucide-react"
 import { Section } from "@/components/shared/Section"
-import { services } from "@/content/services"
+import { flagshipService, serviceHref, supportingServices } from "@/content/services"
 
-/** کارت‌های خدمات — لینک به صفحات پیلار (لینک‌سازی داخلی) */
+/**
+ * کارت‌های خدمات — کفی خودروبر به‌عنوان خدمت اصلی برجسته می‌شود؛
+ * سایر خدمات نقش پشتیبان دارند و به قیف کفی هدایت می‌کنند.
+ */
 export function ServicesGrid() {
+  const FlagIcon = flagshipService.icon
   return (
     <Section
       title="خدمات ما"
-      lead="از امداد فوری کنار خیابان تا حمل تخصصی بین‌شهری — هر چهار خدمت با بیمه حمل و تجهیزات استاندارد ارائه می‌شود."
+      lead="تخصص اصلی ما حمل خودرو با کفی است؛ امداد سیار، یدک‌کش و حمل بین‌شهری مکمل همین تخصص هستند — همه با بیمه حمل و تجهیزات استاندارد."
       tone="soft"
     >
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {services.map((s) => {
+      <Link
+        href={serviceHref(flagshipService)}
+        className="group flex flex-col gap-4 rounded-xl bg-primary-900 p-6 text-white shadow-raised transition-shadow hover:shadow-overlay md:flex-row md:items-center md:gap-8 md:p-8"
+      >
+        <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-accent-500 text-primary-900">
+          <FlagIcon className="h-7 w-7" aria-hidden="true" />
+        </span>
+        <span className="flex-1">
+          <span className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-accent-500/15 px-3 py-0.5 text-xs font-bold text-accent-500">
+            <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            تخصص اصلی سیروان
+          </span>
+          <span className="block text-xl font-black md:text-2xl">
+            {flagshipService.title} — حمل امن خودرو روی کفی
+          </span>
+          <span className="mt-2 block max-w-2xl text-sm text-white/70">
+            خودروی لوکس، صفر، تصادفی، اسپرت کف‌پایین یا برقی — هر خودرویی که ارزش مراقبت
+            دارد، بدون یک متر حرکت روی زمین، با مهار استاندارد و بیمه حمل جابه‌جا می‌شود.
+          </span>
+        </span>
+        <span className="inline-flex items-center gap-1 font-bold text-accent-500">
+          صفحه کفی خودروبر
+          <ArrowLeft
+            className="h-4 w-4 transition-transform group-hover:-translate-x-1"
+            aria-hidden="true"
+          />
+        </span>
+      </Link>
+      <div className="mt-6 grid gap-6 sm:grid-cols-3">
+        {supportingServices.map((s) => {
           const Icon = s.icon
           return (
             <Link
               key={s.slug}
-              href={`/services/${s.slug}/`}
+              href={serviceHref(s)}
               className="group flex flex-col gap-4 rounded-xl bg-white p-6 shadow-ambient transition-shadow hover:shadow-raised"
             >
               <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-100 text-accent-600">

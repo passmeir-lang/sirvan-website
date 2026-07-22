@@ -3,3 +3,7 @@
 
 # Redirect www to apex (uncomment and adjust after connecting the domain)
 # https://www.sirvankhodrobar.ir/* https://sirvankhodrobar.ir/:splat 301
+
+# صفحه خدمت کفی به پیلار اختصاصی منتقل شد
+/services/khodrobar/ /khodrobar/ 301
+/services/khodrobar /khodrobar/ 301

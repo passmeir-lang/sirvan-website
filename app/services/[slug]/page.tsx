@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Check, Wrench } from "lucide-react"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
@@ -12,7 +13,8 @@ import { getService, services } from "@/content/services"
 type Props = { params: Promise<{ slug: string }> }
 
 export function generateStaticParams() {
-  return services.map((s) => ({ slug: s.slug }))
+  // خدماتی که صفحه پیلار اختصاصی دارند (کفی خودروبر) اینجا ساخته نمی‌شوند
+  return services.filter((s) => !s.href).map((s) => ({ slug: s.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -29,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ServicePage({ params }: Props) {
   const { slug } = await params
   const service = getService(slug)
-  if (!service) notFound()
+  if (!service || service.href) notFound()
 
   return (
     <>
@@ -93,6 +95,34 @@ export default async function ServicePage({ params }: Props) {
       <Section title="سوالات متداول" tone="soft">
         <div className="max-w-content">
           <FaqAccordion faqs={service.faqs} withSchema />
+        </div>
+      </Section>
+      <Section title="خودرویتان باید جابه‌جا شود؟ امن‌ترین راه کفی خودروبر است">
+        <div className="grid max-w-page gap-4 sm:grid-cols-2">
+          <Link
+            href="/khodrobar/"
+            className="flex flex-col gap-2 rounded-xl bg-primary-900 p-6 text-white shadow-ambient transition-shadow hover:shadow-raised"
+          >
+            <span className="text-lg font-black">کفی خودروبر سیروان — تخصص اصلی ما</span>
+            <span className="text-sm text-white/70">
+              حمل روی کفی تنها روشی است که خودرو را کامل از سطح جاده جدا می‌کند — مناسب
+              خودروی لوکس، صفر، تصادفی و اتوماتیک.
+            </span>
+            <span className="mt-auto font-bold text-accent-500">
+              آشنایی با کفی خودروبر ←
+            </span>
+          </Link>
+          <Link
+            href="/estimate/"
+            className="flex flex-col gap-2 rounded-xl border border-primary-900/10 bg-white p-6 shadow-ambient transition-shadow hover:shadow-raised"
+          >
+            <span className="text-lg font-black">برآورد آنلاین قیمت حمل</span>
+            <span className="text-sm text-primary-500">
+              مبدأ، مقصد و نوع خودرو را انتخاب کنید و در چند ثانیه بازه قیمت، زمان حمل و
+              سرویس پیشنهادی را ببینید.
+            </span>
+            <span className="mt-auto font-bold text-accent-600">شروع برآورد ←</span>
+          </Link>
         </div>
       </Section>
       <CtaBand title={`برای ${service.title} همین حالا تماس بگیرید`} />

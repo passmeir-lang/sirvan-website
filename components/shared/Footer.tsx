@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { Logo } from "@/components/shared/Logo"
 import { site, waLink } from "@/config/site"
-import { services } from "@/content/services"
+import { serviceHref, services } from "@/content/services"
 import { cities } from "@/content/cities"
 
 /** فوتر — NAP کامل + لینک‌سازی داخلی خدمات و مناطق (مهم برای سئوی محلی) */
@@ -22,14 +22,19 @@ export function Footer() {
             <ul className="mt-4 space-y-2 text-sm">
               {services.map((s) => (
                 <li key={s.slug}>
-                  <Link
-                    href={`/services/${s.slug}/`}
-                    className="text-white/80 hover:text-white"
-                  >
+                  <Link href={serviceHref(s)} className="text-white/80 hover:text-white">
                     {s.title}
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/estimate/"
+                  className="font-bold text-accent-500 hover:text-accent-600"
+                >
+                  برآورد آنلاین قیمت حمل
+                </Link>
+              </li>
               <li>
                 <Link href="/pricing/" className="text-white/80 hover:text-white">
                   تعرفه‌ها

@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Check, Route as RouteIcon } from "lucide-react"
+import { Check, Route as RouteIcon, ShieldCheck } from "lucide-react"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { Section } from "@/components/shared/Section"
+import { FaqAccordion } from "@/components/shared/FaqAccordion"
 import { CtaBand } from "@/components/shared/CtaBand"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { serviceSchema } from "@/lib/schema"
@@ -70,6 +72,55 @@ export default async function RoutePage({ params }: Props) {
             </li>
           ))}
         </ul>
+      </Section>
+      {route.whyFlatbed && route.whyFlatbed.length > 0 && (
+        <Section title="چرا در این مسیر کفی خودروبر توصیه می‌شود؟">
+          <ul className="grid max-w-content gap-3">
+            {route.whyFlatbed.map((w) => (
+              <li key={w.slice(0, 24)} className="flex items-start gap-3">
+                <ShieldCheck
+                  className="mt-1 h-5 w-5 shrink-0 text-success-600"
+                  aria-hidden="true"
+                />
+                <span>{w}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6">
+            <Link
+              href="/khodrobar/"
+              className="font-bold text-accent-600 underline underline-offset-4"
+            >
+              آشنایی کامل با کفی خودروبر سیروان
+            </Link>
+          </div>
+        </Section>
+      )}
+      {route.faqs && route.faqs.length > 0 && (
+        <Section title="سوالات متداول این مسیر" tone="soft">
+          <div className="max-w-content">
+            <FaqAccordion faqs={route.faqs} withSchema />
+          </div>
+        </Section>
+      )}
+      <Section
+        title="هزینه این مسیر را همین حالا برآورد کنید"
+        lead="مبدأ و مقصد را در برآوردگر آنلاین انتخاب کنید تا مسافت، زمان حمل و بازه قیمت را ببینید — قیمت نهایی توسط اپراتور تأیید می‌شود."
+      >
+        <div className="flex flex-wrap gap-4">
+          <Link
+            href="/estimate/"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-500 px-6 py-3 font-black text-primary-900 transition-colors hover:bg-accent-600"
+          >
+            برآورد آنلاین قیمت حمل
+          </Link>
+          <Link
+            href="/routes/"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary-900/15 px-6 py-3 font-bold transition-colors hover:border-accent-600 hover:text-accent-600"
+          >
+            سایر مسیرهای بین‌شهری
+          </Link>
+        </div>
       </Section>
       <CtaBand title={`برای ${route.title} همین حالا قیمت بگیرید`} />
     </>

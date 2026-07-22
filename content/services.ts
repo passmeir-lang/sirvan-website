@@ -2,6 +2,8 @@ import { CarFront, Route, Truck, Wrench, type LucideIcon } from "lucide-react"
 
 export type Service = {
   slug: string
+  /** مسیر سفارشی صفحه — اگر تعریف شود، به‌جای /services/[slug]/ استفاده می‌شود */
+  href?: string
   title: string
   metaTitle: string
   metaDescription: string
@@ -107,7 +109,8 @@ export const services: Service[] = [
   },
   {
     slug: "khodrobar",
-    title: "خودروبر کفی",
+    href: "/khodrobar/",
+    title: "کفی خودروبر",
     metaTitle: "خودروبر کفی تهران | حمل امن خودرو | خودروبر سیروان",
     metaDescription:
       "حمل خودرو با کفی استاندارد در تهران. مناسب خودروهای صفر، لوکس و دنده اتوماتیک. مهار تسمه‌ای، بیمه حمل و قیمت شفاف. تماس: ۰۹۱۰۲۵۵۷۰۹۲",
@@ -200,3 +203,14 @@ export const services: Service[] = [
 export function getService(slug: string): Service | undefined {
   return services.find((s) => s.slug === slug)
 }
+
+/** آدرس صفحه هر خدمت — کفی خودروبر صفحه پیلار اختصاصی دارد */
+export function serviceHref(s: Service): string {
+  return s.href ?? `/services/${s.slug}/`
+}
+
+/** خدمت اصلی کسب‌وکار — کفی خودروبر */
+export const flagshipService = services.find((s) => s.slug === "khodrobar")!
+
+/** خدمات پشتیبان (همه به‌جز کفی خودروبر) */
+export const supportingServices = services.filter((s) => s.slug !== "khodrobar")

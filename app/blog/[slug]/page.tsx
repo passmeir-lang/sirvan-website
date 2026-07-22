@@ -1,13 +1,15 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, ExternalLink } from "lucide-react"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { CtaBand } from "@/components/shared/CtaBand"
+import { FaqAccordion } from "@/components/shared/FaqAccordion"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { articleSchema } from "@/lib/schema"
 import { getPost, posts } from "@/content/blog"
-import { getService } from "@/content/services"
+import { getService, serviceHref } from "@/content/services"
+import { faDigits } from "@/lib/utils"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -20,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getPost(slug)
   if (!post) return {}
   return {
-    title: { absolute: post.title },
+    title: { absolute: post.metaTitle ?? post.title },
     description: post.metaDescription,
     alternates: { canonical: `/blog/${post.slug}/` },
     openGraph: { type: "article", publishedTime: post.publishDate },
@@ -33,6 +35,9 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound()
 
   const related = post.relatedService ? getService(post.relatedService) : undefined
+  const relatedPosts = (post.relatedPosts ?? [])
+    .map((s) => getPost(s))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p))
 
   return (
     <>
@@ -52,23 +57,107 @@ export default async function BlogPostPage({ params }: Props) {
       />
       <article className="mx-auto max-w-content px-4 py-8 md:px-0">
         <span className="text-sm font-bold text-accent-600">{post.cluster}</span>
-        <h1 className="mt-2 text-3xl leading-snug md:text-4xl">{post.title}</h1>
+        <h1 className="mt-2 text-3xl leading-snug md:text-4xl">
+          {post.h1 ?? post.title}
+        </h1>
+        <p className="mt-3 text-xs text-primary-500">
+          زمان مطالعه: {faDigits(String(post.readingMinutes))} دقیقه
+        </p>
         <p className="mt-6 text-lg text-primary-500">{post.excerpt}</p>
-        {post.sections.map((section) => (
-          <section key={section.heading} className="mt-10">
+
+        {post.sections.length >= 4 && (
+          <nav aria-label="فهرست مطالب" className="mt-8 rounded-xl bg-surface p-6">
+            <p className="font-black">در این مطلب می‌خوانید</p>
+            <ol className="mt-3 space-y-2 text-sm">
+              {post.sections.map((s, i) => (
+                <li key={s.heading}>
+                  <a href={`#section-${i + 1}`} className="font-bold text-accent-600">
+                    {s.heading}
+                  </a>
+                </li>
+              ))}
+              {post.faqs && post.faqs.length > 0 && (
+                <li>
+                  <a href="#faq" className="font-bold text-accent-600">
+                    سوالات متداول
+                  </a>
+                </li>
+              )}
+            </ol>
+          </nav>
+        )}
+
+        {post.sections.map((section, i) => (
+          <section
+            key={section.heading}
+            id={`section-${i + 1}`}
+            className="mt-10 scroll-mt-24"
+          >
             <h2 className="text-2xl">{section.heading}</h2>
             {section.paragraphs.map((p) => (
-              <p key={p.slice(0, 24)} className="mt-4 text-primary-500">
+              <p key={p.slice(0, 24)} className="mt-4 leading-8 text-primary-500">
                 {p}
               </p>
             ))}
+            {section.list && section.list.length > 0 && (
+              <ul className="mt-4 list-disc space-y-2 pr-6 text-primary-500">
+                {section.list.map((item) => (
+                  <li key={item.slice(0, 24)}>{item}</li>
+                ))}
+              </ul>
+            )}
+            {section.links && section.links.length > 0 && (
+              <p className="mt-4 flex flex-wrap gap-2">
+                {section.links.map((l) => (
+                  <Link
+                    key={l.href + l.label}
+                    href={l.href}
+                    className="inline-flex items-center gap-1 rounded-full bg-surface px-4 py-1.5 text-sm font-bold text-accent-600"
+                  >
+                    {l.label}
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                ))}
+              </p>
+            )}
           </section>
         ))}
+
+        {post.faqs && post.faqs.length > 0 && (
+          <section id="faq" className="mt-12 scroll-mt-24">
+            <h2 className="text-2xl">سوالات متداول</h2>
+            <div className="mt-4">
+              <FaqAccordion faqs={post.faqs} withSchema />
+            </div>
+          </section>
+        )}
+
+        {post.sources && post.sources.length > 0 && (
+          <section className="mt-12">
+            <h2 className="text-xl">منابع و مطالعه بیشتر</h2>
+            <ul className="mt-3 space-y-2 text-sm">
+              {post.sources.map((s) => (
+                <li key={s.href}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="nofollow noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-bold text-accent-600"
+                  >
+                    {s.label}
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {related && (
           <div className="mt-12 rounded-xl bg-surface p-6">
             <p className="font-bold">مرتبط با این مطلب:</p>
             <Link
-              href={`/services/${related.slug}/`}
+              href={serviceHref(related)}
               className="mt-2 inline-flex items-center gap-1 font-bold text-accent-600"
             >
               {related.title}
@@ -76,8 +165,27 @@ export default async function BlogPostPage({ params }: Props) {
             </Link>
           </div>
         )}
+
+        {relatedPosts.length > 0 && (
+          <section className="mt-12">
+            <h2 className="text-xl">مقاله‌های مرتبط</h2>
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+              {relatedPosts.map((p) => (
+                <li key={p.slug}>
+                  <Link
+                    href={`/blog/${p.slug}/`}
+                    className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 p-4 transition-shadow hover:shadow-ambient"
+                  >
+                    <span className="text-xs font-bold text-accent-600">{p.cluster}</span>
+                    <span className="font-bold">{p.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </article>
-      <CtaBand />
+      <CtaBand title={post.ctaTitle} />
     </>
   )
 }

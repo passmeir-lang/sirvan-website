@@ -4,10 +4,11 @@ import { Logo } from "@/components/shared/Logo"
 import { site, telLink } from "@/config/site"
 
 const NAV = [
+  { href: "/khodrobar/", label: "کفی خودروبر" },
+  { href: "/estimate/", label: "برآورد قیمت" },
   { href: "/services/", label: "خدمات" },
   { href: "/routes/", label: "حمل بین‌شهری" },
   { href: "/coverage/", label: "مناطق پوشش" },
-  { href: "/pricing/", label: "تعرفه‌ها" },
   { href: "/blog/", label: "مجله" },
   { href: "/contact/", label: "تماس" },
 ]

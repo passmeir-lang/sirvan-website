@@ -1,4 +1,5 @@
-import { BadgeCheck, Clock, ShieldCheck } from "lucide-react"
+import Link from "next/link"
+import { ArrowLeft, BadgeCheck, Clock, ShieldCheck } from "lucide-react"
 import { CallButton } from "@/components/shared/CallButton"
 import { WhatsAppButton } from "@/components/shared/WhatsAppButton"
 import { TrustChip } from "@/components/shared/TrustChip"
@@ -20,21 +21,29 @@ export function Hero() {
           همین حالا آماده اعزام هستیم
         </p>
         <h1 className="max-w-3xl text-3xl leading-snug md:text-5xl md:leading-snug">
-          {site.name}؛ امداد خودرو و حمل خودرو،{" "}
-          <span className="text-accent-500">شبانه‌روزی و مطمئن</span>
+          {site.name}؛ متخصص کفی خودروبر و{" "}
+          <span className="text-accent-500">حمل امن خودرو با کفی</span>
         </h1>
         <p className="max-w-content text-base text-white/70 md:text-lg">
-          هر ساعت از شبانه‌روز، در هر نقطه‌ای که باشید، ناوگان مجهز ما با بیمه حمل در کنار
-          شماست. میانگین رسیدن به شما در تهران: {site.avgResponseTehran}.
+          خودروی لوکس، صفر، تصادفی یا روشن‌نشو — روی کفی استاندارد، با مهار از طوقه چرخ و
+          بیمه حمل، بدون یک متر حرکت روی زمین جابه‌جا می‌شود. امداد سیار و یدک‌کش هم در
+          کنار شماست. میانگین رسیدن کفی در تهران: {site.avgResponseTehran}.
         </p>
         <div className="flex flex-wrap items-center gap-4">
           <CallButton size="lg" showNumber />
           <WhatsAppButton size="lg" />
+          <Link
+            href="/estimate/"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 font-bold text-white transition-colors hover:border-accent-500 hover:text-accent-500"
+          >
+            برآورد آنلاین قیمت
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
         <div className="mt-2 flex flex-wrap gap-3">
           <TrustChip icon={Clock} label="۲۴ ساعته، ۷ روز هفته" />
           <TrustChip icon={ShieldCheck} label="بیمه حمل خودرو" />
-          <TrustChip icon={BadgeCheck} label="ناوگان کفی مجهز" />
+          <TrustChip icon={BadgeCheck} label="ناوگان کفی هیدرولیک مجهز" />
         </div>
       </div>
     </div>

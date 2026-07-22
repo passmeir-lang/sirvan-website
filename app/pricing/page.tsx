@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { Section } from "@/components/shared/Section"
 import { CtaBand } from "@/components/shared/CtaBand"
@@ -76,6 +77,21 @@ export default function PricingPage() {
           <li>صدور بارنامه رسمی برای حمل بین‌شهری</li>
           <li>اگر خدمتی لازم نباشد، صادقانه می‌گوییم — حتی اگر به ضرر ما باشد</li>
         </ul>
+      </Section>
+      <Section title="برآورد آنلاین قیمت حمل">
+        <div className="max-w-content rounded-2xl bg-primary-950 p-8 text-white">
+          <p className="leading-8 text-white/80">
+            قبل از تماس، بازه قیمت مسیر خود را آنلاین ببینید: مبدأ، مقصد، نوع و وضعیت
+            خودرو را انتخاب کنید تا بازه هزینه، زمان تقریبی حمل و خدمت پیشنهادی مناسب
+            خودرویتان نمایش داده شود. قیمت نهایی را اپراتور قبل از اعزام تایید می‌کند.
+          </p>
+          <Link
+            href="/estimate/"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-accent-500 px-6 py-3 font-bold text-primary-950 transition-colors hover:bg-accent-600"
+          >
+            برآورد آنلاین قیمت حمل خودرو
+          </Link>
+        </div>
       </Section>
       <CtaBand title="برای استعلام قیمت دقیق، همین حالا تماس بگیرید" />
     </>

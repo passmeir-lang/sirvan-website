@@ -1,16 +1,40 @@
+import { articles } from "./articles"
+
+export type BlogSection = {
+  heading: string
+  paragraphs: string[]
+  /** فهرست نقطه‌ای اختیاری بعد از پاراگراف‌ها */
+  list?: string[]
+  /** لینک‌های داخلی مرتبط با همین بخش */
+  links?: Array<{ label: string; href: string }>
+}
+
 export type BlogPost = {
   slug: string
   title: string
+  /** عنوان متا مجزا (اگر با title فرق دارد) */
+  metaTitle?: string
   metaDescription: string
+  /** H1 مجزا (اگر با title فرق دارد) */
+  h1?: string
   excerpt: string
   cluster: string
   publishDate: string
   readingMinutes: number
   relatedService?: string
-  sections: Array<{ heading: string; paragraphs: string[] }>
+  sections: BlogSection[]
+  faqs?: Array<{ q: string; a: string }>
+  /** پیشنهاد تصویر برای زمان افزودن عکس واقعی — در خروجی رندر نمی‌شود */
+  images?: Array<{ suggestion: string; alt: string }>
+  /** منابع خارجی (با rel=nofollow رندر می‌شود) */
+  sources?: Array<{ label: string; href: string }>
+  /** اسلاگ مقاله‌های مرتبط */
+  relatedPosts?: string[]
+  /** عنوان سفارشی نوار CTA انتهای مقاله */
+  ctaTitle?: string
 }
 
-export const posts: BlogPost[] = [
+const seedPosts: BlogPost[] = [
   {
     slug: "kharabi-khodro-dar-otoban",
     title: "خودرو در اتوبان خراب شد؛ قدم‌به‌قدم چه کار کنیم؟",
@@ -210,6 +234,11 @@ export const posts: BlogPost[] = [
     ],
   },
 ]
+
+/** مقاله‌های کامل + مقاله‌های اولیه، مرتب‌شده از جدید به قدیم */
+export const posts: BlogPost[] = [...articles, ...seedPosts].sort((a, b) =>
+  a.publishDate < b.publishDate ? 1 : -1,
+)
 
 export function getPost(slug: string): BlogPost | undefined {
   return posts.find((p) => p.slug === slug)
