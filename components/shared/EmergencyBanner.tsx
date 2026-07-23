@@ -8,10 +8,11 @@ export function EmergencyBanner() {
         <span>
           خودروتان خراب شده؟ در تهران در {site.avgResponseTehran} کنار شما هستیم.
         </span>
+        {/* در موبایل فقط پیام متنی — دکمه تماس به CTA غالب هیرو واگذار شده (کاهش تکرار) */}
         <a
           href={telLink()}
           data-analytics="call-click-banner"
-          className="ltr-numbers rounded-full bg-white/15 px-3 py-0.5 font-black underline-offset-4 hover:underline"
+          className="ltr-numbers hidden rounded-full bg-white/15 px-3 py-0.5 font-black underline-offset-4 hover:underline sm:inline-block"
         >
           {site.primaryPhone.display}
         </a>

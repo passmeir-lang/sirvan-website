@@ -8,7 +8,7 @@ const H = 640
 /**
  * طرح ساده‌شده مرز ایران (طول/عرض جغرافیایی) — فقط برای نمایش، نه محاسبه.
  */
-const IRAN_OUTLINE: Array<[number, number]> = [
+export const IRAN_OUTLINE: Array<[number, number]> = [
   [44.8, 39.7],
   [46.1, 38.9],
   [47.9, 39.7],

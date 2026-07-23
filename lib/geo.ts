@@ -117,19 +117,37 @@ export function roadDistanceKm(originId: string, destId: string): number {
 }
 
 /** تبدیل مختصات جغرافیایی به مختصات SVG نقشه ایران */
+const MAP_BOUNDS = {
+  LON_MIN: 44,
+  LON_MAX: 63.6,
+  LAT_MIN: 25,
+  LAT_MAX: 39.8,
+} as const
+
 export function projectToMap(
   lon: number,
   lat: number,
   width: number,
   height: number,
 ): { x: number; y: number } {
-  const LON_MIN = 44
-  const LON_MAX = 63.6
-  const LAT_MIN = 25
-  const LAT_MAX = 39.8
+  const { LON_MIN, LON_MAX, LAT_MIN, LAT_MAX } = MAP_BOUNDS
   return {
     x: ((lon - LON_MIN) / (LON_MAX - LON_MIN)) * width,
     y: ((LAT_MAX - lat) / (LAT_MAX - LAT_MIN)) * height,
+  }
+}
+
+/** معکوس projectToMap — تبدیل مختصات بوم نقشه به طول/عرض جغرافیایی (برای پین روی نقشه) */
+export function unprojectFromMap(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): { lon: number; lat: number } {
+  const { LON_MIN, LON_MAX, LAT_MIN, LAT_MAX } = MAP_BOUNDS
+  return {
+    lon: LON_MIN + (x / width) * (LON_MAX - LON_MIN),
+    lat: LAT_MAX - (y / height) * (LAT_MAX - LAT_MIN),
   }
 }
 

@@ -7,6 +7,8 @@ type WhatsAppButtonProps = {
   size?: "md" | "lg"
   variant?: "solid" | "soft"
   className?: string
+  /** لینک سفارشی واتساپ — مثلاً با پیام آماده از برآوردگر */
+  href?: string
 }
 
 /** CTA دوم — پیام واتساپ با متن آماده */
@@ -15,10 +17,11 @@ export function WhatsAppButton({
   size = "md",
   variant = "solid",
   className,
+  href,
 }: WhatsAppButtonProps) {
   return (
     <a
-      href={waLink()}
+      href={href ?? waLink()}
       target="_blank"
       rel="noopener"
       data-analytics="whatsapp-click"

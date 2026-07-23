@@ -1,0 +1,278 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import { History, LoaderCircle, LocateFixed, MapPin, Search, Star } from "lucide-react"
+
+import {
+  addRecentLocation,
+  describePoint,
+  getRecentLocations,
+  getSavedLocations,
+  isSavedLocation,
+  placeToPoint,
+  searchPlaces,
+  toggleSavedLocation,
+  type LocationPoint,
+  type Place,
+} from "@/lib/locations"
+
+export type LocationPickerProps = {
+  label: string
+  placeholder?: string
+  value: LocationPoint | null
+  onChange: (point: LocationPoint) => void
+  /** فعال‌سازی حالت پین روی نقشه — توسط والد مدیریت می‌شود */
+  onPinRequest?: () => void
+  pinActive?: boolean
+}
+
+/**
+ * انتخابگر مکان پیشرفته — جست‌وجوی محله/شهر/جاده با تکمیل خودکار،
+ * مکان‌یابی GPS، مکان‌های اخیر و ذخیره‌شده. کاملاً آفلاین و سمت کلاینت.
+ */
+export function LocationPicker({
+  label,
+  placeholder = "نام محله، خیابان یا شهر را بنویسید…",
+  value,
+  onChange,
+  onPinRequest,
+  pinActive,
+}: LocationPickerProps) {
+  const [query, setQuery] = useState("")
+  const [results, setResults] = useState<Place[]>([])
+  const [open, setOpen] = useState(false)
+  const [gpsBusy, setGpsBusy] = useState(false)
+  const [gpsError, setGpsError] = useState<string | null>(null)
+  const [recent, setRecent] = useState<LocationPoint[]>([])
+  const [saved, setSaved] = useState<LocationPoint[]>([])
+  const rootRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    setRecent(getRecentLocations())
+    setSaved(getSavedLocations())
+  }, [])
+
+  // بستن لیست با کلیک بیرون
+  useEffect(() => {
+    function onDocClick(e: Event) {
+      if (
+        rootRef.current &&
+        e.target instanceof Node &&
+        !rootRef.current.contains(e.target)
+      ) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener("pointerdown", onDocClick)
+    return () => document.removeEventListener("pointerdown", onDocClick)
+  }, [])
+
+  function choose(point: LocationPoint) {
+    onChange(point)
+    addRecentLocation(point)
+    setRecent(getRecentLocations())
+    setQuery("")
+    setResults([])
+    setOpen(false)
+    setGpsError(null)
+  }
+
+  function useGps() {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setGpsError("مرورگر شما از مکان‌یابی پشتیبانی نمی‌کند. از جست‌وجو استفاده کنید.")
+      return
+    }
+    setGpsBusy(true)
+    setGpsError(null)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setGpsBusy(false)
+        const p = describePoint(pos.coords.latitude, pos.coords.longitude)
+        choose({ ...p, name: `موقعیت فعلی (${p.name})`, source: "gps" })
+      },
+      () => {
+        setGpsBusy(false)
+        setGpsError("دسترسی به موقعیت ممکن نشد. از جست‌وجو یا پین روی نقشه استفاده کنید.")
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60_000 },
+    )
+  }
+
+  const showSuggestions =
+    open && (results.length > 0 || (!query && (recent.length > 0 || saved.length > 0)))
+
+  return (
+    <div ref={rootRef} className="relative">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="text-sm font-bold text-surface">{label}</span>
+        {value ? (
+          <button
+            type="button"
+            onClick={() => {
+              const next = toggleSavedLocation(value)
+              setSaved(next)
+            }}
+            className="flex items-center gap-1 rounded-full px-2 py-1 text-xs font-bold text-accent-100/80 transition hover:text-accent-100"
+            aria-label="ذخیره این مکان"
+          >
+            <Star
+              className={`h-4 w-4 ${isSavedLocation(value) ? "fill-accent-500 text-accent-500" : ""}`}
+              aria-hidden="true"
+            />
+            {isSavedLocation(value) ? "ذخیره شد" : "ذخیره مکان"}
+          </button>
+        ) : null}
+      </div>
+
+      {/* مکان انتخاب‌شده */}
+      {value ? (
+        <div className="mb-2 flex items-center justify-between gap-3 rounded-2xl border border-accent-500/30 bg-primary-800 px-4 py-3">
+          <span className="flex items-center gap-2 text-sm font-bold text-accent-100">
+            <MapPin className="h-4 w-4 shrink-0 text-accent-500" aria-hidden="true" />
+            {value.name}
+          </span>
+        </div>
+      ) : null}
+
+      {/* جست‌وجو */}
+      <div className="flex items-stretch gap-2">
+        <div className="relative flex-1">
+          <Search
+            className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-500"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={query}
+            placeholder={value ? "تغییر مکان…" : placeholder}
+            onFocus={() => setOpen(true)}
+            onChange={(e) => {
+              const q = String(e.target.value)
+              setQuery(q)
+              setResults(searchPlaces(q))
+              setOpen(true)
+            }}
+            className="min-h-12 w-full rounded-2xl border border-primary-600 bg-primary-800 pr-11 pl-4 text-sm font-medium text-surface placeholder:text-primary-500 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30"
+            aria-label={label}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={useGps}
+          disabled={gpsBusy}
+          className="flex min-h-12 items-center gap-1.5 rounded-2xl border border-primary-600 bg-primary-800 px-3.5 text-xs font-bold text-surface transition hover:border-accent-500/50 active:scale-95 disabled:opacity-60"
+          aria-label="استفاده از موقعیت فعلی من"
+        >
+          {gpsBusy ? (
+            <LoaderCircle
+              className="h-5 w-5 animate-spin text-accent-500"
+              aria-hidden="true"
+            />
+          ) : (
+            <LocateFixed className="h-5 w-5 text-accent-500" aria-hidden="true" />
+          )}
+          <span className="hidden sm:inline">موقعیت من</span>
+        </button>
+        {onPinRequest ? (
+          <button
+            type="button"
+            onClick={onPinRequest}
+            className={`flex min-h-12 items-center gap-1.5 rounded-2xl border px-3.5 text-xs font-bold transition active:scale-95 ${
+              pinActive
+                ? "border-accent-500 bg-accent-500/15 text-accent-100"
+                : "border-primary-600 bg-primary-800 text-surface hover:border-accent-500/50"
+            }`}
+            aria-pressed={pinActive ? "true" : "false"}
+            aria-label="انتخاب روی نقشه"
+          >
+            <MapPin className="h-5 w-5" aria-hidden="true" />
+            <span className="hidden sm:inline">روی نقشه</span>
+          </button>
+        ) : null}
+      </div>
+
+      {gpsError ? (
+        <p className="mt-2 text-xs font-medium text-danger-100">{gpsError}</p>
+      ) : null}
+
+      {/* پیشنهادها */}
+      {showSuggestions ? (
+        <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-primary-600 bg-primary-800 shadow-overlay">
+          {results.length > 0 ? (
+            <ul>
+              {results.map((place) => (
+                <li key={place.id}>
+                  <button
+                    type="button"
+                    onClick={() => choose(placeToPoint(place))}
+                    className="flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-right text-sm font-medium text-surface transition hover:bg-primary-700"
+                  >
+                    <MapPin
+                      className="h-4 w-4 shrink-0 text-accent-500"
+                      aria-hidden="true"
+                    />
+                    <span className="flex-1">{place.name}</span>
+                    <span className="text-xs text-primary-500">
+                      {place.kind === "city"
+                        ? "شهر"
+                        : place.kind === "road"
+                          ? "جاده"
+                          : "محله"}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="space-y-1 p-2">
+              {saved.length > 0 ? (
+                <div>
+                  <p className="px-2 pb-1 pt-1.5 text-[11px] font-bold text-primary-500">
+                    مکان‌های ذخیره‌شده
+                  </p>
+                  {saved.map((p, i) => (
+                    <button
+                      key={`s-${i}`}
+                      type="button"
+                      onClick={() => choose({ ...p })}
+                      className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-2 text-right text-sm font-medium text-surface transition hover:bg-primary-700"
+                    >
+                      <Star
+                        className="h-4 w-4 shrink-0 fill-accent-500 text-accent-500"
+                        aria-hidden="true"
+                      />
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              {recent.length > 0 ? (
+                <div>
+                  <p className="px-2 pb-1 pt-1.5 text-[11px] font-bold text-primary-500">
+                    جست‌وجوهای اخیر
+                  </p>
+                  {recent.map((p, i) => (
+                    <button
+                      key={`r-${i}`}
+                      type="button"
+                      onClick={() => choose({ ...p })}
+                      className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-2 text-right text-sm font-medium text-surface transition hover:bg-primary-700"
+                    >
+                      <History
+                        className="h-4 w-4 shrink-0 text-primary-500"
+                        aria-hidden="true"
+                      />
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          )}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+export default LocationPicker
