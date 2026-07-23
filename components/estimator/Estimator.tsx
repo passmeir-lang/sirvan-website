@@ -26,6 +26,7 @@ import {
   type VehicleTypeId,
 } from "@/config/pricing"
 import { formatDurationFa } from "@/lib/geo"
+import { reverseGeocodeName } from "@/lib/geocoding"
 import { describePoint, pickupZone, type LocationPoint } from "@/lib/locations"
 import { getDrivingRoute, isSameUrbanArea, type RouteResult } from "@/lib/routing"
 import { routes as transportRoutes } from "@/content/routes"
@@ -192,6 +193,19 @@ export function Estimator() {
       night,
     })
   }, [serviceId, model, route, intercity, vehicle, condition, extraId, timing, night])
+
+  /** ثبت نقطه از روی نقشه (پین یا جابه‌جایی مارکر) + آدرس‌دهی معکوس زنده */
+  function placeAt(kind: "origin" | "destination", lat: number, lon: number) {
+    const setter = kind === "origin" ? setOrigin : setDestination
+    setter(describePoint(lat, lon))
+    // نام دقیق‌تر نقطه از سرویس آدرس‌دهی معکوس — در صورت موفقیت جایگزین می‌شود
+    void reverseGeocodeName(lat, lon).then((name) => {
+      if (!name) return
+      setter((prev) =>
+        prev && prev.lat === lat && prev.lon === lon ? { ...prev, name } : prev,
+      )
+    })
+  }
 
   function reset() {
     setServiceId(null)
@@ -392,11 +406,10 @@ export function Estimator() {
             geometry={route?.geometry ?? null}
             pinMode={pinMode}
             onDropPin={(lat, lon) => {
-              const p = describePoint(lat, lon)
-              if (pinMode === "origin") setOrigin(p)
-              else if (pinMode === "destination") setDestination(p)
+              if (pinMode) placeAt(pinMode, lat, lon)
               setPinMode(null)
             }}
+            onMoveMarker={placeAt}
           />
 
           {routeLoading ? (
@@ -495,6 +508,7 @@ export function Estimator() {
               origin={origin}
               destination={destination}
               geometry={route?.geometry ?? null}
+              onMoveMarker={placeAt}
             />
           ) : null}
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { ServicesGrid } from "@/components/sections/ServicesGrid"
 import { CtaBand } from "@/components/shared/CtaBand"
@@ -17,6 +18,16 @@ export default function ServicesPage() {
       <h1 className="mx-auto max-w-page px-4 pt-6 text-3xl md:px-8 md:text-4xl">
         خدمات امداد و حمل خودرو
       </h1>
+      <p className="mx-auto max-w-page px-4 pt-3 text-sm leading-7 text-white/60 md:px-8">
+        نمی‌دانید کدام سرویس مناسب خودروی شماست؟{" "}
+        <Link
+          href="/compare/"
+          className="font-bold text-accent-100 underline underline-offset-4"
+        >
+          مقایسه هوشمند خدمات
+        </Link>{" "}
+        با چند سوال کوتاه، امن‌ترین گزینه را با دلیل فنی مشخص می‌کند.
+      </p>
       <ServicesGrid />
       <CtaBand />
     </>

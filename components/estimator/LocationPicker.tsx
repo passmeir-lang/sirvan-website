@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react"
 import { History, LoaderCircle, LocateFixed, MapPin, Search, Star } from "lucide-react"
 
+import { searchAddresses, type GeocodeResult } from "@/lib/geocoding"
 import {
   addRecentLocation,
   describePoint,
   getRecentLocations,
   getSavedLocations,
   isSavedLocation,
+  normalizeFa,
   placeToPoint,
   searchPlaces,
   toggleSavedLocation,
@@ -26,9 +28,50 @@ export type LocationPickerProps = {
   pinActive?: boolean
 }
 
+/** پیشنهاد یکپارچه — ترکیب نتایج محلی (فوری) و نتایج زنده نقشه */
+type Suggestion = {
+  id: string
+  name: string
+  detail?: string
+  point: LocationPoint
+}
+
+const KIND_LABEL: Record<string, string> = {
+  city: "شهر",
+  road: "جاده",
+}
+
+function localSuggestions(query: string): Suggestion[] {
+  return searchPlaces(query).map((place: Place) => ({
+    id: `local-${place.id}`,
+    name: place.name,
+    detail: KIND_LABEL[place.kind] ?? "محله",
+    point: placeToPoint(place),
+  }))
+}
+
+function mergeSuggestions(local: Suggestion[], remote: GeocodeResult[]): Suggestion[] {
+  const merged = [...local.slice(0, 4)]
+  const seen = new Set(merged.map((s) => normalizeFa(s.name)))
+  for (const r of remote) {
+    const key = normalizeFa(r.name)
+    if (seen.has(key)) continue
+    seen.add(key)
+    merged.push({
+      id: `geo-${r.id}`,
+      name: r.name,
+      detail: r.detail,
+      point: { ...describePoint(r.lat, r.lon), name: r.name, source: "place" },
+    })
+    if (merged.length >= 8) break
+  }
+  return merged
+}
+
 /**
- * انتخابگر مکان پیشرفته — جست‌وجوی محله/شهر/جاده با تکمیل خودکار،
- * مکان‌یابی GPS، مکان‌های اخیر و ذخیره‌شده. کاملاً آفلاین و سمت کلاینت.
+ * انتخابگر مکان پیشرفته — جست‌وجوی زنده آدرس، خیابان و محله روی نقشه واقعی
+ * (با تکمیل خودکار)، نتایج فوری آفلاین، مکان‌یابی GPS، مکان‌های اخیر و
+ * ذخیره‌شده. تماماً سمت کلاینت و سازگار با خروجی استاتیک.
  */
 export function LocationPicker({
   label,
@@ -39,13 +82,15 @@ export function LocationPicker({
   pinActive,
 }: LocationPickerProps) {
   const [query, setQuery] = useState("")
-  const [results, setResults] = useState<Place[]>([])
+  const [results, setResults] = useState<Suggestion[]>([])
+  const [remoteBusy, setRemoteBusy] = useState(false)
   const [open, setOpen] = useState(false)
   const [gpsBusy, setGpsBusy] = useState(false)
   const [gpsError, setGpsError] = useState<string | null>(null)
   const [recent, setRecent] = useState<LocationPoint[]>([])
   const [saved, setSaved] = useState<LocationPoint[]>([])
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const latestQuery = useRef("")
 
   useEffect(() => {
     setRecent(getRecentLocations())
@@ -66,6 +111,25 @@ export function LocationPicker({
     document.addEventListener("pointerdown", onDocClick)
     return () => document.removeEventListener("pointerdown", onDocClick)
   }, [])
+
+  // جست‌وجوی زنده آدرس — با تاخیر کوتاه پس از توقف تایپ، بدون مسدود کردن نتایج فوری
+  useEffect(() => {
+    latestQuery.current = query
+    const q = query.trim()
+    if (q.length < 2) {
+      setRemoteBusy(false)
+      return
+    }
+    setRemoteBusy(true)
+    const timer = window.setTimeout(async () => {
+      const remote = await searchAddresses(q)
+      // اگر کاربر در این فاصله عبارت را تغییر داده باشد، نتیجه قدیمی نمایش داده نمی‌شود
+      if (latestQuery.current.trim() !== q) return
+      setResults(mergeSuggestions(localSuggestions(q), remote))
+      setRemoteBusy(false)
+    }, 350)
+    return () => window.clearTimeout(timer)
+  }, [query])
 
   function choose(point: LocationPoint) {
     onChange(point)
@@ -98,8 +162,12 @@ export function LocationPicker({
     )
   }
 
+  const hasQuery = query.trim().length > 0
   const showSuggestions =
-    open && (results.length > 0 || (!query && (recent.length > 0 || saved.length > 0)))
+    open &&
+    (hasQuery
+      ? results.length > 0 || query.trim().length >= 2
+      : recent.length > 0 || saved.length > 0)
 
   return (
     <div ref={rootRef} className="relative">
@@ -149,7 +217,7 @@ export function LocationPicker({
             onChange={(e) => {
               const q = String(e.target.value)
               setQuery(q)
-              setResults(searchPlaces(q))
+              setResults(localSuggestions(q))
               setOpen(true)
             }}
             className="min-h-12 w-full rounded-2xl border border-primary-600 bg-primary-800 pr-11 pl-4 text-sm font-medium text-surface placeholder:text-primary-500 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30"
@@ -198,31 +266,49 @@ export function LocationPicker({
       {/* پیشنهادها */}
       {showSuggestions ? (
         <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-primary-600 bg-primary-800 shadow-overlay">
-          {results.length > 0 ? (
-            <ul>
-              {results.map((place) => (
-                <li key={place.id}>
-                  <button
-                    type="button"
-                    onClick={() => choose(placeToPoint(place))}
-                    className="flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-right text-sm font-medium text-surface transition hover:bg-primary-700"
-                  >
-                    <MapPin
-                      className="h-4 w-4 shrink-0 text-accent-500"
-                      aria-hidden="true"
-                    />
-                    <span className="flex-1">{place.name}</span>
-                    <span className="text-xs text-primary-500">
-                      {place.kind === "city"
-                        ? "شهر"
-                        : place.kind === "road"
-                          ? "جاده"
-                          : "محله"}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+          {hasQuery ? (
+            <div>
+              {results.length > 0 ? (
+                <ul>
+                  {results.map((s) => (
+                    <li key={s.id}>
+                      <button
+                        type="button"
+                        onClick={() => choose(s.point)}
+                        className="flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-right text-sm font-medium text-surface transition hover:bg-primary-700"
+                      >
+                        <MapPin
+                          className="h-4 w-4 shrink-0 text-accent-500"
+                          aria-hidden="true"
+                        />
+                        <span className="flex-1">
+                          {s.name}
+                          {s.detail ? (
+                            <span className="mt-0.5 block text-[11px] font-normal leading-4 text-primary-500">
+                              {s.detail}
+                            </span>
+                          ) : null}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {remoteBusy ? (
+                <p className="flex items-center gap-2 border-t border-primary-700 px-4 py-2.5 text-xs font-bold text-primary-500">
+                  <LoaderCircle
+                    className="h-4 w-4 animate-spin text-accent-500"
+                    aria-hidden="true"
+                  />
+                  در حال جست‌وجوی آدرس روی نقشه…
+                </p>
+              ) : results.length === 0 ? (
+                <p className="px-4 py-3 text-xs font-medium text-primary-500">
+                  نتیجه‌ای پیدا نشد. املای دیگری را امتحان کنید یا پین را مستقیم روی نقشه
+                  بگذارید.
+                </p>
+              ) : null}
+            </div>
           ) : (
             <div className="space-y-1 p-2">
               {saved.length > 0 ? (

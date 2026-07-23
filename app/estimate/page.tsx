@@ -63,7 +63,14 @@ export default function EstimatePage() {
           <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
             <h2 className="text-sm font-black text-white">سوال دیگری دارید؟</h2>
             <p className="mt-2 text-xs leading-6 text-white/60">
-              پاسخ پرتکرارترین سوالات درباره بیمه، مدارک و نحوه بارگیری در{" "}
+              اگر بین چند سرویس مردد هستید،{" "}
+              <Link
+                href="/compare/"
+                className="font-bold text-accent-100 underline underline-offset-4"
+              >
+                مقایسه هوشمند خدمات
+              </Link>{" "}
+              را امتحان کنید. پاسخ پرتکرارترین سوالات درباره بیمه، مدارک و نحوه بارگیری در{" "}
               <Link
                 href="/faq/"
                 className="font-bold text-accent-100 underline underline-offset-4"
