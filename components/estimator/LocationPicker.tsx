@@ -50,7 +50,10 @@ function localSuggestions(query: string): Suggestion[] {
   }))
 }
 
-function mergeSuggestions(local: Suggestion[], remote: GeocodeResult[]): Suggestion[] {
+function mergeSuggestions(
+  local: Suggestion[],
+  remote: GeocodeResult[],
+): Suggestion[] {
   const merged = [...local.slice(0, 4)]
   const seen = new Set(merged.map((s) => normalizeFa(s.name)))
   for (const r of remote) {
@@ -304,8 +307,8 @@ export function LocationPicker({
                 </p>
               ) : results.length === 0 ? (
                 <p className="px-4 py-3 text-xs font-medium text-primary-500">
-                  نتیجه‌ای پیدا نشد. املای دیگری را امتحان کنید یا پین را مستقیم روی نقشه
-                  بگذارید.
+                  نتیجه‌ای پیدا نشد. املای دیگری را امتحان کنید یا پین را مستقیم روی
+                  نقشه بگذارید.
                 </p>
               ) : null}
             </div>

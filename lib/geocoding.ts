@@ -87,9 +87,7 @@ async function searchPhoton(query: string): Promise<GeocodeResult[]> {
     .map((f, i) => {
       const p = f.properties ?? {}
       const name = p.name ?? [p.street, p.housenumber].filter(Boolean).join(" ")
-      const detail = [p.district, p.city, p.state]
-        .filter((x) => x && x !== name)
-        .join("، ")
+      const detail = [p.district, p.city, p.state].filter((x) => x && x !== name).join("، ")
       return {
         id: `ph-${p.osm_id ?? i}`,
         name: name || detail,
@@ -156,10 +154,7 @@ export async function searchAddresses(query: string): Promise<GeocodeResult[]> {
  * ژئوکدینگ معکوس — تبدیل مختصات به نام خوانای فارسی.
  * در صورت خطا، null برمی‌گرداند (والد از توصیف آفلاین استفاده می‌کند).
  */
-export async function reverseGeocodeName(
-  lat: number,
-  lon: number,
-): Promise<string | null> {
+export async function reverseGeocodeName(lat: number, lon: number): Promise<string | null> {
   try {
     const url = `{{https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}}}&lon=${lon}&accept-language=fa&zoom=16`
     const res = await withTimeout(url)

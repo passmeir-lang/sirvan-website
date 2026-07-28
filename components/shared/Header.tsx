@@ -22,8 +22,12 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-primary-900/95 text-white backdrop-blur">
       <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-4 px-4 md:px-8">
-        <Link href="/" aria-label={site.name} className="shrink-0">
-          <Logo className="h-9 w-auto" />
+        <Link
+          href="/"
+          aria-label={site.name}
+          className="flex shrink-0 items-center rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70"
+        >
+          <Logo />
         </Link>
         <nav aria-label="منوی اصلی" className="hidden lg:block">
           <ul className="flex items-center gap-6 text-sm font-medium text-white/80">

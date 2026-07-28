@@ -254,7 +254,9 @@ function scoreService(
       )
     } else if (id === "kafi") {
       s -= 25
-      reasons.push("کفی عمومی فقط با تجهیز مهار مخصوص موتور قابل استفاده است")
+      reasons.push(
+        "کفی عمومی فقط با تجهیز مهار مخصوص موتور قابل استفاده است",
+      )
     } else if (id === "emdad" || id === "battery" || id === "repair") {
       s -= 15
     } else {
@@ -368,7 +370,9 @@ function scoreService(
       }
       if (p.lockedWheels) {
         s += 30
-        reasons.push("خودروی چرخ‌قفل باید با وینچ و غلتک روی کفی بارگیری شود")
+        reasons.push(
+          "خودروی چرخ‌قفل باید با وینچ و غلتک روی کفی بارگیری شود",
+        )
       }
       if (!p.offroad && !p.lockedWheels) {
         s -= 8
@@ -404,7 +408,9 @@ function scoreService(
       if (p.accident) s -= 30
       if (p.electric && !p.running) {
         s -= 10
-        reasons.push("سیستم برق خودروهای برقی متفاوت است و به تشخیص تخصصی نیاز دارد")
+        reasons.push(
+          "سیستم برق خودروهای برقی متفاوت است و به تشخیص تخصصی نیاز دارد",
+        )
       }
       if (p.trip === "far") s -= 15
       break
@@ -524,7 +530,9 @@ function buildExplanation(p: ComparisonProfile, best: ServiceComparison): string
     )
   }
   if (p.lowClearance) {
-    facts.push("ارتفاع کم شاسی، ریسک برخورد سپر و کف خودرو را در بکسل معمولی بالا می‌برد")
+    facts.push(
+      "ارتفاع کم شاسی، ریسک برخورد سپر و کف خودرو را در بکسل معمولی بالا می‌برد",
+    )
   }
   if (p.accident) {
     facts.push(
@@ -535,7 +543,9 @@ function buildExplanation(p: ComparisonProfile, best: ServiceComparison): string
     facts.push("چرخ قفل‌شده نمی‌غلتد و خودرو باید با وینچ بارگیری شود")
   }
   if (p.offroad) {
-    facts.push("خروج از جاده پیش از حمل، به رهاسازی اصولی با وینچ نیاز دارد")
+    facts.push(
+      "خروج از جاده پیش از حمل، به رهاسازی اصولی با وینچ نیاز دارد",
+    )
   }
   if (!p.running && !p.accident) {
     facts.push(
@@ -543,7 +553,9 @@ function buildExplanation(p: ComparisonProfile, best: ServiceComparison): string
     )
   }
   if (p.trip === "far") {
-    facts.push("برای مسیر طولانی بین‌شهری، حمل کامل روی کفی از بکسل ممتد ایمن‌تر است")
+    facts.push(
+      "برای مسیر طولانی بین‌شهری، حمل کامل روی کفی از بکسل ممتد ایمن‌تر است",
+    )
   }
   const base = facts.length > 0 ? `${facts.join(". ")}. ` : ""
   return `${base}بر اساس همین شرایط، «${best.title}» امن‌ترین و مناسب‌ترین انتخاب برای شماست.`

@@ -71,7 +71,12 @@ const TRANSMISSION_OPTIONS: Array<{
 ]
 
 type FlagId =
-  "luxury" | "electric" | "lowClearance" | "accident" | "lockedWheels" | "offroad"
+  | "luxury"
+  | "electric"
+  | "lowClearance"
+  | "accident"
+  | "lockedWheels"
+  | "offroad"
 
 const FLAG_OPTIONS: Array<{ id: FlagId; label: string; hint: string }> = [
   { id: "accident", label: "تصادف کرده", hint: "آسیب‌دیده در تصادف" },
@@ -219,7 +224,10 @@ export function ComparisonEngine() {
     }
   }, [showResult, vehicleClass, running, transmission, moto, flags, trip])
 
-  const result = useMemo(() => (profile ? compareServices(profile) : null), [profile])
+  const result = useMemo(
+    () => (profile ? compareServices(profile) : null),
+    [profile],
+  )
 
   const whatsappHref = useMemo(() => {
     if (!result) return waLink()
@@ -280,7 +288,9 @@ export function ComparisonEngine() {
             <article
               key={s.serviceId}
               className={`rounded-3xl border bg-primary-800 p-4 ${
-                idx === 0 ? "border-success-600/50 shadow-raised" : "border-primary-700"
+                idx === 0
+                  ? "border-success-600/50 shadow-raised"
+                  : "border-primary-700"
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -337,7 +347,8 @@ export function ComparisonEngine() {
                   <HandCoins className="h-3.5 w-3.5 text-accent-500" aria-hidden="true" />
                   {s.priceLow !== null && s.priceHigh !== null ? (
                     <span className="ltr-numbers text-surface">
-                      {faNum(s.priceLow)} تا {faNum(s.priceHigh)} {pricingConfig.currency}
+                      {faNum(s.priceLow)} تا {faNum(s.priceHigh)}{" "}
+                      {pricingConfig.currency}
                     </span>
                   ) : (
                     <span className="text-surface">استعلام تلفنی</span>
@@ -411,10 +422,13 @@ export function ComparisonEngine() {
         </div>
 
         <p className="flex items-start gap-2 rounded-2xl border border-primary-700 bg-primary-900/50 p-3.5 text-xs leading-6 text-primary-500">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" aria-hidden="true" />
-          این مقایسه بر اساس پاسخ‌های شما و تعرفه‌های جاری ماست. قیمت‌ها بازه برآوردی
-          هستند و انتخاب نهایی سرویس و مبلغ دقیق، پیش از اعزام توسط اپراتور سیروان تأیید
-          می‌شود.
+          <Info
+            className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
+            aria-hidden="true"
+          />
+          این مقایسه بر اساس پاسخ‌های شما و تعرفه‌های جاری ماست. قیمت‌ها بازه
+          برآوردی هستند و انتخاب نهایی سرویس و مبلغ دقیق، پیش از اعزام توسط اپراتور
+          سیروان تأیید می‌شود.
         </p>
 
         <div className="flex flex-col gap-2.5 sm:flex-row">

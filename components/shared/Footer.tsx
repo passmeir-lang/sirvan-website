@@ -11,7 +11,7 @@ export function Footer() {
       <div className="mx-auto max-w-page px-4 py-14 md:px-8">
         <div className="grid gap-10 md:grid-cols-4">
           <div>
-            <Logo className="h-10 w-auto" />
+            <Logo />
             <p className="mt-4 max-w-xs text-sm text-white/60">
               حمل و امداد خودرو با ناوگان کفی مجهز، بیمه حمل و پاسخ‌گویی شبانه‌روزی در
               تهران و مسیرهای سراسر کشور.

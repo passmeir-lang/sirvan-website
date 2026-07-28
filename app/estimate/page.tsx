@@ -70,7 +70,8 @@ export default function EstimatePage() {
               >
                 مقایسه هوشمند خدمات
               </Link>{" "}
-              را امتحان کنید. پاسخ پرتکرارترین سوالات درباره بیمه، مدارک و نحوه بارگیری در{" "}
+              را امتحان کنید. پاسخ پرتکرارترین سوالات درباره بیمه، مدارک و نحوه
+              بارگیری در{" "}
               <Link
                 href="/faq/"
                 className="font-bold text-accent-100 underline underline-offset-4"
