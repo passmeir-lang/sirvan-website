@@ -38,8 +38,9 @@ export function StickyActionBar() {
       <div className="mx-auto flex max-w-md items-stretch gap-2 rounded-3xl border border-white/10 bg-primary-900/85 p-2 shadow-overlay backdrop-blur-xl supports-[backdrop-filter]:bg-primary-900/70">
         <a
           href={telLink()}
+          tabIndex={visible ? 0 : -1}
           data-analytics="call-click-sticky"
-          className="flex min-h-14 flex-1 items-center justify-center gap-3 rounded-2xl bg-accent-500 px-4 text-primary-900 transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100"
+          className="flex min-h-14 flex-1 items-center justify-center gap-3 rounded-2xl bg-accent-500 px-4 text-primary-900 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 active:scale-[0.97] motion-reduce:active:scale-100"
         >
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary-900/10">
             <Phone className="h-5 w-5" aria-hidden="true" />
@@ -53,11 +54,12 @@ export function StickyActionBar() {
         </a>
         <a
           href={waLink()}
+          tabIndex={visible ? 0 : -1}
           target="_blank"
           rel="noopener"
           data-analytics="whatsapp-click-sticky"
           aria-label="گفتگو در واتساپ"
-          className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-success-600/40 bg-success-600/15 px-5 text-sm font-black text-success-100 transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100"
+          className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-success-600/40 bg-success-600/15 px-5 text-sm font-black text-success-100 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-100/80 active:scale-[0.97] motion-reduce:active:scale-100"
         >
           <MessageCircle className="h-5 w-5" aria-hidden="true" />
           واتساپ

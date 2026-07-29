@@ -12,7 +12,7 @@ export function EmergencyBanner() {
         <a
           href={telLink()}
           data-analytics="call-click-banner"
-          className="ltr-numbers hidden rounded-full bg-white/15 px-3 py-0.5 font-black underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-block"
+          className="ltr-numbers hidden rounded-full bg-white/15 px-3 py-0.5 font-black underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 sm:inline-block"
         >
           {site.primaryPhone.display}
         </a>

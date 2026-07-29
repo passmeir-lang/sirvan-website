@@ -26,10 +26,6 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    -webkit-tap-highlight-color: transparent;
-  }
-  ::selection {
-    background-color: rgba(245, 166, 35, 0.3); /* accent-500/30 */
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -52,15 +48,6 @@
   h4 {
     @apply font-display font-bold;
     line-height: 1.4;
-  }
-  /* سلسله‌مراتب برند: H1 همیشه سیاه‌ترین وزن */
-  h1 {
-    @apply font-black;
-  }
-  /* بدون سطر پایانی تک‌واژه در سرتیترها */
-  h1,
-  h2 {
-    text-wrap: balance;
   }
   /* فوکس قابل مشاهده برای ناوبری با کیبورد */
   :focus-visible {

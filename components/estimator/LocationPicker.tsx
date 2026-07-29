@@ -211,6 +211,11 @@ export function LocationPicker({
           />
           <input
             type="text"
+            inputMode="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
             value={query}
             placeholder={value ? "تغییر مکان…" : placeholder}
             onFocus={() => setOpen(true)}
@@ -220,7 +225,7 @@ export function LocationPicker({
               setResults(localSuggestions(q))
               setOpen(true)
             }}
-            className="min-h-12 w-full rounded-2xl border border-primary-600 bg-primary-800 ps-11 pe-4 text-sm font-medium text-surface placeholder:text-primary-500 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30"
+            className="min-h-12 w-full rounded-2xl border border-primary-600 bg-primary-800 ps-11 pe-4 text-base font-medium text-surface placeholder:text-primary-500 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30 sm:text-sm"
             aria-label={label}
           />
         </div>
@@ -260,7 +265,9 @@ export function LocationPicker({
       </div>
 
       {gpsError ? (
-        <p className="mt-2 text-xs font-medium text-danger-100">{gpsError}</p>
+        <p role="alert" className="mt-2 text-xs font-medium text-danger-100">
+          {gpsError}
+        </p>
       ) : null}
 
       {/* پیشنهادها */}

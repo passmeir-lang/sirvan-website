@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import {
   ArrowRight,
@@ -132,6 +132,19 @@ export function Estimator() {
 
   const [route, setRoute] = useState<RouteResult | null>(null)
   const [routeLoading, setRouteLoading] = useState(false)
+
+  const wizardRef = useRef<HTMLDivElement | null>(null)
+
+  // UX موبایل: با رفتن به قدم بعد، اگر ابتدای برآوردگر از دید خارج شده باشد
+  // به‌نرمی به ابتدای قدم جدید اسکرول می‌کنیم (مثل اپ‌های بومی)
+  useEffect(() => {
+    const el = wizardRef.current
+    if (!el || stepIndex === 0) return
+    if (el.getBoundingClientRect().top < 0) {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" })
+    }
+  }, [stepIndex])
 
   const model = serviceId ? servicePricing[serviceId] : null
 
@@ -323,7 +336,7 @@ export function Estimator() {
 
   /* ────────── جریان چندمرحله‌ای سرویس انتخاب‌شده ────────── */
   return (
-    <div className="space-y-4">
+    <div ref={wizardRef} className="scroll-mt-24 space-y-4">
       {/* سربرگ: سرویس + مراحل */}
       <div className="flex items-center justify-between gap-3">
         <div>
@@ -418,7 +431,7 @@ export function Estimator() {
                 className="h-4 w-4 animate-spin text-accent-500"
                 aria-hidden="true"
               />
-              در حال محاسبه مسیر واقعی رانندگی…
+              د�� حال محاسبه مسیر واقعی رانندگی…
             </p>
           ) : route && model.needsDestination ? (
             <p className="flex items-center gap-2 text-xs font-bold text-primary-500">

@@ -35,7 +35,7 @@ export function Header() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="rounded-sm transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-900"
+                  className="inline-flex min-h-11 items-center rounded-lg px-1 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70"
                 >
                   {item.label}
                 </Link>
@@ -46,7 +46,7 @@ export function Header() {
         <a
           href={telLink()}
           data-analytics="call-click-header"
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-500 px-4 py-2 font-black text-primary-900 transition hover:bg-accent-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-900 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-500 px-4 py-2 font-black text-primary-900 transition hover:bg-accent-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-900 active:scale-[0.97] motion-reduce:transform-none"
         >
           <Phone className="h-4 w-4" aria-hidden="true" />
           <span className="ltr-numbers hidden sm:inline">

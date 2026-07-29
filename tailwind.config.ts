@@ -37,10 +37,6 @@ const config: Config = {
           600: "#D93025", // emergency banner only
           100: "#FBE9E7",
         },
-        warning: {
-          600: "#B45309", // هشدار غیربحرانی — رزرو آینده (عمداً متمایز از کهربای برند)
-          100: "#FEF3C7",
-        },
       },
       fontFamily: {
         sans: ["Vazirmatn", "Noto Sans Arabic", "Tahoma", "sans-serif"],
@@ -51,16 +47,6 @@ const config: Config = {
         ambient: "0 1px 2px rgba(0,0,0,.05), 0 4px 12px rgba(0,0,0,.04)",
         raised: "0 2px 4px rgba(0,0,0,.06), 0 12px 24px rgba(0,0,0,.08)",
         overlay: "0 4px 8px rgba(0,0,0,.10), 0 20px 48px rgba(0,0,0,.16)",
-      },
-      fontSize: {
-        // میکرولیبل — توکن استاندارد به‌جای مقادیر دلخواه text-[10px]/text-[11px]
-        "2xs": ["0.6875rem", { lineHeight: "1rem" }],
-      },
-      zIndex: {
-        // لایه‌بندی سراسری UI — همیشه از این توکن‌ها استفاده شود
-        dropdown: "30", // منوهای بازشو (جست‌وجوی مکان)
-        header: "40", // هدر چسبان
-        floating: "50", // نوار اقدام شناور موبایل
       },
       maxWidth: {
         page: "75rem", // 1200px grid
