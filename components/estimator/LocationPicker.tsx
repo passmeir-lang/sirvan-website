@@ -50,10 +50,7 @@ function localSuggestions(query: string): Suggestion[] {
   }))
 }
 
-function mergeSuggestions(
-  local: Suggestion[],
-  remote: GeocodeResult[],
-): Suggestion[] {
+function mergeSuggestions(local: Suggestion[], remote: GeocodeResult[]): Suggestion[] {
   const merged = [...local.slice(0, 4)]
   const seen = new Set(merged.map((s) => normalizeFa(s.name)))
   for (const r of remote) {
@@ -209,7 +206,7 @@ export function LocationPicker({
       <div className="flex items-stretch gap-2">
         <div className="relative flex-1">
           <Search
-            className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-500"
+            className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-500"
             aria-hidden="true"
           />
           <input
@@ -223,7 +220,7 @@ export function LocationPicker({
               setResults(localSuggestions(q))
               setOpen(true)
             }}
-            className="min-h-12 w-full rounded-2xl border border-primary-600 bg-primary-800 pr-11 pl-4 text-sm font-medium text-surface placeholder:text-primary-500 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30"
+            className="min-h-12 w-full rounded-2xl border border-primary-600 bg-primary-800 ps-11 pe-4 text-sm font-medium text-surface placeholder:text-primary-500 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30"
             aria-label={label}
           />
         </div>
@@ -268,7 +265,7 @@ export function LocationPicker({
 
       {/* پیشنهادها */}
       {showSuggestions ? (
-        <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-primary-600 bg-primary-800 shadow-overlay">
+        <div className="absolute inset-x-0 top-full z-dropdown mt-2 overflow-hidden rounded-2xl border border-primary-600 bg-primary-800 shadow-overlay">
           {hasQuery ? (
             <div>
               {results.length > 0 ? (
@@ -278,7 +275,7 @@ export function LocationPicker({
                       <button
                         type="button"
                         onClick={() => choose(s.point)}
-                        className="flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-right text-sm font-medium text-surface transition hover:bg-primary-700"
+                        className="flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-start text-sm font-medium text-surface transition hover:bg-primary-700"
                       >
                         <MapPin
                           className="h-4 w-4 shrink-0 text-accent-500"
@@ -287,7 +284,7 @@ export function LocationPicker({
                         <span className="flex-1">
                           {s.name}
                           {s.detail ? (
-                            <span className="mt-0.5 block text-[11px] font-normal leading-4 text-primary-500">
+                            <span className="mt-0.5 block text-2xs font-normal leading-4 text-primary-500">
                               {s.detail}
                             </span>
                           ) : null}
@@ -307,8 +304,8 @@ export function LocationPicker({
                 </p>
               ) : results.length === 0 ? (
                 <p className="px-4 py-3 text-xs font-medium text-primary-500">
-                  نتیجه‌ای پیدا نشد. املای دیگری را امتحان کنید یا پین را مستقیم روی
-                  نقشه بگذارید.
+                  نتیجه‌ای پیدا نشد. املای دیگری را امتحان کنید یا پین را مستقیم روی نقشه
+                  بگذارید.
                 </p>
               ) : null}
             </div>
@@ -316,7 +313,7 @@ export function LocationPicker({
             <div className="space-y-1 p-2">
               {saved.length > 0 ? (
                 <div>
-                  <p className="px-2 pb-1 pt-1.5 text-[11px] font-bold text-primary-500">
+                  <p className="px-2 pb-1 pt-1.5 text-2xs font-bold text-primary-500">
                     مکان‌های ذخیره‌شده
                   </p>
                   {saved.map((p, i) => (
@@ -324,7 +321,7 @@ export function LocationPicker({
                       key={`s-${i}`}
                       type="button"
                       onClick={() => choose({ ...p })}
-                      className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-2 text-right text-sm font-medium text-surface transition hover:bg-primary-700"
+                      className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-2 text-start text-sm font-medium text-surface transition hover:bg-primary-700"
                     >
                       <Star
                         className="h-4 w-4 shrink-0 fill-accent-500 text-accent-500"
@@ -337,7 +334,7 @@ export function LocationPicker({
               ) : null}
               {recent.length > 0 ? (
                 <div>
-                  <p className="px-2 pb-1 pt-1.5 text-[11px] font-bold text-primary-500">
+                  <p className="px-2 pb-1 pt-1.5 text-2xs font-bold text-primary-500">
                     جست‌وجوهای اخیر
                   </p>
                   {recent.map((p, i) => (
@@ -345,7 +342,7 @@ export function LocationPicker({
                       key={`r-${i}`}
                       type="button"
                       onClick={() => choose({ ...p })}
-                      className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-2 text-right text-sm font-medium text-surface transition hover:bg-primary-700"
+                      className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 py-2 text-start text-sm font-medium text-surface transition hover:bg-primary-700"
                     >
                       <History
                         className="h-4 w-4 shrink-0 text-primary-500"

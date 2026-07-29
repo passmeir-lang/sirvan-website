@@ -52,17 +52,17 @@ export default function PricingPage() {
       </div>
       <Section title="چه عواملی روی هزینه اثر می‌گذارد؟">
         <div className="max-w-content overflow-x-auto">
-          <table className="w-full border-collapse text-right">
+          <table className="w-full border-collapse text-start">
             <thead>
               <tr className="border-b-2 border-primary-900/10">
-                <th className="py-3 pl-4 text-sm font-bold">عامل</th>
+                <th className="py-3 pe-4 text-sm font-bold">عامل</th>
                 <th className="py-3 text-sm font-bold">توضیح</th>
               </tr>
             </thead>
             <tbody>
               {factors.map((f) => (
                 <tr key={f.name} className="border-b border-primary-900/5">
-                  <td className="py-3 pl-4 align-top font-bold">{f.name}</td>
+                  <td className="py-3 pe-4 align-top font-bold">{f.name}</td>
                   <td className="py-3 text-primary-500">{f.detail}</td>
                 </tr>
               ))}

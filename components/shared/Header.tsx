@@ -20,12 +20,12 @@ const NAV = [
  */
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-primary-900/95 text-white backdrop-blur">
+    <header className="sticky top-0 z-header border-b border-white/10 bg-primary-900/95 text-white backdrop-blur">
       <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-4 px-4 md:px-8">
         <Link
           href="/"
           aria-label={site.name}
-          className="flex shrink-0 items-center rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70"
+          className="flex shrink-0 items-center rounded-xl py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70"
         >
           <Logo />
         </Link>
@@ -33,7 +33,10 @@ export function Header() {
           <ul className="flex items-center gap-6 text-sm font-medium text-white/80">
             {NAV.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="transition-colors hover:text-white">
+                <Link
+                  href={item.href}
+                  className="rounded-sm transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-900"
+                >
                   {item.label}
                 </Link>
               </li>
@@ -43,7 +46,7 @@ export function Header() {
         <a
           href={telLink()}
           data-analytics="call-click-header"
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-500 px-4 py-2 font-black text-primary-900 transition-colors hover:bg-accent-600"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-500 px-4 py-2 font-black text-primary-900 transition hover:bg-accent-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-900 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
         >
           <Phone className="h-4 w-4" aria-hidden="true" />
           <span className="ltr-numbers hidden sm:inline">

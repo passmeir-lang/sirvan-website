@@ -71,12 +71,7 @@ const TRANSMISSION_OPTIONS: Array<{
 ]
 
 type FlagId =
-  | "luxury"
-  | "electric"
-  | "lowClearance"
-  | "accident"
-  | "lockedWheels"
-  | "offroad"
+  "luxury" | "electric" | "lowClearance" | "accident" | "lockedWheels" | "offroad"
 
 const FLAG_OPTIONS: Array<{ id: FlagId; label: string; hint: string }> = [
   { id: "accident", label: "تصادف کرده", hint: "آسیب‌دیده در تصادف" },
@@ -158,7 +153,7 @@ function OptionCard({
       type="button"
       onClick={onClick}
       aria-pressed={selected ? "true" : "false"}
-      className={`min-h-16 rounded-2xl border p-3.5 text-right transition active:scale-[0.98] ${
+      className={`min-h-16 rounded-2xl border p-3.5 text-start transition active:scale-[0.98] ${
         selected
           ? "border-accent-500 bg-accent-500/10 shadow-raised"
           : "border-primary-600 bg-primary-800 hover:border-primary-500"
@@ -224,10 +219,7 @@ export function ComparisonEngine() {
     }
   }, [showResult, vehicleClass, running, transmission, moto, flags, trip])
 
-  const result = useMemo(
-    () => (profile ? compareServices(profile) : null),
-    [profile],
-  )
+  const result = useMemo(() => (profile ? compareServices(profile) : null), [profile])
 
   const whatsappHref = useMemo(() => {
     if (!result) return waLink()
@@ -288,23 +280,21 @@ export function ComparisonEngine() {
             <article
               key={s.serviceId}
               className={`rounded-3xl border bg-primary-800 p-4 ${
-                idx === 0
-                  ? "border-success-600/50 shadow-raised"
-                  : "border-primary-700"
+                idx === 0 ? "border-success-600/50 shadow-raised" : "border-primary-700"
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-black text-surface">{s.title}</h4>
                   {idx === 0 ? (
-                    <span className="flex items-center gap-1 rounded-full bg-success-600/20 px-2.5 py-0.5 text-[11px] font-bold text-success-100">
+                    <span className="flex items-center gap-1 rounded-full bg-success-600/20 px-2.5 py-0.5 text-2xs font-bold text-success-100">
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                       امن‌ترین انتخاب
                     </span>
                   ) : null}
                 </div>
                 <span
-                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${VERDICT_STYLE[s.verdict]}`}
+                  className={`rounded-full border px-2.5 py-0.5 text-2xs font-bold ${VERDICT_STYLE[s.verdict]}`}
                 >
                   {VERDICT_LABEL[s.verdict]}
                 </span>
@@ -331,7 +321,7 @@ export function ComparisonEngine() {
               </div>
 
               {/* شاخص‌ها */}
-              <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-bold">
+              <div className="mt-3 flex flex-wrap gap-2 text-2xs font-bold">
                 <span className="rounded-full bg-primary-900/70 px-2.5 py-1 text-primary-500">
                   ایمنی برای خودروی شما:{" "}
                   <b className="text-surface">{LEVEL_LABEL[s.safety]}</b>
@@ -347,8 +337,7 @@ export function ComparisonEngine() {
                   <HandCoins className="h-3.5 w-3.5 text-accent-500" aria-hidden="true" />
                   {s.priceLow !== null && s.priceHigh !== null ? (
                     <span className="ltr-numbers text-surface">
-                      {faNum(s.priceLow)} تا {faNum(s.priceHigh)}{" "}
-                      {pricingConfig.currency}
+                      {faNum(s.priceLow)} تا {faNum(s.priceHigh)} {pricingConfig.currency}
                     </span>
                   ) : (
                     <span className="text-surface">استعلام تلفنی</span>
@@ -407,12 +396,12 @@ export function ComparisonEngine() {
               </div>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-primary-700 pt-3">
-                <p className="text-[11px] font-medium text-primary-500">
+                <p className="text-2xs font-medium text-primary-500">
                   مناسب برای: {s.suitableFor}
                 </p>
                 <Link
                   href={s.href}
-                  className="text-[11px] font-bold text-accent-100 underline underline-offset-4"
+                  className="text-2xs font-bold text-accent-100 underline underline-offset-4"
                 >
                   درباره {s.title}
                 </Link>
@@ -422,13 +411,10 @@ export function ComparisonEngine() {
         </div>
 
         <p className="flex items-start gap-2 rounded-2xl border border-primary-700 bg-primary-900/50 p-3.5 text-xs leading-6 text-primary-500">
-          <Info
-            className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
-            aria-hidden="true"
-          />
-          این مقایسه بر اساس پاسخ‌های شما و تعرفه‌های جاری ماست. قیمت‌ها بازه
-          برآوردی هستند و انتخاب نهایی سرویس و مبلغ دقیق، پیش از اعزام توسط اپراتور
-          سیروان تأیید می‌شود.
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" aria-hidden="true" />
+          این مقایسه بر اساس پاسخ‌های شما و تعرفه‌های جاری ماست. قیمت‌ها بازه برآوردی
+          هستند و انتخاب نهایی سرویس و مبلغ دقیق، پیش از اعزام توسط اپراتور سیروان تأیید
+          می‌شود.
         </p>
 
         <div className="flex flex-col gap-2.5 sm:flex-row">
@@ -477,7 +463,7 @@ export function ComparisonEngine() {
               aria-hidden="true"
             />
             <span
-              className={`mt-1.5 block text-center text-[10px] font-bold ${
+              className={`mt-1.5 block text-center text-2xs font-bold ${
                 i === stepIndex ? "text-accent-100" : "text-primary-500"
               }`}
             >

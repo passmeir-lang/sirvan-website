@@ -98,7 +98,7 @@ function OptionCard({
       type="button"
       onClick={onClick}
       aria-pressed={selected ? "true" : "false"}
-      className={`min-h-16 rounded-2xl border p-3.5 text-right transition active:scale-[0.98] ${
+      className={`min-h-16 rounded-2xl border p-3.5 text-start transition active:scale-[0.98] ${
         selected
           ? "border-accent-500 bg-accent-500/10 shadow-raised"
           : "border-primary-600 bg-primary-800 hover:border-primary-500"
@@ -279,7 +279,7 @@ export function Estimator() {
           <button
             type="button"
             onClick={() => setShowAdvisor(true)}
-            className="flex w-full items-center gap-3 rounded-3xl border border-success-600/40 bg-success-600/10 p-4 text-right transition hover:bg-success-600/15 active:scale-[0.99]"
+            className="flex w-full items-center gap-3 rounded-3xl border border-success-600/40 bg-success-600/10 p-4 text-start transition hover:bg-success-600/15 active:scale-[0.99]"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-success-600/20">
               <CircleHelp className="h-6 w-6 text-success-100" aria-hidden="true" />
@@ -301,12 +301,12 @@ export function Estimator() {
               key={s.id}
               type="button"
               onClick={() => startService(s.id)}
-              className="rounded-3xl border border-primary-700 bg-primary-800 p-4 text-right transition hover:border-accent-500/50 hover:shadow-raised active:scale-[0.99]"
+              className="rounded-3xl border border-primary-700 bg-primary-800 p-4 text-start transition hover:border-accent-500/50 hover:shadow-raised active:scale-[0.99]"
             >
               <span className="flex items-center justify-between gap-2">
                 <span className="text-sm font-black text-surface">{s.title}</span>
                 {s.id === "kafi" ? (
-                  <span className="rounded-full bg-accent-500/15 px-2.5 py-0.5 text-[11px] font-bold text-accent-100">
+                  <span className="rounded-full bg-accent-500/15 px-2.5 py-0.5 text-2xs font-bold text-accent-100">
                     پیشنهاد سیروان
                   </span>
                 ) : null}
@@ -355,7 +355,7 @@ export function Estimator() {
               aria-hidden="true"
             />
             <span
-              className={`mt-1.5 block text-center text-[10px] font-bold ${
+              className={`mt-1.5 block text-center text-2xs font-bold ${
                 i === stepIndex ? "text-accent-100" : "text-primary-500"
               }`}
             >
@@ -517,7 +517,7 @@ export function Estimator() {
             {model.needsDestination && route ? (
               <div className="rounded-2xl border border-primary-700 bg-primary-800 p-3.5">
                 <Ruler className="h-4 w-4 text-accent-500" aria-hidden="true" />
-                <p className="mt-1.5 text-[11px] font-bold text-primary-500">
+                <p className="mt-1.5 text-2xs font-bold text-primary-500">
                   مسافت جاده‌ای
                 </p>
                 <p className="text-sm font-black text-surface">
@@ -528,7 +528,7 @@ export function Estimator() {
             {model.needsDestination ? (
               <div className="rounded-2xl border border-primary-700 bg-primary-800 p-3.5">
                 <Clock className="h-4 w-4 text-accent-500" aria-hidden="true" />
-                <p className="mt-1.5 text-[11px] font-bold text-primary-500">مدت حمل</p>
+                <p className="mt-1.5 text-2xs font-bold text-primary-500">مدت حمل</p>
                 <p className="text-sm font-black text-surface">
                   {formatDurationFa(route?.drivingMinutes ?? estimate.travelMinutes)}
                 </p>
@@ -537,7 +537,7 @@ export function Estimator() {
             {origin ? (
               <div className="rounded-2xl border border-primary-700 bg-primary-800 p-3.5">
                 <Timer className="h-4 w-4 text-accent-500" aria-hidden="true" />
-                <p className="mt-1.5 text-[11px] font-bold text-primary-500">
+                <p className="mt-1.5 text-2xs font-bold text-primary-500">
                   رسیدن امدادگر
                 </p>
                 <p className="text-sm font-black text-surface">
@@ -550,7 +550,7 @@ export function Estimator() {
             ) : null}
             <div className="rounded-2xl border border-primary-700 bg-primary-800 p-3.5">
               <MapPin className="h-4 w-4 text-accent-500" aria-hidden="true" />
-              <p className="mt-1.5 text-[11px] font-bold text-primary-500">سرویس</p>
+              <p className="mt-1.5 text-2xs font-bold text-primary-500">سرویس</p>
               <p className="text-sm font-black text-surface">{model.title}</p>
             </div>
           </div>

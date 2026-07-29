@@ -100,7 +100,7 @@ export default async function BlogPostPage({ params }: Props) {
               </p>
             ))}
             {section.list && section.list.length > 0 && (
-              <ul className="mt-4 list-disc space-y-2 pr-6 text-primary-500">
+              <ul className="mt-4 list-disc space-y-2 ps-6 text-primary-500">
                 {section.list.map((item) => (
                   <li key={item.slice(0, 24)}>{item}</li>
                 ))}

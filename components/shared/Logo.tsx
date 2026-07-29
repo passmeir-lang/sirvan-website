@@ -83,7 +83,7 @@ export function Logo({
         <span className="font-display text-lg font-black leading-none text-accent-500 md:text-xl">
           سیروان
         </span>
-        <span className="mt-1 text-[11px] font-medium leading-none text-white/80">
+        <span className="mt-1 text-2xs font-medium leading-none text-white/80">
           خودروبر
         </span>
       </span>
