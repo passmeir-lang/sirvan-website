@@ -45,8 +45,13 @@ export function WhySirvan() {
         {REASONS.map((r) => {
           const Icon = r.icon
           return (
-            <li key={r.title} className="rounded-xl border border-primary-900/10 p-6">
-              <Icon className="h-7 w-7 text-accent-600" aria-hidden="true" />
+            <li
+              key={r.title}
+              className="rounded-xl border border-primary-900/10 bg-white p-6 shadow-ambient"
+            >
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-100 text-accent-600">
+                <Icon className="h-6 w-6" aria-hidden="true" />
+              </span>
               <h3 className="mt-4 text-lg">{r.title}</h3>
               <p className="mt-2 text-sm text-primary-500">{r.text}</p>
             </li>

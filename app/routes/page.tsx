@@ -33,7 +33,7 @@ export default function RoutesPage() {
             <li key={r.slug}>
               <Link
                 href={`/routes/${r.slug}/`}
-                className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 p-5 transition-shadow hover:shadow-ambient"
+                className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
               >
                 <span className="text-lg font-bold">{r.title}</span>
                 <span className="text-sm text-primary-500">

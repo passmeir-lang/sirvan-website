@@ -18,10 +18,10 @@ export function FaqAccordion({ faqs, withSchema = false }: FaqAccordionProps) {
       {withSchema && <JsonLd data={faqSchema(faqs)} />}
       {faqs.map(({ q, a }) => (
         <details key={q} className="group px-5 py-4">
-          <summary className="flex min-h-11 cursor-pointer select-none list-none items-center justify-between gap-4 font-bold [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-bold [&::-webkit-details-marker]:hidden">
             <span>{q}</span>
             <ChevronDown
-              className="h-5 w-5 shrink-0 text-primary-500 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              className="h-5 w-5 shrink-0 text-primary-500 transition-transform group-open:rotate-180"
               aria-hidden="true"
             />
           </summary>

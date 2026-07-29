@@ -29,7 +29,7 @@ export default function HomePage() {
             <li key={seg.slug}>
               <Link
                 href={`/khodrobar/${seg.slug}/`}
-                className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 p-5 transition-shadow hover:shadow-ambient"
+                className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
               >
                 <span className="font-black">{seg.title}</span>
                 <span className="text-sm text-primary-500">{seg.excerpt}</span>
@@ -139,7 +139,7 @@ export default function HomePage() {
             <li key={r.slug}>
               <Link
                 href={`/routes/${r.slug}/`}
-                className="flex h-full flex-col gap-1 rounded-xl border border-primary-900/10 p-4 transition-shadow hover:shadow-ambient"
+                className="flex h-full flex-col gap-1 rounded-xl border border-primary-900/10 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
               >
                 <span className="font-bold">{r.title}</span>
                 <span className="text-sm text-primary-500">
@@ -182,7 +182,7 @@ export default function HomePage() {
             <li key={p.slug}>
               <Link
                 href={`/blog/${p.slug}/`}
-                className="flex h-full flex-col gap-3 rounded-xl border border-primary-900/10 p-6 transition-shadow hover:shadow-ambient"
+                className="flex h-full flex-col gap-3 rounded-xl border border-primary-900/10 p-6 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
               >
                 <span className="text-xs font-bold text-accent-600">{p.cluster}</span>
                 <h3 className="text-lg">{p.title}</h3>

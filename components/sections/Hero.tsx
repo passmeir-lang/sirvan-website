@@ -15,8 +15,17 @@ import { site, waLink } from "@/config/site"
  */
 export function Hero() {
   return (
-    <div className="bg-primary-900 text-white">
-      <div className="mx-auto flex max-w-page flex-col items-start gap-6 px-4 py-14 md:px-8 md:py-24">
+    <div className="relative isolate overflow-hidden bg-primary-900 text-white">
+      {/* پس‌زمینه پرمیوم دسکتاپ — هاله‌های کهربایی بسیار ملایم + خط نور در لبه بالا */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hidden md:block"
+      >
+        <div className="absolute -top-40 start-[-8rem] h-[26rem] w-[26rem] rounded-full bg-accent-500/10 blur-3xl" />
+        <div className="absolute -bottom-48 end-[-10rem] h-[30rem] w-[30rem] rounded-full bg-accent-500/[0.06] blur-3xl" />
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+      </div>
+      <div className="relative mx-auto flex max-w-page flex-col items-start gap-6 px-4 py-14 md:px-8 md:py-24 lg:py-28">
         <p className="inline-flex items-center gap-2 rounded-full bg-success-600/15 px-4 py-1.5 text-sm font-bold text-success-100">
           <span className="relative flex h-2.5 w-2.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-600 opacity-60 motion-reduce:hidden" />

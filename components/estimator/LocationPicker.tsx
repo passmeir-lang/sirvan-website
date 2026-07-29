@@ -206,16 +206,11 @@ export function LocationPicker({
       <div className="flex items-stretch gap-2">
         <div className="relative flex-1">
           <Search
-            className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-500"
+            className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-primary-500"
             aria-hidden="true"
           />
           <input
             type="text"
-            inputMode="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
             value={query}
             placeholder={value ? "تغییر مکان…" : placeholder}
             onFocus={() => setOpen(true)}
@@ -225,7 +220,7 @@ export function LocationPicker({
               setResults(localSuggestions(q))
               setOpen(true)
             }}
-            className="min-h-12 w-full rounded-2xl border border-primary-600 bg-primary-800 ps-11 pe-4 text-base font-medium text-surface placeholder:text-primary-500 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30 sm:text-sm"
+            className="min-h-12 w-full rounded-2xl border border-primary-600 bg-primary-800 pr-11 pl-4 text-sm font-medium text-surface placeholder:text-primary-500 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30"
             aria-label={label}
           />
         </div>
@@ -265,14 +260,12 @@ export function LocationPicker({
       </div>
 
       {gpsError ? (
-        <p role="alert" className="mt-2 text-xs font-medium text-danger-100">
-          {gpsError}
-        </p>
+        <p className="mt-2 text-xs font-medium text-danger-100">{gpsError}</p>
       ) : null}
 
       {/* پیشنهادها */}
       {showSuggestions ? (
-        <div className="absolute inset-x-0 top-full z-dropdown mt-2 overflow-hidden rounded-2xl border border-primary-600 bg-primary-800 shadow-overlay">
+        <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-primary-600 bg-primary-800 shadow-overlay">
           {hasQuery ? (
             <div>
               {results.length > 0 ? (

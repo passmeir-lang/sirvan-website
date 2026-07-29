@@ -110,7 +110,7 @@ export default function KhodrobarPage() {
             <Link
               key={seg.slug}
               href={`/khodrobar/${seg.slug}/`}
-              className="group flex h-full flex-col gap-2 rounded-xl bg-white p-5 shadow-ambient transition-shadow hover:shadow-raised"
+              className="group flex h-full flex-col gap-2 rounded-xl bg-white p-5 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
             >
               <h3 className="text-base font-black">{seg.title}</h3>
               <p className="text-sm text-primary-500">{seg.excerpt}</p>
@@ -133,7 +133,7 @@ export default function KhodrobarPage() {
         <div className="grid max-w-page gap-4 sm:grid-cols-2">
           <Link
             href="/estimate/"
-            className="flex flex-col gap-2 rounded-xl bg-primary-900 p-6 text-white shadow-ambient transition-shadow hover:shadow-raised"
+            className="flex flex-col gap-2 rounded-xl bg-primary-900 p-6 text-white shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
           >
             <span className="text-lg font-black">برآورد آنلاین در ۵ گام ساده</span>
             <span className="text-sm text-white/70">
@@ -144,7 +144,7 @@ export default function KhodrobarPage() {
           </Link>
           <Link
             href="/pricing/"
-            className="flex flex-col gap-2 rounded-xl border border-primary-900/10 bg-white p-6 shadow-ambient transition-shadow hover:shadow-raised"
+            className="flex flex-col gap-2 rounded-xl border border-primary-900/10 bg-white p-6 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
           >
             <span className="text-lg font-black">تعرفه‌ها و عوامل قیمت</span>
             <span className="text-sm text-primary-500">
@@ -166,7 +166,7 @@ export default function KhodrobarPage() {
             <li key={r.slug}>
               <Link
                 href={`/routes/${r.slug}/`}
-                className="flex h-full flex-col gap-1 rounded-xl bg-white p-4 shadow-ambient transition-shadow hover:shadow-raised"
+                className="flex h-full flex-col gap-1 rounded-xl bg-white p-4 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
               >
                 <span className="font-bold">{r.title}</span>
                 <span className="text-sm text-primary-500">

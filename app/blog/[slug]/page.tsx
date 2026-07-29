@@ -100,7 +100,7 @@ export default async function BlogPostPage({ params }: Props) {
               </p>
             ))}
             {section.list && section.list.length > 0 && (
-              <ul className="mt-4 list-disc space-y-2 ps-6 text-primary-500">
+              <ul className="mt-4 list-disc space-y-2 pr-6 text-primary-500">
                 {section.list.map((item) => (
                   <li key={item.slice(0, 24)}>{item}</li>
                 ))}
@@ -174,7 +174,7 @@ export default async function BlogPostPage({ params }: Props) {
                 <li key={p.slug}>
                   <Link
                     href={`/blog/${p.slug}/`}
-                    className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 p-4 transition-shadow hover:shadow-ambient"
+                    className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
                   >
                     <span className="text-xs font-bold text-accent-600">{p.cluster}</span>
                     <span className="font-bold">{p.title}</span>

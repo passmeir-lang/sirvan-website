@@ -28,7 +28,7 @@ export function CallButton({
       href={telLink()}
       data-analytics="call-click"
       className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-bold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-2 active:scale-[0.98] motion-reduce:transform-none",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-bold transition-colors",
         size === "md" && "px-6 py-3 text-base",
         size === "lg" && "px-8 py-4 text-lg",
         variant === "solid" && "bg-accent-500 text-primary-900 hover:bg-accent-600",

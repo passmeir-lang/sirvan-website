@@ -7,22 +7,25 @@ import { cities } from "@/content/cities"
 /** فوتر — NAP کامل + لینک‌سازی داخلی خدمات و مناطق (مهم برای سئوی محلی) */
 export function Footer() {
   return (
-    <footer className="bg-primary-900 pb-24 text-white lg:pb-0">
-      <div className="mx-auto max-w-page px-4 py-14 md:px-8">
-        <div className="grid gap-10 md:grid-cols-4">
+    <footer className="border-t border-white/10 bg-primary-900 pb-24 text-white lg:pb-0">
+      <div className="mx-auto max-w-page px-4 py-14 md:px-8 md:py-16 lg:py-20">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
           <div>
             <Logo />
-            <p className="mt-4 max-w-xs text-sm text-white/60">
+            <p className="mt-4 max-w-xs text-sm leading-7 text-white/60">
               حمل و امداد خودرو با ناوگان کفی مجهز، بیمه حمل و پاسخ‌گویی شبانه‌روزی در
               تهران و مسیرهای سراسر کشور.
             </p>
           </div>
           <nav aria-label="خدمات">
-            <h2 className="text-sm font-black uppercase text-white/50">خدمات</h2>
+            <h2 className="text-xs font-black uppercase text-white/50">خدمات</h2>
             <ul className="mt-4 space-y-2 text-sm">
               {services.map((s) => (
                 <li key={s.slug}>
-                  <Link href={serviceHref(s)} className="text-white/80 hover:text-white">
+                  <Link
+                    href={serviceHref(s)}
+                    className="text-white/80 transition-colors hover:text-white"
+                  >
                     {s.title}
                   </Link>
                 </li>
@@ -36,20 +39,23 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/pricing/" className="text-white/80 hover:text-white">
+                <Link
+                  href="/pricing/"
+                  className="text-white/80 transition-colors hover:text-white"
+                >
                   تعرفه‌ها
                 </Link>
               </li>
             </ul>
           </nav>
           <nav aria-label="مناطق پوشش">
-            <h2 className="text-sm font-black uppercase text-white/50">مناطق پوشش</h2>
+            <h2 className="text-xs font-black uppercase text-white/50">مناطق پوشش</h2>
             <ul className="mt-4 space-y-2 text-sm">
               {cities.slice(0, 6).map((c) => (
                 <li key={c.slug}>
                   <Link
                     href={`/coverage/${c.slug}/`}
-                    className="text-white/80 hover:text-white"
+                    className="text-white/80 transition-colors hover:text-white"
                   >
                     {c.title}
                   </Link>
@@ -66,7 +72,7 @@ export function Footer() {
             </ul>
           </nav>
           <div>
-            <h2 className="text-sm font-black uppercase text-white/50">تماس با ما</h2>
+            <h2 className="text-xs font-black uppercase text-white/50">تماس با ما</h2>
             <ul className="mt-4 space-y-2 text-sm text-white/80">
               {site.phones.map((p) => (
                 <li key={p.e164}>
@@ -83,7 +89,7 @@ export function Footer() {
                   href={waLink()}
                   target="_blank"
                   rel="noopener"
-                  className="hover:text-white"
+                  className="transition-colors hover:text-white"
                 >
                   پیام در واتساپ
                 </a>
@@ -93,18 +99,18 @@ export function Footer() {
             </ul>
           </div>
         </div>
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/50">
           <p>
             © {new Date().getFullYear()} {site.name} — همه حقوق محفوظ است.
           </p>
-          <div className="flex gap-4">
-            <Link href="/about/" className="hover:text-white">
+          <div className="flex gap-5">
+            <Link href="/about/" className="transition-colors hover:text-white">
               درباره ما
             </Link>
-            <Link href="/faq/" className="hover:text-white">
+            <Link href="/faq/" className="transition-colors hover:text-white">
               سوالات متداول
             </Link>
-            <Link href="/privacy/" className="hover:text-white">
+            <Link href="/privacy/" className="transition-colors hover:text-white">
               حریم خصوصی
             </Link>
           </div>

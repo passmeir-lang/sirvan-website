@@ -70,7 +70,7 @@ export default async function CityPage({ params }: Props) {
             <li key={s.slug}>
               <Link
                 href={`/services/${s.slug}/`}
-                className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 p-5 transition-shadow hover:shadow-ambient"
+                className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
               >
                 <span className="font-bold">{s.title}</span>
                 <span className="text-sm text-primary-500">{s.excerpt}</span>

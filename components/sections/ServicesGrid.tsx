@@ -17,7 +17,7 @@ export function ServicesGrid() {
     >
       <Link
         href={serviceHref(flagshipService)}
-        className="group flex flex-col gap-4 rounded-xl bg-primary-900 p-6 text-white shadow-raised transition-shadow hover:shadow-overlay md:flex-row md:items-center md:gap-8 md:p-8"
+        className="group flex flex-col gap-4 rounded-xl bg-primary-900 p-6 text-white shadow-raised transition duration-300 hover:-translate-y-0.5 hover:shadow-overlay motion-reduce:transform-none md:flex-row md:items-center md:gap-8 md:p-8"
       >
         <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-accent-500 text-primary-900">
           <FlagIcon className="h-7 w-7" aria-hidden="true" />
@@ -50,7 +50,7 @@ export function ServicesGrid() {
             <Link
               key={s.slug}
               href={serviceHref(s)}
-              className="group flex flex-col gap-4 rounded-xl bg-white p-6 shadow-ambient transition-shadow hover:shadow-raised"
+              className="group flex flex-col gap-4 rounded-xl bg-white p-6 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
             >
               <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-100 text-accent-600">
                 <Icon className="h-6 w-6" aria-hidden="true" />

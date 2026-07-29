@@ -33,12 +33,14 @@ export function HowItWorks() {
           return (
             <li
               key={step.title}
-              className="relative rounded-xl border border-primary-900/10 p-6"
+              className="relative rounded-xl border border-primary-900/10 bg-white p-6 shadow-ambient"
             >
               <span className="absolute -top-4 end-6 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary-900 font-display text-sm font-black text-accent-500">
                 {faDigits(i + 1)}
               </span>
-              <Icon className="h-7 w-7 text-accent-600" aria-hidden="true" />
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-100 text-accent-600">
+                <Icon className="h-6 w-6" aria-hidden="true" />
+              </span>
               <h3 className="mt-4 text-lg">{step.title}</h3>
               <p className="mt-2 text-sm text-primary-500">{step.text}</p>
             </li>

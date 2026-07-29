@@ -101,7 +101,7 @@ export default async function ServicePage({ params }: Props) {
         <div className="grid max-w-page gap-4 sm:grid-cols-2">
           <Link
             href="/khodrobar/"
-            className="flex flex-col gap-2 rounded-xl bg-primary-900 p-6 text-white shadow-ambient transition-shadow hover:shadow-raised"
+            className="flex flex-col gap-2 rounded-xl bg-primary-900 p-6 text-white shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
           >
             <span className="text-lg font-black">کفی خودروبر سیروان — تخصص اصلی ما</span>
             <span className="text-sm text-white/70">
@@ -114,7 +114,7 @@ export default async function ServicePage({ params }: Props) {
           </Link>
           <Link
             href="/estimate/"
-            className="flex flex-col gap-2 rounded-xl border border-primary-900/10 bg-white p-6 shadow-ambient transition-shadow hover:shadow-raised"
+            className="flex flex-col gap-2 rounded-xl border border-primary-900/10 bg-white p-6 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
           >
             <span className="text-lg font-black">برآورد آنلاین قیمت حمل</span>
             <span className="text-sm text-primary-500">

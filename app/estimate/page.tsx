@@ -32,9 +32,11 @@ export default function EstimatePage() {
           </p>
         </div>
 
-        <Estimator />
+        <div className="mx-auto max-w-4xl">
+          <Estimator />
+        </div>
 
-        <div className="mx-auto mt-10 grid max-w-page gap-4 sm:grid-cols-3">
+        <div className="mx-auto mt-10 grid max-w-4xl gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
             <h2 className="text-sm font-black text-white">برآورد چطور محاسبه می‌شود؟</h2>
             <p className="mt-2 text-xs leading-6 text-white/60">
@@ -70,8 +72,7 @@ export default function EstimatePage() {
               >
                 مقایسه هوشمند خدمات
               </Link>{" "}
-              را امتحان کنید. پاسخ پرتکرارترین سوالات درباره بیمه، مدارک و نحوه
-              بارگیری در{" "}
+              را امتحان کنید. پاسخ پرتکرارترین سوالات درباره بیمه، مدارک و نحوه بارگیری در{" "}
               <Link
                 href="/faq/"
                 className="font-bold text-accent-100 underline underline-offset-4"

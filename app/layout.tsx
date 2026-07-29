@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next"
+import type { Metadata } from "next"
 import { EmergencyBanner } from "@/components/shared/EmergencyBanner"
 import { Header } from "@/components/shared/Header"
 import { Footer } from "@/components/shared/Footer"
@@ -38,15 +38,6 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
-}
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  // فعال‌سازی env(safe-area-inset-*) در iOS برای نوار اقدام شناور
-  viewportFit: "cover",
-  // رنگ نوار مرورگر موبایل مطابق هویت برند
-  themeColor: "#0E0F12",
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
