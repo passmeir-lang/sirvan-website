@@ -7,6 +7,8 @@
     "images": "node scripts/optimize-images.mjs",
     "build": "npm run images && next build",
     "lint": "next lint",
+    "update-market-prices": "node scripts/update-market-prices.mjs",
+    "audit-prices": "node scripts/update-market-prices.mjs report",
     "format": "prettier --write ."
   },
   "dependencies": {

@@ -1,0 +1,33 @@
+{
+  "_readme": "این فایل فقط نمونه است. برای هر دور تحقیق یک کپی تازه بسازید، مثلاً observations-1405-11.json. راهنما: config/UPDATE-MARKET-PRICES.md",
+  "researchDate": "1405/05/12",
+  "observations": [
+    { "target": "kafi.baseFee", "provider": "IRANIANEMDAD", "category": "premium", "value": 2000000 },
+    { "target": "kafi.baseFee", "provider": "ACHAREH", "category": "private", "value": 2500000 },
+    { "target": "kafi.baseFee", "provider": "SANJAGH", "category": "private", "value": 1510000 },
+    { "target": "kafi.baseFee", "provider": "HOMESERVIZE", "category": "private", "value": 2000000 },
+    { "target": "kafi.baseFee", "provider": "EMDAD1593", "category": "official", "value": 1800000 },
+    { "target": "kafi.baseFee", "provider": "MDOTCAR", "category": "official", "value": 1750000 },
+
+    { "target": "kafi.perKmCity", "provider": "SANJAGH", "category": "private", "value": 50500 },
+    { "target": "kafi.perKmCity", "provider": "ACHAREH", "category": "private", "value": 35000 },
+    { "target": "kafi.perKmCity", "provider": "IRANIANEMDAD", "category": "premium", "value": 55000 },
+    { "target": "kafi.perKmCity", "provider": "EMDADHA", "category": "private", "value": 35000 },
+    { "target": "kafi.perKmCity", "provider": "EMDAD1593", "category": "official", "value": 30000 },
+
+    { "target": "yadak.baseFee", "provider": "YADAKKESH", "category": "private", "value": 800000 },
+    { "target": "yadak.baseFee", "provider": "ACHAREH", "category": "private", "value": 850000 },
+    { "target": "yadak.baseFee", "provider": "EMDADHA", "category": "private", "value": 850000 },
+    { "target": "yadak.baseFee", "provider": "SANJAGH", "category": "private", "value": 656500 },
+    { "target": "yadak.baseFee", "provider": "IRANIANEMDAD", "category": "premium", "value": 700000 },
+    { "target": "yadak.baseFee", "provider": "HOMESERVIZE", "category": "private", "value": 750000 },
+    { "target": "yadak.baseFee", "provider": "EMDAD1593", "category": "official", "value": 900000 },
+
+    { "target": "yadak.perKmCity", "provider": "YADAKKESH", "category": "private", "value": 30000 },
+    { "target": "yadak.perKmCity", "provider": "ACHAREH", "category": "private", "value": 25000 },
+    { "target": "yadak.perKmCity", "provider": "EMDADHA", "category": "private", "value": 35000 },
+    { "target": "yadak.perKmCity", "provider": "SANJAGH", "category": "private", "value": 25200 },
+    { "target": "yadak.perKmCity", "provider": "IRANIANEMDAD", "category": "premium", "value": 30000 },
+    { "target": "yadak.perKmCity", "provider": "EMDAD1593", "category": "official", "value": 25000 }
+  ]
+}
