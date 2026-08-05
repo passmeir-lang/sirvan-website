@@ -1,3 +1,5 @@
+import { findBaseRoute } from "@/pricing/base-routes"
+
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  *  موتور قیمت‌گذاری تجاری سیروان — تنها منبع اعداد قیمت در کل پروژه
@@ -459,6 +461,19 @@ export type RateKey =
   | "arrivalIncludedKm"
   | "arrivalPerKm"
   | "tollPerKmIntercity"
+  | "cityPickupFee"
+  | "intercityIncludedKm"
+  | "extraKmRate"
+  | "insuranceFixed"
+  | "insurancePct"
+  | "insuranceMin"
+  | "waybillFixed"
+  | "waybillPct"
+  | "waybillPerKm"
+  | "commercialMultiplier"
+  | "importedMultiplier"
+  | "steepParkingFee"
+  | "companyAdjustmentPct"
 
 export const sharedRates: Record<RateKey, PricedValue> = {
   /* ── مقادیر پایه: هر سرویس حتماً این چهار مورد را بازنویسی می‌کند ── */
@@ -737,7 +752,121 @@ export const sharedRates: Record<RateKey, PricedValue> = {
     why: "میانگین سرشکن‌شده عوارض آزادراه‌های پرتردد برای وسیله نقلیه سنگین؛ برای صفر کردن، این عدد را 0 بگذارید",
     unit: "toman",
   }),
+
+  /* ── v4 تعرفه اعزام 1405/04/25 ──────────────────────────────────── */
+  cityPickupFee: price(4_000_000, {
+    what: "ورودیه تهران — هزینه ثابت جمع‌آوری داخل شهر",
+    updated: "1405/04/25",
+    source: "INTERNAL_POLICY",
+    confidence: "high",
+    why: "تعرفه رسمی حمل خودرو 1405/04/25",
+    unit: "toman",
+  }),
+  intercityIncludedKm: price(0, {
+    what: "کیلومتر مشمول تعرفه — 0 یعنی قیمت جدول کل مسیر را پوشش می‌دهد",
+    updated: "1405/04/25",
+    source: "INTERNAL_POLICY",
+    confidence: "high",
+    why: "قیمت جدول تعرفه کل مسیر را شامل می‌شود",
+    unit: "km",
+  }),
+  extraKmRate: price(55_000, {
+    what: "نرخ هر کیلومتر اضافه بر intercityIncludedKm",
+    updated: "1405/04/25",
+    source: "INTERNAL_POLICY",
+    confidence: "high",
+    why: "نرخ واقعی بازار برای کیلومتر مازاد",
+    unit: "toman",
+  }),
+  insuranceFixed: price(500_000, {
+    what: "بیمه حمل ثابت — حالت Fixed",
+    updated: "1405/04/25",
+    source: "INTERNAL_POLICY",
+    confidence: "medium",
+    why: "مبلغ پیش‌فرض بیمه حمل ثابت",
+    unit: "toman",
+  }),
+  insurancePct: price(0.0015, {
+    what: "ضریب ارزش خودرو برای بیمه خودکار (0.0015 = 0.15 ٪)",
+    updated: "1405/04/25",
+    source: "INTERNAL_POLICY",
+    confidence: "medium",
+    why: "نرخ استاندارد بیمه حمل خودرو",
+    unit: "percent",
+  }),
+  insuranceMin: price(300_000, {
+    what: "حداقل مبلغ بیمه — حالت Automatic",
+    updated: "1405/04/25",
+    source: "INTERNAL_POLICY",
+    confidence: "medium",
+    why: "کف بیمه برای خودروهای کم‌ارزش",
+    unit: "toman",
+  }),
+  waybillFixed: price(200_000, {
+    what: "هزینه بارنامه رسمی — حالت Fixed",
+    updated: "1405/04/25",
+    source: "INTERNAL_POLICY",
+    confidence: "high",
+    why: "تعرفه رسمی بارنامه حمل",
+    unit: "toman",
+  }),
+  waybillPct: price(0, {
+    what: "درصد بارنامه از کل مبلغ — حالت Percentage (0 = غیرفعال)",
+    updated: "1405/04/25",
+    source: "INTERNAL_POLICY",
+    confidence: "high",
+    why: "پیش‌فرض غیرفعال",
+    unit: "percent",
+  }),
+  waybillPerKm: price(0, {
+    what: "بارنامه بر اساس مسافت — حالت per_distance (0 = غیرفعال)",
+    updated: "1405/04/25",
+    source: "INTERNAL_POLICY",
+    confidence: "high",
+    why: "پیش‌فرض غیرفعال",
+    unit: "toman",
+  }),
+  commercialMultiplier: price(1.6, {
+    what: "ضریب خودروهای تجاری و سنگین",
+    updated: "1405/04/25",
+    source: "INTERNAL_POLICY",
+    confidence: "high",
+    why: "هزینه اضافه برای خودروهای سنگین — تعرفه 1405/04/25",
+    unit: "multiplier",
+  }),
+  importedMultiplier: price(1.5, {
+    what: "ضریب خودروهای وارداتی لوکس",
+    updated: "1405/04/25",
+    source: "INTERNAL_POLICY",
+    confidence: "high",
+    why: "هزینه اضافه برای خودروهای وارداتی",
+    unit: "multiplier",
+  }),
+  steepParkingFee: price(350_000, {
+    what: "هزینه ثابت پارکینگ شیب‌دار — علاوه بر ضریب",
+    updated: "1405/04/25",
+    source: "INTERNAL_POLICY",
+    confidence: "high",
+    why: "هزینه اضافه استخراج از پارکینگ شیب‌دار",
+    unit: "toman",
+  }),
+  companyAdjustmentPct: price(0, {
+    what: "درصد تعدیل قیمت توسط شرکت (+/- درصد از کل)",
+    updated: "1405/04/25",
+    source: "INTERNAL_POLICY",
+    confidence: "high",
+    why: "تنظیم رقابتی قیمت",
+    unit: "percent",
+  }),
 }
+
+/** حالت محاسبه بیمه و بارنامه — قابل تغییر توسط مدیر */
+export const dispatchConfig = {
+  /** حالت محاسبه بیمه: fixed | percentage | automatic */
+  insuranceMode: "automatic" as "fixed" | "percentage" | "automatic",
+  /** حالت محاسبه بارنامه: fixed | percentage | per_distance */
+  waybillMode: "fixed" as "fixed" | "percentage" | "per_distance",
+} as const
 
 /* ═══════════════════════════════════════════════════════════════════════════
    بخش ۴ — دفتر قیمت هر سرویس
@@ -764,8 +893,10 @@ export type VehicleTypeId =
   | "sport"
   | "classic"
   | "electric"
+  | "commercial"
+  | "imported"
 
-export type ConditionId = "running" | "not-running" | "accident" | "low-clearance"
+export type ConditionId = "running" | "not-running" | "locked-wheels" | "no-wheels" | "accident" | "low-clearance" | "steep-parking"
 export type TimingId = "immediate" | "scheduled"
 
 /** گزینه سوال اختصاصی هر سرویس */
@@ -1859,6 +1990,14 @@ export type ServiceEstimateInput = {
   extraStops?: number
   /** فاصله امدادگر تا محل مشتری (کیلومتر) */
   arrivalDistanceKm?: number
+  /** نام شهر مقصد برای جستجو در جدول تعرفه */
+  destinationCityName?: string
+  /** ارزش خودرو (تومان) — برای محاسبه بیمه خودکار */
+  vehicleValue?: number
+  /** آیا خودرو داخل تهران جمع‌آوری می‌شود؟ */
+  cityPickup?: boolean
+  /** آیا خودرو در پارکینگ شیب‌دار است؟ */
+  steepParking?: boolean
 }
 
 export type ServiceEstimateResult = {
@@ -1897,6 +2036,10 @@ function vehicleMultiplier(rates: ServiceRates, vehicle: VehicleTypeId): number 
       return rates.luxuryMultiplier
     case "electric":
       return rates.electricMultiplier
+    case "commercial":
+      return rates.commercialMultiplier
+    case "imported":
+      return rates.importedMultiplier
     default:
       return 1
   }
@@ -1911,6 +2054,8 @@ const vehicleLabels: Record<VehicleTypeId, string> = {
   sport: "اسپرت",
   classic: "کلاسیک",
   electric: "برقی",
+  commercial: "تجاری / سنگین",
+  imported: "وارداتی",
 }
 
 /** ضریب وضعیت خودرو — مشترک بین سرویس‌های حمل */
@@ -1919,6 +2064,9 @@ export const conditionFactors: Record<ConditionId, number> = {
   "not-running": 1.25,
   accident: 1.35,
   "low-clearance": 1.15,
+  "locked-wheels": 1.3,
+  "no-wheels": 1.5,
+  "steep-parking": 1.2,
 }
 
 const conditionLabels: Record<ConditionId, string> = {
@@ -1926,6 +2074,9 @@ const conditionLabels: Record<ConditionId, string> = {
   "not-running": "روشن نمی‌شود",
   accident: "تصادفی",
   "low-clearance": "کف‌خواب",
+  "locked-wheels": "چرخ قفل",
+  "no-wheels": "بدون چرخ",
+  "steep-parking": "پارکینگ شیب‌دار",
 }
 
 /** ضریب زمان‌بندی — رزرو از قبل تخفیف دارد */
@@ -1948,17 +2099,37 @@ export function calculateServiceEstimate(
   const formulaParts: string[] = []
 
   /* ── ۱) هزینه پایه ───────────────────────────────────────────────────── */
-  let subtotal = r.baseFee
+  const tariffRoute = input.destinationCityName
+    ? findBaseRoute(input.destinationCityName)
+    : undefined
+  const basePrice =
+    input.intercity && tariffRoute ? tariffRoute.basePrice : r.baseFee
+  let subtotal = basePrice
   lines.push({
     id: "base",
     label: "هزینه پایه اعزام و خدمت",
-    amount: r.baseFee,
+    amount: basePrice,
     kind: "base",
-    explain: `${model.docs.baseFee.what} — شامل ${r.arrivalIncludedKm} کیلومتر اول اعزام`,
+    explain: tariffRoute
+      ? `تعرفه رسمی ${tariffRoute.city} — ${tariffRoute.basePrice.toLocaleString("fa-IR")} تومان`
+      : `${model.docs.baseFee.what} — شامل ${r.arrivalIncludedKm} کیلومتر اول اعزام`,
   })
   formulaParts.push("هزینه پایه")
 
-  /* ── ۲) هزینه اعزام به محل، بیشتر از کیلومترهای رایگان ───────────────── */
+  /* ── ورودیه تهران ── */
+  if (input.cityPickup && r.cityPickupFee > 0) {
+    subtotal += r.cityPickupFee
+    lines.push({
+      id: "city-pickup",
+      label: "ورودیه تهران",
+      amount: r.cityPickupFee,
+      kind: "addon",
+      explain: "هزینه ثابت جمع‌آوری خودرو داخل تهران",
+    })
+    formulaParts.push("ورودیه تهران")
+  }
+
+    /* ── ۲) هزینه اعزام به محل، بیشتر از کیلومترهای رایگان ───────────────── */
   const arrivalExtraKm = Math.max(
     0,
     (input.arrivalDistanceKm ?? 0) - r.arrivalIncludedKm,
@@ -2038,6 +2209,18 @@ export function calculateServiceEstimate(
     formulaParts.push("هزینه پارکینگ")
   }
 
+  if (input.steepParking && r.steepParkingFee > 0) {
+    subtotal += r.steepParkingFee
+    lines.push({
+      id: "steep-parking",
+      label: "هزینه خروج از پارکینگ شیب‌دار",
+      amount: r.steepParkingFee,
+      kind: "addon",
+      explain: "هزینه ثابت استخراج خودرو از پارکینگ شیب‌دار",
+    })
+    formulaParts.push("هزینه پارکینگ شیب‌دار")
+  }
+
   if (input.needsWinch && r.winchFee > 0) {
     subtotal += r.winchFee
     lines.push({
@@ -2097,6 +2280,10 @@ export function calculateServiceEstimate(
         explain:
           input.vehicle === "electric"
             ? model.docs.electricMultiplier.why
+            : input.vehicle === "commercial"
+              ? model.docs.commercialMultiplier.why
+            : input.vehicle === "imported"
+              ? model.docs.importedMultiplier.why
             : input.vehicle === "lux" ||
                 input.vehicle === "sport" ||
                 input.vehicle === "classic"
@@ -2210,6 +2397,53 @@ export function calculateServiceEstimate(
   const minChargeApplied = rawTotal < r.minCharge
   const base = Math.max(rawTotal, r.minCharge)
 
+  /* ── بیمه حمل ── */
+  const insuranceFee = (() => {
+    if (dispatchConfig.insuranceMode === "fixed") return r.insuranceFixed
+    if (
+      (dispatchConfig.insuranceMode === "percentage" ||
+        dispatchConfig.insuranceMode === "automatic") &&
+      input.vehicleValue != null && input.vehicleValue > 0
+    ) {
+      return Math.max(input.vehicleValue * r.insurancePct, r.insuranceMin)
+    }
+    return 0
+  })()
+  if (insuranceFee > 0) {
+    lines.push({
+      id: "insurance",
+      label: "بیمه حمل",
+      amount: Math.round(insuranceFee),
+      kind: "addon",
+      explain: "بیمه حمل محاسبه‌شده بر اساس ارزش خودرو",
+    })
+  }
+
+  /* ── بارنامه رسمی ── */
+  const waybillFee = (() => {
+    if (dispatchConfig.waybillMode === "fixed") return r.waybillFixed
+    if (dispatchConfig.waybillMode === "percentage") return base * r.waybillPct
+    return input.distanceKm * r.waybillPerKm
+  })()
+  if (waybillFee > 0) {
+    lines.push({
+      id: "waybill",
+      label: "بارنامه رسمی",
+      amount: Math.round(waybillFee),
+      kind: "addon",
+      explain: "هزینه صدور بارنامه رسمی حمل",
+    })
+  }
+
+  /* ── تعدیل شرکت ── */
+  const companyAdj =
+    r.companyAdjustmentPct !== 0 ? base * r.companyAdjustmentPct : 0
+  const finalBase =
+    base +
+    Math.round(insuranceFee) +
+    Math.round(waybillFee) +
+    Math.round(companyAdj)
+
   if (minChargeApplied) {
     lines.push({
       id: "min-charge",
@@ -2242,8 +2476,8 @@ export function calculateServiceEstimate(
     subtotal,
     totalFactor: factor,
     rawTotal,
-    priceLow: roundPrice(base * (1 - spread)),
-    priceHigh: roundPrice(base * (1 + spread)),
+    priceLow: roundPrice(finalBase * (1 - spread)),
+    priceHigh: roundPrice(finalBase * (1 + spread)),
     travelMinutes:
       input.distanceKm > 0 ? Math.round((input.distanceKm / speed) * 60) : 0,
     minChargeApplied,
@@ -2276,6 +2510,8 @@ export const pricingConfig = {
     sport: servicePricing.kafi.rates.luxuryMultiplier,
     classic: servicePricing.kafi.rates.luxuryMultiplier,
     electric: servicePricing.kafi.rates.electricMultiplier,
+    commercial: servicePricing.kafi.rates.commercialMultiplier,
+    imported: servicePricing.kafi.rates.importedMultiplier,
   } satisfies Record<VehicleTypeId, number>,
 
   conditionFactors,

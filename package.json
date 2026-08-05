@@ -9,7 +9,8 @@
     "lint": "next lint",
     "update-market-prices": "node scripts/update-market-prices.mjs",
     "audit-prices": "node scripts/update-market-prices.mjs report",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "update-prices": "node scripts/update-prices.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
