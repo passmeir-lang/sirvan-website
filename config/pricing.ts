@@ -1623,8 +1623,8 @@ export const pricingBook: Record<EstimatorServiceId, ServiceBookEntry> = {
       intercityCapable: true,
     },
     rates: {
-      baseFee: price(2_000_000, {
-        what: "هزینه پایه حمل بین‌شهری با کفی (شامل بارگیری و تخلیه)",
+      baseFee: price(3_500_000, {
+        what: "هزینه پایه حمل بین‌شهری با کفی — ورودیه تهران (شامل بارگیری و تخلیه)",
         updated: RESEARCH_DATE,
         source: "PRIVATE_MARKET_1405",
         sourceUrls: [
