@@ -754,7 +754,7 @@ export const sharedRates: Record<RateKey, PricedValue> = {
   }),
 
   /* ── v4 تعرفه اعزام 1405/04/25 ──────────────────────────────────── */
-  cityPickupFee: price(4_000_000, {
+  cityPickupFee: price(3_500_000, {
     what: "ورودیه تهران — هزینه ثابت جمع‌آوری داخل شهر",
     updated: "1405/04/25",
     source: "INTERNAL_POLICY",
@@ -2102,8 +2102,8 @@ export function calculateServiceEstimate(
   const tariffRoute = input.destinationCityName
     ? findBaseRoute(input.destinationCityName)
     : undefined
-  const basePrice =
-    input.intercity && tariffRoute ? tariffRoute.basePrice : r.baseFee
+  const useTariff = !!tariffRoute
+  const basePrice = useTariff ? tariffRoute!.basePrice : r.baseFee
   let subtotal = basePrice
   lines.push({
     id: "base",
@@ -2117,7 +2117,7 @@ export function calculateServiceEstimate(
   formulaParts.push("هزینه پایه")
 
   /* ── ورودیه تهران ── */
-  if (input.cityPickup && r.cityPickupFee > 0) {
+  if (!useTariff && input.cityPickup && r.cityPickupFee > 0) {
     subtotal += r.cityPickupFee
     lines.push({
       id: "city-pickup",
@@ -2134,7 +2134,7 @@ export function calculateServiceEstimate(
     0,
     (input.arrivalDistanceKm ?? 0) - r.arrivalIncludedKm,
   )
-  if (arrivalExtraKm > 0 && r.arrivalPerKm > 0) {
+  if (!useTariff && arrivalExtraKm > 0 && r.arrivalPerKm > 0) {
     const arrivalCost = Math.round(arrivalExtraKm * r.arrivalPerKm)
     subtotal += arrivalCost
     lines.push({
@@ -2149,7 +2149,7 @@ export function calculateServiceEstimate(
 
   /* ── ۳) هزینه مسافت حمل، با تخفیف مسافت طولانی ───────────────────────── */
   const perKm = input.intercity ? r.perKmIntercity : r.perKmCity
-  if (perKm > 0 && input.distanceKm > 0) {
+  if (!useTariff && perKm > 0 && input.distanceKm > 0) {
     const threshold = r.longDistanceThresholdKm
     const normalKm = Math.min(input.distanceKm, threshold)
     const longKm = Math.max(0, input.distanceKm - threshold)
@@ -2183,7 +2183,7 @@ export function calculateServiceEstimate(
   }
 
   /* ── ۴) عوارض آزادراهی در مسیر بین‌شهری ───────────────────────────── */
-  if (input.intercity && r.tollPerKmIntercity > 0 && input.distanceKm > 0) {
+  if (!useTariff && input.intercity && r.tollPerKmIntercity > 0 && input.distanceKm > 0) {
     const tollCost = Math.round(input.distanceKm * r.tollPerKmIntercity)
     subtotal += tollCost
     lines.push({
