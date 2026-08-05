@@ -944,7 +944,7 @@ export const pricingBook: Record<EstimatorServiceId, ServiceBookEntry> = {
       intercityCapable: true,
     },
     rates: {
-      baseFee: price(2_000_000, {
+      baseFee: price(3_500_000, {
         what: "هزینه پایه اعزام کفی خودروبر (شامل ۱۰ کیلومتر اول اعزام)",
         updated: RESEARCH_DATE,
         source: "PRIVATE_MARKET_1405",
@@ -967,7 +967,7 @@ export const pricingBook: Record<EstimatorServiceId, ServiceBookEntry> = {
         why: "نسخه قبلی میانگین سه منبع بود که یکی تعرفه رسمی اتحادیه بود. حالا فقط زیرمجموعه خصوصی مبناست: میانگین ۲٬۰۰۵٬۰۰۰ گرد شده به ۲٬۰۰۰٬۰۰۰ — حدود ۱۱٪ بالاتر از نرخ رسمی",
         unit: "toman",
       }),
-      minCharge: price(2_500_000, {
+      minCharge: price(3_500_000, {
         what: "حداقل مبلغ هر سرویس کفی، حتی برای مسیرهای بسیار کوتاه",
         updated: RESEARCH_DATE,
         source: "ACHAREH_1404",

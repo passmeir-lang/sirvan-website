@@ -191,8 +191,9 @@ export function Estimator() {
       extraId,
       timing,
       night,
+      destinationCityName: destination?.name,
     })
-  }, [serviceId, model, route, intercity, vehicle, condition, extraId, timing, night])
+  }, [serviceId, model, route, intercity, vehicle, condition, extraId, timing, night, destination])
 
   /** ثبت نقطه از روی نقشه (پین یا جابه‌جایی مارکر) + آدرس‌دهی معکوس زنده */
   function placeAt(kind: "origin" | "destination", lat: number, lon: number) {
