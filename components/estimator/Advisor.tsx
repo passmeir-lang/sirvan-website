@@ -3,8 +3,9 @@
 import { useState } from "react"
 import { ArrowRight, RotateCcw, Sparkles } from "lucide-react"
 
-import type { EstimatorServiceId } from "@/config/pricing"
-import { servicePricing } from "@/config/pricing"
+import type { EstimatorServiceId } from "@/lib/comparison"
+import { usePricingConfig } from "@/lib/use-pricing-config"
+import { findService } from "@/pricing/services"
 
 type QuestionId =
   | "starts"
@@ -122,6 +123,7 @@ export type AdvisorProps = {
  * امن‌ترین سرویس با دلیل فنی و اعتمادساز.
  */
 export function Advisor({ onRecommend }: AdvisorProps) {
+  const config = usePricingConfig()
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Partial<Record<QuestionId, boolean>>>({})
   const [result, setResult] = useState<AdvisorResult | null>(null)
@@ -144,14 +146,14 @@ export function Advisor({ onRecommend }: AdvisorProps) {
   }
 
   if (result) {
-    const model = servicePricing[result.serviceId]
+    const model = findService(config.services, result.serviceId)
     return (
       <div className="animate-step-in rounded-3xl border border-success-600/30 bg-primary-800 p-5">
         <p className="flex items-center gap-2 text-xs font-bold text-success-100">
           <Sparkles className="h-4 w-4" aria-hidden="true" />
           سرویس پیشنهادی برای شرایط شما
         </p>
-        <h3 className="mt-2 text-lg font-black text-surface">{model.title}</h3>
+        <h3 className="mt-2 text-lg font-black text-surface">{model?.title ?? "سرویس پیشنهادی"}</h3>
         <p className="mt-2 text-sm leading-7 text-primary-500">{result.reason}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button

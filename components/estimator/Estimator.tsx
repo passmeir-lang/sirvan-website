@@ -14,20 +14,13 @@ import {
   Timer,
 } from "lucide-react"
 
-import {
-  calculateServiceEstimate,
-  estimatorServices,
-  isNightTime,
-  pricingConfig,
-  servicePricing,
-  type ConditionId,
-  type EstimatorServiceId,
-  type TimingId,
-  type VehicleTypeId,
-} from "@/config/pricing"
+import { usePricingConfig } from "@/lib/use-pricing-config"
+import { estimate as calculateEstimate, isNightTime } from "@/pricing/engine"
+import { findService, visibleServices } from "@/pricing/services"
+import type { ConditionId, TimingId, VehicleTypeId } from "@/pricing/types"
 import { formatDurationFa } from "@/lib/geo"
 import { reverseGeocodeName } from "@/lib/geocoding"
-import { describePoint, pickupZone, type LocationPoint } from "@/lib/locations"
+import { describePoint, type LocationPoint } from "@/lib/locations"
 import { getDrivingRoute, isSameUrbanArea, type RouteResult } from "@/lib/routing"
 import { routes as transportRoutes } from "@/content/routes"
 import { waLink } from "@/config/site"
@@ -117,7 +110,7 @@ function OptionCard({
 }
 
 export function Estimator() {
-  const [serviceId, setServiceId] = useState<EstimatorServiceId | null>(null)
+  const [serviceId, setServiceId] = useState<string | null>(null)
   const [showAdvisor, setShowAdvisor] = useState(false)
   const [advisorReason, setAdvisorReason] = useState<string | null>(null)
   const [stepIndex, setStepIndex] = useState(0)
@@ -127,20 +120,19 @@ export function Estimator() {
   const [pinMode, setPinMode] = useState<"origin" | "destination" | null>(null)
   const [vehicle, setVehicle] = useState<VehicleTypeId | null>(null)
   const [condition, setCondition] = useState<ConditionId | null>(null)
-  const [extraId, setExtraId] = useState<string | null>(null)
   const [timing, setTiming] = useState<TimingId>("immediate")
 
   const [route, setRoute] = useState<RouteResult | null>(null)
   const [routeLoading, setRouteLoading] = useState(false)
 
-  const model = serviceId ? servicePricing[serviceId] : null
+  const config = usePricingConfig()
+  const model = findService(config.services, serviceId) ?? null
 
   const steps = useMemo<StepId[]>(() => {
     if (!model) return []
     const s: StepId[] = ["location"]
-    if (model.needsVehicle) s.push("vehicle")
+    if (model.supportedVehicles.length > 1) s.push("vehicle")
     if (model.needsCondition) s.push("condition")
-    if (model.extra) s.push("extra")
     s.push("timing", "result")
     return s
   }, [model])
@@ -178,22 +170,22 @@ export function Estimator() {
     )
   }, [model?.needsDestination, serviceId, origin, destination])
 
-  const night = isNightTime()
+  const night = isNightTime(config)
 
   const estimate = useMemo(() => {
     if (!serviceId || !model) return null
-    return calculateServiceEstimate({
+    return calculateEstimate(config, {
       serviceId,
       distanceKm: model.needsDestination ? (route?.distanceKm ?? 0) : 0,
       intercity,
+      originCity: origin?.name ?? null,
+      destinationCity: destination?.name ?? null,
       vehicle,
       condition,
-      extraId,
       timing,
       night,
-      destinationCityName: destination?.name,
     })
-  }, [serviceId, model, route, intercity, vehicle, condition, extraId, timing, night, destination])
+  }, [config, serviceId, model, route, intercity, vehicle, condition, timing, night, origin, destination])
 
   /** ثبت نقطه از روی نقشه (پین یا جابه‌جایی مارکر) + آدرس‌دهی معکوس زنده */
   function placeAt(kind: "origin" | "destination", lat: number, lon: number) {
@@ -218,19 +210,17 @@ export function Estimator() {
     setPinMode(null)
     setVehicle(null)
     setCondition(null)
-    setExtraId(null)
     setTiming("immediate")
     setRoute(null)
   }
 
-  function startService(id: EstimatorServiceId, reason: string | null = null) {
+  function startService(id: string, reason: string | null = null) {
     setServiceId(id)
     setAdvisorReason(reason)
     setShowAdvisor(false)
     setStepIndex(0)
     setVehicle(null)
     setCondition(null)
-    setExtraId(null)
   }
 
   const canContinue =
@@ -240,9 +230,7 @@ export function Estimator() {
         ? Boolean(vehicle)
         : step === "condition"
           ? Boolean(condition)
-          : step === "extra"
-            ? Boolean(extraId)
-            : true
+          : true
 
   // لینک‌های سئو — اتصال برآوردگر به صفحات مسیر، سرویس و محتوا
   const matchedRoute = useMemo(() => {
@@ -264,7 +252,7 @@ export function Estimator() {
     if (c) lines.push(`وضعیت: ${c.label}`)
     if (estimate && step === "result") {
       lines.push(
-        `برآورد سایت: ${faNum(estimate.priceLow)} تا ${faNum(estimate.priceHigh)} ${pricingConfig.currency}`,
+        `برآورد سایت: ${faNum(estimate.priceLow)} تا ${faNum(estimate.priceHigh)} ${config.general.currency}`,
       )
     }
     return waLink(lines.join("\n"))
@@ -297,7 +285,7 @@ export function Estimator() {
         )}
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {estimatorServices.map((s) => (
+          {visibleServices(config.services).map((s) => (
             <button
               key={s.id}
               type="button"
@@ -313,7 +301,7 @@ export function Estimator() {
                 ) : null}
               </span>
               <span className="mt-1.5 block text-xs leading-6 text-primary-500">
-                {s.short}
+                {s.description}
               </span>
             </button>
           ))}
@@ -459,23 +447,6 @@ export function Estimator() {
         </div>
       ) : null}
 
-      {step === "extra" && model?.extra ? (
-        <div className="animate-step-in space-y-3">
-          <p className="text-sm font-bold text-surface">{model.extra.label}</p>
-          <div className="grid grid-cols-2 gap-2.5">
-            {model.extra.options.map((o) => (
-              <OptionCard
-                key={o.id}
-                selected={extraId === o.id}
-                label={o.label}
-                hint={o.hint}
-                onClick={() => setExtraId(o.id)}
-              />
-            ))}
-          </div>
-        </div>
-      ) : null}
-
       {step === "timing" ? (
         <div className="animate-step-in space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
@@ -542,10 +513,7 @@ export function Estimator() {
                   رسیدن امدادگر
                 </p>
                 <p className="text-sm font-black text-surface">
-                  حدود{" "}
-                  {formatDurationFa(
-                    pricingConfig.pickupMinutes[pickupZone(origin.cityId)],
-                  )}
+                  حدود {formatDurationFa(estimate.etaMinutes)}
                 </p>
               </div>
             ) : null}
@@ -559,16 +527,14 @@ export function Estimator() {
           {/* ریز صورت‌حساب — آموزش به مشتری، نه فقط یک عدد */}
           <div className="overflow-hidden rounded-3xl border border-primary-700 bg-primary-800">
             <div className="space-y-2.5 p-4">
-              {estimate.lines.map((line) => (
+              {estimate.layers.map((layer) => (
                 <div
-                  key={line.id}
+                  key={layer.id}
                   className="flex items-center justify-between gap-3 text-sm"
                 >
-                  <span className="font-medium text-primary-500">{line.label}</span>
+                  <span className="font-medium text-primary-500">{layer.label}</span>
                   <span className="ltr-numbers font-bold text-surface">
-                    {line.amount !== undefined
-                      ? `${faNum(line.amount)} ${pricingConfig.currency}`
-                      : line.factorLabel}
+                    {faNum(layer.amount)} {config.general.currency}
                   </span>
                 </div>
               ))}
@@ -576,7 +542,7 @@ export function Estimator() {
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <span className="font-medium text-primary-500">حداقل تعرفه سرویس</span>
                   <span className="ltr-numbers font-bold text-surface">
-                    {faNum(model.minCharge)} {pricingConfig.currency}
+                    {faNum(model.minPrice)} {config.general.currency}
                   </span>
                 </div>
               ) : null}
@@ -585,7 +551,7 @@ export function Estimator() {
               <p className="text-xs font-bold text-primary-500">بازه برآورد نهایی</p>
               <p className="mt-1 text-xl font-black text-accent-100">
                 {faNum(estimate.priceLow)} تا {faNum(estimate.priceHigh)}{" "}
-                <span className="text-sm font-bold">{pricingConfig.currency}</span>
+                <span className="text-sm font-bold">{config.general.currency}</span>
               </p>
             </div>
           </div>
@@ -597,7 +563,7 @@ export function Estimator() {
             />
             این مبلغ، برآوردی بر اساس مسیر و مشخصات انتخابی شماست. قیمت نهایی پیش از اعزام
             توسط اپراتور سیروان تأیید می‌شود.
-            {model.note ? ` ${model.note}` : ""}
+            {model.notes ? ` ${model.notes}` : ""}
           </p>
 
           {/* تماس — هدف نهایی */}

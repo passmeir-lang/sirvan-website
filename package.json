@@ -7,10 +7,7 @@
     "images": "node scripts/optimize-images.mjs",
     "build": "npm run images && next build",
     "lint": "next lint",
-    "update-market-prices": "node scripts/update-market-prices.mjs",
-    "audit-prices": "node scripts/update-market-prices.mjs report",
-    "format": "prettier --write .",
-    "update-prices": "node scripts/update-prices.mjs"
+    "format": "prettier --write ."
   },
   "dependencies": {
     "clsx": "^2.1.1",

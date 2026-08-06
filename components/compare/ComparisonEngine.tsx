@@ -14,7 +14,7 @@ import {
   Timer,
 } from "lucide-react"
 
-import { pricingConfig } from "@/config/pricing"
+import { usePricingConfig } from "@/lib/use-pricing-config"
 import { waLink } from "@/config/site"
 import {
   compareServices,
@@ -219,7 +219,11 @@ export function ComparisonEngine() {
     }
   }, [showResult, vehicleClass, running, transmission, moto, flags, trip])
 
-  const result = useMemo(() => (profile ? compareServices(profile) : null), [profile])
+  const config = usePricingConfig()
+  const result = useMemo(
+    () => (profile ? compareServices(profile, config) : null),
+    [profile, config],
+  )
 
   const whatsappHref = useMemo(() => {
     if (!result) return waLink()
@@ -337,7 +341,7 @@ export function ComparisonEngine() {
                   <HandCoins className="h-3.5 w-3.5 text-accent-500" aria-hidden="true" />
                   {s.priceLow !== null && s.priceHigh !== null ? (
                     <span className="ltr-numbers text-surface">
-                      {faNum(s.priceLow)} تا {faNum(s.priceHigh)} {pricingConfig.currency}
+                      {faNum(s.priceLow)} تا {faNum(s.priceHigh)} {config.general.currency}
                     </span>
                   ) : (
                     <span className="text-surface">استعلام تلفنی</span>

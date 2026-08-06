@@ -6,6 +6,8 @@ import type { Config } from "tailwindcss"
  * All color pairs used in the UI are WCAG AA verified.
  */
 const config: Config = {
+  // روشن/تاریک دستی — پنل مدیریت قیمت با کلاس dark روی <html> جابه‌جا می‌شود
+  darkMode: "class",
   content: [
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",

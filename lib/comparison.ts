@@ -1,10 +1,21 @@
-import {
-  calculateServiceEstimate,
-  servicePricing,
-  type ConditionId,
-  type EstimatorServiceId,
-  type VehicleTypeId,
-} from "@/config/pricing"
+import { defaultServices } from "@/pricing/defaults"
+import { estimate as calculateEstimate } from "@/pricing/engine"
+import { findService } from "@/pricing/services"
+import type { ConditionId, PricingConfig, VehicleTypeId } from "@/pricing/types"
+
+/**
+ * سرویس‌هایی که صفحه‌ی مقایسه درباره‌شان محتوای آموزشی دارد.
+ * قیمت‌ها از پنل مدیریت خوانده می‌شود، ولی متن مقایسه دستی نوشته شده است.
+ */
+export type EstimatorServiceId =
+  | "kafi"
+  | "yadak"
+  | "emdad"
+  | "battery"
+  | "repair"
+  | "winch"
+  | "motorcycle"
+  | "intercity"
 
 /**
  * موتور مقایسه هوشمند خدمات — کاربر ابتدا به چند سوال پاسخ می‌دهد، سپس همه
@@ -492,20 +503,22 @@ function levelsFor(
 function estimateFor(
   id: EstimatorServiceId,
   p: ComparisonProfile,
+  config: PricingConfig,
 ): { priceLow: number | null; priceHigh: number | null } {
-  const model = servicePricing[id]
+  const model = findService(config.services, id)
+  if (!model) return { priceLow: null, priceHigh: null }
   const { distanceKm, intercity } = tripDistanceFor(p.trip)
   try {
-    const est = calculateServiceEstimate({
+    const est = calculateEstimate(config, {
       serviceId: id,
       distanceKm: model.needsDestination ? distanceKm : 0,
       intercity: model.needsDestination ? intercity : false,
-      vehicle: model.needsVehicle ? vehicleTypeFor(p) : null,
+      vehicle: model.supportedVehicles.length > 1 ? vehicleTypeFor(p) : null,
       condition: model.needsCondition ? conditionFor(p) : null,
-      extraId: null,
       timing: "immediate",
       night: false,
     })
+    if (!est) return { priceLow: null, priceHigh: null }
     return { priceLow: est.priceLow, priceHigh: est.priceHigh }
   } catch {
     return { priceLow: null, priceHigh: null }
@@ -561,17 +574,20 @@ function buildExplanation(p: ComparisonProfile, best: ServiceComparison): string
   return `${base}بر اساس همین شرایط، «${best.title}» امن‌ترین و مناسب‌ترین انتخاب برای شماست.`
 }
 
-export function compareServices(profile: ComparisonProfile): ComparisonResult {
+export function compareServices(
+  profile: ComparisonProfile,
+  config: PricingConfig,
+): ComparisonResult {
   const services = COMPARED_SERVICES.map((id): ServiceComparison => {
-    const model = servicePricing[id]
+    const model = findService(config.services, id) ?? findService(defaultServices, id)
     const info = SERVICE_INFO[id]
     const { score, reasons } = scoreService(id, profile)
     const { safety, damageRisk } = levelsFor(id, profile, score)
-    const { priceLow, priceHigh } = estimateFor(id, profile)
+    const { priceLow, priceHigh } = estimateFor(id, profile, config)
     return {
       serviceId: id,
-      title: model.title,
-      href: model.href,
+      title: model?.title ?? id,
+      href: model?.href ?? "#",
       score,
       verdict: verdictFor(score),
       safety,

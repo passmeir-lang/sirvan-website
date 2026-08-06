@@ -111,3 +111,25 @@
     animation: none;
   }
 }
+
+/* ================================================================
+   پنل مدیریت قیمت (/admin/pricing)
+   ================================================================
+   در صفحه‌ی پنل، هدر، فوتر و نوارهای تبلیغاتی سایت مخفی می‌شوند
+   تا کل صفحه در اختیار داشبورد باشد. بقیه‌ی سایت دست‌نخورده می‌ماند. */
+body:has(.admin-shell) > *:not(main) {
+  display: none !important;
+}
+body:has(.admin-shell) > main {
+  margin: 0;
+  padding: 0;
+}
+
+/* حالت تاریک — فقط وقتی کلاس dark روی <html> باشد */
+html.dark {
+  color-scheme: dark;
+}
+html.dark body {
+  background-color: #0a0b0e;
+  color: #e2e8f0;
+}

@@ -1,0 +1,148 @@
+/**
+ * pricing/validator.ts — نگهبان سلامت پیکربندی
+ * ═══════════════════════════════════════════════
+ * تنها مسئولیت: پیدا کردن اشتباهات پیش از اینکه به مشتری قیمت غلط بدهیم.
+ *
+ * سه سطح:
+ *   error   — حتماً باید درست شود؛ موتور ممکن است عدد بی‌معنی بدهد
+ *   warning — مشکوک است، بهتر است بررسی شود
+ *   info    — فقط یادآوری
+ */
+
+import { checkCoefficients } from "./coefficients"
+import { checkBandCoverage } from "./distance"
+import { checkInsuranceCoverage } from "./insurance"
+import { checkServices } from "./services"
+import { cityKey } from "./cities"
+import type { PricingConfig } from "./types"
+
+export type IssueLevel = "error" | "warning" | "info"
+
+export type ValidationIssue = {
+  level: IssueLevel
+  /** بخش پنل که باید برای رفع مشکل باز شود */
+  section: string
+  message: string
+}
+
+export type ValidationReport = {
+  ok: boolean
+  errors: ValidationIssue[]
+  warnings: ValidationIssue[]
+  infos: ValidationIssue[]
+  all: ValidationIssue[]
+}
+
+export function validateConfig(config: PricingConfig): ValidationReport {
+  const all: ValidationIssue[] = []
+  const push = (level: IssueLevel, section: string, message: string) => all.push({ level, section, message })
+
+  const g = config.general
+
+  /* ── تنظیمات عمومی ────────────────────────────────── */
+
+  if (!g.currency?.trim()) push("error", "تنظیمات عمومی", "واحد پول خالی است.")
+  if (g.cityPerKm <= 0) push("error", "تنظیمات عمومی", "نرخ هر کیلومتر داخل شهر باید بزرگ‌تر از صفر باشد.")
+  if (g.intercityPerKm <= 0) push("error", "تنظیمات عمومی", "نرخ هر کیلومتر بین‌شهری باید بزرگ‌تر از صفر باشد.")
+  if (g.minimumCharge < 0) push("error", "تنظیمات عمومی", "حداقل مبلغ نمی‌تواند منفی باشد.")
+  if (g.maxDistanceKm <= 0) push("warning", "تنظیمات عمومی", "بیشترین مسافت صفر است؛ هیچ هشدار مسافتی نمایش داده نمی‌شود.")
+
+  for (const [label, value] of [
+    ["ضریب شب", g.nightCoefficient],
+    ["ضریب تعطیل", g.holidayCoefficient],
+    ["ضریب ترافیک", g.trafficCoefficient],
+  ] as const) {
+    if (value <= 0) push("error", "تنظیمات عمومی", `${label} باید بزرگ‌تر از صفر باشد. (۱ یعنی بی‌اثر)`)
+    else if (value > 2) push("warning", "تنظیمات عمومی", `${label} برابر ${value} است — یعنی بیش از دو برابر شدن قیمت. مطمئنید؟`)
+  }
+
+  if (g.nightFromHour < 0 || g.nightFromHour > 23 || g.nightToHour < 0 || g.nightToHour > 23) {
+    push("error", "تنظیمات عمومی", "ساعت شروع یا پایان شب باید بین ۰ تا ۲۳ باشد.")
+  }
+  if (g.roundingEnabled && g.roundTo <= 0) {
+    push("error", "تنظیمات عمومی", "گرد کردن روشن است ولی مضرب گرد کردن صفر است.")
+  }
+  if (g.vatEnabled && g.vatPercent <= 0) {
+    push("warning", "تنظیمات عمومی", "مالیات روشن است ولی درصد آن صفر است.")
+  }
+  if (g.rangeSpreadPercent < 0 || g.rangeSpreadPercent > 50) {
+    push("warning", "تنظیمات عمومی", "پهنای بازه اعلامی باید بین ۰ تا ۵۰ درصد باشد.")
+  }
+  if (Math.abs(g.globalAdjustmentPercent) > 50) {
+    push("warning", "تنظیمات عمومی", `تعدیل کلی ${g.globalAdjustmentPercent}٪ است — تأثیر بسیار بزرگی روی همه قیمت‌ها دارد.`)
+  }
+  if (g.avgSpeedCityKmh <= 0 || g.avgSpeedIntercityKmh <= 0) {
+    push("warning", "تنظیمات عمومی", "سرعت متوسط صفر است؛ زمان تقریبی سفر محاسبه نمی‌شود.")
+  }
+
+  /* ── سرویس‌ها، مسافت، بیمه، ضرایب ───────────────────── */
+
+  for (const m of checkServices(config.services)) push("warning", "سرویس‌ها", m)
+  for (const m of checkBandCoverage(config.distanceBands)) push("warning", "پله‌های مسافت", m)
+  for (const m of checkInsuranceCoverage(config.insurance)) push("warning", "بیمه", m)
+  for (const m of checkCoefficients(config.coefficients)) push("warning", "ضرایب", m)
+
+  /* ── بارنامه ───────────────────────────────────────── */
+
+  const w = config.waybill
+  if (w.enabled) {
+    if (w.mode === "fixed" && w.fixedAmount <= 0) {
+      push("warning", "بارنامه", "روش بارنامه «مبلغ ثابت» است ولی مبلغ صفر است.")
+    }
+    if (w.mode === "percentage" && w.percent <= 0) {
+      push("warning", "بارنامه", "روش بارنامه «درصدی» است ولی درصد صفر است.")
+    }
+    if (w.mode === "per_km" && w.perKm <= 0) {
+      push("warning", "بارنامه", "روش بارنامه «کیلومتری» است ولی نرخ هر کیلومتر صفر است.")
+    }
+    if (w.minAmount > 0 && w.maxAmount > 0 && w.minAmount > w.maxAmount) {
+      push("error", "بارنامه", "حداقل بارنامه از سقف آن بیشتر است.")
+    }
+  }
+
+  /* ── زنجیره جایگزین ───────────────────────────────── */
+
+  if (config.fallbackChain.filter((s) => s.enabled).length === 0) {
+    push("error", "زنجیره جایگزین", "هر سه روش قیمت‌گذاری خاموش‌اند. حداقل یکی باید روشن باشد.")
+  }
+  if (!config.fallbackChain.find((s) => s.source === "distance-engine")?.enabled) {
+    push("warning", "زنجیره جایگزین", "محاسبه کیلومتری خاموش است؛ مقاصدی که در جدول نیستند قیمت درستی نمی‌گیرند.")
+  }
+
+  /* ── شهرها ─────────────────────────────────────────── */
+
+  if (config.cities.length === 0) {
+    push("warning", "شهرها", "جدول شهرها خالی است؛ همه مسیرها کیلومتری حساب می‌شوند.")
+  }
+
+  const seen = new Map<string, number>()
+  let lowConfidence = 0
+  let zeroPrice = 0
+  for (const c of config.cities) {
+    const key = cityKey(c)
+    seen.set(key, (seen.get(key) ?? 0) + 1)
+    if (c.confidence === "low") lowConfidence++
+    if (c.enabled && c.basePrice <= 0) zeroPrice++
+  }
+  for (const [key, count] of seen) {
+    if (count > 1) {
+      push("warning", "شهرها", `شهر «${key.split("|")[0]}» ${count} بار تکرار شده است. یکی را حذف کنید.`)
+    }
+  }
+  if (zeroPrice > 0) {
+    push("error", "شهرها", `${zeroPrice} شهر فعال است ولی قیمت پایه صفر دارد.`)
+  }
+  if (lowConfidence > 0) {
+    push(
+      "info",
+      "شهرها",
+      `${lowConfidence} شهر با اطمینان پایین از عکس تعرفه خوانده شده‌اند. با فیلتر «اطمینان پایین» ببینید و اصلاح کنید.`,
+    )
+  }
+
+  const errors = all.filter((i) => i.level === "error")
+  const warnings = all.filter((i) => i.level === "warning")
+  const infos = all.filter((i) => i.level === "info")
+
+  return { ok: errors.length === 0, errors, warnings, infos, all }
+}
