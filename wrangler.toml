@@ -12,13 +12,6 @@ name = "sirvan"
 compatibility_date = "2025-01-01"
 pages_build_output_dir = "out"
 
-# ─── انبار قیمت ───
-# این همان چیزی است که در کد با env.PRICING_KV دیده می‌شود.
-[[kv_namespaces]]
-binding = "PRICING_KV"
-id = ""
-preview_id = ""
-
 # ─── متغیرهای محیطی عمومی (رمز نیستند) ───
 [vars]
 ENVIRONMENT = "production"
