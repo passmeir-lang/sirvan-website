@@ -473,26 +473,3 @@ export type EstimateResult = {
   minChargeApplied: boolean
   maxPriceApplied: boolean
 }
-
-/* ═══════════════════════════════════════════════════════════════════
-   ۱۲) تاریخچه نسخه و گزارش تغییرات (فاز ۱۴)
-   ═══════════════════════════════════════════════════════════════════ */
-
-export type ChangeLogEntry = {
-  id: string
-  at: string
-  /** بخشی که تغییر کرد */
-  section: string
-  /** توضیح فارسی تغییر */
-  summary: string
-  /** مقدار قبلی → مقدار جدید */
-  before?: string
-  after?: string
-}
-
-export type ConfigVersion = {
-  id: string
-  at: string
-  label: string
-  config: PricingConfig
-}

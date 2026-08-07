@@ -1,0 +1,69 @@
+/**
+ * server/env.d.ts — تایپ‌های Cloudflare
+ * ══════════════════════════════════
+ * عمداً دستی نوشته شده تا پروژه برای کامپایل شدن به بسته‌ی
+ * @cloudflare/workers-types وابسته نباشد (آن بسته تایپ‌های سراسری تعریف می‌کند
+ * و با lib.dom که Next لازم دارد تداخل پیدا می‌کند).
+ *
+ * همه‌ی تایپ‌ها export می‌شوند — هیچ تایپ سراسری (global) تعریف نمی‌کنیم.
+ */
+
+export interface KVNamespaceGetOptions {
+  type?: "text" | "json"
+  /** کش لبه بر حسب ثانیه — حداقل مجاز Cloudflare ۶۰ است */
+  cacheTtl?: number
+}
+
+export interface KVNamespacePutOptions {
+  expiration?: number
+  expirationTtl?: number
+  metadata?: Record<string, unknown> | null
+}
+
+export interface KVNamespaceListKey {
+  name: string
+  expiration?: number
+  metadata?: Record<string, unknown>
+}
+
+export interface KVNamespaceListResult {
+  keys: KVNamespaceListKey[]
+  list_complete: boolean
+  cursor?: string
+}
+
+export interface KVNamespace {
+  get(key: string, options?: KVNamespaceGetOptions): Promise<string | null>
+  put(key: string, value: string, options?: KVNamespacePutOptions): Promise<void>
+  delete(key: string): Promise<void>
+  list(options?: { prefix?: string; limit?: number; cursor?: string }): Promise<KVNamespaceListResult>
+}
+
+/**
+ * متغیرهای محیطی و بایندینگ‌ها.
+ *
+ * نکته‌ی مهم: PRICING_KV اختیاری تعریف شده است. اگر بایندینگ فراموش شود،
+ * کد باید پیام کنترل‌شده بدهد، نه اینکه کرش کند.
+ */
+export interface Env {
+  PRICING_KV?: KVNamespace
+  /** دامنه‌ی تیم Access، مثلاً sirvan.cloudflareaccess.com */
+  ACCESS_TEAM_DOMAIN?: string
+  /** Application Audience (AUD) Tag از پنل Cloudflare Access */
+  ACCESS_AUD?: string
+  /** production | preview | development */
+  ENVIRONMENT?: string
+  /** فقط روی دستگاه توسعه‌دهنده و فقط همراه ENVIRONMENT=development */
+  ALLOW_INSECURE_LOCAL_ADMIN?: string
+}
+
+export interface PagesContext {
+  request: Request
+  env: Env
+  params: Record<string, string | string[]>
+  data: Record<string, unknown>
+  next: (input?: Request | string, init?: RequestInit) => Promise<Response>
+  waitUntil: (promise: Promise<unknown>) => void
+}
+
+export type PagesFunction = (context: PagesContext) => Response | Promise<Response>

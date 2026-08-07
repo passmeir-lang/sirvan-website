@@ -2,29 +2,22 @@
 
 /**
  * ==================================================================
- * پنل مدیریت قیمت سیروان
+ * پنل مدیریت قیمت سیروان — مرکز کنترل رسمی قیمت‌ها
  * ==================================================================
- * پوسته‌ی اصلی: منو، جستجوی سراسری، تم روشن/تاریک، ذخیره‌ی خودکار،
- * واگرد، ورود/خروج JSON و نوار هشدار سلامت تنظیمات.
+ * این پنل تنها جایی است که قیمت‌ها تغییر می‌کنند.
  *
- * همه‌ی داده در حافظه‌ی مرورگر همین دستگاه ذخیره می‌شود (سایت استاتیک است)،
- * بنابراین برای انتقال تنظیمات بین دستگاه‌ها از خروجی/ورودی JSON استفاده کنید.
+ * هر تغییری که اینجا ذخیره کنید مستقیماً در Cloudflare KV می‌نشیند و
+ * بلافاصله روی برآوردگر، موتور مقایسه، صفحات خدمات و آزمایشگاه قیمت
+ * اثر می‌گذارد — بدون انتشار مجدد سایت و بدون دست‌زدن به کد.
+ *
+ * دیگر هیچ چیزی در حافظه‌ی مرورگر ذخیره نمی‌شود.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useAdminPricing } from "@/lib/use-admin-pricing"
 import { createDefaultConfig } from "@/pricing/defaults"
 import { formatMoney } from "@/pricing/format"
-import {
-  downloadTextFile,
-  exportConfigJson,
-  importConfigJson,
-  loadConfig,
-  resetToDefaults,
-  saveConfig,
-  undoLastChange,
-} from "@/pricing/store"
-import type { PricingConfig } from "@/pricing/types"
-import { validateConfig } from "@/pricing/validator"
+import { downloadTextFile, exportConfigJson, importConfigJson } from "@/pricing/store"
 import {
   CoefficientsSection,
   DistanceSection,
@@ -36,7 +29,6 @@ import {
 import { CitiesSection } from "./sections-cities"
 import { ServicesSection } from "./sections-services"
 import { ChangelogSection, MarketSection, PlaygroundSection } from "./sections-tools"
-import type { UpdateFn } from "./shared"
 import { Badge, Button, SearchBox, cx, useToast } from "./ui"
 
 const NAV = [
@@ -68,114 +60,38 @@ const SECTION_BY_LABEL: Record<string, SectionId> = {
 }
 
 const THEME_KEY = "sirvan.admin.theme"
-const SAVE_DELAY = 700
+
+function faTime(iso: string): string {
+  if (!iso) return "—"
+  try {
+    return new Date(iso).toLocaleString("fa-IR", {
+      dateStyle: "short",
+      timeStyle: "short",
+    })
+  } catch {
+    return iso
+  }
+}
 
 export function PricingAdmin() {
-  const [config, setConfig] = useState<PricingConfig>(() => createDefaultConfig())
-  const [ready, setReady] = useState(false)
+  const admin = useAdminPricing()
   const [section, setSection] = useState<SectionId>("general")
   const [query, setQuery] = useState("")
   const [dark, setDark] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [savedAt, setSavedAt] = useState<string | null>(null)
-  const [refreshKey, setRefreshKey] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
 
   const { show, node: toastNode } = useToast()
-
-  const configRef = useRef<PricingConfig>(config)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const pendingRef = useRef<{ config: PricingConfig; summary: string; section: string } | null>(
-    null,
-  )
   const fileRef = useRef<HTMLInputElement | null>(null)
 
-  /* ---------- بارگذاری پس از رندر (تا سایت استاتیک درست کار کند) ---------- */
-  useEffect(() => {
-    const loaded = loadConfig()
-    configRef.current = loaded
-    setConfig(loaded)
-    setReady(true)
+  const { config, save, undo, redo, replaceAll, dirty, canUndo, canRedo } = admin
 
+  /* ---------- تم روشن / تاریک ---------- */
+  useEffect(() => {
     const isDark = window.localStorage.getItem(THEME_KEY) === "dark"
     setDark(isDark)
     document.documentElement.classList.toggle("dark", isDark)
+    return () => document.documentElement.classList.remove("dark")
   }, [])
-
-  /* ---------- پاک‌سازی هنگام خروج ---------- */
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current)
-      const pending = pendingRef.current
-      if (pending) {
-        saveConfig(pending.config, { section: pending.section, summary: pending.summary })
-        pendingRef.current = null
-      }
-      document.documentElement.classList.remove("dark")
-    }
-  }, [])
-
-  const flushNow = useCallback(() => {
-    if (timerRef.current) clearTimeout(timerRef.current)
-    const pending = pendingRef.current
-    if (!pending) return
-    saveConfig(pending.config, { section: pending.section, summary: pending.summary })
-    pendingRef.current = null
-    setSaving(false)
-    setSavedAt(new Date().toISOString())
-    setRefreshKey((k) => k + 1)
-  }, [])
-
-  /* ---------- قلب پنل: هر تغییر یک کپی تازه می‌سازد و در تاریخچه ثبت می‌شود ---------- */
-  const update = useCallback<UpdateFn>((mutate, summary, sectionLabel) => {
-    const draft: PricingConfig = structuredClone(configRef.current)
-    mutate(draft)
-    draft.updatedAt = new Date().toISOString()
-
-    configRef.current = draft
-    setConfig(draft)
-    setSaving(true)
-
-    pendingRef.current = { config: draft, summary, section: sectionLabel }
-    if (timerRef.current) clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => {
-      const pending = pendingRef.current
-      if (!pending) return
-      saveConfig(pending.config, { section: pending.section, summary: pending.summary })
-      pendingRef.current = null
-      setSaving(false)
-      setSavedAt(new Date().toISOString())
-      setRefreshKey((k) => k + 1)
-    }, SAVE_DELAY)
-  }, [])
-
-  /** جایگزینی کامل تنظیمات (واگرد، بازگرداندن نسخه، ورود فایل، بازنشانی) */
-  const replaceConfig = useCallback((next: PricingConfig) => {
-    configRef.current = next
-    setConfig(next)
-    setRefreshKey((k) => k + 1)
-  }, [])
-
-  /* ---------- کلید میانبر واگرد ---------- */
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
-        e.preventDefault()
-        flushNow()
-        const prev = undoLastChange()
-        if (prev) {
-          replaceConfig(prev)
-          show("آخرین تغییر برگشت")
-        } else {
-          show("چیزی برای برگشتن نیست", "bad")
-        }
-      }
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [flushNow, replaceConfig, show])
-
-  const validation = useMemo(() => validateConfig(config), [config])
 
   function toggleTheme() {
     const next = !dark
@@ -184,7 +100,86 @@ export function PricingAdmin() {
     window.localStorage.setItem(THEME_KEY, next ? "dark" : "light")
   }
 
-  const sectionProps = { config, update, query }
+  /* ---------- ذخیره‌ی دستی ---------- */
+  const manualSave = useCallback(async () => {
+    const ok = await save()
+    show(ok ? "قیمت‌ها روی سرور ذخیره شد" : "ذخیره انجام نشد", ok ? "good" : "bad")
+  }, [save, show])
+
+  /* ---------- کلیدهای میانبر: Ctrl+S ، Ctrl+Z ، Ctrl+Shift+Z ---------- */
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (!(e.ctrlKey || e.metaKey)) return
+      const key = e.key.toLowerCase()
+
+      if (key === "s") {
+        e.preventDefault()
+        void manualSave()
+        return
+      }
+      if (key === "z" && !e.shiftKey) {
+        e.preventDefault()
+        if (canUndo) {
+          undo()
+          show("یک مرحله به عقب برگشت")
+        } else {
+          show("چیزی برای برگشتن نیست", "bad")
+        }
+        return
+      }
+      if ((key === "z" && e.shiftKey) || key === "y") {
+        e.preventDefault()
+        if (canRedo) {
+          redo()
+          show("تغییر دوباره اعمال شد")
+        } else {
+          show("چیزی برای انجام دوباره نیست", "bad")
+        }
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [canRedo, canUndo, manualSave, redo, show, undo])
+
+  /* ---------- تا وقتی چیزی برای نمایش نداریم ---------- */
+  if (!config) {
+    return (
+      <div className="admin-shell flex min-h-screen items-center justify-center bg-surface p-6 text-center">
+        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-sm text-slate-600 shadow-raised">
+          {admin.status === "error" ? (
+            <>
+              <div className="mb-2 text-2xl">⚠️</div>
+              <div className="font-semibold text-danger-600">
+                {admin.loadError ?? "سامانه‌ی قیمت‌گذاری در دسترس نیست."}
+              </div>
+              <button
+                type="button"
+                className="mt-4 rounded-xl bg-primary-900 px-4 py-2 text-white"
+                onClick={() => void admin.reload()}
+              >
+                تلاش دوباره
+              </button>
+            </>
+          ) : (
+            "در حال باز کردن تنظیمات…"
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  const validation = admin.validation
+  const sectionProps = { config, update: admin.update, query }
+
+  const statusChip = admin.saveState === "saving"
+    ? { text: "در حال ذخیره…", cls: "bg-accent-100 text-accent-600" }
+    : admin.saveState === "conflict"
+      ? { text: "تداخل نسخه", cls: "bg-danger-100 text-danger-600" }
+      : admin.saveState === "failed"
+        ? { text: "ذخیره نشد", cls: "bg-danger-100 text-danger-600" }
+        : dirty
+          ? { text: "تغییر ذخیره‌نشده", cls: "bg-accent-100 text-accent-600" }
+          : { text: admin.savedAt ? "ذخیره شد" : "هماهنگ با سرور", cls: "bg-success-100 text-success-700" }
 
   return (
     <div className="admin-shell min-h-screen bg-surface text-primary-900 dark:bg-primary-950 dark:text-slate-100">
@@ -207,7 +202,7 @@ export function PricingAdmin() {
             <div>
               <div className="font-display text-base font-bold leading-5">پنل مدیریت قیمت</div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                خودروبر سیروان — نسخه‌ی {config.label}
+                نسخه‌ی {admin.revision} · {admin.identity ?? "—"}
               </div>
             </div>
           </div>
@@ -221,47 +216,49 @@ export function PricingAdmin() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={cx(
-                "rounded-lg px-2.5 py-1 text-[11px] font-semibold",
-                saving
-                  ? "bg-accent-100 text-accent-600"
-                  : "bg-success-100 text-success-700",
-              )}
-            >
-              {saving ? "در حال ذخیره…" : savedAt ? "ذخیره شد" : "آماده"}
+            <span className={cx("rounded-lg px-2.5 py-1 text-[11px] font-semibold", statusChip.cls)}>
+              {statusChip.text}
             </span>
 
             <Button
-              onClick={() => {
-                flushNow()
-                const prev = undoLastChange()
-                if (prev) {
-                  replaceConfig(prev)
-                  show("آخرین تغییر برگشت")
-                } else {
-                  show("چیزی برای برگشتن نیست", "bad")
-                }
-              }}
-              title="میانبر: Ctrl+Z"
+              onClick={() => void manualSave()}
+              tone={dirty ? "primary" : undefined}
+              title="میانبر: Ctrl+S"
             >
+              💾 ذخیره
+            </Button>
+
+            <Button onClick={() => (canUndo ? undo() : show("چیزی برای برگشتن نیست", "bad"))} title="میانبر: Ctrl+Z">
               ↺ واگرد
             </Button>
 
-            <Button
-              onClick={() => {
-                flushNow()
-                downloadTextFile(
-                  `sirvan-pricing-${new Date().toISOString().slice(0, 10)}.json`,
-                  exportConfigJson(configRef.current),
-                )
-                show("فایل تنظیمات دانلود شد")
-              }}
-            >
-              ⬇ خروجی JSON
+            <Button onClick={() => (canRedo ? redo() : show("چیزی برای انجام دوباره نیست", "bad"))} title="میانبر: Ctrl+Shift+Z">
+              ↻ ازنو
             </Button>
 
-            <Button onClick={() => fileRef.current?.click()}>⬆ ورود JSON</Button>
+            <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold dark:border-primary-600">
+              <input
+                type="checkbox"
+                checked={admin.autosave}
+                onChange={(e) => admin.setAutosave(e.target.checked)}
+              />
+              ذخیره‌ی خودکار
+            </label>
+
+            <Button
+              onClick={() => {
+                downloadTextFile(
+                  `sirvan-pricing-${new Date().toISOString().slice(0, 10)}.json`,
+                  exportConfigJson(config),
+                )
+                show("نسخه‌ی پشتیبان دانلود شد")
+              }}
+              title="پشتیبان‌گیری — قیمت‌های زنده روی سرور هستند"
+            >
+              ⬇ پشتیبان
+            </Button>
+
+            <Button onClick={() => fileRef.current?.click()}>⬆ بازیابی از فایل</Button>
             <input
               ref={fileRef}
               type="file"
@@ -274,12 +271,8 @@ export function PricingAdmin() {
                 reader.onload = () => {
                   const result = importConfigJson(String(reader.result ?? ""))
                   if (result.ok) {
-                    const saved = saveConfig(result.config, {
-                      section: "پشتیبان‌گیری",
-                      summary: `ورود تنظیمات از فایل ${file.name}`,
-                    })
-                    replaceConfig(saved)
-                    show("تنظیمات با موفقیت جایگزین شد")
+                    replaceAll(result.config, `بازیابی از فایل ${file.name}`, "پشتیبان‌گیری")
+                    show("فایل خوانده شد — برای اعمال روی سرور ذخیره کنید")
                   } else {
                     show(result.error, "bad")
                   }
@@ -293,12 +286,11 @@ export function PricingAdmin() {
               tone="danger"
               onClick={() => {
                 const sure = window.confirm(
-                  "همه‌ی تنظیمات به حالت کارخانه برگردد؟ تنظیمات فعلی به‌عنوان یک نسخه ذخیره می‌ماند و می‌توانید برگردانید.",
+                  "همه‌ی تنظیمات به حالت کارخانه برگردد؟ نسخه‌ی فعلی در تاریخچه می‌ماند و قابل بازگرداندن است.",
                 )
                 if (!sure) return
-                flushNow()
-                replaceConfig(resetToDefaults())
-                show("تنظیمات به حالت پیش‌فرض برگشت")
+                replaceAll(createDefaultConfig(), "بازنشانی به مقادیر کارخانه", "بازنشانی")
+                show("پیش‌فرض‌ها بارگذاری شد — برای اعمال ذخیره کنید")
               }}
             >
               بازنشانی
@@ -310,8 +302,41 @@ export function PricingAdmin() {
           </div>
         </div>
 
+        {/* نوار تداخل نسخه */}
+        {admin.saveState === "conflict" ? (
+          <div className="border-t border-danger-600/30 bg-danger-100 px-4 py-2 text-xs leading-6 text-danger-600">
+            <div className="mx-auto flex max-w-[100rem] flex-wrap items-center gap-3">
+              <strong>کاربر دیگری زودتر ذخیره کرده است.</strong>
+              <span>برای جلوگیری از پاک‌شدن تغییرات او، ذخیره انجام نشد.</span>
+              <button
+                type="button"
+                className="rounded-lg bg-white/80 px-2 py-0.5 font-semibold underline-offset-2 hover:underline"
+                onClick={() => void admin.reload()}
+              >
+                بارگذاری نسخه‌ی تازه
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {/* نوار خطای ذخیره / اعتبارسنجی سرور */}
+        {admin.saveState === "failed" && admin.saveError ? (
+          <div className="border-t border-danger-600/30 bg-danger-100 px-4 py-2 text-xs leading-6 text-danger-600">
+            <div className="mx-auto max-w-[100rem]">
+              <strong>{admin.saveError}</strong>
+              {admin.saveIssues.length > 0 ? (
+                <ul className="mt-1 list-inside list-disc">
+                  {admin.saveIssues.slice(0, 6).map((issue, i) => (
+                    <li key={i}>{issue}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
         {/* نوار سلامت تنظیمات */}
-        {!validation.ok || validation.warnings.length > 0 ? (
+        {validation && (!validation.ok || validation.warnings.length > 0) ? (
           <div
             className={cx(
               "border-t px-4 py-2 text-xs leading-6",
@@ -339,6 +364,19 @@ export function PricingAdmin() {
                   {issue.section}: {issue.message}
                 </button>
               ))}
+              {validation.errors.length > 0 ? (
+                <span className="opacity-80">تا رفع این موارد، سرور ذخیره را نمی‌پذیرد.</span>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
+        {/* نوار حالت پیش‌فرض */}
+        {admin.source === "defaults" ? (
+          <div className="border-t border-accent-500/30 bg-accent-100 px-4 py-2 text-xs leading-6 text-accent-600">
+            <div className="mx-auto max-w-[100rem]">
+              هنوز هیچ قیمتی روی سرور ذخیره نشده است. آنچه می‌بینید مقادیر کارخانه است؛ با اولین
+              ذخیره، این مقادیر رسمی و زنده می‌شوند.
             </div>
           </div>
         ) : null}
@@ -347,12 +385,7 @@ export function PricingAdmin() {
       {/* ================= بدنه ================= */}
       <div className="mx-auto flex max-w-[100rem] gap-6 px-4 py-6">
         {/* منوی کناری */}
-        <aside
-          className={cx(
-            "w-60 shrink-0 md:block",
-            menuOpen ? "block" : "hidden",
-          )}
-        >
+        <aside className={cx("w-60 shrink-0 md:block", menuOpen ? "block" : "hidden")}>
           <nav className="sticky top-28 space-y-1">
             {NAV.map((item) => (
               <button
@@ -374,17 +407,21 @@ export function PricingAdmin() {
               </button>
             ))}
 
-            <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3 text-[11px] leading-6 text-slate-500 dark:border-primary-600 dark:bg-primary-900 dark:text-slate-400">
-              <div className="mb-1 font-semibold text-primary-900 dark:text-white">
-                کف قیمت فعلی
-              </div>
+            <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3 text-[11px] leading-6 text-slate-500 dark:border-primary-600 dark:bg-primary-900">
+              <div className="mb-1 font-semibold text-primary-900 dark:text-white">کف قیمت فعلی</div>
               {formatMoney(config.general.minimumCharge)}
-              <div className="mt-2 mb-1 font-semibold text-primary-900 dark:text-white">
-                ورودیه تهران
-              </div>
+              <div className="mt-2 mb-1 font-semibold text-primary-900 dark:text-white">ورودیه تهران</div>
               {formatMoney(config.general.cityEntryFee)}
               <div className="mt-2">
                 <Badge tone="info">{config.cities.length} شهر</Badge>
+              </div>
+
+              <div className="mt-3 border-t border-slate-200 pt-2 dark:border-primary-700">
+                <div className="font-semibold text-primary-900 dark:text-white">وضعیت سرور</div>
+                <div>نسخه: {admin.revision}</div>
+                <div>آخرین ذخیره: {faTime(admin.updatedAt)}</div>
+                <div>توسط: {admin.updatedBy || "—"}</div>
+                <div>{admin.historyCount} نسخه در تاریخچه</div>
               </div>
             </div>
           </nav>
@@ -392,38 +429,34 @@ export function PricingAdmin() {
 
         {/* محتوا */}
         <main className="min-w-0 flex-1">
-          {!ready ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-primary-600 dark:bg-primary-900">
-              در حال باز کردن تنظیمات…
-            </div>
-          ) : (
-            <>
-              {section === "general" ? <GeneralSection {...sectionProps} /> : null}
-              {section === "services" ? <ServicesSection {...sectionProps} /> : null}
-              {section === "cities" ? <CitiesSection {...sectionProps} /> : null}
-              {section === "distance" ? <DistanceSection {...sectionProps} /> : null}
-              {section === "insurance" ? <InsuranceSection {...sectionProps} /> : null}
-              {section === "waybill" ? <WaybillSection {...sectionProps} /> : null}
-              {section === "coefficients" ? <CoefficientsSection {...sectionProps} /> : null}
-              {section === "fallback" ? <FallbackSection {...sectionProps} /> : null}
-              {section === "playground" ? <PlaygroundSection {...sectionProps} /> : null}
-              {section === "market" ? <MarketSection {...sectionProps} /> : null}
-              {section === "changelog" ? (
-                <ChangelogSection
-                  query={query}
-                  refreshKey={refreshKey}
-                  onRestore={(restored) => {
-                    replaceConfig(restored)
-                    show("نسخه‌ی انتخاب‌شده بازگردانده شد")
-                  }}
-                />
-              ) : null}
-            </>
-          )}
+          {section === "general" ? <GeneralSection {...sectionProps} /> : null}
+          {section === "services" ? <ServicesSection {...sectionProps} /> : null}
+          {section === "cities" ? <CitiesSection {...sectionProps} /> : null}
+          {section === "distance" ? <DistanceSection {...sectionProps} /> : null}
+          {section === "insurance" ? <InsuranceSection {...sectionProps} /> : null}
+          {section === "waybill" ? <WaybillSection {...sectionProps} /> : null}
+          {section === "coefficients" ? <CoefficientsSection {...sectionProps} /> : null}
+          {section === "fallback" ? <FallbackSection {...sectionProps} /> : null}
+          {section === "playground" ? <PlaygroundSection {...sectionProps} /> : null}
+          {section === "market" ? <MarketSection {...sectionProps} /> : null}
+          {section === "changelog" ? (
+            <ChangelogSection
+              query={query}
+              history={admin.history}
+              loading={admin.historyLoading}
+              currentRevision={admin.revision}
+              onRefresh={() => void admin.refreshHistory()}
+              onRestore={async (revision) => {
+                const ok = await admin.restore(revision)
+                show(ok ? "نسخه‌ی انتخاب‌شده بازگردانده شد" : "بازگرداندن انجام نشد", ok ? "good" : "bad")
+              }}
+            />
+          ) : null}
 
           <footer className="mt-10 border-t border-slate-200 pt-4 text-[11px] leading-6 text-slate-400 dark:border-primary-700">
-            تنظیمات فقط روی همین مرورگر ذخیره می‌شود. برای پشتیبان‌گیری یا انتقال به کامپیوتر دیگر،
-            از دکمه‌ی «خروجی JSON» استفاده کنید.
+            قیمت‌ها روی سرور Cloudflare ذخیره می‌شوند و بلافاصله پس از ذخیره، روی کل سایت اعمال
+            می‌گردند. دکمه‌ی «پشتیبان» فقط برای نگهداری یک کپی آفلاین است و نیازی به آن برای
+            انتشار قیمت‌ها نیست.
           </footer>
         </main>
       </div>

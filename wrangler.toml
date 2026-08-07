@@ -1,0 +1,34 @@
+# ════════════════════════════════════════════════════════════
+# wrangler.toml — پیکربندی Cloudflare Pages
+# ════════════════════════════════════════════════════════════
+# دو جای خالی زیر را باید پر کنید (راهنما: docs/02-cloudflare-kv-setup.md)
+#   id         ← شناسه‌ی فضای نام KV اصلی
+#   preview_id ← شناسه‌ی فضای نام KV آزمایشی
+#
+# هشدار: هیچ رمزی در این فایل ننویسید. این فایل در مخزن کد ذخیره می‌شود.
+# شناسه‌ی KV رمز نیست — بدون دسترسی به حساب شما بی‌استفاده است.
+
+name = "sirvan"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "out"
+
+# ─── انبار قیمت ───
+# این همان چیزی است که در کد با env.PRICING_KV دیده می‌شود.
+[[kv_namespaces]]
+binding = "PRICING_KV"
+id = ""
+preview_id = ""
+
+# ─── متغیرهای محیطی عمومی (رمز نیستند) ───
+[vars]
+ENVIRONMENT = "production"
+# دامنه‌ی تیم Cloudflare Access شما، مثلاً: sirvan.cloudflareaccess.com
+ACCESS_TEAM_DOMAIN = ""
+# برچسب Audience اپلیکیشن Access
+ACCESS_AUD = ""
+
+# ─── محیط آزمایشی (Preview) ───
+[env.preview.vars]
+ENVIRONMENT = "preview"
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""

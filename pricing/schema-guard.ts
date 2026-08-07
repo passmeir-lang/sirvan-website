@@ -1,0 +1,414 @@
+/**
+ * pricing/schema-guard.ts — دروازهبان سمت سرور
+ * ════════════════════════════════════════
+ * هیچ پیکربندی‌ای بدون عبور از این فایل وارد KV نمی‌شود.
+ *
+ * تفاوت این فایل با validator.ts:
+ *   validator.ts   → مشاور مهربان برای مدیر (هشدار می‌دهد)
+ *   schema-guard.ts → نگهبان سرسخت سرور (جلوی ذخیره را می‌گیرد)
+ *
+ * قاعده طلایی امنیت: هرگز به مرورگر اعتماد نکن. هر چیزی که از شبکه
+ * می‌آید unknown است تا خلافش ثابت شود.
+ */
+
+import { cityKey } from "./cities"
+import { migrateConfig } from "./migrate"
+import type { PricingConfig } from "./types"
+import { validateConfig } from "./validator"
+
+export type GuardResult =
+  | { ok: true; config: PricingConfig; warnings: string[] }
+  | { ok: false; errors: string[] }
+
+const MAX_REPORTED = 40
+const MAX_MULTIPLIER = 10
+
+const isNum = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value)
+const isStr = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0
+const isBool = (value: unknown): value is boolean => typeof value === "boolean"
+
+type Range = { from: number; to: number | null; label: string }
+
+/** پله‌ها باید از صفر شروع شوند، هم‌پوشانی نداشته باشند و فقط آخری باز بماند */
+function checkRanges(
+  ranges: Range[],
+  section: string,
+  pushError: (message: string) => void,
+  pushWarning: (message: string) => void,
+): void {
+  if (ranges.length === 0) return
+
+  const sorted = [...ranges].sort((a, b) => a.from - b.from)
+  const first = sorted[0]
+  if (first.from !== 0) {
+    pushWarning(section + ": پله‌ها از صفر شروع نمی‌شوند؛ مقادیر کوچک‌تر از " + first.from + " پوشش داده نمی‌شود.")
+  }
+
+  const openEnded = sorted.filter((range) => range.to === null)
+  if (openEnded.length > 1) {
+    pushError(section + ": بیش از یک پله بدون سقف تعریف شده است. فقط آخرین پله می‌تواند باز باشد.")
+  }
+  const lastRange = sorted[sorted.length - 1]
+  if (openEnded.length === 1 && lastRange.to !== null) {
+    pushError(section + ": پله بدون سقف باید آخرین پله باشد.")
+  }
+
+  for (let index = 0; index < sorted.length; index++) {
+    const range = sorted[index]
+    if (range.to !== null && range.to <= range.from) {
+      pushError(section + " «" + range.label + "»: مقدار پایان باید بزرگ‌تر از مقدار شروع باشد.")
+    }
+    const next = sorted[index + 1]
+    if (!next) continue
+    if (range.to === null) continue
+    if (next.from < range.to) {
+      pushError(section + ": پله‌های «" + range.label + "» و «" + next.label + "» روی هم افتاده‌اند.")
+    } else if (next.from > range.to) {
+      pushWarning(section + ": بین «" + range.label + "» و «" + next.label + "» فاصله پوشش‌داده‌نشده وجود دارد.")
+    }
+  }
+}
+
+export function guardPricingConfig(raw: unknown): GuardResult {
+  const errors: string[] = []
+  const warnings: string[] = []
+
+  const pushError = (message: string) => {
+    if (errors.length < MAX_REPORTED && !errors.includes(message)) errors.push(message)
+  }
+  const pushWarning = (message: string) => {
+    if (warnings.length < MAX_REPORTED && !warnings.includes(message)) warnings.push(message)
+  }
+
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { ok: false, errors: ["پیکربندی ارسالی یک شیء معتبر نیست."] }
+  }
+
+  let config: PricingConfig
+  try {
+    config = migrateConfig(raw)
+  } catch {
+    return { ok: false, errors: ["پیکربندی قابل خواندن نیست. فایل یا داده ارسالی خراب است."] }
+  }
+
+  /* ══ ۱) تنظیمات عمومی ═════════════════════════════════ */
+
+  const g = config.general
+  if (!isStr(g.currency)) pushError("تنظیمات عمومی: واحد پول خالی است.")
+
+  const moneyFields: Array<[unknown, string]> = [
+    [g.cityPerKm, "نرخ هر کیلومتر داخل شهر"],
+    [g.intercityPerKm, "نرخ هر کیلومتر بین‌شهری"],
+    [g.minimumCharge, "حداقل مبلغ"],
+    [g.waitingPerMinute, "نرخ معطلی هر دقیقه"],
+    [g.parkingFee, "هزینه پارکینگ"],
+    [g.loadingFee, "هزینه بارگیری"],
+    [g.extraStopFee, "هزینه توقف اضافه"],
+    [g.cityEntryFee, "ورودیه شهر"],
+    [g.roundTo, "مضرب گرد کردن"],
+    [g.freeWaitingMinutes, "دقایق معطلی رایگان"],
+    [g.maxDistanceKm, "بیشترین مسافت"],
+    [g.avgSpeedCityKmh, "سرعت متوسط داخل شهر"],
+    [g.avgSpeedIntercityKmh, "سرعت متوسط بین‌شهری"],
+  ]
+  for (const [value, label] of moneyFields) {
+    if (!isNum(value)) pushError("تنظیمات عمومی — " + label + ": مقدار عددی معتبر نیست.")
+    else if (value < 0) pushError("تنظیمات عمومی — " + label + ": مقدار منفی مجاز نیست.")
+  }
+
+  const multiplierFields: Array<[unknown, string]> = [
+    [g.nightCoefficient, "ضریب شب"],
+    [g.holidayCoefficient, "ضریب تعطیل"],
+    [g.trafficCoefficient, "ضریب ترافیک"],
+  ]
+  for (const [value, label] of multiplierFields) {
+    if (!isNum(value)) pushError("تنظیمات عمومی — " + label + ": مقدار عددی معتبر نیست.")
+    else if (value <= 0) pushError("تنظیمات عمومی — " + label + ": ضریب باید بزرگ‌تر از صفر باشد (۱ یعنی بی‌اثر).")
+    else if (value > MAX_MULTIPLIER) pushError("تنظیمات عمومی — " + label + ": ضریب غیرمنطقی است (بیش از " + MAX_MULTIPLIER + ").")
+  }
+
+  for (const [value, label] of [
+    [g.nightFromHour, "شروع ساعت شب"],
+    [g.nightToHour, "پایان ساعت شب"],
+  ] as Array<[unknown, string]>) {
+    if (!isNum(value) || !Number.isInteger(value) || value < 0 || value > 23) {
+      pushError("تنظیمات عمومی — " + label + ": باید عدد صحیح بین ۰ تا ۲۳ باشد.")
+    }
+  }
+
+  if (!isNum(g.vatPercent) || g.vatPercent < 0 || g.vatPercent > 100) {
+    pushError("تنظیمات عمومی — درصد مالیات: باید بین ۰ تا ۱۰۰ باشد.")
+  }
+  if (!isNum(g.rangeSpreadPercent) || g.rangeSpreadPercent < 0 || g.rangeSpreadPercent > 100) {
+    pushError("تنظیمات عمومی — پهنای بازه اعلامی: باید بین ۰ تا ۱۰۰ باشد.")
+  }
+  if (!isNum(g.globalAdjustmentPercent) || g.globalAdjustmentPercent < -100 || g.globalAdjustmentPercent > 100) {
+    pushError("تنظیمات عمومی — تعدیل کلی: باید بین منفی ۱۰۰ تا ۱۰۰ درصد باشد.")
+  }
+  if (!isNum(g.tariffVsDistanceWarnPercent) || g.tariffVsDistanceWarnPercent < 0) {
+    pushError("تنظیمات عمومی — آستانه هشدار اختلاف تعرفه: مقدار معتبر نیست.")
+  }
+  if (!["nearest", "up", "down"].includes(String(g.roundingMode))) {
+    pushError("تنظیمات عمومی — روش گرد کردن نامعتبر است.")
+  }
+  if (!isBool(g.roundingEnabled) || !isBool(g.vatEnabled)) {
+    pushError("تنظیمات عمومی: کلیدهای روشن/خاموش مقدار معتبر ندارند.")
+  }
+  if (g.roundingEnabled && isNum(g.roundTo) && g.roundTo <= 0) {
+    pushError("تنظیمات عمومی: گرد کردن روشن است ولی مضرب گرد کردن صفر است.")
+  }
+
+  /* ══ ۲) سرویس‌ها ════════════════════════════════════════ */
+
+  if (!Array.isArray(config.services) || config.services.length === 0) {
+    pushError("سرویس‌ها: حداقل یک سرویس باید تعریف شده باشد.")
+  } else {
+    const seenIds = new Set<string>()
+    for (const service of config.services) {
+      const name = isStr(service?.title) ? service.title : isStr(service?.id) ? service.id : "بدون نام"
+      if (!isStr(service?.id)) {
+        pushError("سرویس «" + name + "»: شناسه خالی است.")
+        continue
+      }
+      if (seenIds.has(service.id)) pushError("سرویس تکراری: شناسه «" + service.id + "» دو بار آمده است.")
+      seenIds.add(service.id)
+
+      if (!isStr(service.title)) pushError("سرویس «" + service.id + "»: عنوان خالی است.")
+
+      for (const [value, label] of [
+        [service.basePrice, "قیمت پایه"],
+        [service.minPrice, "حداقل قیمت"],
+        [service.maxPrice, "سقف قیمت"],
+        [service.etaMinutes, "زمان رسیدن"],
+      ] as Array<[unknown, string]>) {
+        if (!isNum(value)) pushError("سرویس «" + name + "» — " + label + ": مقدار عددی معتبر نیست.")
+        else if (value < 0) pushError("سرویس «" + name + "» — " + label + ": مقدار منفی مجاز نیست.")
+      }
+
+      if (service.perKm !== null && (!isNum(service.perKm) || service.perKm < 0)) {
+        pushError("سرویس «" + name + "» — نرخ هر کیلومتر: باید خالی یا عددی نامنفی باشد.")
+      }
+      if (!isNum(service.coefficient) || service.coefficient <= 0) {
+        pushError("سرویس «" + name + "» — ضریب: باید بزرگ‌تر از صفر باشد.")
+      } else if (service.coefficient > MAX_MULTIPLIER) {
+        pushError("سرویس «" + name + "» — ضریب غیرمنطقی است (بیش از " + MAX_MULTIPLIER + ").")
+      }
+      if (isNum(service.maxPrice) && service.maxPrice > 0 && isNum(service.minPrice) && service.minPrice > service.maxPrice) {
+        pushError("سرویس «" + name + "»: حداقل قیمت از سقف قیمت بیشتر است.")
+      }
+      if (!Array.isArray(service.supportedVehicles)) {
+        pushError("سرویس «" + name + "»: فهرست خودروهای پشتیبانی‌شده معتبر نیست.")
+      }
+    }
+  }
+
+  /* ══ ۳) شهرها ══════════════════════════════════════════ */
+
+  if (!Array.isArray(config.cities) || config.cities.length === 0) {
+    pushError("شهرها: جدول شهرها خالی است. حداقل یک شهر لازم است.")
+  } else {
+    const seenCities = new Map<string, number>()
+    for (const city of config.cities) {
+      if (!isStr(city?.city)) {
+        pushError("شهرها: یک ردیف بدون نام شهر وجود دارد.")
+        continue
+      }
+      if (!isStr(city.province)) pushError("شهر «" + city.city + "»: استان خالی است.")
+
+      const key = cityKey(city)
+      seenCities.set(key, (seenCities.get(key) ?? 0) + 1)
+
+      if (!isNum(city.basePrice)) pushError("شهر «" + city.city + "»: قیمت پایه عدد معتبر نیست.")
+      else if (city.basePrice < 0) pushError("شهر «" + city.city + "»: قیمت پایه منفی مجاز نیست.")
+      else if (city.enabled && city.basePrice === 0) pushError("شهر «" + city.city + "»: فعال است ولی قیمت پایه صفر دارد.")
+
+      if (city.priceMax !== undefined && city.priceMax !== null) {
+        if (!isNum(city.priceMax) || city.priceMax < 0) {
+          pushError("شهر «" + city.city + "»: سقف قیمت معتبر نیست.")
+        } else if (isNum(city.basePrice) && city.priceMax > 0 && city.priceMax < city.basePrice) {
+          pushError("شهر «" + city.city + "»: سقف قیمت کمتر از قیمت پایه است.")
+        }
+      }
+
+      for (const [value, label] of [
+        [city.coefficient, "ضریب عادی"],
+        [city.remoteCoefficient, "ضریب دورافتادگی"],
+        [city.mountainCoefficient, "ضریب کوهستانی"],
+        [city.islandCoefficient, "ضریب جزیره"],
+      ] as Array<[unknown, string]>) {
+        if (value === undefined || value === null) continue
+        if (!isNum(value) || value <= 0) {
+          pushError("شهر «" + city.city + "» — " + label + ": باید بزرگ‌تر از صفر باشد.")
+        } else if (value > MAX_MULTIPLIER) {
+          pushError("شهر «" + city.city + "» — " + label + ": ضریب غیرمنطقی است.")
+        }
+      }
+
+      if (city.zone !== "tehran-province" && city.zone !== "intercity") {
+        pushError("شهر «" + city.city + "»: منطقه نامعتبر است.")
+      }
+      if (!["high", "medium", "low"].includes(String(city.confidence))) {
+        pushError("شهر «" + city.city + "»: سطح اطمینان نامعتبر است.")
+      }
+    }
+
+    for (const [key, count] of seenCities) {
+      if (count > 1) {
+        pushError("شهر تکراری: «" + key.split("|")[0] + "» " + count + " بار در جدول آمده است.")
+      }
+    }
+  }
+
+  /* ══ ۴) پله‌های مسافت ══════════════════════════════════ */
+
+  if (!Array.isArray(config.distanceBands) || config.distanceBands.length === 0) {
+    pushError("پله‌های مسافت: حداقل یک پله لازم است.")
+  } else {
+    const ranges: Range[] = []
+    for (const band of config.distanceBands) {
+      const label = isStr(band?.label) ? band.label : isStr(band?.id) ? band.id : "بدون نام"
+      if (!isNum(band.fromKm) || band.fromKm < 0) {
+        pushError("پله مسافت «" + label + "»: مقدار شروع معتبر نیست.")
+        continue
+      }
+      if (band.toKm !== null && (!isNum(band.toKm) || band.toKm < 0)) {
+        pushError("پله مسافت «" + label + "»: مقدار پایان معتبر نیست.")
+        continue
+      }
+      if (!isNum(band.perKm) || band.perKm < 0) {
+        pushError("پله مسافت «" + label + "»: نرخ هر کیلومتر منفی یا نامعتبر است.")
+      }
+      if (band.enabled) ranges.push({ from: band.fromKm, to: band.toKm, label })
+    }
+    checkRanges(ranges, "پله‌های مسافت", pushError, pushWarning)
+  }
+
+  /* ══ ۵) بیمه ═══════════════════════════════════════════ */
+
+  const insurance = config.insurance
+  if (!isNum(insurance.defaultFee) || insurance.defaultFee < 0) {
+    pushError("بیمه: مبلغ پیش‌فرض منفی یا نامعتبر است.")
+  }
+  if (!Array.isArray(insurance.brackets) || insurance.brackets.length === 0) {
+    pushError("بیمه: حداقل یک پله ارزش لازم است.")
+  } else {
+    const ranges: Range[] = []
+    for (const bracket of insurance.brackets) {
+      const label = isStr(bracket?.label) ? bracket.label : isStr(bracket?.id) ? bracket.id : "بدون نام"
+      if (!isNum(bracket.percent) || bracket.percent < 0 || bracket.percent > 100) {
+        pushError("بیمه «" + label + "»: درصد بیمه باید بین ۰ تا ۱۰۰ باشد.")
+      }
+      for (const [value, fieldLabel] of [
+        [bracket.minFee, "حداقل مبلغ"],
+        [bracket.maxFee, "سقف مبلغ"],
+        [bracket.fromValue, "از ارزش"],
+      ] as Array<[unknown, string]>) {
+        if (!isNum(value)) pushError("بیمه «" + label + "» — " + fieldLabel + ": مقدار عددی معتبر نیست.")
+        else if (value < 0) pushError("بیمه «" + label + "» — " + fieldLabel + ": مقدار منفی مجاز نیست.")
+      }
+      if (bracket.toValue !== null && (!isNum(bracket.toValue) || bracket.toValue < 0)) {
+        pushError("بیمه «" + label + "» — تا ارزش: مقدار معتبر نیست.")
+      }
+      if (isNum(bracket.maxFee) && bracket.maxFee > 0 && isNum(bracket.minFee) && bracket.minFee > bracket.maxFee) {
+        pushError("بیمه «" + label + "»: حداقل مبلغ از سقف آن بیشتر است.")
+      }
+      if (bracket.enabled && isNum(bracket.fromValue)) {
+        ranges.push({ from: bracket.fromValue, to: bracket.toValue, label })
+      }
+    }
+    checkRanges(ranges, "پله‌های ارزش بیمه", pushError, pushWarning)
+  }
+
+  /* ══ ۶) بارنامه ════════════════════════════════════════ */
+
+  const waybill = config.waybill
+  if (!["fixed", "percentage", "per_km"].includes(String(waybill.mode))) {
+    pushError("بارنامه: روش محاسبه نامعتبر است.")
+  }
+  for (const [value, label] of [
+    [waybill.fixedAmount, "مبلغ ثابت"],
+    [waybill.perKm, "نرخ هر کیلومتر"],
+    [waybill.minAmount, "حداقل مبلغ"],
+    [waybill.maxAmount, "سقف مبلغ"],
+  ] as Array<[unknown, string]>) {
+    if (!isNum(value)) pushError("بارنامه — " + label + ": مقدار عددی معتبر نیست.")
+    else if (value < 0) pushError("بارنامه — " + label + ": مقدار منفی مجاز نیست.")
+  }
+  if (!isNum(waybill.percent) || waybill.percent < 0 || waybill.percent > 100) {
+    pushError("بارنامه — درصد: باید بین ۰ تا ۱۰۰ باشد.")
+  }
+  if (isNum(waybill.maxAmount) && waybill.maxAmount > 0 && isNum(waybill.minAmount) && waybill.minAmount > waybill.maxAmount) {
+    pushError("بارنامه: حداقل مبلغ از سقف آن بیشتر است.")
+  }
+
+  /* ══ ۷) ضرایب ═════════════════════════════════════════ */
+
+  const tables: Array<[string, unknown]> = [
+    ["ضریب نوع خودرو", config.coefficients.vehicle],
+    ["ضریب وضعیت خودرو", config.coefficients.condition],
+    ["ضریب زمان‌بندی", config.coefficients.timing],
+  ]
+  for (const [tableLabel, table] of tables) {
+    if (!Array.isArray(table) || table.length === 0) {
+      pushError(tableLabel + ": جدول خالی است.")
+      continue
+    }
+    const seen = new Set<string>()
+    for (const entry of table) {
+      const label = isStr(entry?.label) ? entry.label : isStr(entry?.id) ? entry.id : "بدون نام"
+      if (!isStr(entry?.id)) {
+        pushError(tableLabel + " «" + label + "»: شناسه خالی است.")
+        continue
+      }
+      if (seen.has(entry.id)) pushError(tableLabel + ": شناسه تکراری «" + entry.id + "».")
+      seen.add(entry.id)
+
+      if (!isNum(entry.value) || entry.value <= 0) {
+        pushError(tableLabel + " «" + label + "»: ضریب باید بزرگ‌تر از صفر باشد (۱ یعنی بی‌اثر).")
+      } else if (entry.value > MAX_MULTIPLIER) {
+        pushError(tableLabel + " «" + label + "»: ضریب غیرمنطقی است (بیش از " + MAX_MULTIPLIER + ").")
+      }
+    }
+  }
+
+  /* ══ ۸) زنجیره جایگزین و برآورد استانی ═══════════════════ */
+
+  const allowedSources = ["city-tariff", "distance-engine", "regional-estimate"]
+  if (!Array.isArray(config.fallbackChain) || config.fallbackChain.length === 0) {
+    pushError("زنجیره جایگزین: حداقل یک روش لازم است.")
+  } else {
+    for (const step of config.fallbackChain) {
+      if (!allowedSources.includes(String(step.source))) {
+        pushError("زنجیره جایگزین: روش ناشناخته «" + String(step.source) + "».")
+      }
+    }
+    if (!config.fallbackChain.some((step) => step.enabled)) {
+      pushError("زنجیره جایگزین: هر سه روش خاموش‌اند؛ موتور قیمتی نخواهد داد.")
+    }
+  }
+
+  if (Array.isArray(config.regionalEstimates)) {
+    for (const region of config.regionalEstimates) {
+      const label = isStr(region?.province) ? region.province : "بدون نام"
+      if (!isNum(region.estimatedBasePrice) || region.estimatedBasePrice < 0) {
+        pushError("برآورد استانی «" + label + "»: قیمت پایه منفی یا نامعتبر است.")
+      }
+      if (!isNum(region.coefficient) || region.coefficient <= 0) {
+        pushError("برآورد استانی «" + label + "»: ضریب باید بزرگ‌تر از صفر باشد.")
+      }
+    }
+  }
+
+  /* ══ ۹) اعتبارسنج تجاری (همان قوانین پنل) ═══════════════ */
+
+  try {
+    const report = validateConfig(config)
+    for (const issue of report.errors) pushError(issue.section + ": " + issue.message)
+    for (const issue of report.warnings) pushWarning(issue.section + ": " + issue.message)
+  } catch {
+    pushError("اعتبارسنجی تجاری اجرا نشد؛ ساختار پیکربندی خراب است.")
+  }
+
+  if (errors.length > 0) return { ok: false, errors }
+  return { ok: true, config, warnings }
+}

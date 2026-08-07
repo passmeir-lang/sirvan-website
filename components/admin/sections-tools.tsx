@@ -6,7 +6,7 @@
  * ------------------------------------------------------------------
  */
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import {
   conditionLabels,
   sectionIntros,
@@ -15,11 +15,11 @@ import {
 } from "@/pricing/admin-schema"
 import { estimate } from "@/pricing/engine"
 import { formatMinutes, formatMoney, formatMultiplierAsPercent } from "@/pricing/format"
-import { downloadTextFile, loadChangeLog, loadVersions, restoreVersion } from "@/pricing/store"
+import type { DiffEntry, VersionMeta } from "@/pricing/kv-schema"
+import { fetchVersionDetail } from "@/pricing/remote"
+import { downloadTextFile } from "@/pricing/store"
 import type {
-  ChangeLogEntry,
   ConditionId,
-  ConfigVersion,
   EstimateRequest,
   PricingConfig,
   TimingId,
@@ -561,117 +561,204 @@ export function MarketSection({ config, update }: SectionProps) {
 }
 
 /* ============================================================
-   ۳) تاریخچه تغییرات و نسخه‌ها
+   ۳) تاریخچه تغییرات و بازگرداندن نسخه — همه روی سرور
+   ============================================================
+   تاریخچه دیگر در مرورگر نگهداری نمی‌شود. هر ذخیره یک نسخه روی
+   Cloudflare KV می‌سازد و از هر دستگاهی قابل دیدن و بازگرداندن است.
    ============================================================ */
 
 export type ChangelogProps = {
   query: string
-  /** هر بار که چیزی ذخیره شد این عدد عوض می‌شود تا لیست تازه خوانده شود */
-  refreshKey: number
-  onRestore: (config: PricingConfig) => void
+  history: VersionMeta[]
+  loading: boolean
+  /** نسخه‌ی فعالِ فعلی — برای نشان‌دادن «همین الان روی سایت» */
+  currentRevision: number
+  onRefresh: () => void
+  onRestore: (revision: number) => void | Promise<void>
 }
 
-export function ChangelogSection({ query, refreshKey, onRestore }: ChangelogProps) {
-  const [versions, setVersions] = useState<ConfigVersion[]>([])
-  const [log, setLog] = useState<ChangeLogEntry[]>([])
+export function ChangelogSection({
+  query,
+  history,
+  loading,
+  currentRevision,
+  onRefresh,
+  onRestore,
+}: ChangelogProps) {
+  const [openRevision, setOpenRevision] = useState<number | null>(null)
+  const [diff, setDiff] = useState<DiffEntry[] | null>(null)
+  const [diffLoading, setDiffLoading] = useState(false)
+  const [diffError, setDiffError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
+  // تازه‌سازی یک‌باره هنگام باز شدن این بخش (بدون وابستگی به هویت تابع)
+  const refreshRef = useRef(onRefresh)
+  refreshRef.current = onRefresh
   useEffect(() => {
-    setVersions(loadVersions())
-    setLog(loadChangeLog())
-  }, [refreshKey])
+    refreshRef.current()
+  }, [])
 
   const q = query.trim().toLowerCase()
-  const filteredLog = q
-    ? log.filter(
-        (e) =>
-          e.summary.toLowerCase().includes(q) || e.section.toLowerCase().includes(q),
-      )
-    : log
+  const filtered = useMemo(
+    () =>
+      q
+        ? history.filter(
+            (v) =>
+              v.summary.toLowerCase().includes(q) ||
+              v.section.toLowerCase().includes(q) ||
+              v.by.toLowerCase().includes(q) ||
+              String(v.revision).includes(q),
+          )
+        : history,
+    [history, q],
+  )
+
+  async function openDiff(revision: number) {
+    if (openRevision === revision) {
+      setOpenRevision(null)
+      return
+    }
+    setOpenRevision(revision)
+    setDiff(null)
+    setDiffError(null)
+    setDiffLoading(true)
+    const result = await fetchVersionDetail(revision)
+    setDiffLoading(false)
+    if (result.ok) setDiff(result.value.diff)
+    else setDiffError(result.error.message)
+  }
+
+  async function handleRestore(revision: number) {
+    const sure = window.confirm(
+      `نسخه‌ی ${revision} دوباره روی سایت بنشیند؟ نسخه‌ی فعلی پاک نمی‌شود و در تاریخچه می‌ماند.`,
+    )
+    if (!sure) return
+    setBusy(true)
+    await onRestore(revision)
+    setBusy(false)
+  }
 
   return (
     <div>
-      <SectionHeader title="تاریخچه تغییرات" intro={sectionIntros.changelog} />
+      <SectionHeader
+        title="تاریخچه تغییرات"
+        intro={sectionIntros.changelog}
+        action={
+          <Button onClick={() => onRefresh()} disabled={loading}>
+            {loading ? "در حال خواندن…" : "تازه‌سازی"}
+          </Button>
+        }
+      />
 
-      <div className="grid gap-5 xl:grid-cols-2">
-        <Card padded={false}>
-          <div className="p-5 pb-3">
-            <GroupTitle>نسخه‌های قابل بازگرداندن</GroupTitle>
-            <p className="text-xs leading-6 text-slate-500 dark:text-slate-400">
-              هر بار که چیزی را تغییر می‌دهید، یک عکس کامل از تنظیمات قبلی نگه داشته می‌شود.
-            </p>
+      <Card padded={false}>
+        <div className="p-5 pb-3">
+          <GroupTitle>نسخه‌های ذخیره‌شده روی سرور</GroupTitle>
+          <p className="text-xs leading-6 text-slate-500 dark:text-slate-400">
+            هر بار که ذخیره می‌کنید یک نسخه‌ی کامل نگه داشته می‌شود (تا ۱۰۰ نسخه‌ی آخر). روی «جزئیات»
+            بزنید تا دقیقاً ببینید چه چیزی عوض شده است.
+          </p>
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="p-5 pt-0">
+            <EmptyState
+              text={
+                loading
+                  ? "در حال خواندن تاریخچه…"
+                  : history.length === 0
+                    ? "هنوز نسخه‌ای ذخیره نشده است."
+                    : "نتیجه‌ای برای این جستجو نبود."
+              }
+            />
           </div>
-
-          {versions.length === 0 ? (
-            <div className="p-5 pt-0">
-              <EmptyState text="هنوز نسخه‌ای ذخیره نشده است." />
-            </div>
-          ) : (
-            <Table>
-              <thead>
-                <tr>
-                  <Th>زمان</Th>
-                  <Th>توضیح</Th>
-                  <Th>بازگرداندن</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {versions.map((v) => (
+        ) : (
+          <Table>
+            <thead>
+              <tr>
+                <Th>نسخه</Th>
+                <Th>زمان</Th>
+                <Th>کاربر</Th>
+                <Th>بخش</Th>
+                <Th>توضیح</Th>
+                <Th>تغییرات</Th>
+                <Th>عملیات</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((v) => (
+                <>
                   <tr key={v.id}>
+                    <Td className="whitespace-nowrap text-xs font-semibold">
+                      {v.revision}
+                      {v.revision === currentRevision ? (
+                        <span className="ms-1">
+                          <Badge tone="good">فعال</Badge>
+                        </span>
+                      ) : null}
+                    </Td>
                     <Td className="whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
                       {faDateTime(v.at)}
                     </Td>
-                    <Td className="text-sm text-primary-900 dark:text-white">{v.label}</Td>
+                    <Td className="whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
+                      {v.by}
+                    </Td>
                     <Td>
-                      <Button
-                        onClick={() => {
-                          const restored = restoreVersion(v.id)
-                          if (restored) onRestore(restored)
-                        }}
-                      >
-                        بازگرداندن
-                      </Button>
+                      <Badge tone="info">{v.section}</Badge>
+                    </Td>
+                    <Td className="text-sm text-primary-900 dark:text-white">{v.summary}</Td>
+                    <Td className="whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
+                      {v.diffCount} مورد
+                    </Td>
+                    <Td>
+                      <div className="flex gap-1.5">
+                        <Button onClick={() => void openDiff(v.revision)}>
+                          {openRevision === v.revision ? "بستن" : "جزئیات"}
+                        </Button>
+                        <Button
+                          tone="accent"
+                          disabled={busy || v.revision === currentRevision}
+                          onClick={() => void handleRestore(v.revision)}
+                        >
+                          بازگرداندن
+                        </Button>
+                      </div>
                     </Td>
                   </tr>
-                ))}
-              </tbody>
-            </Table>
-          )}
-        </Card>
 
-        <Card padded={false}>
-          <div className="p-5 pb-3">
-            <GroupTitle>دفترچه تغییرات</GroupTitle>
-            <p className="text-xs leading-6 text-slate-500 dark:text-slate-400">
-              جزئیات هر تغییر به ترتیب زمانی — تازه‌ترین در بالا.
-            </p>
-          </div>
-
-          {filteredLog.length === 0 ? (
-            <div className="p-5 pt-0">
-              <EmptyState text="تغییری ثبت نشده است." />
-            </div>
-          ) : (
-            <ul className="max-h-[32rem] divide-y divide-slate-100 overflow-y-auto dark:divide-primary-700">
-              {filteredLog.map((entry) => (
-                <li key={entry.id} className="p-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone="info">{entry.section}</Badge>
-                    <span className="text-sm font-semibold text-primary-900 dark:text-white">
-                      {entry.summary}
-                    </span>
-                  </div>
-                  <div className="mt-1 text-[11px] text-slate-400">{faDateTime(entry.at)}</div>
-                  {entry.before || entry.after ? (
-                    <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                      {entry.before ?? "—"} ← {entry.after ?? "—"}
-                    </div>
+                  {openRevision === v.revision ? (
+                    <tr key={`${v.id}-diff`}>
+                      <Td className="bg-surface/60 dark:bg-primary-950/40">
+                        <div className="p-1 text-xs leading-6">
+                          {diffLoading ? (
+                            "در حال خواندن جزئیات…"
+                          ) : diffError ? (
+                            <span className="text-danger-600">{diffError}</span>
+                          ) : diff && diff.length > 0 ? (
+                            <ul className="space-y-1">
+                              {diff.map((entry, i) => (
+                                <li key={i} className="flex flex-wrap items-center gap-2">
+                                  <span className="font-semibold text-primary-900 dark:text-white">
+                                    {entry.label}
+                                  </span>
+                                  <span className="text-slate-400">{entry.before}</span>
+                                  <span aria-hidden>←</span>
+                                  <span className="font-semibold text-success-700">{entry.after}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            "جزئیاتی ثبت نشده است."
+                          )}
+                        </div>
+                      </Td>
+                    </tr>
                   ) : null}
-                </li>
+                </>
               ))}
-            </ul>
-          )}
-        </Card>
-      </div>
+            </tbody>
+          </Table>
+        )}
+      </Card>
     </div>
   )
 }

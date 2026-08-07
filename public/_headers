@@ -12,3 +12,26 @@
 
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# ─── لایه‌ی ۲ محافظت: پنل مدیریت هرگز فهرست و کش نمی‌شود ───
+/admin/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Referrer-Policy: no-referrer
+
+/api/admin/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Referrer-Policy: no-referrer
+
+/pricing-admin/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+
+/dashboard/pricing/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+
+# قیمت زنده — کش کوتاه تا تغییرات سریع دیده شوند
+/api/pricing
+  Cache-Control: public, max-age=0, s-maxage=60, stale-while-revalidate=300
