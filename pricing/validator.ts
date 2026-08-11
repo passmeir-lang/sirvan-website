@@ -11,6 +11,7 @@
 
 import { checkCoefficients } from "./coefficients"
 import { checkBandCoverage } from "./distance"
+import { checkInspection } from "./inspection"
 import { checkInsuranceCoverage } from "./insurance"
 import { checkServices } from "./services"
 import { cityKey } from "./cities"
@@ -81,6 +82,7 @@ export function validateConfig(config: PricingConfig): ValidationReport {
   for (const m of checkBandCoverage(config.distanceBands)) push("warning", "پله‌های مسافت", m)
   for (const m of checkInsuranceCoverage(config.insurance)) push("warning", "بیمه", m)
   for (const m of checkCoefficients(config.coefficients)) push("warning", "ضرایب", m)
+  for (const m of checkInspection(config.inspection)) push("warning", "کارشناسی", m)
 
   /* ── بارنامه ───────────────────────────────────────── */
 
@@ -101,6 +103,24 @@ export function validateConfig(config: PricingConfig): ValidationReport {
   }
 
   /* ── زنجیره جایگزین ───────────────────────────────── */
+
+  const insp = config.inspection
+  const inspectionServiceCount = config.services.filter((s) => s.visible && s.inspectionApplies).length
+  if (insp.enabled) {
+    if (inspectionServiceCount === 0) {
+      push(
+        "warning",
+        "کارشناسی",
+        "کارشناسی روشن است ولی هیچ سرویس قابل نمایشی تیک «شامل کارشناسی» ندارد؛ مشتری هرگز آن را نمی‌بیند.",
+      )
+    }
+  } else if (inspectionServiceCount > 0) {
+    push(
+      "warning",
+      "کارشناسی",
+      `کارشناسی در تنظیمات خاموش است، ولی ${inspectionServiceCount} سرویس هنوز آن را تبلیغ می‌کند. مشتری کارشناسی می‌خواهد ولی مبلغی حساب نمی‌شود.`,
+    )
+  }
 
   if (config.fallbackChain.filter((s) => s.enabled).length === 0) {
     push("error", "زنجیره جایگزین", "هر سه روش قیمت‌گذاری خاموش‌اند. حداقل یکی باید روشن باشد.")

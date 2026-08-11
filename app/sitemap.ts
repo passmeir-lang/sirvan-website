@@ -5,6 +5,7 @@ import { segments } from "@/content/segments"
 import { cities } from "@/content/cities"
 import { routes } from "@/content/routes"
 import { posts } from "@/content/blog"
+import { expertLandings } from "@/content/expert"
 
 export const dynamic = "force-static"
 
@@ -15,6 +16,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "estimate/",
     "compare/",
     "services/",
+    "services/expert-flatbed/",
+    "expert/",
     "coverage/",
     "routes/",
     "pricing/",
@@ -37,6 +40,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "monthly" as const,
         priority: 0.9,
       })),
+    ...expertLandings.map((l) => ({
+      url: `${site.url}/expert/${l.slug}/`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     ...segments.map((s) => ({
       url: `${site.url}/khodrobar/${s.slug}/`,
       changeFrequency: "monthly" as const,

@@ -174,6 +174,12 @@ export type ServiceDefinition = {
   waybillApplies: boolean
   /** آیا برای این سرویس بیمه حمل محاسبه می‌شود؟ */
   insuranceApplies: boolean
+  /**
+   * آیا این سرویس کارشناسی خودرو ارائه می‌دهد؟
+   * اختیاری است تا پیکربندی‌های ذخیره‌شده قدیمی در KV خراب نشوند؛
+   * مقدار تعریف‌نشده یعنی «خیر».
+   */
+  inspectionApplies?: boolean
 
   /** یادداشت داخلی مدیر */
   notes?: string
@@ -336,6 +342,113 @@ export type RegionalEstimate = {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
+   ۹.۵) کارشناسی خودرو — سرویس «همراه با کارشناس»
+   ═══════════════════════════════════════════���═══════════════════════
+   این بخش کاملاً مستقل از حمل است. یک سفارش می‌تواند فقط حمل باشد،
+   فقط کارشناسی، یا هر دو با هم (که در این حالت تخفیف بسته اعمال می‌شود).
+   ═══════════════════════════════════════════════════════════════════ */
+
+/** نوع کارشناسی درخواستی */
+export type InspectionTypeId = "zero-km" | "used" | "imported" | "luxury"
+
+/** فروشنده خودرو — نمایندگی/نمایشگاه یا فروشنده شخصی */
+export type SellerTypeId = "dealer" | "private" | "auction"
+
+/** یک نوع کارشناسی قابل فروش — همه اعداد از پنل مدیریت قابل ویرایش‌اند */
+export type InspectionTypeRule = {
+  /** شناسه ثابت — پس از ساخت تغییر ندهید */
+  id: InspectionTypeId
+  /** نام فارسی */
+  label: string
+  /** توضیح کوتاه برای مشتری */
+  description: string
+  /** مبلغ اضافه روی کارمزد پایه کارشناسی */
+  surcharge: Money
+  /** ضریب مخصوص این نوع کارشناسی */
+  coefficient: Multiplier
+  /** تعداد بندهای چک‌لیست این نوع — فقط نمایشی */
+  checkpoints: number
+  /** مدت تقریبی کارشناسی در محل (دقیقه) */
+  durationMinutes: number
+  enabled: boolean
+}
+
+/** پله ارزش خودرو برای کارشناسی — خودروی گران‌تر، کارشناسی سنگین‌تر */
+export type InspectionValueBracket = {
+  id: string
+  /** کف ارزش خودرو */
+  fromValue: Money
+  /** سقف ارزش خودرو — null یعنی «به بالا» */
+  toValue: Money | null
+  /** مبلغ ثابت اضافه برای این پله */
+  extraFee: Money
+  /**
+   * درصد از ارزش خودرو — الگوی رایج بازار برای خودروهای بسیار گران
+   * (مثلاً ۰٫۱٪ ارزش برای خودروهای بالای ۴ میلیارد). ۰ یعنی غیرفعال.
+   */
+  percentOfValue: Percent
+  label: string
+  enabled: boolean
+}
+
+export type InspectionRules = {
+  /** آیا سرویس کارشناسی اصلاً فعال است؟ */
+  enabled: boolean
+  /** کارمزد پایه حضور کارشناس در محل */
+  baseFee: Money
+  /** حداقل مبلغ کل کارشناسی */
+  minFee: Money
+  /** سقف مبلغ کل کارشناسی — ۰ یعنی بدون سقف */
+  maxFee: Money
+
+  /** انواع کارشناسی */
+  types: InspectionTypeRule[]
+  /** پله‌های ارزش خودرو */
+  valueBrackets: InspectionValueBracket[]
+
+  /** ضریب کلاس خودرو روی کارشناسی — با شناسه VehicleTypeId */
+  vehicleClassCoefficients: CoefficientEntry[]
+
+  /** هزینه گزارش کتبی مهر و امضا شده */
+  writtenReportFee: Money
+  /** هزینه گزارش تصویری (عکس و ویدئوی مستند) */
+  photoReportFee: Money
+  /** آیا گزارش تصویری به‌صورت پیش‌فرض رایگان است؟ */
+  photoReportIncluded: boolean
+
+  /** هزینه هماهنگی و تشریفات تحویل از نمایندگی یا نمایشگاه */
+  dealerPickupFee: Money
+  /** هزینه هماهنگی خرید از مزایده */
+  auctionPickupFee: Money
+
+  /** ضریب رزرو فوری کارشناس (کمتر از ۲۴ ساعت) */
+  priorityCoefficient: Multiplier
+  /** مبلغ ثابت رزرو فوری — علاوه بر ضریب */
+  priorityFee: Money
+
+  /** ضریب پنجشنبه و جمعه */
+  weekendCoefficient: Multiplier
+  /** ضریب تعطیل رسمی */
+  holidayCoefficient: Multiplier
+  /** ضریب کارشناسی در ساعات شبانه */
+  nightCoefficient: Multiplier
+
+  /** شعاع رایگان اعزام کارشناس (کیلومتر) */
+  freeTravelKm: number
+  /** نرخ هر کیلومتر اعزام کارشناس فراتر از شعاع رایگان */
+  travelPerKm: Money
+  /** سقف هزینه اعزام کارشناس — ۰ یعنی بدون سقف */
+  travelMaxFee: Money
+
+  /** درصد تخفیف وقتی حمل و کارشناسی با هم سفارش داده شوند */
+  bundleDiscountPercent: Percent
+  /** سقف مبلغ تخفیف بسته — ۰ یعنی بدون سقف */
+  bundleDiscountMax: Money
+  /** تخفیف بسته روی کدام بخش اعمال شود */
+  bundleDiscountTarget: "inspection" | "total"
+}
+
+/* ═══════════════════════════════════════════════════════════════════
    ۱۰) پیکربندی کامل — تنها منبع حقیقت
    ═══════════════════════════════════════════════════════════════════ */
 
@@ -356,6 +469,8 @@ export type PricingConfig = {
   coefficients: CoefficientTables
   fallbackChain: FallbackStep[]
   regionalEstimates: RegionalEstimate[]
+  /** قواعد کارشناسی خودرو — سرویس «همراه با کارشناس» */
+  inspection: InspectionRules
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -391,6 +506,24 @@ export type EstimateRequest = {
   waitingMinutes?: number
   extraStops?: number
 
+  /** پنجشنبه یا جمعه — فقط روی کارشناسی اثر دارد */
+  weekend?: boolean
+
+  /* ── کارشناسی خودرو ─────────────────────────────────────── */
+
+  /** آیا مشتری کارشناسی هم می‌خواهد؟ */
+  needsInspection?: boolean
+  /** نوع کارشناسی درخواستی */
+  inspectionType?: InspectionTypeId | null
+  /** فروشنده خودرو کیست؟ */
+  sellerType?: SellerTypeId | null
+  /** گزارش کتبی مهرشده لازم است؟ */
+  writtenReport?: boolean
+  /** گزارش تصویری لازم است؟ */
+  photoReport?: boolean
+  /** رزرو فوری کارشناس (کمتر از ۲۴ ساعت)؟ */
+  priorityInspection?: boolean
+
   /** تعدیل دستی اپراتور (تومان) — مثبت یا منفی */
   manualAdjustment?: number
   /** دلیل تعدیل دستی */
@@ -398,7 +531,17 @@ export type EstimateRequest = {
 }
 
 /** نوع هر لایه قیمت — برای رنگ‌بندی و گروه‌بندی در رابط کاربری */
-export type LayerKind = "base" | "distance" | "addon" | "coefficient" | "tax" | "floor" | "cap" | "manual"
+export type LayerKind =
+  | "base"
+  | "distance"
+  | "addon"
+  | "coefficient"
+  | "tax"
+  | "floor"
+  | "cap"
+  | "manual"
+  | "inspection"
+  | "discount"
 
 /** یک لایه مستقل از فرمول قیمت (فاز ۳ و ۸) */
 export type PriceLayer = {
@@ -472,4 +615,15 @@ export type EstimateResult = {
   warnings: EstimateWarning[]
   minChargeApplied: boolean
   maxPriceApplied: boolean
+
+  /* ── تفکیک حمل و کارشناسی — برای نمایش شفاف به مشتری ── */
+
+  /** جمع بخش حمل (پیش از مالیات و گرد کردن) */
+  transportTotal: Money
+  /** جمع بخش کارشناسی (پیش از مالیات و گرد کردن) */
+  inspectionTotal: Money
+  /** مبلغ تخفیف بسته (عدد مثبت) */
+  bundleDiscount: Money
+  /** خلاصه فارسی کارشناسی — اگر کارشناسی نداشت، خالی است */
+  inspectionSummary: string[]
 }

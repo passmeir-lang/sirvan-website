@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/seo/JsonLd"
 import { articleSchema } from "@/lib/schema"
 import { getPost, posts } from "@/content/blog"
 import { getService, serviceHref } from "@/content/services"
+import { ExpertCrossSell } from "@/components/expert/ExpertCta"
 import { faDigits } from "@/lib/utils"
 
 type Props = { params: Promise<{ slug: string }> }
@@ -152,6 +153,8 @@ export default async function BlogPostPage({ params }: Props) {
             </ul>
           </section>
         )}
+
+        <ExpertCrossSell />
 
         {related && (
           <div className="mt-12 rounded-xl bg-surface p-6">

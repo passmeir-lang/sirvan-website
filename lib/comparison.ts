@@ -9,6 +9,7 @@ import type { ConditionId, PricingConfig, VehicleTypeId } from "@/pricing/types"
  */
 export type EstimatorServiceId =
   | "kafi"
+  | "expert-flatbed"
   | "yadak"
   | "emdad"
   | "battery"
@@ -40,6 +41,8 @@ export type ComparisonProfile = {
   lockedWheels: boolean
   offroad: boolean
   trip: ComparisonTrip
+  /** خودرو تازه خریداری شده و هنوز تحویل نگرفته‌اید */
+  newPurchase?: boolean
 }
 
 export type Verdict = "recommended" | "possible" | "not-recommended"
@@ -108,6 +111,22 @@ const SERVICE_INFO: Record<EstimatorServiceId, ServiceBaseInfo> = {
     ],
     suitableFor: "همه خودروها؛ به‌ویژه اتومات، برقی، لوکس و کف‌پایین",
     arrival: "حدود ۳۰ تا ۶۰ دقیقه در تهران",
+  },
+  "expert-flatbed": {
+    base: 34,
+    pros: [
+      "کارشناس خودرو پیش از بارگیری خودرو را در محل بررسی می‌کند",
+      "گزارش عکس‌دار و مکتوب پیش از امضای فرم تحویل به دست شما می‌رسد",
+      "حمل کامل روی کفی — خودروی نو بدون کارکرد به مقصد می‌رسد",
+    ],
+    cons: [
+      "علاوه بر هزینه‌ی حمل، کارمزد کارشناسی هم دارد",
+      "برای خودرویی که قبلاً دیده و تأیید کرده‌اید، بیش از نیاز است",
+      "به هماهنگی زمان حضور فروشنده نیاز دارد",
+    ],
+    suitableFor:
+      "تحویل خودروی خریداری‌شده از نمایندگی، نمایشگاه، مزایده یا شهر دیگر",
+    arrival: "هماهنگی زمان حضور کارشناس و کفی — معمولاً همان روز یا روز بعد",
   },
   yadak: {
     base: 62,
@@ -202,6 +221,7 @@ const SERVICE_INFO: Record<EstimatorServiceId, ServiceBaseInfo> = {
 
 const COMPARED_SERVICES: EstimatorServiceId[] = [
   "kafi",
+  "expert-flatbed",
   "yadak",
   "winch",
   "emdad",
@@ -439,6 +459,39 @@ function scoreService(
       if (p.trip === "far") s -= 15
       break
     }
+    case "expert-flatbed": {
+      if (p.newPurchase) {
+        s += 52
+        reasons.push(
+          "خودرو را تازه خریده‌اید؛ پس از امضای فرم تحویل، اثبات ایراد قبلی عملاً غیرممکن می‌شود",
+        )
+        if (p.trip === "far" || p.trip === "near") {
+          s += 10
+          reasons.push(
+            "خودرو در شهر دیگری است و بازگشت برای اعتراض پرهزینه است",
+          )
+        }
+        if (p.luxury || p.electric) {
+          s += 8
+          reasons.push(
+            "در خودروی گران‌قیمت، هزینه‌ی کارشناسی در برابر ریسک ایراد پنهان ناچیز است",
+          )
+        }
+      } else {
+        s -= 22
+        reasons.push(
+          "این سرویس برای لحظه‌ی خرید و تحویل خودرو طراحی شده، نه برای خرابی در مسیر",
+        )
+      }
+      if (p.accident) {
+        s -= 18
+        reasons.push("برای خودروی تصادفی، اولویت حمل است نه کارشناسی خرید")
+      }
+      if (!p.running && !p.newPurchase) s -= 12
+      if (p.offroad) s -= 20
+      if (p.trip === "none") s -= 24
+      break
+    }
     case "intercity": {
       if (p.trip === "far") {
         s += 45
@@ -474,7 +527,12 @@ function levelsFor(
   p: ComparisonProfile,
   score: number,
 ): { safety: LevelId; damageRisk: LevelId } {
-  if (id === "kafi" || id === "intercity" || id === "motorcycle") {
+  if (
+    id === "kafi" ||
+    id === "expert-flatbed" ||
+    id === "intercity" ||
+    id === "motorcycle"
+  ) {
     return { safety: "high", damageRisk: "low" }
   }
   if (id === "yadak") {
@@ -517,6 +575,11 @@ function estimateFor(
       condition: model.needsCondition ? conditionFor(p) : null,
       timing: "immediate",
       night: false,
+      needsInspection: id === "expert-flatbed",
+      inspectionType: p.luxury ? "luxury" : "used",
+      sellerType: "dealer",
+      writtenReport: true,
+      vehicleValue: p.luxury ? 3_200_000_000 : 1_200_000_000,
     })
     if (!est) return { priceLow: null, priceHigh: null }
     return { priceLow: est.priceLow, priceHigh: est.priceHigh }
@@ -568,6 +631,11 @@ function buildExplanation(p: ComparisonProfile, best: ServiceComparison): string
   if (p.trip === "far") {
     facts.push(
       "برای مسیر طولانی بین‌شهری، حمل کامل روی کفی از بکسل ممتد ایمن‌تر است",
+    )
+  }
+  if (p.newPurchase) {
+    facts.push(
+      "خودرو را تازه خریده‌اید و هنوز تحویل نگرفته‌اید؛ پس از امضای صورتجلسه‌ی تحویل، پیگیری ایرادهای قبلی عملاً غیرممکن می‌شود",
     )
   }
   const base = facts.length > 0 ? `${facts.join(". ")}. ` : ""

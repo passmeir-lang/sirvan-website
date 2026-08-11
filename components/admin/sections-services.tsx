@@ -70,6 +70,7 @@ function blankService(priority: number): ServiceDefinition {
     useCityTariff: false,
     waybillApplies: false,
     insuranceApplies: false,
+    inspectionApplies: false,
   }
 }
 

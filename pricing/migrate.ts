@@ -29,15 +29,48 @@ export function migrateConfig(raw: unknown): PricingConfig {
       brackets: stored.insurance?.brackets?.length ? stored.insurance.brackets : base.insurance.brackets,
     },
     waybill: { ...base.waybill, ...(stored.waybill ?? {}) },
+    inspection: {
+      ...base.inspection,
+      ...(stored.inspection ?? {}),
+      types: stored.inspection?.types?.length ? stored.inspection.types : base.inspection.types,
+      valueBrackets: stored.inspection?.valueBrackets?.length
+        ? stored.inspection.valueBrackets
+        : base.inspection.valueBrackets,
+      vehicleClassCoefficients: stored.inspection?.vehicleClassCoefficients?.length
+        ? stored.inspection.vehicleClassCoefficients
+        : base.inspection.vehicleClassCoefficients,
+    },
     coefficients: {
       vehicle: stored.coefficients?.vehicle?.length ? stored.coefficients.vehicle : base.coefficients.vehicle,
       condition: stored.coefficients?.condition?.length ? stored.coefficients.condition : base.coefficients.condition,
       timing: stored.coefficients?.timing?.length ? stored.coefficients.timing : base.coefficients.timing,
     },
-    services: stored.services?.length ? stored.services.map((s) => ({ ...s })) : base.services,
+    // پیکربندی‌های ذخیره‌شده پیش از سرویس «همراه با کارشناس»، این سرویس را ندارند.
+    // به جای کنار گذاشتن ویرایش‌های مدیر، فقط سرویس‌های تازه را اضافه می‌کنیم.
+    services: mergeServices(base, stored),
     cities: stored.cities?.length ? stored.cities.map((c) => ({ ...c })) : base.cities,
     distanceBands: stored.distanceBands?.length ? stored.distanceBands : base.distanceBands,
     fallbackChain: stored.fallbackChain?.length ? stored.fallbackChain : base.fallbackChain,
     regionalEstimates: stored.regionalEstimates?.length ? stored.regionalEstimates : base.regionalEstimates,
   }
+}
+
+/**
+ * ترکیب سرویس‌های ذخیره‌شده با سرویس‌های پیش‌فرض.
+ *
+ * قانون: ویرایش‌های مدیر مقدم است، ولی سرویسی که در نسخه جدید برنامه
+ * اضافه شده و مدیر هرگز آن را ندیده، باید اضافه شود — وگرنه سرویس
+ * تازه هرگز در سایت ظاهر نمی‌شود.
+ */
+function mergeServices(base: PricingConfig, stored: Partial<PricingConfig>): PricingConfig["services"] {
+  if (!stored.services?.length) return base.services
+
+  const merged = stored.services.map((s) => ({ ...s }))
+  const known = new Set(merged.map((s) => s.id))
+
+  for (const fresh of base.services) {
+    if (!known.has(fresh.id)) merged.push({ ...fresh })
+  }
+
+  return merged
 }

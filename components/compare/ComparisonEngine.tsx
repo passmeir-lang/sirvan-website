@@ -71,9 +71,20 @@ const TRANSMISSION_OPTIONS: Array<{
 ]
 
 type FlagId =
-  "luxury" | "electric" | "lowClearance" | "accident" | "lockedWheels" | "offroad"
+  | "luxury"
+  | "electric"
+  | "lowClearance"
+  | "accident"
+  | "lockedWheels"
+  | "offroad"
+  | "newPurchase"
 
 const FLAG_OPTIONS: Array<{ id: FlagId; label: string; hint: string }> = [
+  {
+    id: "newPurchase",
+    label: "تازه خریده‌ام / هنوز تحویل نگرفته‌ام",
+    hint: "خرید از نمایندگی، نمایشگاه، مزایده یا شهر دیگر",
+  },
   { id: "accident", label: "تصادف کرده", hint: "آسیب‌دیده در تصادف" },
   {
     id: "lockedWheels",
@@ -188,6 +199,7 @@ export function ComparisonEngine() {
     accident: false,
     lockedWheels: false,
     offroad: false,
+    newPurchase: false,
   })
   const [trip, setTrip] = useState<ComparisonTrip | null>(null)
 
@@ -215,6 +227,7 @@ export function ComparisonEngine() {
       accident: flags.accident,
       lockedWheels: flags.lockedWheels,
       offroad: flags.offroad,
+      newPurchase: flags.newPurchase,
       trip,
     }
   }, [showResult, vehicleClass, running, transmission, moto, flags, trip])
@@ -244,6 +257,7 @@ export function ComparisonEngine() {
       accident: false,
       lockedWheels: false,
       offroad: false,
+      newPurchase: false,
     })
     setTrip(null)
   }

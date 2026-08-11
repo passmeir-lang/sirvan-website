@@ -17,6 +17,7 @@ import type {
   DistanceBand,
   FallbackStep,
   GeneralSettings,
+  InspectionRules,
   InsuranceRules,
   PricingConfig,
   RegionalEstimate,
@@ -110,6 +111,32 @@ export const defaultServices: ServiceDefinition[] = [
     notes: "سرویس اصلی مجموعه. جدول تعرفه شهرها روی این سرویس فعال است.",
   },
   {
+    id: "expert-flatbed",
+    title: "همراه با کارشناس",
+    description: "کفی خودروبر + کارشناس خودرو — خودرو پیش از حمل کارشناسی و مستند می‌شود",
+    href: "/services/expert-flatbed/",
+    basePrice: 3_500_000,
+    perKm: 43_000,
+    minPrice: 3_500_000,
+    maxPrice: 0,
+    coefficient: 1,
+    visible: true,
+    priority: 2,
+    color: "#8B5CF6",
+    emergency: false,
+    etaMinutes: 45,
+    supportedVehicles: [...ALL_CARS],
+    intercityCapable: true,
+    needsDestination: true,
+    needsCondition: true,
+    useCityTariff: true,
+    waybillApplies: true,
+    insuranceApplies: true,
+    inspectionApplies: true,
+    notes:
+      "سرویس پرمیوم مجموعه. هزینه حمل و کارمزد کارشناسی جداگانه محاسبه می‌شوند و در صورت سفارش هم‌زمان، تخفیف بسته اعمال می‌شود. اعداد کارشناسی در بخش «کارشناسی» پنل قابل ویرایش است.",
+  },
+  {
     id: "intercity",
     title: "حمل خودرو بین‌شهری",
     description: "حمل درب‌به‌درب بین شهرها با بارنامه و بیمه حمل",
@@ -120,7 +147,7 @@ export const defaultServices: ServiceDefinition[] = [
     maxPrice: 0,
     coefficient: 1,
     visible: true,
-    priority: 2,
+    priority: 3,
     color: "#2F80ED",
     emergency: false,
     etaMinutes: 90,
@@ -131,7 +158,8 @@ export const defaultServices: ServiceDefinition[] = [
     useCityTariff: true,
     waybillApplies: true,
     insuranceApplies: true,
-    notes: "برای مقاصد خارج از استان تهران. اولویت با جدول تعرفه است.",
+    inspectionApplies: true,
+    notes: "برای مقاصد خارج از استان تهران. اولویت با جدول تعرفه است. کارشناسی خودرو برای خرید از شهر دیگر روی این سرویس هم فعال است.",
   },
   {
     id: "yadak",
@@ -144,7 +172,7 @@ export const defaultServices: ServiceDefinition[] = [
     maxPrice: 0,
     coefficient: 1,
     visible: true,
-    priority: 3,
+    priority: 4,
     color: "#27AE60",
     emergency: false,
     etaMinutes: 25,
@@ -168,7 +196,7 @@ export const defaultServices: ServiceDefinition[] = [
     maxPrice: 0,
     coefficient: 1,
     visible: true,
-    priority: 4,
+    priority: 5,
     color: "#D93025",
     emergency: true,
     etaMinutes: 20,
@@ -179,6 +207,7 @@ export const defaultServices: ServiceDefinition[] = [
     useCityTariff: false,
     waybillApplies: false,
     insuranceApplies: false,
+    inspectionApplies: false,
   },
   {
     id: "battery",
@@ -191,7 +220,7 @@ export const defaultServices: ServiceDefinition[] = [
     maxPrice: 0,
     coefficient: 1,
     visible: true,
-    priority: 5,
+    priority: 6,
     color: "#F2C94C",
     emergency: true,
     etaMinutes: 20,
@@ -214,7 +243,7 @@ export const defaultServices: ServiceDefinition[] = [
     maxPrice: 0,
     coefficient: 1,
     visible: true,
-    priority: 6,
+    priority: 7,
     color: "#9B51E0",
     emergency: true,
     etaMinutes: 30,
@@ -237,7 +266,7 @@ export const defaultServices: ServiceDefinition[] = [
     maxPrice: 0,
     coefficient: 1,
     visible: true,
-    priority: 7,
+    priority: 8,
     color: "#EB5757",
     emergency: true,
     etaMinutes: 40,
@@ -260,7 +289,7 @@ export const defaultServices: ServiceDefinition[] = [
     maxPrice: 0,
     coefficient: 1,
     visible: true,
-    priority: 8,
+    priority: 9,
     color: "#56CCF2",
     emergency: false,
     etaMinutes: 35,
@@ -271,6 +300,7 @@ export const defaultServices: ServiceDefinition[] = [
     useCityTariff: false,
     waybillApplies: true,
     insuranceApplies: false,
+    inspectionApplies: false,
     notes: "تعرفه جدول شهرها مخصوص خودرو است، برای موتور محاسبه کیلومتری انجام می‌شود.",
   },
 ]
@@ -326,6 +356,145 @@ export const defaultWaybill: WaybillRules = {
    ضرایب
    ────────────────────────────────────────────────────────── */
 
+/* ────────────────────────────────────────────
+   کارشناسی خودرو — سرویس «همراه با کارشناس»
+
+   مبنای اعداد (تحقیق بازار کارشناسی خودروی ایران):
+   • کارشناسی سیار رنگ و بدنه در تهران: حدود ۸۵۰ هزار تا ۱٫۵ میلیون تومان
+   • کارشناسی جامع (بدنه + فنی + دیاگ): حدود ۲ تا ۳ میلیون تومان
+   • خودروهای بالای ۴ میلیارد: عرف بازار ۰٫۱٪ ارزش خودروست
+   • کارشناسی خودروی وارداتی: به دلیل کنترل VIN، سوابق خارجی و گمرک گران‌تر است
+   • تخفیف بسته: چون کارشناس و کفی در یک اعزام می‌روند، هزینه سفر دوبار نمی‌شود
+   ──────────────────────────────────────────── */
+
+export const defaultInspection: InspectionRules = {
+  enabled: true,
+  baseFee: 1_200_000,
+  minFee: 1_400_000,
+  maxFee: 0,
+
+  types: [
+    {
+      id: "zero-km",
+      label: "خودروی صفر کیلومتر",
+      description:
+        "کنترل تحویل خودروی صفر از نمایندگی: تطابق شماره شاسی و موتور با قرارداد، ضخامت رنگ کارخانه، خط و خش حمل، کارکرد زیر ۵۰ کیلومتر، سلامت تجهیزات و کامل بودن مدارک و لوازم همراه.",
+      surcharge: 300_000,
+      coefficient: 1,
+      checkpoints: 96,
+      durationMinutes: 45,
+      enabled: true,
+    },
+    {
+      id: "used",
+      label: "خودروی کارکرده",
+      description:
+        "کارشناسی کامل خودروی دست دوم: ضخامت‌سنجی تمام قطعات بدنه، تشخیص تعویضی و صافکاری، تست دیاگ موتور و گیربکس، بررسی شاسی، تعلیق، ترمز و استعلام دستکاری کیلومترشمار.",
+      surcharge: 800_000,
+      coefficient: 1,
+      checkpoints: 168,
+      durationMinutes: 75,
+      enabled: true,
+    },
+    {
+      id: "imported",
+      label: "خودروی وارداتی",
+      description:
+        "علاوه بر کارشناسی کامل، کنترل VIN و سوابق خارجی خودرو، تطابق مدارک گمرکی و ترخیص، بررسی تغییرات فنی مخصوص بازار ایران و تأمین قطعات یدکی.",
+      surcharge: 1_500_000,
+      coefficient: 1.15,
+      checkpoints: 192,
+      durationMinutes: 100,
+      enabled: true,
+    },
+    {
+      id: "luxury",
+      label: "خودروی لوکس و کلاسیک",
+      description:
+        "کارشناسی تخصصی خودروی لوکس: بررسی اصالت قطعات، کنترل سوابق سرویس رسمی، سامانه‌های الکترونیکی پیچیده، تعلیق بادی و ارزش‌گذاری دقیق بازار.",
+      surcharge: 2_200_000,
+      coefficient: 1.25,
+      checkpoints: 210,
+      durationMinutes: 120,
+      enabled: true,
+    },
+  ],
+
+  valueBrackets: [
+    {
+      id: "iv-1",
+      fromValue: 0,
+      toValue: 1_000_000_000,
+      extraFee: 0,
+      percentOfValue: 0,
+      label: "تا ۱ میلیارد تومان",
+      enabled: true,
+    },
+    {
+      id: "iv-2",
+      fromValue: 1_000_000_000,
+      toValue: 2_500_000_000,
+      extraFee: 300_000,
+      percentOfValue: 0,
+      label: "۱ تا ۲٫۵ میلیارد تومان",
+      enabled: true,
+    },
+    {
+      id: "iv-3",
+      fromValue: 2_500_000_000,
+      toValue: 4_000_000_000,
+      extraFee: 800_000,
+      percentOfValue: 0,
+      label: "۲٫۵ تا ۴ میلیارد تومان",
+      enabled: true,
+    },
+    {
+      id: "iv-4",
+      fromValue: 4_000_000_000,
+      toValue: null,
+      extraFee: 0,
+      percentOfValue: 0.1,
+      label: "بالای ۴ میلیارد تومان",
+      enabled: true,
+    },
+  ],
+
+  vehicleClassCoefficients: [
+    { id: "sedan", label: "سواری", value: 1, help: "حالت مبنای کارشناسی.", enabled: true },
+    { id: "suv", label: "شاسی‌بلند", value: 1.1, help: "قطعات بیشتر و زیربندی بزرگ‌تر — زمان بازدید بیشتر.", enabled: true },
+    { id: "pickup", label: "وانت / پیکاپ", value: 1.1, help: "بررسی اتاق بار و شاسی جداگانه لازم است.", enabled: true },
+    { id: "van", label: "ون / مینی‌بوس", value: 1.15, help: "تعداد قطعات بدنه و صندلی بالاتر.", enabled: true },
+    { id: "lux", label: "خودروی لوکس", value: 1.3, help: "مسئولیت سنگین‌تر و نیاز به کارشناس متخصص برند.", enabled: true },
+    { id: "sport", label: "خودروی اسپرت", value: 1.3, help: "موتور و تعلیق خاص، نیاز به دیاگ اختصاصی.", enabled: true },
+    { id: "classic", label: "خودروی کلاسیک", value: 1.35, help: "اصالت‌سنجی قطعات و ارزش‌گذاری تخصصی می‌خواهد.", enabled: true },
+    { id: "electric", label: "خودروی برقی", value: 1.25, help: "تست سلامت باتری و سامانه شارژ تخصصی است.", enabled: true },
+    { id: "commercial", label: "خودروی سنگین / تجاری", value: 1.4, help: "بازدید شاسی، محورها و سوابق کاری زمان‌بر است.", enabled: true },
+    { id: "motorcycle", label: "موتورسیکلت", value: 0.7, help: "قطعات کمتر و بازدید سریع‌تر.", enabled: true },
+  ],
+
+  writtenReportFee: 450_000,
+  photoReportFee: 250_000,
+  photoReportIncluded: true,
+
+  dealerPickupFee: 600_000,
+  auctionPickupFee: 900_000,
+
+  priorityCoefficient: 1.25,
+  priorityFee: 400_000,
+
+  weekendCoefficient: 1.1,
+  holidayCoefficient: 1.2,
+  nightCoefficient: 1.15,
+
+  freeTravelKm: 30,
+  travelPerKm: 18_000,
+  travelMaxFee: 3_500_000,
+
+  bundleDiscountPercent: 15,
+  bundleDiscountMax: 1_500_000,
+  bundleDiscountTarget: "inspection",
+}
+
 export const defaultCoefficients: CoefficientTables = {
   vehicle: [
     { id: "sedan", label: "سواری معمولی", value: 1, help: "پراید، پژو، سمند، تیبا و مشابه. مبنای قیمت‌گذاری است و بهتر است ۱ بماند.", enabled: true },
@@ -340,7 +509,7 @@ export const defaultCoefficients: CoefficientTables = {
     { id: "motorcycle", label: "موتورسیکلت", value: 1, help: "موتور فضای کمی می‌گیرد؛ ضریب اضافه ندارد.", enabled: true },
   ],
   condition: [
-    { id: "running", label: "روشن می‌شود و حرکت می‌کند", value: 1, help: "حالت عادی. بدون هزینه اضافه.", enabled: true },
+    { id: "running", label: "��وشن می‌شود و حرکت می‌کند", value: 1, help: "حالت عادی. بدون هزینه اضافه.", enabled: true },
     { id: "not-running", label: "روشن نمی‌شود", value: 1.25, help: "نیاز به وینچ برای بالا کشیدن روی کفی.", enabled: true },
     { id: "accident", label: "تصادفی سنگین", value: 1.35, help: "مهار ویژه، زمان بارگیری بیشتر و ریسک بالاتر.", enabled: true },
     { id: "low-clearance", label: "ارتفاع کم از زمین", value: 1.15, help: "نیاز به رمپ بلند و زمان بیشتر.", enabled: true },
@@ -348,7 +517,7 @@ export const defaultCoefficients: CoefficientTables = {
     { id: "no-wheels", label: "فاقد چرخ", value: 1.5, help: "سخت‌ترین حالت بارگیری.", enabled: true },
   ],
   timing: [
-    { id: "immediate", label: "اعزام فوری", value: 1, help: "الان اعزام می‌شود. بدون تخفیف.", enabled: true },
+    { id: "immediate", label: "اعزام فوری", value: 1, help: "الان اعزام می‌شود. بدون تخ��یف.", enabled: true },
     { id: "scheduled", label: "رزرو برای زمان دیگر", value: 0.95, help: "برنامه‌ریزی ناوگان راحت‌تر می‌کند — ۵٪ تخفیف.", enabled: true },
   ],
 }
@@ -400,6 +569,7 @@ export function createDefaultConfig(): PricingConfig {
     distanceBands: defaultDistanceBands,
     insurance: defaultInsurance,
     waybill: defaultWaybill,
+    inspection: defaultInspection,
     coefficients: defaultCoefficients,
     fallbackChain: defaultFallbackChain,
     regionalEstimates: defaultRegionalEstimates,

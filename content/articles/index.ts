@@ -4,6 +4,14 @@ import { hamlKhodroBaKafiDarTehran } from "./haml-khodro-ba-kafi-dar-tehran"
 import { hazineKafiKhodrobar } from "./hazine-kafi-khodrobar"
 import { hamlKhodroLuxBaKafi } from "./haml-khodro-lux-ba-kafi"
 import { tahvilKhodroSefrNemayandegi } from "./tahvil-khodro-sefr-nemayandegi"
+import { cheraGhablAzTahvilKarshenasi } from "./chera-ghabl-az-tahvil-karshenasi"
+import { cheklistTahvilKhodro } from "./cheklist-tahvil-khodro"
+import { tafavotKarshenasiSefrVaKarkarde } from "./tafavot-karshenasi-sefr-va-karkarde"
+import { mazayaHamlKhodroHamrahKarshenas } from "./mazaya-haml-khodro-hamrah-karshenas"
+import { khodroRaGhablAzHamlKarshenasiKonim } from "./khodro-ra-ghabl-az-haml-karshenasi-konim"
+import { rahnamaKharidKhodroAzShahrDigar } from "./rahnama-kharid-khodro-az-shahr-digar"
+import { rahnamaKharidKhodroAzNamayeshgah } from "./rahnama-kharid-khodro-az-namayeshgah"
+import { eshtebahatRayejTahvilKhodro } from "./eshtebahat-rayej-tahvil-khodro"
 
 /**
  * مقالات کامل مجله — هر مقاله در یک فایل جداگانه.
@@ -15,4 +23,13 @@ export const articles: BlogPost[] = [
   hazineKafiKhodrobar,
   hamlKhodroLuxBaKafi,
   tahvilKhodroSefrNemayandegi,
+  // خوشه‌ی «همراه با کارشناس»
+  cheraGhablAzTahvilKarshenasi,
+  cheklistTahvilKhodro,
+  tafavotKarshenasiSefrVaKarkarde,
+  mazayaHamlKhodroHamrahKarshenas,
+  khodroRaGhablAzHamlKarshenasiKonim,
+  rahnamaKharidKhodroAzShahrDigar,
+  rahnamaKharidKhodroAzNamayeshgah,
+  eshtebahatRayejTahvilKhodro,
 ]

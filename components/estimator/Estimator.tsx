@@ -16,8 +16,14 @@ import {
 
 import { usePricingConfig } from "@/lib/use-pricing-config"
 import { estimate as calculateEstimate, isNightTime } from "@/pricing/engine"
-import { findService, visibleServices } from "@/pricing/services"
-import type { ConditionId, TimingId, VehicleTypeId } from "@/pricing/types"
+import { findService, supportsInspection, visibleServices } from "@/pricing/services"
+import type {
+  ConditionId,
+  InspectionTypeId,
+  SellerTypeId,
+  TimingId,
+  VehicleTypeId,
+} from "@/pricing/types"
 import { formatDurationFa } from "@/lib/geo"
 import { reverseGeocodeName } from "@/lib/geocoding"
 import { describePoint, type LocationPoint } from "@/lib/locations"
@@ -63,13 +69,75 @@ const TIMING_OPTIONS: Array<{ id: TimingId; label: string; hint: string }> = [
   },
 ]
 
-type StepId = "location" | "vehicle" | "condition" | "extra" | "timing" | "result"
+const VALUE_OPTIONS: Array<{
+  id: string
+  label: string
+  hint: string
+  value: number
+}> = [
+  {
+    id: "v1",
+    label: "تا ۱ میلیارد تومان",
+    hint: "خودروهای داخلی و اقتصادی",
+    value: 800_000_000,
+  },
+  {
+    id: "v2",
+    label: "۱ تا ۲٫۵ میلیارد",
+    hint: "کراس‌اوور و مونتاژی",
+    value: 1_800_000_000,
+  },
+  {
+    id: "v3",
+    label: "۲٫۵ تا ۴ میلیارد",
+    hint: "وارداتی و شاسی‌بلند",
+    value: 3_200_000_000,
+  },
+  {
+    id: "v4",
+    label: "بیش از ۴ میلیارد",
+    hint: "لوکس، اسپرت و کلکسیونی",
+    value: 5_500_000_000,
+  },
+]
+
+const SELLER_OPTIONS: Array<{ id: SellerTypeId; label: string; hint: string }> = [
+  {
+    id: "dealer",
+    label: "نمایندگی / نمایشگاه",
+    hint: "تحویل از مجموعه‌ی رسمی یا نمایشگاه",
+  },
+  {
+    id: "private",
+    label: "فروشنده‌ی شخصی",
+    hint: "خرید مستقیم از مالک خودرو",
+  },
+  {
+    id: "auction",
+    label: "مزایده / اوراق",
+    hint: "هماهنگی و ترخیص زمان‌برتر است",
+  },
+]
+
+type StepId =
+  | "location"
+  | "vehicle"
+  | "condition"
+  | "extra"
+  | "value"
+  | "inspection"
+  | "inspection-detail"
+  | "timing"
+  | "result"
 
 const STEP_LABELS: Record<StepId, string> = {
   location: "مسیر",
   vehicle: "خودرو",
   condition: "وضعیت",
   extra: "جزئیات",
+  value: "ارزش",
+  inspection: "کارشناسی",
+  "inspection-detail": "نوع کارشناسی",
   timing: "زمان",
   result: "برآورد",
 }
@@ -122,6 +190,14 @@ export function Estimator() {
   const [condition, setCondition] = useState<ConditionId | null>(null)
   const [timing, setTiming] = useState<TimingId>("immediate")
 
+  // ── کارشناسی خودرو ──
+  const [vehicleValue, setVehicleValue] = useState<number | null>(null)
+  const [needsInspection, setNeedsInspection] = useState<boolean | null>(null)
+  const [inspectionType, setInspectionType] = useState<InspectionTypeId>("used")
+  const [sellerType, setSellerType] = useState<SellerTypeId>("dealer")
+  const [writtenReport, setWrittenReport] = useState(true)
+  const [priorityInspection, setPriorityInspection] = useState(false)
+
   const [route, setRoute] = useState<RouteResult | null>(null)
   const [routeLoading, setRouteLoading] = useState(false)
 
@@ -133,11 +209,22 @@ export function Estimator() {
     const s: StepId[] = ["location"]
     if (model.supportedVehicles.length > 1) s.push("vehicle")
     if (model.needsCondition) s.push("condition")
+    if (supportsInspection(model) && config.inspection.enabled) {
+      s.push("value", "inspection")
+      if (needsInspection) s.push("inspection-detail")
+    }
     s.push("timing", "result")
     return s
-  }, [model])
+  }, [model, config.inspection.enabled, needsInspection])
 
   const step: StepId | null = steps[stepIndex] ?? null
+
+  // اگر کاربر کارشناسی را بردارد، تعداد قدم‌ها کم می‌شود — شاخص را محدود می‌کنیم
+  useEffect(() => {
+    if (steps.length > 0 && stepIndex > steps.length - 1) {
+      setStepIndex(steps.length - 1)
+    }
+  }, [steps, stepIndex])
 
   // محاسبه مسیر واقعی — بلافاصله پس از انتخاب/جابه‌جایی مبدأ و مقصد
   useEffect(() => {
@@ -171,6 +258,8 @@ export function Estimator() {
   }, [model?.needsDestination, serviceId, origin, destination])
 
   const night = isNightTime(config)
+  // آخر هفته‌ی ایران: پنجشنبه و جمعه
+  const weekend = [4, 5].includes(new Date().getDay())
 
   const estimate = useMemo(() => {
     if (!serviceId || !model) return null
@@ -184,8 +273,34 @@ export function Estimator() {
       condition,
       timing,
       night,
+      weekend,
+      vehicleValue,
+      needsInspection: needsInspection === true,
+      inspectionType,
+      sellerType,
+      writtenReport,
+      priorityInspection,
     })
-  }, [config, serviceId, model, route, intercity, vehicle, condition, timing, night, origin, destination])
+  }, [
+    config,
+    serviceId,
+    model,
+    route,
+    intercity,
+    vehicle,
+    condition,
+    timing,
+    night,
+    weekend,
+    origin,
+    destination,
+    vehicleValue,
+    needsInspection,
+    inspectionType,
+    sellerType,
+    writtenReport,
+    priorityInspection,
+  ])
 
   /** ثبت نقطه از روی نقشه (پین یا جابه‌جایی مارکر) + آدرس‌دهی معکوس زنده */
   function placeAt(kind: "origin" | "destination", lat: number, lon: number) {
@@ -212,6 +327,12 @@ export function Estimator() {
     setCondition(null)
     setTiming("immediate")
     setRoute(null)
+    setVehicleValue(null)
+    setNeedsInspection(null)
+    setInspectionType("used")
+    setSellerType("dealer")
+    setWrittenReport(true)
+    setPriorityInspection(false)
   }
 
   function startService(id: string, reason: string | null = null) {
@@ -221,6 +342,8 @@ export function Estimator() {
     setStepIndex(0)
     setVehicle(null)
     setCondition(null)
+    setVehicleValue(null)
+    setNeedsInspection(null)
   }
 
   const canContinue =
@@ -230,7 +353,11 @@ export function Estimator() {
         ? Boolean(vehicle)
         : step === "condition"
           ? Boolean(condition)
-          : true
+          : step === "value"
+            ? Boolean(vehicleValue)
+            : step === "inspection"
+              ? needsInspection !== null
+              : true
 
   // لینک‌های سئو — اتصال برآوردگر به صفحات مسیر، سرویس و محتوا
   const matchedRoute = useMemo(() => {
@@ -250,13 +377,35 @@ export function Estimator() {
     if (v) lines.push(`خودرو: ${v.label}`)
     const c = CONDITION_OPTIONS.find((o) => o.id === condition)
     if (c) lines.push(`وضعیت: ${c.label}`)
+    if (needsInspection) {
+      const it = config.inspection.types.find((t) => t.id === inspectionType)
+      lines.push(`کارشناسی در محل: ${it?.label ?? "دارد"}`)
+      const seller = SELLER_OPTIONS.find((o) => o.id === sellerType)
+      if (seller) lines.push(`محل تحویل: ${seller.label}`)
+      if (writtenReport) lines.push("گزارش مکتوب: دارد")
+      if (priorityInspection) lines.push("کارشناسی فوری: بله")
+    }
     if (estimate && step === "result") {
       lines.push(
         `برآورد سایت: ${faNum(estimate.priceLow)} تا ${faNum(estimate.priceHigh)} ${config.general.currency}`,
       )
     }
     return waLink(lines.join("\n"))
-  }, [model, origin, destination, vehicle, condition, estimate, step])
+  }, [
+    model,
+    origin,
+    destination,
+    vehicle,
+    condition,
+    estimate,
+    step,
+    config,
+    needsInspection,
+    inspectionType,
+    sellerType,
+    writtenReport,
+    priorityInspection,
+  ])
 
   /* ────────── نمای انتخاب سرویس ────────── */
   if (!serviceId) {
@@ -447,6 +596,113 @@ export function Estimator() {
         </div>
       ) : null}
 
+      {step === "value" ? (
+        <div className="animate-step-in space-y-3">
+          <p className="flex items-start gap-2 text-xs leading-6 text-primary-500">
+            <Info
+              className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
+              aria-hidden="true"
+            />
+            ارزش تقریبی خودرو روی کارمزد کارشناسی و سقف پوشش بیمه‌ی حمل اثر می‌گذارد.
+          </p>
+          <div className="grid grid-cols-2 gap-2.5">
+            {VALUE_OPTIONS.map((o) => (
+              <OptionCard
+                key={o.id}
+                selected={vehicleValue === o.value}
+                label={o.label}
+                hint={o.hint}
+                onClick={() => setVehicleValue(o.value)}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {step === "inspection" ? (
+        <div className="animate-step-in space-y-3">
+          <p className="text-sm font-black text-surface">
+            می‌خواهید کارشناس هم همراه کفی اعزام شود؟
+          </p>
+          <div className="grid grid-cols-2 gap-2.5">
+            <OptionCard
+              selected={needsInspection === true}
+              label="بله، کارشناس بفرستید"
+              hint="کارشناسی در محل و گزارش عکس‌دار پیش از بارگیری"
+              onClick={() => setNeedsInspection(true)}
+            />
+            <OptionCard
+              selected={needsInspection === false}
+              label="خیر، فقط حمل"
+              hint="خودرو را قبلاً دیده و تأیید کرده‌ام"
+              onClick={() => setNeedsInspection(false)}
+            />
+          </div>
+          {needsInspection === true && config.inspection.bundleDiscountPercent > 0 ? (
+            <p className="flex items-start gap-2 rounded-2xl border border-success-600/30 bg-success-600/10 p-3 text-xs leading-6 text-success-100/90">
+              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              چون حمل و کارشناسی را با هم می‌گیرید، تخفیف بسته روی کارمزد کارشناسی اعمال می‌شود.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {step === "inspection-detail" ? (
+        <div className="animate-step-in space-y-4">
+          <div>
+            <p className="mb-2 text-xs font-black text-surface">نوع کارشناسی</p>
+            <div className="grid grid-cols-2 gap-2.5">
+              {config.inspection.types
+                .filter((t) => t.enabled)
+                .map((t) => (
+                  <OptionCard
+                    key={t.id}
+                    selected={inspectionType === t.id}
+                    label={t.label}
+                    hint={`${faNum(t.checkpoints)} نقطه بازرسی — حدود ${faNum(t.durationMinutes)} دقیقه`}
+                    onClick={() => setInspectionType(t.id)}
+                  />
+                ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="mb-2 text-xs font-black text-surface">
+              خودرو را از کجا تحویل می‌گیرید؟
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              {SELLER_OPTIONS.map((o) => (
+                <OptionCard
+                  key={o.id}
+                  selected={sellerType === o.id}
+                  label={o.label}
+                  hint={o.hint}
+                  onClick={() => setSellerType(o.id)}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="mb-2 text-xs font-black text-surface">گزینه‌های گزارش</p>
+            <div className="grid grid-cols-2 gap-2.5">
+              <OptionCard
+                selected={writtenReport}
+                label="گزارش مکتوب و شماره‌دار"
+                hint="نسخه‌ی رسمی قابل ارائه به فروشنده"
+                onClick={() => setWrittenReport(!writtenReport)}
+              />
+              <OptionCard
+                selected={priorityInspection}
+                label="کارشناسی فوری"
+                hint="اعزام در اولین نوبت آزاد"
+                onClick={() => setPriorityInspection(!priorityInspection)}
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {step === "timing" ? (
         <div className="animate-step-in space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
@@ -538,6 +794,39 @@ export function Estimator() {
                   </span>
                 </div>
               ))}
+              {estimate.inspectionTotal > 0 ? (
+                <div className="mt-1 space-y-2 rounded-2xl border border-accent-500/25 bg-accent-500/5 p-3">
+                  <div className="flex items-center justify-between gap-3 text-xs">
+                    <span className="font-bold text-primary-500">سهم حمل</span>
+                    <span className="ltr-numbers font-black text-surface">
+                      {faNum(estimate.transportTotal)} {config.general.currency}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 text-xs">
+                    <span className="font-bold text-primary-500">سهم کارشناسی</span>
+                    <span className="ltr-numbers font-black text-surface">
+                      {faNum(estimate.inspectionTotal)} {config.general.currency}
+                    </span>
+                  </div>
+                  {estimate.bundleDiscount > 0 ? (
+                    <div className="flex items-center justify-between gap-3 text-xs">
+                      <span className="font-bold text-success-100">تخفیف بسته</span>
+                      <span className="ltr-numbers font-black text-success-100">
+                        −{faNum(estimate.bundleDiscount)} {config.general.currency}
+                      </span>
+                    </div>
+                  ) : null}
+                  {estimate.inspectionSummary.length > 0 ? (
+                    <ul className="space-y-1 border-t border-primary-700/60 pt-2">
+                      {estimate.inspectionSummary.map((line) => (
+                        <li key={line} className="text-2xs leading-5 text-primary-500">
+                          {line}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ) : null}
               {estimate.minChargeApplied ? (
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <span className="font-medium text-primary-500">حداقل تعرفه سرویس</span>
@@ -593,6 +882,14 @@ export function Estimator() {
             >
               درباره {model.title}
             </Link>
+            {supportsInspection(model) ? (
+              <Link
+                href="/services/expert-flatbed/"
+                className="rounded-full border border-accent-500/40 px-4 py-2 text-xs font-bold text-accent-100 transition hover:border-accent-500 hover:text-surface"
+              >
+                حمل همراه با کارشناس
+              </Link>
+            ) : null}
             <Link
               href="/pricing/"
               className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-500 transition hover:border-accent-500/50 hover:text-surface"

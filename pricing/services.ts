@@ -7,6 +7,16 @@
 
 import type { ServiceDefinition, VehicleTypeId } from "./types"
 
+/** آیا این سرویس کارشناسی خودرو ارائه می‌دهد؟ (مقدار تعریف‌نشده = خیر) */
+export function supportsInspection(service: ServiceDefinition | null | undefined): boolean {
+  return service?.inspectionApplies === true
+}
+
+/** سرویس‌هایی که کارشناسی خودرو دارند — برای فرم برآورد و صفحات سایت */
+export function inspectionServices(services: ServiceDefinition[]): ServiceDefinition[] {
+  return services.filter((s) => s.visible && supportsInspection(s)).sort(byPriority)
+}
+
 /** پیدا کردن یک سرویس با شناسه */
 export function findService(services: ServiceDefinition[], id: string | null | undefined): ServiceDefinition | undefined {
   if (!id) return undefined
@@ -79,6 +89,7 @@ export function createBlankService(existing: ServiceDefinition[]): ServiceDefini
     useCityTariff: false,
     waybillApplies: false,
     insuranceApplies: false,
+    inspectionApplies: false,
     notes: "تا زمانی که «نمایش در سایت» را روشن نکنید، مشتری این سرویس را نمی‌بیند.",
   }
 }
@@ -130,6 +141,16 @@ export function checkServices(services: ServiceDefinition[]): string[] {
     if (s.needsDestination && s.perKm == null && !s.useCityTariff) {
       issues.push(`سرویس «${s.title}» مقصد می‌پرسد ولی نرخ کیلومتری مخصوص ندارد؛ پله‌های عمومی مسافت استفاده می‌شود.`)
     }
+    if (supportsInspection(s) && !s.needsDestination) {
+      issues.push(
+        `سرویس «${s.title}» کارشناسی دارد ولی مقصد نمی‌پرسد — هزینه اعزام کارشناس بدون مسافت محاسبه نمی‌شود.`,
+      )
+    }
+  }
+  if (services.filter((s) => s.visible && supportsInspection(s)).length === 0) {
+    issues.push(
+      "هیچ سرویس قابل نمایشی کارشناسی خودرو ندارد؛ سرویس «همراه با کارشناس» در فرم برآورد دیده نمی‌شود.",
+    )
   }
   return issues
 }

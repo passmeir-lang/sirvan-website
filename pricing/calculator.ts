@@ -10,7 +10,7 @@
  *
  *   الف) مبالغ پایه     پایه + مسافت + ورودیه + بارگیری + پارکینگ + انتظار + توقف اضافه
  *   ب ) ضرایب        × سرویس × خودرو × وضعیت × زمان‌بندی × شب × تعطیل × ترافیک
- *   ج ) خدمات جانبی  + بیمه + بارنامه        ← عمداً پس از ضرایب، چون شب و تعطیل
+ *   ج ) خدمات جانبی  + بیمه + بارنامه + کارمزد کارشناسی − تخفیف بسته        ← عمداً پس از ضرایب، چون شب و تعطیل
  *                                                    نباید بیمه را گران کنند
  *   د ) تعدیل‌ها      درصد تعدیل کلی شرکت + تعدیل دستی اپراتور
  *   ه‌) کف و سقف      حداقل فاکتور / سقف سرویس
@@ -25,7 +25,9 @@
 import { conditionCoefficient, timingCoefficient, vehicleCoefficient } from "./coefficients"
 import { calculateDistancePrice, estimateTravelMinutes } from "./distance"
 import { formatMoney, roundMoney } from "./format"
+import { calculateBundleDiscount, calculateInspection } from "./inspection"
 import { calculateInsurance } from "./insurance"
+import { supportsInspection } from "./services"
 import type {
   CityTariff,
   EstimateRequest,
@@ -118,6 +120,18 @@ class LayerStack {
       sourceValue,
       editableField,
     })
+  }
+
+  /**
+   * جذب لایه‌های یک محاسبه مستقل (مثل کارشناسی خودرو).
+   * مبلغ هر لایه دست‌نخورده می‌ماند؛ فقط جمع تجمعی روی این صورت‌حساب بازمحاسبه می‌شود،
+   * تا مشتری یک ردیف پیوسته ببیند نه دو فاکتور جداگانه.
+   */
+  absorb(foreign: PriceLayer[]): void {
+    for (const layer of foreign) {
+      this.total += layer.amount
+      this.layers.push({ ...layer, runningTotal: Math.round(this.total) })
+    }
   }
 
   /** جایگزینی کامل جمع (کف، سقف، گرد کردن) */
@@ -335,7 +349,7 @@ export function buildEstimate(
       "coef-night",
       "اعزام شبانه",
       g.nightCoefficient,
-      `اعزام بین ساعت ${g.nightFromHour} تا ${g.nightToHour} شبانه محسوب می‌شود.`,
+      `اعزام بین ساعت ${g.nightFromHour} تا ${g.nightToHour} ��بانه محسوب می‌شود.`,
       "تنظیمات عمومی ← ضریب شب",
     )
   }
@@ -399,6 +413,75 @@ export function buildEstimate(
     formulaParts.push("بارنامه")
     numberParts.push(money(waybill.amount))
     explanation.push(`بارنامه: ${money(waybill.amount)} — ${waybill.explain}`)
+  }
+
+  /* ─── ج‌۲) کارشناسی خودرو و تخفیف بسته ────────────── */
+  //
+  // کارشناسی عمداً بعد از ضرایب حمل می‌آید. دلیلش ساده است:
+  // دستمزد کارشناس ربطی به «شب بودن اعزام کفی» یا «ترافیک مسیر» ندارد؛
+  // کارشناسی ضرایب زمانی مستقل خودش را دارد (درون inspection.ts).
+  // اگر پیش از ضرایب می‌آمد، ضریب شب حمل دوباره روی دستمزد کارشناس سوار می‌شد.
+
+  /** جمع بخش حمل — عکس لحظه‌ای پیش از افزودن کارمزد کارشناسی */
+  const transportTotal = stack.total
+
+  const serviceHasInspection = supportsInspection(service)
+  const inspection = calculateInspection(config.inspection, request, cur, serviceHasInspection)
+
+  if (request.needsInspection && !serviceHasInspection) {
+    warnings.push({
+      level: "warning",
+      message:
+        `سرویس «${service.title}» کارشناسی خودرو ارائه نمی‌دهد، پس کارمزد کارشناسی حساب نشد. ` +
+        `برای حمل همراه با کارشناس، سرویس «همراه با کارشناس» را انتخاب کنید.`,
+    })
+  } else if (request.needsInspection && !config.inspection.enabled) {
+    warnings.push({
+      level: "warning",
+      message: "سرویس کارشناسی در پنل مدیریت خاموش است؛ فقط هزینه حمل محاسبه شد.",
+    })
+  }
+
+  let inspectionTotal = 0
+  if (inspection.applies && inspection.layers.length > 0) {
+    stack.absorb(inspection.layers)
+    inspectionTotal = inspection.total
+    formulaParts.push("کارشناسی خودرو")
+    numberParts.push(money(inspectionTotal))
+    explanation.push(
+      `کارشناسی خودرو: ${money(inspectionTotal)}` +
+        (inspection.type ? ` — ${inspection.type.label}، ${inspection.type.checkpoints} بند بررسی` : "") +
+        (inspection.durationMinutes > 0 ? `، حدود ${inspection.durationMinutes} دقیقه در محل.` : "."),
+    )
+    if (inspection.minApplied) {
+      explanation.push(`کارمزد کارشناسی به حداقل تعیین‌شده رسانده شد.`)
+    }
+    if (inspection.maxApplied) {
+      warnings.push({
+        level: "info",
+        message: "کارمزد کارشناسی به سقف تعیین‌شده رسید. اگر درست نیست، سقف را در بخش کارشناسی تغییر دهید.",
+      })
+    }
+  }
+
+  let bundleDiscount = 0
+  if (inspectionTotal > 0) {
+    const bundle = calculateBundleDiscount(config.inspection, transportTotal, inspectionTotal, cur)
+    if (bundle.amount > 0) {
+      bundleDiscount = bundle.amount
+      stack.add(
+        "bundle-discount",
+        "تخفیف بسته حمل + کارشناسی",
+        "discount",
+        -bundle.amount,
+        bundle.explain,
+        `− ${money(bundle.amount)}`,
+        "کارشناسی ← درصد تخفیف بسته",
+      )
+      formulaParts.push("− تخفیف بسته")
+      numberParts.push(`− ${money(bundle.amount)}`)
+      explanation.push(`تخفیف بسته: ${money(bundle.amount)} — ${bundle.explain}`)
+    }
   }
 
   /* ─── د) تعدیل‌ها ──────────────────────────────────────── */
@@ -568,5 +651,9 @@ export function buildEstimate(
     warnings,
     minChargeApplied,
     maxPriceApplied,
+    transportTotal,
+    inspectionTotal,
+    bundleDiscount,
+    inspectionSummary: inspection.summary,
   }
 }
