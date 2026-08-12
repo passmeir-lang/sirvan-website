@@ -5,6 +5,8 @@ import { site, telLink } from "@/config/site"
 
 const NAV = [
   { href: "/khodrobar/", label: "کفی خودروبر" },
+  // سرویس متمایزکننده‌ی کسب‌وکار — تا پیش از این هیچ لینک سراسری نداشت
+  { href: "/services/expert-flatbed/", label: "همراه با کارشناس" },
   { href: "/estimate/", label: "برآورد قیمت" },
   { href: "/services/", label: "خدمات" },
   { href: "/routes/", label: "حمل بین‌شهری" },

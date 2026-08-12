@@ -22,10 +22,33 @@ import {
   landingHref,
 } from "@/content/expert"
 import { toFaDigits } from "@/pricing/format"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { itemListSchema } from "@/lib/schema"
+import { pageMetadata } from "@/lib/seo"
+import { services, serviceHref } from "@/content/services"
+
+/**
+ * صفحه‌ی اصلی تا پیش از این هیچ metadata مختص خود نداشت و فقط title.default لیٔوت را
+ * ارث می‌برد — یعنی مهم‌ترین صفحه‌ی سایت نه توضیح مختص داشت و نه openGraph مختص.
+ * عنوان عمداً با کلمه‌ی کلیدی اصلی شروع می‌شود تا اگر گوگل برید، «کفی خودروبر تهران» بماند.
+ */
+export const metadata = pageMetadata({
+  title: "کفی خودروبر تهران | حمل خودرو با کفی | خودروبر سیروان",
+  description:
+    "کفی خودروبر شبانه‌روزی در تهران و حمل خودرو بین‌شهری با بیمه حمل و بارنامه رسمی. قیمت قطعی پیش از اعزام، برآورد آنلاین روی نقشه و امکان حمل همراه با کارشناس فنی.",
+  path: "/",
+})
 
 export default function HomePage() {
   return (
     <>
+      {/* فهرست خدمات — دقیقاً همان چیزی که در ServicesGrid دیده می‌شود */}
+      <JsonLd
+        data={itemListSchema({
+          name: "خدمات حمل و امداد خودرو خودروبر سیروان",
+          items: services.map((s) => ({ name: s.title, href: serviceHref(s) })),
+        })}
+      />
       <Hero />
       <ServicesGrid />
 

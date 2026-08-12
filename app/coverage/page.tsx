@@ -5,6 +5,9 @@ import { CoverageSection } from "@/components/sections/CoverageSection"
 import { Section } from "@/components/shared/Section"
 import { CtaBand } from "@/components/shared/CtaBand"
 import { IranMap } from "@/components/map/IranMap"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { itemListSchema } from "@/lib/schema"
+import { cities } from "@/content/cities"
 
 export const metadata: Metadata = {
   title: "مناطق تحت پوشش",
@@ -16,6 +19,12 @@ export const metadata: Metadata = {
 export default function CoveragePage() {
   return (
     <>
+      <JsonLd
+        data={itemListSchema({
+          name: "مناطق تحت پوشش خودروبر سیروان",
+          items: cities.map((c) => ({ name: c.title, href: `/coverage/${c.slug}/` })),
+        })}
+      />
       <Breadcrumbs items={[{ name: "مناطق پوشش", href: "/coverage/" }]} />
       <h1 className="mx-auto max-w-page px-4 pt-6 text-3xl md:px-8 md:text-4xl">
         مناطق تحت پوشش

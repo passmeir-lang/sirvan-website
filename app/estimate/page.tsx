@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { site } from "@/config/site"
+import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { webPageSchema } from "@/lib/schema"
 import Estimator from "@/components/estimator/Estimator"
 
 export const metadata: Metadata = {
@@ -9,12 +11,28 @@ export const metadata: Metadata = {
   },
   description:
     "سرویس مورد نیاز را انتخاب کنید — کفی خودروبر، یدک‌کش، امداد سیار، باتری‌به‌دست، رهاسازی با وینچ، حمل موتورسیکلت یا حمل بین‌شهری — و با انتخاب مسیر روی نقشه، مسافت واقعی، زمان و ریز قیمت را همان لحظه ببینید. قیمت نهایی توسط اپراتور تأیید می‌شود.",
-  alternates: { canonical: `${site.url}/estimate/` },
+  alternates: { canonical: "/estimate/" },
+  openGraph: {
+    type: "website",
+    locale: "fa_IR",
+    url: "/estimate/",
+  },
 }
 
 export default function EstimatePage() {
   return (
-    <main className="bg-primary-950">
+    <>
+      {/* مسیر راهبری روی پس‌زمینه‌ی روشن layout رندر می‌شود (خوانا) و BreadcrumbList را هم تولید می‌کند */}
+      <Breadcrumbs items={[{ name: "برآورد آنلاین قیمت", href: "/estimate/" }]} />
+      <JsonLd
+        data={webPageSchema({
+          name: "برآورد آنلاین قیمت حمل خودرو با کفی خودروبر",
+          description:
+            "محاسبه‌ی لحظه‌ای بازه‌ی قیمت حمل خودرو بر اساس مسافت واقعی مسیر، نوع و وضعیت خودرو و زمان اعزام.",
+          path: "/estimate/",
+        })}
+      />
+      <div className="bg-primary-950">
       <section className="mx-auto max-w-page px-4 pb-16 pt-10 sm:pt-14">
         <div className="mx-auto mb-8 max-w-content text-center">
           <p className="mb-3 inline-block rounded-full border border-accent-500/40 bg-accent-500/10 px-4 py-1 text-xs font-bold text-accent-100">
@@ -91,6 +109,7 @@ export default function EstimatePage() {
           </div>
         </div>
       </section>
-    </main>
+      </div>
+    </>
   )
 }

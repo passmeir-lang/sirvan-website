@@ -4,6 +4,8 @@ import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { CtaBand } from "@/components/shared/CtaBand"
 import { posts } from "@/content/blog"
 import { faDigits } from "@/lib/utils"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { webPageSchema } from "@/lib/schema"
 
 export const metadata: Metadata = {
   title: "مجله سیروان — راهنمای امداد و حمل خودرو",
@@ -15,6 +17,15 @@ export const metadata: Metadata = {
 export default function BlogPage() {
   return (
     <>
+      <JsonLd
+        data={webPageSchema({
+          name: "مجله سیروان — راهنمای حمل خودرو با کفی و امداد خودرو",
+          description:
+            "راهنماهای کاربردی درباره‌ی حمل خودرو با کفی، هزینه‌ها، کارشناسی پیش از تحویل و امداد خودروی اضطراری.",
+          path: "/blog/",
+          type: "CollectionPage",
+        })}
+      />
       <Breadcrumbs items={[{ name: "مجله", href: "/blog/" }]} />
       <div className="mx-auto max-w-page px-4 py-6 md:px-8">
         <h1 className="text-3xl md:text-4xl">مجله سیروان</h1>

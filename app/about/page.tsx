@@ -3,6 +3,8 @@ import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { Section } from "@/components/shared/Section"
 import { CtaBand } from "@/components/shared/CtaBand"
 import { site } from "@/config/site"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { webPageSchema } from "@/lib/schema"
 
 export const metadata: Metadata = {
   title: "درباره ما",
@@ -14,6 +16,15 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
+      <JsonLd
+        data={webPageSchema({
+          name: `درباره‌ی ${site.name}`,
+          description:
+            "مجموعه‌ی تخصصی امداد خودرو و حمل خودرو با کفی در تهران، با پوشش حمل بین‌شهری به سراسر کشور.",
+          path: "/about/",
+          type: "AboutPage",
+        })}
+      />
       <Breadcrumbs items={[{ name: "درباره ما", href: "/about/" }]} />
       <div className="mx-auto max-w-page px-4 pt-6 md:px-8">
         <h1 className="text-3xl md:text-4xl">درباره {site.name}</h1>

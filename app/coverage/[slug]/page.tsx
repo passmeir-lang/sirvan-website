@@ -6,8 +6,11 @@ import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { Section } from "@/components/shared/Section"
 import { FaqAccordion } from "@/components/shared/FaqAccordion"
 import { CtaBand } from "@/components/shared/CtaBand"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { serviceSchema } from "@/lib/schema"
+import { pageMetadata } from "@/lib/seo"
 import { getCity, cities } from "@/content/cities"
-import { services } from "@/content/services"
+import { serviceHref, services } from "@/content/services"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -19,11 +22,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const city = getCity(slug)
   if (!city) return {}
-  return {
-    title: { absolute: city.metaTitle },
+  return pageMetadata({
+    title: city.metaTitle,
     description: city.metaDescription,
-    alternates: { canonical: `/coverage/${city.slug}/` },
-  }
+    path: `/coverage/${city.slug}/`,
+  })
 }
 
 export default async function CityPage({ params }: Props) {
@@ -33,6 +36,16 @@ export default async function CityPage({ params }: Props) {
 
   return (
     <>
+      {/* اسکیمای خدمت با محدوده‌ی همین منطقه — لنگر سئوی محلی این صفحه */}
+      <JsonLd
+        data={serviceSchema({
+          name: `کفی خودروبر و امداد خودرو در ${city.title}`,
+          description: city.metaDescription,
+          path: `/coverage/${city.slug}/`,
+          areaServed: [city.title],
+          category: "حمل خودرو با کفی",
+        })}
+      />
       <Breadcrumbs
         items={[
           { name: "مناطق پوشش", href: "/coverage/" },
@@ -40,7 +53,7 @@ export default async function CityPage({ params }: Props) {
         ]}
       />
       <div className="mx-auto max-w-page px-4 pt-6 md:px-8">
-        <h1 className="text-3xl md:text-4xl">امداد خودرو و خودروبر در {city.title}</h1>
+        <h1 className="text-3xl md:text-4xl">کفی خودروبر و امداد خودرو در {city.title}</h1>
         <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-success-100 px-4 py-1.5 text-sm font-bold text-success-700">
           <Clock className="h-4 w-4" aria-hidden="true" />
           میانگین زمان رسیدن: {city.responseTime}
@@ -69,7 +82,7 @@ export default async function CityPage({ params }: Props) {
           {services.map((s) => (
             <li key={s.slug}>
               <Link
-                href={`/services/${s.slug}/`}
+                href={serviceHref(s)}
                 className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
               >
                 <span className="font-bold">{s.title}</span>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { site } from "@/config/site"
+import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { webPageSchema } from "@/lib/schema"
 import ComparisonEngine from "@/components/compare/ComparisonEngine"
 
 export const metadata: Metadata = {
@@ -10,12 +12,27 @@ export const metadata: Metadata = {
   },
   description:
     "به چند سوال کوتاه درباره خودرو و شرایط آن پاسخ دهید تا همه سرویس‌ها — کفی خودروبر، یدک‌کش، امداد سیار، باتری‌به‌دست، تعمیر در محل، رهاسازی با وینچ و حمل موتورسیکلت — بر اساس ایمنی، ریسک آسیب، هزینه و زمان رسیدن برای شرایط شما مقایسه شوند؛ با دلیل فنی، نه شعار تبلیغاتی.",
-  alternates: { canonical: `${site.url}/compare/` },
+  alternates: { canonical: "/compare/" },
+  openGraph: {
+    type: "website",
+    locale: "fa_IR",
+    url: "/compare/",
+  },
 }
 
 export default function ComparePage() {
   return (
-    <main className="bg-primary-950">
+    <>
+      <Breadcrumbs items={[{ name: "مقایسه خدمات", href: "/compare/" }]} />
+      <JsonLd
+        data={webPageSchema({
+          name: "مقایسه خدمات حمل و امداد خودرو",
+          description:
+            "مقایسه‌ی کفی خودروبر، یدک‌کش، امداد سیار، باتری‌به‌دست، وینچ و حمل موتورسیکلت بر اساس ایمنی، ریسک آسیب، هزینه و زمان رسیدن.",
+          path: "/compare/",
+        })}
+      />
+      <div className="bg-primary-950">
       <section className="mx-auto max-w-page px-4 pb-16 pt-10 sm:pt-14">
         <div className="mx-auto mb-8 max-w-content text-center">
           <p className="mb-3 inline-block rounded-full border border-accent-500/40 bg-accent-500/10 px-4 py-1 text-xs font-bold text-accent-100">
@@ -79,6 +96,7 @@ export default function ComparePage() {
           </div>
         </div>
       </section>
-    </main>
+      </div>
+    </>
   )
 }

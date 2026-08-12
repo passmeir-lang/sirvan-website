@@ -5,6 +5,8 @@ import { Section } from "@/components/shared/Section"
 import { CallButton } from "@/components/shared/CallButton"
 import { WhatsAppButton } from "@/components/shared/WhatsAppButton"
 import { site, telLink } from "@/config/site"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { webPageSchema } from "@/lib/schema"
 
 export const metadata: Metadata = {
   title: "تماس با ما",
@@ -16,6 +18,15 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
+      <JsonLd
+        data={webPageSchema({
+          name: `تماس با ${site.name}`,
+          description:
+            "شماره‌های تماس، واتس‌اپ و ساعات پاسخگویی خودروبر سیروان — شبانه‌روزی در تهران و حمل بین‌شهری.",
+          path: "/contact/",
+          type: "ContactPage",
+        })}
+      />
       <Breadcrumbs items={[{ name: "تماس با ما", href: "/contact/" }]} />
       <div className="mx-auto max-w-page px-4 pt-6 md:px-8">
         <h1 className="text-3xl md:text-4xl">تماس با ما</h1>

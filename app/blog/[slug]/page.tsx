@@ -11,6 +11,8 @@ import { getPost, posts } from "@/content/blog"
 import { getService, serviceHref } from "@/content/services"
 import { ExpertCrossSell } from "@/components/expert/ExpertCta"
 import { faDigits } from "@/lib/utils"
+import { InlineLinkRow } from "@/components/seo/RelatedLinks"
+import { articleLinkBundle } from "@/lib/internal-links"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -153,6 +155,16 @@ export default async function BlogPostPage({ params }: Props) {
             </ul>
           </section>
         )}
+
+        {/* پل تبدیل — موتور لینک داخلی برای هر مقاله خدمت، منطقه، مسیر،
+            کارشناسی و برآورد قیمت مرتبط را با لنگر متنی متنوع انتخاب می‌کند */}
+        <div className="mt-12">
+          <InlineLinkRow
+            label="ادامه‌ی مسیر شما"
+            targets={articleLinkBundle(post).commercial}
+            sourceKey={post.slug}
+          />
+        </div>
 
         <ExpertCrossSell />
 

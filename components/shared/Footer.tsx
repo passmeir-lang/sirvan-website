@@ -3,13 +3,14 @@ import { Logo } from "@/components/shared/Logo"
 import { site, waLink } from "@/config/site"
 import { serviceHref, services } from "@/content/services"
 import { cities } from "@/content/cities"
+import { routes } from "@/content/routes"
 
 /** فوتر — NAP کامل + لینک‌سازی داخلی خدمات و مناطق (مهم برای سئوی محلی) */
 export function Footer() {
   return (
     <footer className="border-t border-white/10 bg-primary-900 pb-24 text-white lg:pb-0">
       <div className="mx-auto max-w-page px-4 py-14 md:px-8 md:py-16 lg:py-20">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-10">
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-7 text-white/60">
@@ -46,12 +47,20 @@ export function Footer() {
                   تعرفه‌ها
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/compare/"
+                  className="text-white/80 transition-colors hover:text-white"
+                >
+                  مقایسه خدمات
+                </Link>
+              </li>
             </ul>
           </nav>
           <nav aria-label="مناطق پوشش">
             <h2 className="text-xs font-black uppercase text-white/50">مناطق پوشش</h2>
             <ul className="mt-4 space-y-2 text-sm">
-              {cities.slice(0, 6).map((c) => (
+              {cities.map((c) => (
                 <li key={c.slug}>
                   <Link
                     href={`/coverage/${c.slug}/`}
@@ -67,6 +76,30 @@ export function Footer() {
                   className="font-bold text-accent-500 hover:text-accent-600"
                 >
                   همه مناطق ←
+                </Link>
+              </li>
+            </ul>
+          </nav>
+          {/* مسیرهای پرتردد — خوشه‌ی حمل بین‌شهری تا پیش از این هیچ لینک سراسری نداشت */}
+          <nav aria-label="مسیرهای حمل خودرو">
+            <h2 className="text-xs font-black uppercase text-white/50">مسیرهای پرتردد</h2>
+            <ul className="mt-4 space-y-2 text-sm">
+              {routes.slice(0, 6).map((r) => (
+                <li key={r.slug}>
+                  <Link
+                    href={`/routes/${r.slug}/`}
+                    className="text-white/80 transition-colors hover:text-white"
+                  >
+                    {r.title}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href="/routes/"
+                  className="font-bold text-accent-500 hover:text-accent-600"
+                >
+                  همه مسیرها ←
                 </Link>
               </li>
             </ul>
