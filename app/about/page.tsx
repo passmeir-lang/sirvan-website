@@ -57,7 +57,7 @@ export default function AboutPage() {
             sizes="(min-width: 1024px) 900px, 100vw"
             ratio="16 / 9"
             className="max-w-4xl"
-            caption="یکی از کفی‌های ناوگان سیروان در حال حمل خودرو در تهران؛ تصویر مربوط به یک عملیات واقعی است."
+            context="about"
           />
         </div>
       )}

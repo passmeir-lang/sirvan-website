@@ -138,10 +138,7 @@ export default async function ExpertLandingPage({ params }: Props) {
             sizes="(min-width: 1024px) 900px, 100vw"
             ratio="16 / 9"
             className="max-w-4xl"
-            caption={
-              photo.caption +
-              " این تصویر مرحله‌ی حمل را نشان می‌دهد، نه مرحله‌ی کارشناسی."
-            }
+            context={`expert:${landing.slug}`}
           />
         </div>
       )}

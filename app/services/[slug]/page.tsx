@@ -65,6 +65,7 @@ export default async function ServicePage({ params }: Props) {
             sizes="(min-width: 1024px) 900px, 100vw"
             ratio="16 / 9"
             className="max-w-4xl"
+            context={`service:${service.slug}`}
           />
         )}
       </div>

@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils"
 import { SirvanImage } from "@/components/media/SirvanImage"
+import { captionFor } from "@/content/gallery"
 import type { SirvanPhoto } from "@/content/gallery"
 
 type Props = {
@@ -8,8 +9,10 @@ type Props = {
   priority?: boolean
   /** اگر داده شود، تصویر در همین نسبت برش می‌خورد؛ در غیر این صورت نسبت اصلی حفظ می‌شود */
   ratio?: string
-  /** جایگزین زیرنویس پیش‌فرض عکس */
+  /** جایگزین صریح زیرنویس — بر captions رجحان دارد */
   caption?: string
+  /** کلید زیرنویس وابسته به بافت، مثلاً "segment:haml-khodro-lux" */
+  context?: string
   tone?: "light" | "dark"
   className?: string
 }
@@ -21,6 +24,7 @@ export function PhotoFigure({
   priority = false,
   ratio,
   caption,
+  context,
   tone = "light",
   className,
 }: Props) {
@@ -49,7 +53,7 @@ export function PhotoFigure({
           tone === "dark" ? "text-white/60" : "text-primary-500",
         )}
       >
-        {caption ?? photo.caption}
+        {caption ?? captionFor(photo, context)}
       </figcaption>
     </figure>
   )

@@ -5,7 +5,7 @@ import { WhatsAppButton } from "@/components/shared/WhatsAppButton"
 import { TrustChip } from "@/components/shared/TrustChip"
 import { site, waLink } from "@/config/site"
 import { SirvanImage } from "@/components/media/SirvanImage"
-import { heroPhoto } from "@/content/gallery"
+import { captionFor, heroPhoto } from "@/content/gallery"
 
 /**
  * هیروی تیره مطابق هویت برند — سلسله‌مراتب CTA بازطراحی‌شده:
@@ -105,7 +105,7 @@ export function Hero() {
             />
           </div>
           <figcaption className="mt-3 text-xs leading-relaxed text-white/50">
-            {heroPhoto.caption}
+            {captionFor(heroPhoto, "hero")}
           </figcaption>
         </figure>
       </div>

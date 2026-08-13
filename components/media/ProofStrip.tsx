@@ -2,7 +2,7 @@ import Link from "next/link"
 import { ArrowLeft, Camera } from "lucide-react"
 import { Section } from "@/components/shared/Section"
 import { SirvanImage } from "@/components/media/SirvanImage"
-import { proofPhotos } from "@/content/gallery"
+import { captionFor, proofPhotos } from "@/content/gallery"
 
 /**
  * نوار «نمونه حمل‌های انجام‌شده» — اثبات بصری روی صفحه‌ی اصلی.
@@ -41,7 +41,7 @@ export function ProofStrip() {
                     {photo.vehicleType}
                   </span>
                   <span className="mt-2 block text-sm leading-relaxed text-primary-500">
-                    {photo.caption}
+                    {captionFor(photo, "proof")}
                   </span>
                   <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary-900">
                     {target.label}

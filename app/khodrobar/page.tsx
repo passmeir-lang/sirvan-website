@@ -15,7 +15,7 @@ import { segments } from "@/content/segments"
 import { routes } from "@/content/routes"
 import { site } from "@/config/site"
 import { SirvanImage } from "@/components/media/SirvanImage"
-import { proofPhotos } from "@/content/gallery"
+import { captionFor, proofPhotos } from "@/content/gallery"
 
 export const metadata: Metadata = {
   title: {
@@ -94,7 +94,7 @@ export default function KhodrobarPage() {
                 />
               </div>
               <figcaption className="p-4 text-sm leading-relaxed text-primary-500">
-                {photo.caption}
+                {captionFor(photo, "pillar")}
               </figcaption>
             </figure>
           ))}

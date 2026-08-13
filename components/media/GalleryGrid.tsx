@@ -5,7 +5,7 @@ import Link from "next/link"
 import { ArrowLeft, ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react"
 import { cn, faDigits } from "@/lib/utils"
 import { SirvanImage } from "@/components/media/SirvanImage"
-import { galleryFilters, galleryPhotos } from "@/content/gallery"
+import { captionFor, galleryFilters, galleryPhotos } from "@/content/gallery"
 
 /**
  * گالری نمونه‌کارها + لایت‌باکس.
@@ -141,7 +141,7 @@ export function GalleryGrid() {
               <p className="text-2xs font-bold text-accent-600">{photo.vehicleType}</p>
               <p className="mt-2 text-sm font-bold text-primary-900">{photo.title}</p>
               <p className="mt-2 text-sm leading-relaxed text-primary-500">
-                {photo.caption}
+                {captionFor(photo, "gallery")}
               </p>
               <p className="mt-3 text-sm leading-relaxed text-primary-500">
                 {photo.context}
@@ -231,7 +231,7 @@ export function GalleryGrid() {
             <p className="text-2xs font-bold text-accent-500">{current.vehicleType}</p>
             <p className="mt-2 font-black text-white">{current.title}</p>
             <p className="mt-2 text-sm leading-relaxed text-white/70">
-              {current.caption}
+              {captionFor(current, "gallery")}
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {current.relatedPages.map((l) => (

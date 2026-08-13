@@ -113,7 +113,7 @@ export default function ExpertFlatbedPage() {
             sizes="(min-width: 1024px) 900px, 100vw"
             ratio="16 / 9"
             className="max-w-4xl"
-            caption="خودروی سواری سفید روی کفی خودروبر سیروان در محوطه‌ی یک نمایندگی خودرو. این تصویر مرحله‌ی حمل را نشان می‌دهد؛ گزارش کارشناسی به‌صورت جداگانه و مکتوب تحویل داده می‌شود."
+            context="service:expert-flatbed"
           />
         </div>
       )}

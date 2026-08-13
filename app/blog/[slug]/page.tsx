@@ -79,7 +79,12 @@ export default async function BlogPostPage({ params }: Props) {
         <p className="mt-6 text-lg text-primary-500">{post.excerpt}</p>
 
         {leadPhoto && (
-          <PhotoFigure photo={leadPhoto} sizes="(min-width: 1024px) 720px, 100vw" ratio="16 / 9" />
+          <PhotoFigure
+            photo={leadPhoto}
+            sizes="(min-width: 1024px) 720px, 100vw"
+            ratio="16 / 9"
+            context={`blog:${post.slug}`}
+          />
         )}
 
         {post.sections.length >= 4 && (
