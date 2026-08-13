@@ -55,6 +55,14 @@ export function Footer() {
                   مقایسه خدمات
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/gallery/"
+                  className="text-white/80 transition-colors hover:text-white"
+                >
+                  نمونه حمل‌های انجام‌شده
+                </Link>
+              </li>
             </ul>
           </nav>
           <nav aria-label="مناطق پوشش">

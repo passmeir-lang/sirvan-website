@@ -14,6 +14,8 @@ import { flagshipService } from "@/content/services"
 import { segments } from "@/content/segments"
 import { routes } from "@/content/routes"
 import { site } from "@/config/site"
+import { SirvanImage } from "@/components/media/SirvanImage"
+import { proofPhotos } from "@/content/gallery"
 
 export const metadata: Metadata = {
   title: {
@@ -72,6 +74,41 @@ export default function KhodrobarPage() {
         </div>
       </div>
       <Breadcrumbs items={[{ name: "کفی خودروبر", href: "/khodrobar/" }]} />
+
+      <Section
+        title="نمونه‌های واقعی حمل با کفی سیروان"
+        lead="در هر چهار تصویر، خودرو کاملاً روی سطح کفی نشسته و هیچ چرخی روی زمین نیست — همان تفاوتی که کفی خودروبر را از یدک‌کش چرخ‌گیر جدا می‌کند."
+      >
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {proofPhotos.map((photo) => (
+            <figure
+              key={photo.id}
+              className="overflow-hidden rounded-2xl bg-white shadow-ambient"
+            >
+              <div className="overflow-hidden" style={{ aspectRatio: "4 / 3" }}>
+                <SirvanImage
+                  photo={photo}
+                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                  className="h-full w-full"
+                  imgClassName="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="p-4 text-sm leading-relaxed text-primary-500">
+                {photo.caption}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <div className="mt-6">
+          <Link
+            href="/gallery/"
+            className="inline-flex items-center gap-1 text-sm font-bold text-accent-600"
+          >
+            همه‌ی نمونه حمل‌های انجام‌شده
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </Section>
 
       <Section
         title="چرا حمل با کفی امن‌ترین روش است؟"

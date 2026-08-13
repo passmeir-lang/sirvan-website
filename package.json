@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "images": "node scripts/optimize-images.mjs",
+    "images:check": "node scripts/check-images.mjs",
     "build": "npm run images && next build",
     "lint": "next lint",
     "format": "prettier --write .",

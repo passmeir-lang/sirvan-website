@@ -25,6 +25,8 @@ export const dynamic = "force-static"
  * مسیر یکتاسازی می‌شوند تا هیچ URL دوباره ثبت نشود.
  */
 const SEO_SPRINT_DATE = "2026-08-12"
+/** اسپرینت عکاسی واقعی — صفحاتی که در این تاریخ محتوای بصری گرفتند */
+const PHOTO_SPRINT_DATE = "2026-08-13"
 
 type Row = {
   path: string
@@ -47,6 +49,7 @@ const staticRows: Row[] = [
   { path: "/faq/", priority: 0.6, changeFrequency: "monthly" },
   { path: "/contact/", priority: 0.6, changeFrequency: "yearly" },
   { path: "/about/", priority: 0.5, changeFrequency: "yearly" },
+  { path: "/gallery/", priority: 0.7, changeFrequency: "monthly", lastModified: PHOTO_SPRINT_DATE },
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {

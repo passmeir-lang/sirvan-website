@@ -4,6 +4,8 @@ import { CallButton } from "@/components/shared/CallButton"
 import { WhatsAppButton } from "@/components/shared/WhatsAppButton"
 import { TrustChip } from "@/components/shared/TrustChip"
 import { site, waLink } from "@/config/site"
+import { SirvanImage } from "@/components/media/SirvanImage"
+import { heroPhoto } from "@/content/gallery"
 
 /**
  * هیروی تیره مطابق هویت برند — سلسله‌مراتب CTA بازطراحی‌شده:
@@ -11,7 +13,8 @@ import { site, waLink } from "@/config/site"
  * موبایل: فقط یک CTA غالب (تماس) بالای فولد — واتساپ و برآورد قیمت
  * به‌صورت اقدامات ثانویه کم‌وزن زیر آن قرار می‌گیرند (کاهش بار شناختی).
  * دسکتاپ: چیدمان قبلی تقریباً بدون تغییر حفظ شده است.
- * بدون عکس سنگین — LCP همان تیتر است (سریع‌ترین حالت ممکن).
+ * تصویر هیرو یک عکس واقعی از حمل انجام‌شده است: در دسکتاپ ستون دوم و در موبایل زیر
+ * CTA قرار می‌گیرد تا LCP همچنان تیتر بماند. تنها تصویر سایت با fetchPriority=high.
  */
 export function Hero() {
   return (
@@ -25,7 +28,8 @@ export function Hero() {
         <div className="absolute -bottom-48 end-[-10rem] h-[30rem] w-[30rem] rounded-full bg-accent-500/[0.06] blur-3xl" />
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
       </div>
-      <div className="relative mx-auto flex max-w-page flex-col items-start gap-6 px-4 py-14 md:px-8 md:py-24 lg:py-28">
+      <div className="relative mx-auto grid max-w-page items-center gap-10 px-4 py-14 md:px-8 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:py-24">
+        <div className="flex flex-col items-start gap-6">
         <p className="inline-flex items-center gap-2 rounded-full bg-success-600/15 px-4 py-1.5 text-sm font-bold text-success-100">
           <span className="relative flex h-2.5 w-2.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-600 opacity-60 motion-reduce:hidden" />
@@ -87,6 +91,23 @@ export function Hero() {
           <TrustChip icon={ShieldCheck} label="بیمه حمل خودرو" />
           <TrustChip icon={BadgeCheck} label="ناوگان کفی هیدرولیک مجهز" />
         </div>
+        </div>
+
+        {/* عکس واقعی از یک حمل انجام‌شده — تنها تصویر سایت که با اولویت بالا بارگذاری می‌شود */}
+        <figure className="w-full">
+          <div className="overflow-hidden rounded-2xl shadow-overlay ring-1 ring-white/10">
+            <SirvanImage
+              photo={heroPhoto}
+              sizes="(min-width: 1024px) 30rem, 100vw"
+              priority
+              className="h-full w-full"
+              imgClassName="h-full w-full object-cover"
+            />
+          </div>
+          <figcaption className="mt-3 text-xs leading-relaxed text-white/50">
+            {heroPhoto.caption}
+          </figcaption>
+        </figure>
       </div>
     </div>
   )

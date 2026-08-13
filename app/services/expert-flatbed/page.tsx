@@ -32,6 +32,8 @@ import {
   legalNotes,
   pricingFactors,
 } from "@/content/expert"
+import { PhotoFigure } from "@/components/media/PhotoFigure"
+import { getPhoto } from "@/content/gallery"
 
 const META_DESCRIPTION =
   "کارشناس خودرو و کفی خودروبر با هم به محل خرید می‌آیند: کارشناسی در محل، گزارش عکس‌دار و مکتوب، و سپس حمل ایمن با کفی. تهران و بین‌شهری."
@@ -49,6 +51,8 @@ const affectsLabel: Record<"transport" | "inspection" | "both", string> = {
 }
 
 export default function ExpertFlatbedPage() {
+  const expertPhoto = getPhoto("tahvil-sefr-namayandegi")
+
   return (
     <>
       <JsonLd
@@ -102,6 +106,18 @@ export default function ExpertFlatbedPage() {
       </div>
 
       {/* مزایا */}
+      {expertPhoto && (
+        <div className="mx-auto max-w-page px-4 md:px-8">
+          <PhotoFigure
+            photo={expertPhoto}
+            sizes="(min-width: 1024px) 900px, 100vw"
+            ratio="16 / 9"
+            className="max-w-4xl"
+            caption="خودروی سواری سفید روی کفی خودروبر سیروان در محوطه‌ی یک نمایندگی خودرو. این تصویر مرحله‌ی حمل را نشان می‌دهد؛ گزارش کارشناسی به‌صورت جداگانه و مکتوب تحویل داده می‌شود."
+          />
+        </div>
+      )}
+
       <Section
         title="چرا این سرویس را ساختیم؟"
         lead="بیشتر اشتباه‌های گران، در فاصله‌ی چند دقیقه‌ای بین دیدن خودرو و امضا اتفاق می‌افتد."

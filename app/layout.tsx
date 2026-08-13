@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/seo/JsonLd"
 import { localBusinessSchema, organizationSchema } from "@/lib/schema"
 import { site } from "@/config/site"
 import "./globals.css"
+import { OG_IMAGE_HEIGHT, OG_IMAGE_PATH, OG_IMAGE_WIDTH } from "@/content/gallery"
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -35,6 +36,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fa_IR",
     siteName: site.name,
+    // تصویر پیش‌فرض اشتراک‌گذاری — برشی ۱۲۰۰×۶۳۰ از یک عکس واقعی حمل، نه لوگو
+    images: [
+      {
+        url: OG_IMAGE_PATH,
+        width: OG_IMAGE_WIDTH,
+        height: OG_IMAGE_HEIGHT,
+        alt: "خودروی شاسی‌بلند سفید روی کفی خودروبر سیروان",
+      },
+    ],
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },

@@ -9,6 +9,8 @@ import { CtaBand } from "@/components/shared/CtaBand"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { serviceSchema } from "@/lib/schema"
 import { getService, services } from "@/content/services"
+import { PhotoFigure } from "@/components/media/PhotoFigure"
+import { photoForService } from "@/content/gallery"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -33,6 +35,8 @@ export default async function ServicePage({ params }: Props) {
   const service = getService(slug)
   if (!service || service.href) notFound()
 
+  const photo = photoForService(service.slug)
+
   return (
     <>
       <JsonLd
@@ -55,6 +59,14 @@ export default async function ServicePage({ params }: Props) {
             <p key={p.slice(0, 24)}>{p}</p>
           ))}
         </div>
+        {photo && (
+          <PhotoFigure
+            photo={photo}
+            sizes="(min-width: 1024px) 900px, 100vw"
+            ratio="16 / 9"
+            className="max-w-4xl"
+          />
+        )}
       </div>
       <Section title="چه مواردی را پوشش می‌دهیم؟">
         <ul className="grid max-w-content gap-3">

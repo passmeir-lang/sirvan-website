@@ -198,6 +198,21 @@ const toolTargets: LinkTarget[] = [
     serviceSlugs: ["expert-flatbed"],
     geo: [],
   },
+  {
+    kind: "tool",
+    slug: "gallery",
+    href: "/gallery/",
+    title: "نمونه حمل‌های انجام‌شده",
+    blurb: "تصاویر واقعی از خودروهایی که با کفی سیروان جابه‌جا شده‌اند.",
+    cluster: "flatbed",
+    anchors: [
+      "نمونه حمل‌های انجام‌شده با کفی",
+      "تصاویر واقعی حمل خودرو با کفی",
+      "گالری حمل خودرو سیروان",
+    ],
+    serviceSlugs: ["khodrobar", "haml-beynshahri", "expert-flatbed"],
+    geo: [],
+  },
 ]
 
 export const linkTargets: LinkTarget[] = [

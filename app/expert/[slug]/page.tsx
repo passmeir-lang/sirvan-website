@@ -24,6 +24,8 @@ import {
   relatedLandings,
 } from "@/content/expert"
 import { getPost } from "@/content/blog"
+import { PhotoFigure } from "@/components/media/PhotoFigure"
+import { photoForExpertLanding } from "@/content/gallery"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -52,6 +54,7 @@ export default async function ExpertLandingPage({ params }: Props) {
   const articles = landing.relatedArticles
     .map((articleSlug) => getPost(articleSlug))
     .filter((post): post is NonNullable<typeof post> => Boolean(post))
+  const photo = photoForExpertLanding(landing.slug)
 
   return (
     <>
@@ -127,6 +130,21 @@ export default async function ExpertLandingPage({ params }: Props) {
           </div>
         </Section>
       ))}
+
+      {photo && (
+        <div className="mx-auto max-w-page px-4 md:px-8">
+          <PhotoFigure
+            photo={photo}
+            sizes="(min-width: 1024px) 900px, 100vw"
+            ratio="16 / 9"
+            className="max-w-4xl"
+            caption={
+              photo.caption +
+              " این تصویر مرحله‌ی حمل را نشان می‌دهد، نه مرحله‌ی کارشناسی."
+            }
+          />
+        </div>
+      )}
 
       <Section
         title="مسیر کار در یک نگاه"

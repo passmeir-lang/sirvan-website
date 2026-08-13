@@ -9,6 +9,8 @@ import { CtaBand } from "@/components/shared/CtaBand"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { serviceSchema } from "@/lib/schema"
 import { getSegment, segments } from "@/content/segments"
+import { PhotoFigure } from "@/components/media/PhotoFigure"
+import { photoForSegment } from "@/content/gallery"
 
 type Props = { params: Promise<{ segment: string }> }
 
@@ -33,6 +35,8 @@ export default async function SegmentPage({ params }: Props) {
   if (!seg) notFound()
 
   const related = segments.filter((s) => s.slug !== seg.slug).slice(0, 4)
+  // عکس واقعی همین سگمنت؛ اگر برای این دسته عکسی نداریم چیزی رندر نمی‌شود
+  const photo = photoForSegment(seg.slug)
 
   return (
     <>
@@ -56,6 +60,14 @@ export default async function SegmentPage({ params }: Props) {
             <p key={p.slice(0, 24)}>{p}</p>
           ))}
         </div>
+        {photo && (
+          <PhotoFigure
+            photo={photo}
+            sizes="(min-width: 1024px) 900px, 100vw"
+            ratio="16 / 9"
+            className="max-w-4xl"
+          />
+        )}
       </div>
       <Section title="چرا فقط با کفی خودروبر؟">
         <ul className="grid max-w-content gap-3">

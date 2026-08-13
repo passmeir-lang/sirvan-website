@@ -13,6 +13,9 @@ import { ExpertCrossSell } from "@/components/expert/ExpertCta"
 import { faDigits } from "@/lib/utils"
 import { InlineLinkRow } from "@/components/seo/RelatedLinks"
 import { articleLinkBundle } from "@/lib/internal-links"
+import { PhotoFigure } from "@/components/media/PhotoFigure"
+import { photoFallbackSrc, photoForPost } from "@/content/gallery"
+import { site } from "@/config/site"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -41,16 +44,23 @@ export default async function BlogPostPage({ params }: Props) {
   const relatedPosts = (post.relatedPosts ?? [])
     .map((s) => getPost(s))
     .filter((p): p is NonNullable<typeof p> => Boolean(p))
+  // تصویر شاخص واقعی مقاله — فقط برای مقالاتی که عکس مرتبط داریم
+  const leadPhoto = photoForPost(post.slug)
 
   return (
     <>
       <JsonLd
-        data={articleSchema({
-          title: post.title,
-          description: post.metaDescription,
-          slug: post.slug,
-          datePublished: post.publishDate,
-        })}
+        data={{
+          ...articleSchema({
+            title: post.title,
+            description: post.metaDescription,
+            slug: post.slug,
+            datePublished: post.publishDate,
+          }),
+          ...(leadPhoto
+            ? { image: [`${site.url}${photoFallbackSrc(leadPhoto)}`] }
+            : {}),
+        }}
       />
       <Breadcrumbs
         items={[
@@ -67,6 +77,10 @@ export default async function BlogPostPage({ params }: Props) {
           زمان مطالعه: {faDigits(String(post.readingMinutes))} دقیقه
         </p>
         <p className="mt-6 text-lg text-primary-500">{post.excerpt}</p>
+
+        {leadPhoto && (
+          <PhotoFigure photo={leadPhoto} sizes="(min-width: 1024px) 720px, 100vw" ratio="16 / 9" />
+        )}
 
         {post.sections.length >= 4 && (
           <nav aria-label="فهرست مطالب" className="mt-8 rounded-xl bg-surface p-6">

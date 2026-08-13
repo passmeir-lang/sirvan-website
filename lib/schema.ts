@@ -1,4 +1,5 @@
 import { site } from "@/config/site"
+import { galleryPhotos, photoFallbackSrc } from "@/content/gallery"
 
 /**
  * سازنده‌های JSON-LD — همه از config/site.ts تغذیه می‌شوند تا NAP همیشه یکسان بماند.
@@ -21,6 +22,15 @@ type JsonLd = Record<string, unknown>
 export const ORG_ID = `${site.url}/#org`
 export const BUSINESS_ID = `${site.url}/#business`
 export const WEBSITE_ID = `${site.url}/#website`
+
+/**
+ * تصاویر واقعی کسب‌وکار برای LocalBusiness.
+ * گوگل برای LocalBusiness عکس واقعی از فعالیت را ترجیح می‌دهد؛ لوگو جای آن را نمی‌گیرد.
+ * فقط عکس‌هایی که در رجیستری برای «اثبات» علامت خورده‌اند اینجا می‌آیند.
+ */
+const BUSINESS_PHOTOS = galleryPhotos
+  .filter((p) => p.usage.includes("trust"))
+  .map((p) => `${site.url}${photoFallbackSrc(p)}`)
 
 const AREA_SERVED = site.areaServed.map((name) => ({ "@type": "City", name }))
 
@@ -70,7 +80,7 @@ export function localBusinessSchema(): JsonLd {
     alternateName: site.latinName,
     url: site.url,
     telephone: site.primaryPhone.e164,
-    image: `${site.url}/logo.svg`,
+    image: BUSINESS_PHOTOS,
     logo: `${site.url}/logo.svg`,
     slogan: site.slogan,
     priceRange: "$$",

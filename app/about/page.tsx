@@ -5,6 +5,8 @@ import { CtaBand } from "@/components/shared/CtaBand"
 import { site } from "@/config/site"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { webPageSchema } from "@/lib/schema"
+import { PhotoFigure } from "@/components/media/PhotoFigure"
+import { getPhoto } from "@/content/gallery"
 
 export const metadata: Metadata = {
   title: "درباره ما",
@@ -14,6 +16,8 @@ export const metadata: Metadata = {
 }
 
 export default function AboutPage() {
+  const aboutPhoto = getPhoto("classic-tehran")
+
   return (
     <>
       <JsonLd
@@ -46,6 +50,18 @@ export default function AboutPage() {
           </p>
         </div>
       </div>
+      {aboutPhoto && (
+        <div className="mx-auto max-w-page px-4 md:px-8">
+          <PhotoFigure
+            photo={aboutPhoto}
+            sizes="(min-width: 1024px) 900px, 100vw"
+            ratio="16 / 9"
+            className="max-w-4xl"
+            caption="یکی از کفی‌های ناوگان سیروان در حال حمل خودرو در تهران؛ تصویر مربوط به یک عملیات واقعی است."
+          />
+        </div>
+      )}
+
       <Section title="چرا مشتریان به ما اعتماد می‌کنند؟" tone="soft">
         <ul className="grid max-w-content list-inside list-disc gap-2 text-primary-500">
           <li>پاسخگویی واقعی ۲۴ ساعته، ۷ روز هفته — حتی ایام تعطیل</li>
