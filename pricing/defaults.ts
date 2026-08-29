@@ -23,6 +23,10 @@ import type {
   RegionalEstimate,
   ServiceDefinition,
   WaybillRules,
+  YadakAddOn,
+  YadakKeshRules,
+  YadakModifier,
+  YadakSurcharge,
 } from "./types"
 import { defaultCityTariffs, TEHRAN_ENTRY_FEE_DEFAULT } from "./data/city-tariffs"
 
@@ -62,6 +66,7 @@ export const defaultGeneral: GeneralSettings = {
   roundingMode: "nearest",
 
   rangeSpreadPercent: 12,
+  maxRangeSpreadPercent: 10,
   globalAdjustmentPercent: 0,
   tariffVsDistanceWarnPercent: 25,
 
@@ -166,9 +171,11 @@ export const defaultServices: ServiceDefinition[] = [
     title: "یدک‌کش",
     description: "برای جابه‌جایی کوتاه خودروهای سالم یا انتقال به تعمیرگاه",
     href: "/services/yadak-kesh/",
-    basePrice: 800_000,
-    perKm: 30_000,
-    minPrice: 1_150_000,
+    // منبع: برگه تعرفه انجمن امداد خودرو تهران و البرز ۱۴۰۴، ستون «نیسان جرثقیل»، گروه اول.
+    // این سه عدد فقط برای نمایش در کارت سرویس و مقایسه هستند؛ محاسبه واقعی از config.yadakKesh می‌آید.
+    basePrice: 1_200_000,
+    perKm: 50_000,
+    minPrice: 1_200_000,
     maxPrice: 0,
     coefficient: 1,
     visible: true,
@@ -176,14 +183,15 @@ export const defaultServices: ServiceDefinition[] = [
     color: "#27AE60",
     emergency: false,
     etaMinutes: 25,
-    supportedVehicles: ["sedan", "suv", "pickup", "van"],
+    supportedVehicles: ["sedan", "suv", "pickup", "van", "lux"],
     intercityCapable: false,
     needsDestination: true,
     needsCondition: true,
     useCityTariff: false,
     waybillApplies: false,
     insuranceApplies: false,
-    notes: "حداکثر ۶۰ کیلومتر توصیه می‌شود.",
+    notes:
+      "حداکثر ۶۰ کیلومتر توصیه می‌شود. قیمت این سرویس با مدل اختصاصی جمع‌شدنی یدک‌کش محاسبه می‌شود؛ بخش «یدک‌کش» در پنل را ببینید.",
   },
   {
     id: "emdad",
@@ -558,6 +566,330 @@ export const defaultRegionalEstimates: RegionalEstimate[] = buildRegionalEstimat
    ────────────────────────────────────────────────────────── */
 
 /** یک کپی تازه و مستقل از پیکربندی پیش‌فرض می‌سازد */
+
+/* ────────────────────────────────────────────────────────
+   یدک‌کش — مدل اختصاصی جمع‌شدنی
+   ────────────────────────────────────────────────────────
+
+   منبع اعداد (قانون کاری شماره ۱ و ۲ — هیچ عددی از حافظه حدس نزده‌ایم):
+     «نرخ‌نامه انجمن امداد خودرو (جرثقیل‌داران و امدادگران) استان تهران و البرز — سال ۱۴۰۴»
+     صفحه ۱، جدول اصلی، ستون «نیسان جرثقیل» (نه ستون «کفی خودروبر»).
+
+     ورودی گروه اول ــــــــ ۱٬۲۰۰٬۰۰۰ تومان  → baseFee
+     نرخ کیلومتری گروه اول ـ ۵۰٬۰۰۰ تومان     → perKm
+     شرایط ویژه ـــــــــــ برف/باران ۲۰٪، ترافیک سنگین ۲۰٪،
+                               ۱۲ شب تا ۶ صبح ۲۰٪، جاده کوهستانی ۳۰٪
+
+   ⚠️ درباره واحد اعداد جدول (اطمینان: متوسط):
+     جدول اعداد را به «هزار تومان» می‌نویسد و این را صریح چاپ نکرده است.
+     مبنای استنباط: در همان ستون، گروه سوم با «۲م» (دو میلیون) نوشته شده و
+     دقیقاً بین ۱٬۵۰۰ و ۲٬۴۰۰ قرار دارد؛ پس ۱٬۵۰۰ = ۱٬۵۰۰٬۰۰۰ تومان.
+
+   ⚠️ ابهام ثبت‌شده (اطمینان: پایین):
+     نام فایل منبع «۱۴۰۵» است ولی تیتر چاپ‌شده داخل سند «سال ۱۴۰۴» است.
+     ما به تیتر چاپ‌شده اعتماد کردیم. مالک باید تأیید کند.
+
+   ⚠️ گروه پنجم جدول (بنز/BMW شاسی، لکزوس، لندکروز، موهاوی …) «توافقی» است.
+     پس عددی برای آن اختراع نکردیم؛ فقط سقف ایمن کارفرما (۵۰۰٬۰۰۰) را گزاشتیم.
+   ──────────────────────────────────────────────────────── */
+
+/** منبع رسمی تعرفه یدک‌کش — در هر لایه قیمت به مشتری و مدیر نشان داده می‌شود */
+export const YADAK_TARIFF_SOURCE =
+  "نرخ‌نامه انجمن امداد خودرو استان تهران و البرز — سال ۱۴۰۴ — صفحه ۱، ستون «نیسان جرثقیل»"
+
+/** تاریخ اعتبار تعرفه یدک‌کش طبق تیتر چاپ‌شده داخل سند */
+export const YADAK_TARIFF_EFFECTIVE_DATE = "سال ۱۴۰۴ (طبق تیتر چاپ‌شده داخل سند)"
+
+/**
+ * سقف ایمنی اضافه‌بهای نوع خودرو در یدک‌کش.
+ * این عدد یک دستور صریح کارفرماست و بر اختلاف گروه‌های برگه تعرفه ارجحیت دارد.
+ */
+export const YADAK_MAX_VEHICLE_SURCHARGE = 500_000
+
+/**
+ * ضریب فشرده‌سازی اختلاف گروه‌های برگه تعرفه تا سقف کارفرما.
+ *
+ *   بیشترین اختلاف ورودی در ستون نیسان جرثقیل:
+ *     گروه چهارم (۲٬۴۰۰٬۰۰۰) − گروه اول (۱٬۲۰۰٬۰۰۰) = ۱٬۲۰۰٬۰۰۰
+ *   ضریب = ۵۰۰٬۰۰۰ ÷ ۱٬۲۰۰٬۰۰۰ ≈ ۰٫۴۲
+ *
+ * پس ترتیب گروه‌های برگه تعرفه حفظ می‌شود ولی دامنه آن درون سقف کارفرما فشرده می‌شود.
+ */
+export const YADAK_VEHICLE_COMPRESSION_FACTOR = YADAK_MAX_VEHICLE_SURCHARGE / 1_200_000
+
+export const defaultYadakVehicleSurcharges: YadakSurcharge[] = [
+  {
+    id: "sedan",
+    label: "سواری معمولی",
+    amount: 0,
+    help: "مبنای قیمت است و اضافه‌بها ندارد. روی قیمت پایه و مسیر هیچ اثری نمی‌گذارد.",
+    source: "برگه تعرفه ۱۴۰۴ — گروه اول و دوم (پراید، ۲۰۶، ۴۰۵، سمند، ال۹۰، دنا)",
+    confidence: "high",
+    enabled: true,
+  },
+  {
+    id: "pickup",
+    label: "وانت / پیکاپ",
+    amount: 250_000,
+    help: "وانت طول و وزن بیشتری دارد و مهارکردنش روی جرثقیل وقت بیشتری می‌برد. فقط همین مبلغ ثابت به فاکتور اضافه می‌شود.",
+    source:
+      "برگه تعرفه ۱۴۰۴ — ردیف «نیسان وانت بدون یخچال» (ورودی ۱٬۸۰۰٬۰۰۰) — اختلاف ۶۰۰٬۰۰۰ × ۰٫۴۲ ≈ ۲۵۰٬۰۰۰",
+    confidence: "medium",
+    enabled: true,
+  },
+  {
+    id: "suv",
+    label: "شاسی‌بلند / کراس‌اوور",
+    amount: 300_000,
+    help: "وزن بیشتر و ارتفاع بلندتر باعث می‌شود بارگیری روی جرثقیل سخت‌تر شود. مبلغ ثابت است، نه درصد.",
+    source: "برگه تعرفه ۱۴۰۴ — گروه سوم (داستر، MVM x22، لیفان x50) — اختلاف ۸۰۰٬۰۰۰ × ۰٫۴۲ ≈ ۳۳۳٬۰۰۰ → گرد به ۳۰۰٬۰۰۰",
+    confidence: "medium",
+    enabled: true,
+  },
+  {
+    id: "electric",
+    label: "خودروی برقی",
+    amount: 300_000,
+    help: "وزن باتری و لزوم قطع مدار قدرت پیش از حمل، کار را طولانی‌تر می‌کند.",
+    source: "سیاست شرکت — در برگه تعرفه ۱۴۰۴ ردیفی برای خودروی برقی وجود ندارد",
+    confidence: "low",
+    enabled: true,
+  },
+  {
+    id: "van",
+    label: "ون / مینی‌بوس سبک",
+    amount: 400_000,
+    help: "طول زیاد و وزن بالا، مهاربندی بیشتری لازم دارد.",
+    source: "برگه تعرفه ۱۴۰۴ — گروه چهارم (ردیف «ون») — فشرده‌شده و کمی کمتر از سقف تا سقف برای گروه پنجم بماند",
+    confidence: "low",
+    enabled: true,
+  },
+  {
+    id: "lux",
+    label: "خودروی لوکس / وارداتی گران",
+    amount: 500_000,
+    help: "بالاترین اضافه‌بهای مجاز. برای پوشش مهاربندی لاستیکی، محافط رنگ و راننده باتجربه. این مبلغ هرگز در کل فاکتور ضرب نمی‌شود و از ۵۰۰٬۰۰۰ تومان بیشتر نمی‌شود.",
+    source:
+      "دستور صریح کارفرما (سقف ۵۰۰٬۰۰۰) + برگه تعرفه ۱۴۰۴ گروه پنجم که «توافقی» است",
+    confidence: "medium",
+    enabled: true,
+  },
+  {
+    id: "sport",
+    label: "خودروی اسپورت",
+    amount: 500_000,
+    help: "ارتفاع کم و ریسک بالای آسیب به کف خودرو. برای این خودروها معمولاً کفی مناسب‌تر از یدک‌کش است.",
+    source: "سیاست شرکت — معادل گروه پنجم توافقی",
+    confidence: "low",
+    enabled: true,
+  },
+  {
+    id: "classic",
+    label: "خودروی کلاسیک",
+    amount: 500_000,
+    help: "قطعات کمیاب و شاسی حساس؛ مهاربندی دقیق و مراقبت ویژه لازم دارد.",
+    source: "سیاست شرکت — در برگه تعرفه ردیف مستقلی ندارد",
+    confidence: "low",
+    enabled: true,
+  },
+  {
+    id: "commercial",
+    label: "خودروی تجاری سبک",
+    amount: 500_000,
+    help: "وزن و ابعاد بالاتر از حد معمول. اگر بار دارد، طبق برگه تعرفه باید توافقی قیمت‌گذاری شود.",
+    source: "برگه تعرفه ۱۴۰۴ — ردیف «بار و اضافه وزن توافقی»",
+    confidence: "low",
+    enabled: true,
+  },
+  {
+    id: "motorcycle",
+    label: "موتورسیکلت",
+    amount: 0,
+    help: "موتورسیکلت سرویس و تعرفه جداگانه دارد؛ روی یدک‌کش اضافه‌بها ندارد.",
+    source: "ساختار سرویس‌های سیروان",
+    confidence: "high",
+    enabled: true,
+  },
+]
+
+export const defaultYadakConditionSurcharges: YadakSurcharge[] = [
+  {
+    id: "running",
+    label: "سالم و روشن",
+    amount: 0,
+    help: "حالت مبنا. خودرو خودش روی جرثقیل می‌رود و هیچ اضافه‌بهایی ندارد.",
+    source: "مبنای عملیاتی سیروان",
+    confidence: "high",
+    enabled: true,
+  },
+  {
+    id: "not-running",
+    label: "خاموش ولی چرخ‌ها آزاد",
+    amount: 250_000,
+    help: "خودرو روشن نمی‌شود و باید با وینچ کشیده شود؛ حدود ۱۰ تا ۱۵ دقیقه کار اضافه.",
+    source: "سیاست شرکت — در برگه تعرفه ردیف وضعیت خودرو وجود ندارد",
+    confidence: "low",
+    enabled: true,
+  },
+  {
+    id: "low-clearance",
+    label: "خودروی خیلی کوتاه",
+    amount: 300_000,
+    help: "ارتفاع کم از زمین؛ لازم است رمپ و بالشتک مخصوص استفاده شود تا سپر آسیب نبیند.",
+    source: "سیاست شرکت",
+    confidence: "low",
+    enabled: true,
+  },
+  {
+    id: "locked-wheels",
+    label: "چرخ‌ها قفل شده",
+    amount: 350_000,
+    help: "دیفرنسیل یا ترمز قفل است؛ باید از چرخ کمکی (دالی) استفاده شود.",
+    source: "سیاست شرکت",
+    confidence: "low",
+    enabled: true,
+  },
+  {
+    id: "accident",
+    label: "تصادفی سنگین",
+    amount: 400_000,
+    help: "بدنه تغییر شکل داده و نقطه مهار سالم کم است؛ کار طولانی‌تر و پرریسک‌تر است.",
+    source: "سیاست شرکت",
+    confidence: "low",
+    enabled: true,
+  },
+  {
+    id: "no-wheels",
+    label: "بدون چرخ / فاقد لاستیک",
+    amount: 500_000,
+    help: "خودرو روی رینگ یا بدون چرخ است؛ سخت‌ترین حالت بارگیری با جرثقیل است. در این حالت کفی توصیه می‌شود.",
+    source: "سیاست شرکت",
+    confidence: "low",
+    enabled: true,
+  },
+]
+
+export const defaultYadakModifiers: YadakModifier[] = [
+  {
+    id: "night",
+    label: "اعزام شبانه",
+    percent: 20,
+    applies: true,
+    help: "برگه تعرفه برای ساعت ۱۲ شب تا ۶ صبح ۲۰٪ افزایش داده است. فقط روی هزینه پایه و مسیر اعمال می‌شود، نه روی افزودنی‌ها و اضافه‌بهای خودرو.",
+    source: "برگه تعرفه ۱۴۰۴ — ردیف شرایط ویژه: «۱۲ شب تا ۶ صبح ۲۰٪»",
+    confidence: "high",
+  },
+  {
+    id: "traffic",
+    label: "ترافیک سنگین",
+    percent: 20,
+    applies: true,
+    help: "در ترافیک سنگین، زمان اشغال خودروبر دو برابر می‌شود. فقط روی هزینه پایه و مسیر اعمال می‌شود.",
+    source: "برگه تعرفه ۱۴۰۴ — ردیف شرایط ویژه: «ترافیک سنگین ۲۰٪»",
+    confidence: "high",
+  },
+  {
+    id: "weather",
+    label: "برف یا باران",
+    percent: 20,
+    applies: true,
+    help: "در برف و باران، بارگیری کندتر و پرریسک‌تر است. فقط روی هزینه پایه و مسیر اعمال می‌شود.",
+    source: "برگه تعرفه ۱۴۰۴ — ردیف شرایط ویژه: «برف و باران ۲۰٪»",
+    confidence: "high",
+  },
+  {
+    id: "mountain",
+    label: "جاده کوهستانی",
+    percent: 30,
+    applies: true,
+    help: "شیب تند و پیچ‌های تنگ، مصرف سوخت و فرسایش خودروبر را بالا می‌برد. بالاترین درصد مجاز در برگه تعرفه است.",
+    source: "برگه تعرفه ۱۴۰۴ — ردیف شرایط ویژه: «جاده‌های کوهستانی ۳۰٪»",
+    confidence: "high",
+  },
+  {
+    id: "holiday",
+    label: "تعطیل رسمی",
+    percent: 20,
+    applies: false,
+    help: "برگه تعرفه ۱۴۰۴ هیچ ردیفی برای تعطیل رسمی ندارد، پس برای یدک‌کش عمداً خاموش است. اگر سیاست شرکت عوض شد، این کلید را روشن کنید. روشن کردن آن درصد را به هزینه پایه و مسیر اضافه می‌کند.",
+    source: "عدم وجود ردیف در برگه تعرفه ۱۴۰۴",
+    confidence: "high",
+  },
+]
+
+export const defaultYadakAddOns: YadakAddOn[] = [
+  {
+    id: "expert-inspection",
+    title: "کارشناسی خودرو",
+    description:
+      "حضور کارشناس فنی مستقل در محل، بررسی بدنه و موتور و دیاگ، و ارائه گزارش رسمی. این یک سرویس مستقل از حمل است، یک بار به فاکتور اضافه می‌شود و هیچ درصد یا ضریبی روی آن اعمال نمی‌شود.",
+    amount: 3_500_000,
+    defaultSelected: false,
+    enabled: true,
+    source: "دستور صریح کارفرما — قانون کاری شماره ۶",
+    confidence: "high",
+  },
+]
+
+/**
+ * پیش‌فرض کامل قواعد یدک‌کش.
+ * همه این اعداد از پنل مدیریت قیمت → بخش «یدک‌کش» قابل ویرایش‌اند.
+ */
+export const defaultYadakKesh: YadakKeshRules = {
+  enabled: true,
+  serviceId: "yadak",
+
+  baseFee: 1_200_000,
+  includedKm: 0,
+  perKm: 50_000,
+  distanceBands: [],
+
+  minTransportCharge: 1_200_000,
+  maxTransportCharge: 0,
+  maxRecommendedKm: 60,
+
+  vehicleSurcharges: defaultYadakVehicleSurcharges,
+  maxVehicleSurcharge: YADAK_MAX_VEHICLE_SURCHARGE,
+
+  conditionSurcharges: defaultYadakConditionSurcharges,
+  maxConditionSurcharge: 500_000,
+
+  modifiers: defaultYadakModifiers,
+  maxCombinedModifierPercent: 50,
+  nightFromHour: 0,
+  nightToHour: 6,
+
+  parkingFee: 350_000,
+  parkingApplies: true,
+  freeWaitingMinutes: 15,
+  waitingPerMinute: 6_500,
+  extraStopFee: 350_000,
+
+  useCityTariff: false,
+  insuranceApplies: false,
+  waybillApplies: false,
+  loadingFeeApplies: false,
+  vatApplies: false,
+
+  scheduledDiscountPercent: 5,
+  maxScheduledDiscount: 200_000,
+
+  addOns: defaultYadakAddOns,
+
+  rangeSpreadPercent: 8,
+  maxRangeSpreadPercent: 10,
+
+  tariffSource: YADAK_TARIFF_SOURCE,
+  tariffEffectiveDate: YADAK_TARIFF_EFFECTIVE_DATE,
+  confidence: "medium",
+  notes:
+    "اعداد پایه و کیلومتری از ستون «نیسان جرثقیل» گروه اول برگه تعرفه ۱۴۰۴ گرفته شده است. " +
+    "ستون کناری «کفی خودروبر» است و عددهای آن (۲٬۰۰۰٬۰۰۰ تا ۳٬۵۰۰٬۰۰۰) عمداً استفاده نشده است. " +
+    "دقت کنید: ورودی کفی گروه چهارم در برگه تعرفه دقیقاً ۳٬۵۰۰٬۰۰۰ است و این عدد هیچ ربطی به مبلغ «کارشناسی خودرو» ندارد؛ این دو را با هم اشتباه نکنید. " +
+    "تعطیل رسمی، بیمه، بارنامه، تعرفه شهری، بارگیری، مالیات، حداقل و حداکثر در این برگه تعرفه وجود ندارند؛ پس هر کدام یا خاموش‌اند یا به‌عنوان سیاست شرکت علامت‌گذاری شده‌اند. " +
+    "گروه پنجم (لکزوس، لندکروز، بنز شاسی …) در برگه تعرفه «توافقی» است؛ برای این خودروها قیمت نهایی باید تلفنی تأیید شود.",
+}
+
 export function createDefaultConfig(): PricingConfig {
   return structuredClone({
     schemaVersion: SCHEMA_VERSION,
@@ -570,6 +902,7 @@ export function createDefaultConfig(): PricingConfig {
     insurance: defaultInsurance,
     waybill: defaultWaybill,
     inspection: defaultInspection,
+    yadakKesh: defaultYadakKesh,
     coefficients: defaultCoefficients,
     fallbackChain: defaultFallbackChain,
     regionalEstimates: defaultRegionalEstimates,

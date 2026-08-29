@@ -17,6 +17,7 @@ import {
 import { usePricingConfig } from "@/lib/use-pricing-config"
 import { estimate as calculateEstimate, isNightTime } from "@/pricing/engine"
 import { findService, supportsInspection, visibleServices } from "@/pricing/services"
+import { isYadakNight, usesYadakEngine } from "@/pricing/yadak"
 import type {
   ConditionId,
   InspectionTypeId,
@@ -127,6 +128,7 @@ type StepId =
   | "value"
   | "inspection"
   | "inspection-detail"
+  | "addons"
   | "timing"
   | "result"
 
@@ -138,6 +140,7 @@ const STEP_LABELS: Record<StepId, string> = {
   value: "ارزش",
   inspection: "کارشناسی",
   "inspection-detail": "نوع کارشناسی",
+  addons: "خدمات افزودنی",
   timing: "زمان",
   result: "برآورد",
 }
@@ -198,11 +201,43 @@ export function Estimator() {
   const [writtenReport, setWrittenReport] = useState(true)
   const [priorityInspection, setPriorityInspection] = useState(false)
 
+  // ── خدمات افزودنی یدک‌کش (کارشناسی خودرو و …) ──
+  // null = کاربر دست نزده است پس پیش‌فرض پیکربندی حاکم است
+  const [selectedAddOns, setSelectedAddOns] = useState<string[] | null>(null)
+
   const [route, setRoute] = useState<RouteResult | null>(null)
   const [routeLoading, setRouteLoading] = useState(false)
 
   const config = usePricingConfig()
   const model = findService(config.services, serviceId) ?? null
+
+  /*
+   * خدمات افزودنی یدک‌کش از پیکربندی خوانده می‌شود، نه از کد.
+   * هر افزودنی را که مالک در پنل روشن کند همان‌جا در فرم ظاهر می‌شود و
+   * هیچ مبلغی در این کامپوننت هاردکد نشده است.
+   */
+  const usesYadak = serviceId ? usesYadakEngine(serviceId, config.yadakKesh) : false
+
+  const yadakAddOns = useMemo(
+    () => (usesYadak ? config.yadakKesh.addOns.filter((addOn) => addOn.enabled) : []),
+    [usesYadak, config.yadakKesh],
+  )
+
+  /** انتخاب مؤثر: تا وقتی کاربر دست نزده، پیش‌فرض‌های پیکربندی حاکم است */
+  const activeAddOns = useMemo(
+    () =>
+      selectedAddOns ??
+      yadakAddOns.filter((addOn) => addOn.defaultSelected).map((addOn) => addOn.id),
+    [selectedAddOns, yadakAddOns],
+  )
+
+  const toggleAddOn = (id: string) => {
+    setSelectedAddOns(
+      activeAddOns.includes(id)
+        ? activeAddOns.filter((addOnId) => addOnId !== id)
+        : [...activeAddOns, id],
+    )
+  }
 
   const steps = useMemo<StepId[]>(() => {
     if (!model) return []
@@ -213,9 +248,10 @@ export function Estimator() {
       s.push("value", "inspection")
       if (needsInspection) s.push("inspection-detail")
     }
+    if (yadakAddOns.length > 0) s.push("addons")
     s.push("timing", "result")
     return s
-  }, [model, config.inspection.enabled, needsInspection])
+  }, [model, config.inspection.enabled, needsInspection, yadakAddOns])
 
   const step: StepId | null = steps[stepIndex] ?? null
 
@@ -257,7 +293,16 @@ export function Estimator() {
     )
   }, [model?.needsDestination, serviceId, origin, destination])
 
-  const night = isNightTime(config)
+  /*
+   * بازه شبانه یدک‌کش با بازه عمومی سایت یکی نیست: برگه تعرفه انجمن شب را
+   * «۱۲ شب تا ۶ صبح» تعریف کرده، در حالی‌که بازه عمومی از ساعت ۲۲ شروع می‌شود.
+   * اگر همان پرچم عمومی را می‌فرستادیم، ساعت ۲۲:۳۰ یک اضافه‌بهای ۲۰٪ روی
+   * فاکتور مشتری یدک‌کش می‌نشست که در تعرفه هیچ ردیفی ندارد.
+   */
+  const night = usesYadak ? isYadakNight(config.yadakKesh) : isNightTime(config)
+  const nightWindow = usesYadak
+    ? { from: config.yadakKesh.nightFromHour, to: config.yadakKesh.nightToHour }
+    : { from: config.general.nightFromHour, to: config.general.nightToHour }
   // آخر هفته‌ی ایران: پنجشنبه و جمعه
   const weekend = [4, 5].includes(new Date().getDay())
 
@@ -276,6 +321,7 @@ export function Estimator() {
       weekend,
       vehicleValue,
       needsInspection: needsInspection === true,
+      selectedAddOns: usesYadak ? activeAddOns : undefined,
       inspectionType,
       sellerType,
       writtenReport,
@@ -295,6 +341,8 @@ export function Estimator() {
     origin,
     destination,
     vehicleValue,
+    usesYadak,
+    activeAddOns,
     needsInspection,
     inspectionType,
     sellerType,
@@ -344,6 +392,7 @@ export function Estimator() {
     setCondition(null)
     setVehicleValue(null)
     setNeedsInspection(null)
+    setSelectedAddOns(null)
   }
 
   const canContinue =
@@ -386,8 +435,12 @@ export function Estimator() {
       if (priorityInspection) lines.push("کارشناسی فوری: بله")
     }
     if (estimate && step === "result") {
+      for (const addOn of estimate.appliedAddOns) {
+        lines.push(`${addOn.title}: ${faNum(addOn.amount)} ${config.general.currency}`)
+      }
       lines.push(
-        `برآورد سایت: ${faNum(estimate.priceLow)} تا ${faNum(estimate.priceHigh)} ${config.general.currency}`,
+        `قیمت مورد انتظار: ${faNum(estimate.expectedPrice)} ${config.general.currency}`,
+        `بازه احتمالی: ${faNum(estimate.minEstimatedPrice)} تا ${faNum(estimate.maxEstimatedPrice)} ${config.general.currency}`,
       )
     }
     return waLink(lines.join("\n"))
@@ -703,6 +756,38 @@ export function Estimator() {
         </div>
       ) : null}
 
+      {step === "addons" ? (
+        <div className="animate-step-in space-y-3">
+          <p className="text-sm font-black text-surface">
+            خدمات اختیاری کنار یدک‌کش
+          </p>
+          <p className="flex items-start gap-2 text-xs leading-6 text-primary-500">
+            <Info
+              className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
+              aria-hidden="true"
+            />
+            هر خدمت اختیاری مبلغ ثابت خودش را دارد: هیچ درصد و ضریبی روی آن نمی‌رود و
+            حداقل هزینه حمل هم آن را تغییر نمی‌دهد. با یک لمس روشن یا خاموشش کنید.
+          </p>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {yadakAddOns.map((addOn) => (
+              <OptionCard
+                key={addOn.id}
+                selected={activeAddOns.includes(addOn.id)}
+                label={`${addOn.title} — ${faNum(addOn.amount)} ${config.general.currency}`}
+                hint={addOn.description}
+                onClick={() => toggleAddOn(addOn.id)}
+              />
+            ))}
+          </div>
+          {activeAddOns.length === 0 ? (
+            <p className="text-xs leading-6 text-primary-500">
+              هیچ خدمت اختیاری انتخاب نشده است؛ فقط هزینه یدک‌کش حساب می‌شود.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       {step === "timing" ? (
         <div className="animate-step-in space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
@@ -722,7 +807,8 @@ export function Estimator() {
                 className="mt-1 h-4 w-4 shrink-0 text-accent-500"
                 aria-hidden="true"
               />
-              در ساعات شبانه (۲۲ تا ۶) ضریب اعزام شبانه در برآورد لحاظ می‌شود.
+              در ساعات شبانه (از {faNum(nightWindow.from)} تا {faNum(nightWindow.to)})
+              اضافه‌بهای اعزام شبانه در برآورد لحاظ می‌شود.
             </p>
           ) : null}
         </div>
@@ -794,7 +880,8 @@ export function Estimator() {
                   </span>
                 </div>
               ))}
-              {estimate.inspectionTotal > 0 ? (
+              {estimate.inspectionTotal > 0 ||
+              (estimate.usedYadakEngine && estimate.addOnTotal > 0) ? (
                 <div className="mt-1 space-y-2 rounded-2xl border border-accent-500/25 bg-accent-500/5 p-3">
                   <div className="flex items-center justify-between gap-3 text-xs">
                     <span className="font-bold text-primary-500">سهم حمل</span>
@@ -803,9 +890,18 @@ export function Estimator() {
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-3 text-xs">
-                    <span className="font-bold text-primary-500">سهم کارشناسی</span>
+                    <span className="font-bold text-primary-500">
+                      {estimate.usedYadakEngine
+                        ? "سهم خدمات افزودنی"
+                        : "سهم کارشناسی"}
+                    </span>
                     <span className="ltr-numbers font-black text-surface">
-                      {faNum(estimate.inspectionTotal)} {config.general.currency}
+                      {faNum(
+                        estimate.usedYadakEngine
+                          ? estimate.addOnTotal
+                          : estimate.inspectionTotal,
+                      )}{" "}
+                      {config.general.currency}
                     </span>
                   </div>
                   {estimate.bundleDiscount > 0 ? (
@@ -827,7 +923,7 @@ export function Estimator() {
                   ) : null}
                 </div>
               ) : null}
-              {estimate.minChargeApplied ? (
+              {estimate.minChargeApplied && !estimate.usedYadakEngine ? (
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <span className="font-medium text-primary-500">حداقل تعرفه سرویس</span>
                   <span className="ltr-numbers font-bold text-surface">
@@ -837,10 +933,20 @@ export function Estimator() {
               ) : null}
             </div>
             <div className="border-t border-primary-700 bg-primary-900/60 p-4">
-              <p className="text-xs font-bold text-primary-500">بازه برآورد نهایی</p>
-              <p className="mt-1 text-xl font-black text-accent-100">
-                {faNum(estimate.priceLow)} تا {faNum(estimate.priceHigh)}{" "}
+              <p className="text-xs font-bold text-primary-500">قیمت مورد انتظار</p>
+              <p className="mt-1 text-2xl font-black text-accent-100">
+                {faNum(estimate.expectedPrice)}{" "}
                 <span className="text-sm font-bold">{config.general.currency}</span>
+              </p>
+              <p className="mt-2 text-xs font-bold text-primary-500">
+                بازه احتمالی: {faNum(estimate.minEstimatedPrice)} تا{" "}
+                {faNum(estimate.maxEstimatedPrice)} {config.general.currency}
+                {estimate.rangeBasis.effectivePercent > 0
+                  ? ` (±${faNum(estimate.rangeBasis.effectivePercent)}٪)`
+                  : ""}
+              </p>
+              <p className="mt-1.5 text-2xs leading-5 text-primary-500">
+                {estimate.rangeBasis.explain}
               </p>
             </div>
           </div>

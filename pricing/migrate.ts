@@ -40,6 +40,22 @@ export function migrateConfig(raw: unknown): PricingConfig {
         ? stored.inspection.vehicleClassCoefficients
         : base.inspection.vehicleClassCoefficients,
     },
+    // قواعد یدک‌کش در نسخه‌های قبلی وجود نداشت. اگر مدیر تنطیماتی دارد مقدم است،
+    // ولی جدول‌های خالی باید از پیش‌فرض پر شوند وگرنه موتور یدک‌کش بی‌اثر می‌شود.
+    yadakKesh: {
+      ...base.yadakKesh,
+      ...(stored.yadakKesh ?? {}),
+      vehicleSurcharges: stored.yadakKesh?.vehicleSurcharges?.length
+        ? stored.yadakKesh.vehicleSurcharges
+        : base.yadakKesh.vehicleSurcharges,
+      conditionSurcharges: stored.yadakKesh?.conditionSurcharges?.length
+        ? stored.yadakKesh.conditionSurcharges
+        : base.yadakKesh.conditionSurcharges,
+      modifiers: stored.yadakKesh?.modifiers?.length ? stored.yadakKesh.modifiers : base.yadakKesh.modifiers,
+      addOns: stored.yadakKesh?.addOns?.length ? stored.yadakKesh.addOns : base.yadakKesh.addOns,
+      // لیست پله‌ها عمداً می‌تواند خالی باشد (یعنی نرخ یکنواخت)، پس بدون شرط طول کپی می‌شود.
+      distanceBands: stored.yadakKesh?.distanceBands ?? base.yadakKesh.distanceBands,
+    },
     coefficients: {
       vehicle: stored.coefficients?.vehicle?.length ? stored.coefficients.vehicle : base.coefficients.vehicle,
       condition: stored.coefficients?.condition?.length ? stored.coefficients.condition : base.coefficients.condition,

@@ -15,6 +15,7 @@
  *   insurance.ts     — حق بیمه
  *   waybill.ts       — بارنامه
  *   inspection.ts    — کارمزد کارشناسی خودرو و تخفیف بسته
+ *   yadak.ts         — مدل اختصاصی جمع‌شدنی یدک‌کش
  *   coefficients.ts  — ضرایب خودرو / وضعیت / زمان‌بندی
  *   services.ts      — مدیریت سرویس‌ها
  *   calculator.ts    — چیدن لایه‌ها روی هم و ساختن فرمول
@@ -33,6 +34,7 @@ export * from "./distance"
 export * from "./insurance"
 export * from "./waybill"
 export * from "./inspection"
+export * from "./yadak"
 export * from "./coefficients"
 export * from "./services"
 export * from "./calculator"

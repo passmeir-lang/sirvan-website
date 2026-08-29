@@ -86,3 +86,29 @@ export function parseMoneyInput(raw: string): number {
   const n = Number(cleaned)
   return Number.isFinite(n) ? n : 0
 }
+
+/* ──────────────────────────────────────────────────────
+   چسباندن اجزای فرمول با علامت درست
+   ──────────────────────────────────────────────────────
+   پیش از این، اجزای فرمول فقط با یک فاصله به هم می‌چسبیدند و
+   نتیجه چیزی مانند «هزینه پایه یدک‌کش هزینه مسیر» می‌شد که نه
+   شبیه فرمول است و نه خواندنش برای مشتری روشن. قاعده ۱۱
+   می‌گوید فرمول نمایش‌داده‌شده باید دقیقاً همان محاسبه را نشان
+   دهد؛ پس بین اجزا «+» گذاشته می‌شود.
+
+   استثنا: اجزایی که خودشان با علامت شروع می‌شوند — مانند
+   «− تخفیف رزرو» یا «× تعدیل کلی» — علامت خودشان حفط می‌شود،
+   وگرنه چیزی مانند «+ − تخفیف» درمی‌آمد.
+*/
+const FORMULA_OPERATORS = ["+", "−", "-", "×", "÷"]
+
+export function joinFormulaParts(parts: string[]): string {
+  return parts
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0)
+    .reduce((acc, part, index) => {
+      if (index === 0) return part
+      const hasOperator = FORMULA_OPERATORS.some((op) => part.startsWith(op))
+      return hasOperator ? `${acc} ${part}` : `${acc} + ${part}`
+    }, "")
+}

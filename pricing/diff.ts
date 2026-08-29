@@ -24,6 +24,12 @@ const SECTION_LABELS: Record<string, string> = {
   fallbackChain: "زنجیره جایگزین",
   regionalEstimates: "برآورد استانی",
   label: "نام نسخه",
+  inspection: "کارشناسی خودرو",
+  yadakKesh: "یدک‌کش",
+  vehicleSurcharges: "اضافه‌بهای نوع خودرو",
+  conditionSurcharges: "اضافه‌بهای وضعیت خودرو",
+  modifiers: "شرایط خاص",
+  addOns: "خدمات افزودنی",
 }
 
 const FIELD_LABELS: Record<string, string> = {
@@ -101,6 +107,26 @@ const FIELD_LABELS: Record<string, string> = {
   needsCondition: "نیاز به وضعیت خودرو",
   sourceImage: "منبع تصویر",
   lastUpdated: "آخرین به‌روزرسانی",
+  serviceId: "شناسه سرویس",
+  baseFee: "ورودی اعزام (هزینه پایه)",
+  includedKm: "کیلومترهای گنجانده‌شده",
+  minTransportCharge: "حداقل هزینه حمل",
+  maxTransportCharge: "سقف هزینه حمل",
+  maxRecommendedKm: "بیشترین مسافت توصیه‌شده",
+  maxVehicleSurcharge: "سقف اضافه‌بهای نوع خودرو",
+  maxConditionSurcharge: "سقف اضافه‌بهای وضعیت خودرو",
+  maxCombinedModifierPercent: "سقف جمع درصدهای شرایط",
+  parkingApplies: "شامل خروج از پارکینگ",
+  loadingFeeApplies: "شامل هزینه بارگیری",
+  vatApplies: "شامل مالیات",
+  scheduledDiscountPercent: "درصد تخفیف رزرو",
+  maxScheduledDiscount: "سقف تخفیف رزرو",
+  maxRangeSpreadPercent: "سقف پهنای بازه",
+  tariffSource: "منبع تعرفه",
+  tariffEffectiveDate: "تاریخ اعتبار تعرفه",
+  amount: "مبلغ",
+  applies: "اعمال می‌شود",
+  defaultSelected: "پیش‌فرض انتخاب‌شده",
 }
 
 function num(value: number): string {

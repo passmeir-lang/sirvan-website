@@ -12,6 +12,7 @@
 | می‌خواهم پنل را قفل کنم | [۰۳ — Cloudflare Access](03-cloudflare-access.md) |
 | می‌خواهم منتشر کنم | [۰۴ — استقرار](04-deployment.md) |
 | چیزی خراب شده | [۰۶ — پشتیبان و بازیابی](06-backup-and-recovery.md) |
+| می‌خواهم بدانم قیمت یدک‌کش چگونه ساخته می‌شود | [۰۹ — مدل قیمت‌گذاری یدک‌کش](09-yadak-kesh-pricing.md) |
 
 ## فهرست کامل
 
@@ -23,6 +24,7 @@
 6. [پشتیبان‌گیری و بازیابی](06-backup-and-recovery.md)
 7. [راهنمای توسعه‌دهنده](07-developer-guide.md)
 8. [راهنمای مالک کسب‌وکار](08-owner-guide.md)
+9. [مدل قیمت‌گذاری یدک‌کش](09-yadak-kesh-pricing.md)
 
 گزارش‌های این مهاجرت در ریشه‌ی پروژه هستند:
 `MIGRATION-REPORT.md` و `IMPLEMENTATION-REPORT.md`

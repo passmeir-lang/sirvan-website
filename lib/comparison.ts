@@ -576,6 +576,12 @@ function estimateFor(
       timing: "immediate",
       night: false,
       needsInspection: id === "expert-flatbed",
+      /*
+       * جدول مقایسه باید سیب را با سیب مقایسه کند: فقط هزینه حمل.
+       * اگر روزی مالک افزودنی کارشناسی را پیش‌فرض روشن کند، بدون این خط
+       * ۳٫۵ میلیون تومان به ستون یدک‌کش اضافه می‌شد و مقایسه بی‌معنا می‌شد.
+       */
+      selectedAddOns: [],
       inspectionType: p.luxury ? "luxury" : "used",
       sellerType: "dealer",
       writtenReport: true,

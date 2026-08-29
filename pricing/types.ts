@@ -85,8 +85,20 @@ export type GeneralSettings = {
   /** جهت گرد کردن */
   roundingMode: RoundingMode
 
-  /** پهنای بازه قیمت اعلامی به مشتری (± درصد). ۰ یعنی یک عدد قطعی */
+  /**
+   * پهنای بازه قیمت اعلامی به مشتری (± درصد).
+   * ⚠️ این درصد فقط روی «اجزای متغیر» اعمال می‌شود (مسافت، شرایط، انتظار)
+   * و هرگز روی اجزای قطعی مثل هزینه پایه، افزودنی‌های ثابت و مالیات.
+   * ۰ یعنی یک عدد قطعی.
+   */
   rangeSpreadPercent: Percent
+
+  /**
+   * سقف مطلق پهنای بازه نسبت به قیمت مورد انتظار (± درصد).
+   * حتی اگر بخش متغیر بزرگ باشد، بازه از این درصد پهن‌تر نمی‌شود.
+   * سوپاپ اطمینان علیه «بازه بی‌معنی».
+   */
+  maxRangeSpreadPercent: Percent
 
   /** درصد تعدیل کلی شرکت روی همه قیمت‌ها (مثبت = گران‌تر، منفی = ارزان‌تر) */
   globalAdjustmentPercent: Percent
@@ -452,6 +464,168 @@ export type InspectionRules = {
    ۱۰) پیکربندی کامل — تنها منبع حقیقت
    ═══════════════════════════════════════════════════════════════════ */
 
+/* ══════════════════════════════════════════════════════════════
+   ۹ـ۵) قواعد اختصاصی «یدک‌کش»
+   ──────────────────────────────────────────────────────────────────
+   یدک‌کش (نیسان جرثقیل) یک سرویس عملیاتی کوتاه‌برد است، نه حمل جاده‌ای.
+   پس ساختار قیمتش هم مثل کفی نیست: برگه تعرفه اتحادیه برای آن
+   «ورودی + نرخ کیلومتری + درصد شرایط ویژه» تعیین کرده است.
+
+   دو قانون حاکم بر این بخش:
+     ۱) همه اضافه‌بهاها «جمع‌شدنی» و سقف‌دارند — هیچ ضریبی روی کل فاکتور نیست.
+     ۲) هر لایه یک «قاعده اعمال‌پذیری» صریح دارد؛ لایه‌های عمومی خودکار فعال نمی‌شوند.
+   ══════════════════════════════════════════════════════════════ */
+
+/** شرایط خاصی که برگه تعرفه یا سیاست شرکت برای یدک‌کش مجاز می‌داند */
+export type YadakModifierId = "night" | "traffic" | "weather" | "mountain" | "holiday"
+
+/** یک اضافه‌بهای مبلغی و سقف‌دار (نوع خودرو یا وضعیت خودرو) */
+export type YadakSurcharge = {
+  /** شناسه — برای خودرو VehicleTypeId و برای وضعیت ConditionId */
+  id: string
+  /** برچسب فارسی قابل نمایش به مشتری */
+  label: string
+  /** مبلغ ثابت اضافه (تومان) — نه درصد، نه ضریب */
+  amount: Money
+  /** متن راهنمای مدیر: این عدد چه کاری می‌کند و روی چه چیزی اثر دارد */
+  help: string
+  /** منبع این عدد (برگه تعرفه یا سیاست شرکت) */
+  source: string
+  /** سطح اطمینان به این عدد */
+  confidence: Confidence
+  enabled: boolean
+}
+
+/** یک درصد شرایط خاص — جمع‌شدنی روی «پایه + مسیر» */
+export type YadakModifier = {
+  id: YadakModifierId
+  label: string
+  /** درصد افزایش روی تعرفه حمل (پایه + مسیر) — ۲۰ یعنی ۲۰٪ */
+  percent: Percent
+  /**
+   * قاعده اعمال‌پذیری: اگر false باشد، حتی وقتی مشتری این شرط را
+   * اعلام کند هم روی یدک‌کش اعمال نمی‌شود (و دلیلش شفاف توضیح داده می‌شود).
+   */
+  applies: boolean
+  help: string
+  source: string
+  confidence: Confidence
+}
+
+/** پله مسافت مخصوص یدک‌کش — مستقل از پله‌های کفی */
+export type YadakDistanceBand = {
+  fromKm: number
+  /** null یعنی «به بالا» */
+  toKm: number | null
+  perKm: Money
+  label: string
+  enabled: boolean
+}
+
+/** یک سرویس جانبی اختیاری — مستقل، مبلغ ثابت، بدون ضریب */
+export type YadakAddOn = {
+  /** شناسه پایدار — مبنای انتخاب مشتری */
+  id: string
+  /** نام فارسی دقیقاً همان‌طور که به مشتری نشان داده می‌شود */
+  title: string
+  /** چرا این مبلغ وجود دارد — مستقیم به مشتری نشان داده می‌شود */
+  description: string
+  /** مبلغ ثابت (تومان) */
+  amount: Money
+  /** آیا پیش‌فرض انتخاب شده باشد؟ (برای کارشناسی: false) */
+  defaultSelected: boolean
+  enabled: boolean
+  source: string
+  confidence: Confidence
+}
+
+export type YadakKeshRules = {
+  /** اگر false شود، یدک‌کش به موتور ضریبی قدیمی برمی‌گردد (فقط برای موارد اضطراری) */
+  enabled: boolean
+  /** کدام سرویس با این مدل قیمت می‌گیرد */
+  serviceId: string
+
+  /* ── تعرفه پایه ── */
+  /** ورودی اعزام (برگه تعرفه: ستون نیسان جرثقیل) */
+  baseFee: Money
+  /** چند کیلومتر اول در هزینه پایه گنجانده شده است؟ (طبق برگه تعرفه: ۰) */
+  includedKm: number
+  /** نرخ هر کیلومتر پس از کیلومترهای گنجانده‌شده */
+  perKm: Money
+  /** پله‌های مسافتی اختیاری — لیست خالی یعنی نرخ یکنواخت */
+  distanceBands: YadakDistanceBand[]
+
+  /* ── کف و سقف ── */
+  /** حداقل هزینه حمل — پیش از افزودنی‌ها اعمال می‌شود */
+  minTransportCharge: Money
+  /** سقف هزینه حمل — ۰ یعنی بدون سقف */
+  maxTransportCharge: Money
+  /** بیشترین مسافت توصیه‌شده برای یدک‌کش — بیشتر از آن فقط هشدار می‌دهد */
+  maxRecommendedKm: number
+
+  /* ── اضافه‌بهای نوع خودرو — مبلغی و سقف‌دار ── */
+  vehicleSurcharges: YadakSurcharge[]
+  /** سقف مطلق اضافه‌بهای نوع خودرو — سوپاپ اطمینان قانون کاری شماره ۵ */
+  maxVehicleSurcharge: Money
+
+  /* ── اضافه‌بهای وضعیت خودرو ── */
+  conditionSurcharges: YadakSurcharge[]
+  maxConditionSurcharge: Money
+
+  /* ── شرایط خاص ── */
+  modifiers: YadakModifier[]
+  /** سقف جمع درصدها — جلوگیری از انفجار قیمت */
+  maxCombinedModifierPercent: Percent
+  /** ساعت شروع شب مخصوص یدک‌کش (برگه تعرفه: ۱۲ شب) */
+  nightFromHour: number
+  /** ساعت پایان شب مخصوص یدک‌کش (برگه تعرفه: ۶ صبح) */
+  nightToHour: number
+
+  /* ── خدمات عملیاتی — فقط وقتی واقعاً رخ بدهند ── */
+  parkingFee: Money
+  parkingApplies: boolean
+  freeWaitingMinutes: number
+  waitingPerMinute: Money
+  extraStopFee: Money
+
+  /* ── قواعد اعمال‌پذیری لایه‌های عمومی — عمداً خاموش ── */
+  /** جدول تعرفه شهرها (مخصوص حمل بین‌شهری کفی) */
+  useCityTariff: boolean
+  /** بیمه بار (مخصوص حمل جاده‌ای) */
+  insuranceApplies: boolean
+  /** بارنامه (مخصوص حمل جاده‌ای) */
+  waybillApplies: boolean
+  /** هزینه بارگیری روی کفی */
+  loadingFeeApplies: boolean
+  /** مالیات بر ارزش افزوده */
+  vatApplies: boolean
+
+  /* ── تخفیف ── */
+  /** درصد تخفیف رزرو زمان‌بندی‌شده (غیرفوری) */
+  scheduledDiscountPercent: Percent
+  /** سقف مبلغ تخفیف رزرو — ۰ یعنی بدون سقف */
+  maxScheduledDiscount: Money
+
+  /* ── افزودنی‌های اختیاری (کارشناسی خودرو و …) ── */
+  addOns: YadakAddOn[]
+
+  /* ── بازه اعلامی ── */
+  /** درصد پهنای بازه — فقط روی اجزای متغیر */
+  rangeSpreadPercent: Percent
+  /** سقف مطلق پهنای بازه نسبت به قیمت مورد انتظار */
+  maxRangeSpreadPercent: Percent
+
+  /* ── مستندات ── */
+  /** منبع تعرفه — مطابق قانون کاری شماره ۲ */
+  tariffSource: string
+  /** تاریخ اعتبار تعرفه */
+  tariffEffectiveDate: string
+  /** سطح اطمینان کلی به این تعرفه */
+  confidence: Confidence
+  /** یادداشت مدیر */
+  notes: string
+}
+
 export type PricingConfig = {
   /** نسخه ساختار داده — برای مهاجرت خودکار */
   schemaVersion: number
@@ -471,6 +645,8 @@ export type PricingConfig = {
   regionalEstimates: RegionalEstimate[]
   /** قواعد کارشناسی خودرو — سرویس «همراه با کارشناس» */
   inspection: InspectionRules
+  /** قواعد اختصاصی یدک‌کش — مستقل از موتور ضریبی کفی */
+  yadakKesh: YadakKeshRules
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -500,6 +676,10 @@ export type EstimateRequest = {
   night?: boolean
   holiday?: boolean
   heavyTraffic?: boolean
+  /** برف یا باران — ردیف صریح برگه تعرفه یدک‌کش */
+  badWeather?: boolean
+  /** جاده کوهستانی — ردیف صریح برگه تعرفه یدک‌کش */
+  mountainRoad?: boolean
   parking?: boolean
   loading?: boolean
   cityEntry?: boolean
@@ -523,6 +703,14 @@ export type EstimateRequest = {
   photoReport?: boolean
   /** رزرو فوری کارشناس (کمتر از ۲۴ ساعت)؟ */
   priorityInspection?: boolean
+
+  /* ── افزودنی‌های اختیاری یدک‌کش ───────────────────── */
+
+  /**
+   * شناسه افزودنی‌های انتخاب‌شده (مانند "expert-inspection").
+   * undefined یعنی «انتخاب‌های پیش‌فرض» و لیست خالی یعنی «هیچ افزودنی».
+   */
+  selectedAddOns?: string[] | null
 
   /** تعدیل دستی اپراتور (تومان) — مثبت یا منفی */
   manualAdjustment?: number
@@ -594,10 +782,37 @@ export type EstimateResult = {
   rawTotal: Money
   /** مبلغ نهایی (گرد شده) */
   total: Money
-  /** کف بازه اعلامی */
+  /* ── بازه اعلامی — مدل سه‌گانه ─────────────────────── */
+
+  /** قیمت مورد انتظار — عدد مرکزی و مبنای فاکتور (همان total) */
+  expectedPrice: Money
+  /** سناریوی معقول خوش‌بینانه */
+  minEstimatedPrice: Money
+  /** سناریوی معقول بدبینانه */
+  maxEstimatedPrice: Money
+
+  /** مستعار قدیمی minEstimatedPrice — برای سازگاری با مصرف‌کننده‌های قدیم */
   priceLow: Money
-  /** سقف بازه اعلامی */
+  /** مستعار قدیمی maxEstimatedPrice — برای سازگاری با مصرف‌کننده‌های قدیم */
   priceHigh: Money
+
+  /** چرا بازه این‌قدر پهن شد؟ مبنای قابل حسابرسی پهنای بازه */
+  rangeBasis: {
+    /** جمع اجزای قطعی که هیچ عدم‌قطعیتی ایجاد نمی‌کنند */
+    fixedAmount: Money
+    /** جمع اجزای متغیر که بازه فقط از آن‌ها ساخته می‌شود */
+    variableAmount: Money
+    /** درصد اعمال‌شده روی بخش متغیر */
+    spreadPercent: Percent
+    /** مبلغ ± نهایی */
+    delta: Money
+    /** پهنای واقعی بازه نسبت به قیمت مورد انتظار (درصد) */
+    effectivePercent: Percent
+    /** توضیح فارسی برای مشتری و مدیر */
+    explain: string
+    /** اگر بازه به سقف خورده باشد */
+    capped: boolean
+  }
 
   /** از کدام منبع قیمت‌گذاری شد */
   pricingSource: PricingSourceId
@@ -626,4 +841,13 @@ export type EstimateResult = {
   bundleDiscount: Money
   /** خلاصه فارسی کارشناسی — اگر کارشناسی نداشت، خالی است */
   inspectionSummary: string[]
+
+  /* ── افزودنی‌های اختیاری ──────────────────────────── */
+
+  /** جمع افزودنی‌های اختیاری انتخاب‌شده (کارشناسی خودرو و …) */
+  addOnTotal: Money
+  /** ریز افزودنی‌های اعمال‌شده — هر کدام دقیقاً یک بار */
+  appliedAddOns: Array<{ id: string; title: string; amount: Money }>
+  /** آیا این محاسبه با موتور اختصاصی یدک‌کش انجام شد؟ */
+  usedYadakEngine: boolean
 }

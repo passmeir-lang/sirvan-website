@@ -15,6 +15,7 @@ import { checkInspection } from "./inspection"
 import { checkInsuranceCoverage } from "./insurance"
 import { checkServices } from "./services"
 import { cityKey } from "./cities"
+import { checkYadakKesh } from "./yadak"
 import type { PricingConfig } from "./types"
 
 export type IssueLevel = "error" | "warning" | "info"
@@ -83,6 +84,91 @@ export function validateConfig(config: PricingConfig): ValidationReport {
   for (const m of checkInsuranceCoverage(config.insurance)) push("warning", "بیمه", m)
   for (const m of checkCoefficients(config.coefficients)) push("warning", "ضرایب", m)
   for (const m of checkInspection(config.inspection)) push("warning", "کارشناسی", m)
+
+  /* ── یدک‌کش ──────────────────────────────── */
+
+  const yadak = config.yadakKesh
+  if (!yadak) {
+    push("error", "یدک‌کش", "تنطیمات یدک‌کش وجود ندارد؛ موتور به مقادیر پیش‌فرض کارخانه برمی‌گردد.")
+  } else {
+    for (const m of checkYadakKesh(yadak)) push("warning", "یدک‌کش", m)
+
+    if (!config.services.some((s) => s.id === yadak.serviceId)) {
+      push(
+        "error",
+        "یدک‌کش",
+        `سرویسی با شناسه «${yadak.serviceId}» در فهرست سرویس‌ها نیست؛ مدل اختصاصی یدک‌کش هرگز اجرا نمی‌شود.`,
+      )
+    }
+
+    if (yadak.rangeSpreadPercent > yadak.maxRangeSpreadPercent) {
+      push(
+        "error",
+        "یدک‌کش",
+        `پهنای بازه اعلامی (${yadak.rangeSpreadPercent}٪) از سقف مجاز خودش (${yadak.maxRangeSpreadPercent}٪) بیشتر است؛ عملاً سقف حاکم می‌شود.`,
+      )
+    }
+
+    const overVehicle = yadak.vehicleSurcharges.filter((v) => v.enabled && v.amount > yadak.maxVehicleSurcharge)
+    if (overVehicle.length > 0) {
+      push(
+        "warning",
+        "یدک‌کش",
+        `${overVehicle.length} نوع خودرو اضافه‌بهایی بیش از سقف ایمنی دارد؛ موتور آن‌ها را روی سقف محدود می‌کند، پس عدد جدول گمراه‌کننده است.`,
+      )
+    }
+
+    const overCondition = yadak.conditionSurcharges.filter((c) => c.enabled && c.amount > yadak.maxConditionSurcharge)
+    if (overCondition.length > 0) {
+      push(
+        "warning",
+        "یدک‌کش",
+        `${overCondition.length} وضعیت خودرو اضافه‌بهایی بیش از سقف ایمنی دارد و محدود خواهد شد.`,
+      )
+    }
+
+    const activePercent = yadak.modifiers.filter((m) => m.applies).reduce((sum, m) => sum + m.percent, 0)
+    if (activePercent > yadak.maxCombinedModifierPercent) {
+      push(
+        "info",
+        "یدک‌کش",
+        `جمع درصدهای مجاز ${activePercent}٪ است؛ در بدترین حالت به ${yadak.maxCombinedModifierPercent}٪ محدود می‌شود — همین سوپاپ جلوی انفجار قیمت را می‌گیرد.`,
+      )
+    }
+    if (yadak.maxCombinedModifierPercent > 100) {
+      push(
+        "warning",
+        "یدک‌کش",
+        `سقف جمع درصدها ${yadak.maxCombinedModifierPercent}٪ است؛ یعنی قیمت حمل می‌تواند بیش از دو برابر شود. پیشنهاد می‌شود ۵۰٪ بماند.`,
+      )
+    }
+
+    const addOnIds = new Map<string, number>()
+    for (const addOn of yadak.addOns) addOnIds.set(addOn.id, (addOnIds.get(addOn.id) ?? 0) + 1)
+    for (const [id, count] of addOnIds) {
+      if (count > 1) {
+        push("error", "یدک‌کش", `افزودنی با شناسه «${id}» ${count} بار تکرار شده است؛ ممکن است دو بار به فاکتور اضافه شود.`)
+      }
+    }
+
+    const yadakInspection = yadak.addOns.find((a) => a.id === "expert-inspection")
+    if (!yadakInspection) {
+      push("warning", "یدک‌کش", "افزودنی «کارشناسی خودرو» تعریف نشده است؛ مشتری نمی‌تواند آن را انتخاب کند.")
+    } else if (!yadakInspection.enabled) {
+      push("info", "یدک‌کش", "افزودنی «کارشناسی خودرو» خاموش است و در فرم برآورد دیده نمی‌شود.")
+    } else if (yadakInspection.amount <= 0) {
+      push("error", "یدک‌کش", "مبلغ «کارشناسی خودرو» صفر است ولی افزودنی روشن است.")
+    }
+
+    if (yadak.confidence !== "high") {
+      push(
+        "info",
+        "یدک‌کش",
+        `سطح اطمینان تعرفه یدک‌کش «${yadak.confidence}» است. پس از تأیید اعداد با برگه تعرفه، آن را روی «بالا» بگذارید.`,
+      )
+    }
+  }
+
 
   /* ── بارنامه ───────────────────────────────────────── */
 

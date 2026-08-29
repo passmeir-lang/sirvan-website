@@ -1,0 +1,17 @@
+{
+  "//": "بررسی تایپ جداگانهٔ موتور قیمت‌گذاری (پوشهٔ pricing).",
+  "//2": "tsconfig اصلی پروژه به next و React نیاز دارد؛ اگر node_modules نصب نباشد خروجی با خطای Cannot find module پر می‌شود و خطاهای واقعی دیده نمی‌شوند. این فایل موتور قیمت را مستقل می‌سنجد: npx tsc -p tsconfig.pricing.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["esnext", "dom"],
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "types": [],
+    "paths": { "@/*": ["./*"] }
+  },
+  "include": ["pricing/**/*.ts"]
+}

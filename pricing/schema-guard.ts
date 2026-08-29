@@ -387,6 +387,157 @@ export function guardPricingConfig(raw: unknown): GuardResult {
     }
   }
 
+  /* ══ ۸ـ۵) یدک‌کش — ساختار و محدوده‌ها ═══════════════ */
+
+  const yk = config.yadakKesh
+  if (!yk || typeof yk !== "object") {
+    pushError("یدک‌کش: بخش قواعد یدک‌کش وجود ندارد یا شیء معتبری نیست.")
+  } else {
+    if (!isBool(yk.enabled)) pushError("یدک‌کش: کلید فعال/غیرفعال مقدار معتبر ندارد.")
+    if (!isStr(yk.serviceId)) pushError("یدک‌کش: شناسه سرویس خالی است.")
+
+    const yadakMoney: Array<[unknown, string]> = [
+      [yk.baseFee, "هزینه پایه"],
+      [yk.perKm, "نرخ هر کیلومتر"],
+      [yk.minTransportCharge, "حداقل هزینه حمل"],
+      [yk.maxTransportCharge, "سقف هزینه حمل"],
+      [yk.maxVehicleSurcharge, "سقف اضافه‌بهای نوع خودرو"],
+      [yk.maxConditionSurcharge, "سقف اضافه‌بهای وضعیت خودرو"],
+      [yk.parkingFee, "هزینه خروج از پارکینگ"],
+      [yk.waitingPerMinute, "نرخ هر دقیقه انتطار"],
+      [yk.extraStopFee, "هزینه توقف اضافه"],
+      [yk.maxScheduledDiscount, "سقف تخفیف رزرو"],
+    ]
+    for (const [value, label] of yadakMoney) {
+      if (!isNum(value)) pushError("یدک‌کش — " + label + ": مقدار عددی معتبر نیست.")
+      else if (value < 0) pushError("یدک‌کش — " + label + ": مقدار منفی مجاز نیست.")
+    }
+
+    const yadakPercents: Array<[unknown, string]> = [
+      [yk.maxCombinedModifierPercent, "سقف جمع درصدهای شرایط خاص"],
+      [yk.scheduledDiscountPercent, "درصد تخفیف رزرو"],
+      [yk.rangeSpreadPercent, "پهنای بازه اعلامی"],
+      [yk.maxRangeSpreadPercent, "سقف پهنای بازه"],
+    ]
+    for (const [value, label] of yadakPercents) {
+      if (!isNum(value) || value < 0 || value > 100) {
+        pushError("یدک‌کش — " + label + ": باید بین ۰ تا ۱۰۰ باشد.")
+      }
+    }
+
+    for (const [value, label] of [
+      [yk.nightFromHour, "شروع ساعت شب یدک‌کش"],
+      [yk.nightToHour, "پایان ساعت شب یدک‌کش"],
+    ] as Array<[unknown, string]>) {
+      if (!isNum(value) || !Number.isInteger(value) || value < 0 || value > 23) {
+        pushError("یدک‌کش — " + label + ": باید عدد صحیح بین ۰ تا ۲۳ باشد.")
+      }
+    }
+
+    if (!isNum(yk.includedKm) || yk.includedKm < 0) {
+      pushError("یدک‌کش — کیلومترهای گنجانده‌شده: مقدار معتبر نیست.")
+    }
+    if (!isNum(yk.maxRecommendedKm) || yk.maxRecommendedKm < 0) {
+      pushError("یدک‌کش — بیشترین مسافت توصیه‌شده: مقدار معتبر نیست.")
+    }
+    if (
+      isNum(yk.minTransportCharge) &&
+      isNum(yk.maxTransportCharge) &&
+      yk.maxTransportCharge > 0 &&
+      yk.maxTransportCharge < yk.minTransportCharge
+    ) {
+      pushError("یدک‌کش: سقف هزینه حمل از حداقل آن کمتر است.")
+    }
+
+    const checkSurchargeRows = (rows: typeof yk.vehicleSurcharges, label: string) => {
+      if (!Array.isArray(rows)) {
+        pushError("یدک‌کش — " + label + ": باید فهرست باشد.")
+        return
+      }
+      const seenSurcharge = new Set<string>()
+      for (const row of rows) {
+        const name = isStr(row?.label) ? row.label : isStr(row?.id) ? row.id : "بدون نام"
+        if (!isStr(row?.id)) {
+          pushError("یدک‌کش — " + label + ": ردیفی بدون شناسه وجود دارد.")
+          continue
+        }
+        if (seenSurcharge.has(row.id)) {
+          pushError("یدک‌کش — " + label + ": شناسه «" + row.id + "» دو بار آمده است.")
+        }
+        seenSurcharge.add(row.id)
+        if (!isNum(row.amount) || row.amount < 0) {
+          pushError("یدک‌کش — " + label + " «" + name + "»: مبلغ معتبر نیست.")
+        }
+        if (!isBool(row.enabled)) {
+          pushError("یدک‌کش — " + label + " «" + name + "»: کلید فعال مقدار معتبر ندارد.")
+        }
+      }
+    }
+    checkSurchargeRows(yk.vehicleSurcharges, "اضافه‌بهای نوع خودرو")
+    checkSurchargeRows(yk.conditionSurcharges, "اضافه‌بهای وضعیت خودرو")
+
+    if (!Array.isArray(yk.modifiers)) {
+      pushError("یدک‌کش — شرایط خاص: باید فهرست باشد.")
+    } else {
+      for (const modifier of yk.modifiers) {
+        const name = isStr(modifier?.label) ? modifier.label : isStr(modifier?.id) ? modifier.id : "بدون نام"
+        if (!isNum(modifier?.percent) || modifier.percent < 0 || modifier.percent > 100) {
+          pushError("یدک‌کش — شرط «" + name + "»: درصد باید بین ۰ تا ۱۰۰ باشد.")
+        }
+        if (!isBool(modifier?.applies)) {
+          pushError("یدک‌کش — شرط «" + name + "»: کلید اعمال‌پذیری مقدار معتبر ندارد.")
+        }
+      }
+    }
+
+    if (!Array.isArray(yk.distanceBands)) {
+      pushError("یدک‌کش — پله‌های مسافت: باید فهرست باشد.")
+    } else {
+      const yadakRanges: Range[] = []
+      for (const band of yk.distanceBands) {
+        if (band?.enabled === false) continue
+        if (!isNum(band?.fromKm) || band.fromKm < 0) {
+          pushError("یدک‌کش — پله مسافت: مبدأ معتبر نیست.")
+          continue
+        }
+        if (band.toKm !== null && (!isNum(band.toKm) || band.toKm <= band.fromKm)) {
+          pushError("یدک‌کش — پله مسافت: سقف باید از مبدأ بزرگ‌تر باشد.")
+          continue
+        }
+        if (!isNum(band.perKm) || band.perKm < 0) {
+          pushError("یدک‌کش — پله مسافت: نرخ هر کیلومتر معتبر نیست.")
+          continue
+        }
+        yadakRanges.push({ from: band.fromKm, to: band.toKm, label: isStr(band.label) ? band.label : "پله" })
+      }
+      checkRanges(yadakRanges, "یدک‌کش — پله‌های مسافت", pushError, pushWarning)
+    }
+
+    if (!Array.isArray(yk.addOns)) {
+      pushError("یدک‌کش — افزودنی‌ها: باید فهرست باشد.")
+    } else {
+      const seenAddOn = new Set<string>()
+      for (const addOn of yk.addOns) {
+        const name = isStr(addOn?.title) ? addOn.title : isStr(addOn?.id) ? addOn.id : "بدون نام"
+        if (!isStr(addOn?.id)) {
+          pushError("یدک‌کش — افزودنی‌ها: افزودنی‌ای بدون شناسه وجود دارد.")
+          continue
+        }
+        if (seenAddOn.has(addOn.id)) {
+          pushError("یدک‌کش — افزودنی تکراری: شناسه «" + addOn.id + "» دو بار آمده است.")
+        }
+        seenAddOn.add(addOn.id)
+        if (!isStr(addOn.title)) pushError("یدک‌کش — افزودنی «" + name + "»: نام خالی است.")
+        if (!isNum(addOn.amount) || addOn.amount < 0) {
+          pushError("یدک‌کش — افزودنی «" + name + "»: مبلغ معتبر نیست.")
+        }
+        if (!isBool(addOn.enabled) || !isBool(addOn.defaultSelected)) {
+          pushError("یدک‌کش — افزودنی «" + name + "»: کلیدهای روشن/خاموش معتبر نیستند.")
+        }
+      }
+    }
+  }
+
   if (Array.isArray(config.regionalEstimates)) {
     for (const region of config.regionalEstimates) {
       const label = isStr(region?.province) ? region.province : "بدون نام"

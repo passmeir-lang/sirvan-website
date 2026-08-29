@@ -14,6 +14,7 @@ import {
   vehicleLabels,
 } from "@/pricing/admin-schema"
 import { estimate } from "@/pricing/engine"
+import { usesYadakEngine } from "@/pricing/yadak"
 import { formatMinutes, formatMoney, formatMultiplierAsPercent } from "@/pricing/format"
 import type { DiffEntry, VersionMeta } from "@/pricing/kv-schema"
 import { fetchVersionDetail } from "@/pricing/remote"
@@ -74,6 +75,9 @@ export function PlaygroundSection({ config }: SectionProps) {
     night: false,
     holiday: false,
     heavyTraffic: false,
+    badWeather: false,
+    mountainRoad: false,
+    selectedAddOns: [],
     parking: false,
     loading: true,
     cityEntry: false,
@@ -87,6 +91,23 @@ export function PlaygroundSection({ config }: SectionProps) {
   const serviceId = config.services.some((s) => s.id === req.serviceId)
     ? req.serviceId
     : (config.services[0]?.id ?? "")
+
+  /*
+   * موتور اختصاصی یدک‌کش فقط وقتی فعال می‌شود که سرویس انتخابی همان
+   * سرویسی باشد که در بخش «یدک‌کش» تعیین شده است. پس مالک می‌تواند
+   * همین‌جا بسنجد که افزودنی دقیقاً یک بار و بدون ضرب شدن اضافه می‌شود.
+   */
+  const usesYadak = usesYadakEngine(serviceId, config.yadakKesh)
+  const yadakAddOns = config.yadakKesh.addOns.filter((addOn) => addOn.enabled)
+  const selectedAddOns = req.selectedAddOns ?? []
+
+  const toggleAddOn = (id: string) => {
+    set({
+      selectedAddOns: selectedAddOns.includes(id)
+        ? selectedAddOns.filter((addOnId) => addOnId !== id)
+        : [...selectedAddOns, id],
+    })
+  }
 
   const result = useMemo(
     () => estimate(config, { ...req, serviceId }),
@@ -211,6 +232,29 @@ export function PlaygroundSection({ config }: SectionProps) {
                 labelOff="بدون بارگیری"
               />
               <Switch
+                checked={Boolean(req.badWeather)}
+                onChange={(v) => set({ badWeather: v })}
+                labelOn="برف و باران"
+                labelOff="هوای عادی"
+              />
+              <Switch
+                checked={Boolean(req.mountainRoad)}
+                onChange={(v) => set({ mountainRoad: v })}
+                labelOn="جاده کوهستانی"
+                labelOff="جاده عادی"
+              />
+              {usesYadak
+                ? yadakAddOns.map((addOn) => (
+                    <Switch
+                      key={addOn.id}
+                      checked={selectedAddOns.includes(addOn.id)}
+                      onChange={() => toggleAddOn(addOn.id)}
+                      labelOn={addOn.title}
+                      labelOff={`بدون ${addOn.title}`}
+                    />
+                  ))
+                : null}
+              <Switch
                 checked={Boolean(req.cityEntry)}
                 onChange={(v) => set({ cityEntry: v })}
                 labelOn="ورودیه تهران"
@@ -252,8 +296,18 @@ export function PlaygroundSection({ config }: SectionProps) {
               <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Stat label="مبلغ نهایی" value={formatMoney(result.total)} />
                 <Stat
+                  label="قیمت مورد انتظار"
+                  value={formatMoney(result.expectedPrice)}
+                  hint={
+                    result.usedYadakEngine
+                      ? "موتور اختصاصی یدک‌کش — بدون هیچ ضریب ضربی"
+                      : undefined
+                  }
+                />
+                <Stat
                   label="بازه اعلامی به مشتری"
-                  value={`${formatMoney(result.priceLow)} تا ${formatMoney(result.priceHigh)}`}
+                  value={`${formatMoney(result.minEstimatedPrice)} تا ${formatMoney(result.maxEstimatedPrice)}`}
+                  hint={`±${result.rangeBasis.effectivePercent}٪ — بخش متغیر: ${formatMoney(result.rangeBasis.variableAmount)} از ${formatMoney(result.total)}`}
                 />
                 <Stat
                   label="منبع قیمت"

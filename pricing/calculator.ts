@@ -24,7 +24,7 @@
 
 import { conditionCoefficient, timingCoefficient, vehicleCoefficient } from "./coefficients"
 import { calculateDistancePrice, estimateTravelMinutes } from "./distance"
-import { formatMoney, roundMoney } from "./format"
+import { formatMoney, joinFormulaParts, roundMoney } from "./format"
 import { calculateBundleDiscount, calculateInspection } from "./inspection"
 import { calculateInsurance } from "./insurance"
 import { supportsInspection } from "./services"
@@ -38,10 +38,12 @@ import type {
   Multiplier,
   PriceLayer,
   PricingConfig,
+  Percent,
   PricingSourceId,
   ServiceDefinition,
 } from "./types"
 import { calculateWaybill } from "./waybill"
+import { calculateYadakKesh, usesYadakEngine } from "./yadak"
 
 /**
  * «مبنای قیمت» — پاسخ اینکه قیمت پایه و مسافت از کدام منبع آمدند.
@@ -169,6 +171,123 @@ class LayerStack {
  * @param request مشخصات سفر
  * @param basis   منبع قیمت پایه (از engine.ts)
  */
+/* ══════════════════════════════════════════════════════════════
+   بازه اعلامی — نسخه اصلاح‌شده
+   ──────────────────────────────────────────────────────────────────
+   ایراد نسخه قبل: درصد پهنای بازه روی «کل مبلغ نهایی» ضرب می‌شد.
+   یعنی هزینه پایه (که یک عدد قطعی تعرفه است)، مالیات، حداقل فاکتور
+   و حتی کارمزد ثابت کارشناسی هم ± می‌خوردند. نتیجه، بازه‌ای بی‌معنا بود:
+   با ۱۲٪ پیش‌فرض، روی فاکتور ۵٬۳۰۰٬۰۰۰ تومانی حدود ۱٬۲۷۲٬۰۰۰ تومان
+   اختلاف بین کف و سقف می‌ساخت، در حالی که ۳٬۵۰۰٬۰۰۰ آن یک مبلغ
+   کاملاً قطعی بود.
+
+   قاعده جدید (فقط یک بار، فقط روی بخش متغیر):
+     ۱) اجزای قطعی  → هزینه پایه، اضافه‌بهای مبلغی خودرو، افزودنی‌های ثابت،
+                        مالیات، کف و سقف، تعدیل دستی، تخفیف
+     ۲) اجزای متغیر → مسافت مسیر، درصدهای شرایط، انتطار، پارکینگ،
+                        بارگیری، توقف اضافه
+     ۳) ± = درصد پهنا × اجزای متغیر
+     ۴) سقف مطلق: ± از maxRangeSpreadPercent درصدِ قیمت مورد انتطار بیشتر نمی‌شود
+     ۵) اگر مبلغ به «حداقل هزینه» رسیده باشد، کف بازه پایین‌تر نمی‌رود
+
+   ۲ تا درصد عدم‌قطعیت هرگز در هم ضرب نمی‌شوند.
+   ══════════════════════════════════════════════════════════════ */
+
+/** لایه‌های مبلغی که واقعاً عدم‌قطعیت دارند */
+const VARIABLE_ADDON_IDS = new Set(["loading", "parking", "waiting", "extra-stops"])
+
+/** ضریب‌هایی که تصمیم قطعی مدیریت‌اند و عدم‌قطعیت نیستند */
+const FIXED_COEFFICIENT_IDS = new Set(["global-adjustment"])
+
+/**
+ * جمع اجزای واقعاً متغیر یک فاکتور.
+ * عمداً لایه‌های base / inspection / tax / floor / cap / manual / discount را
+ * نمی‌شمارد، چون هیچ‌کدام «حدس» نیستند.
+ */
+export function variableLayerTotal(layers: PriceLayer[]): Money {
+  let sum = 0
+  for (const layer of layers) {
+    if (layer.amount <= 0) continue
+    const isVariable =
+      layer.kind === "distance" ||
+      (layer.kind === "coefficient" && !FIXED_COEFFICIENT_IDS.has(layer.id)) ||
+      (layer.kind === "addon" && VARIABLE_ADDON_IDS.has(layer.id))
+    if (isVariable) sum += layer.amount
+  }
+  return Math.round(sum)
+}
+
+export type AnnouncedRange = {
+  expectedPrice: Money
+  minEstimatedPrice: Money
+  maxEstimatedPrice: Money
+  rangeBasis: EstimateResult["rangeBasis"]
+}
+
+/** ساخت بازه اعلامی — تنها جایی در کل برنامه که کف و سقف قیمت تولید می‌شود */
+export function computeAnnouncedRange(input: {
+  total: Money
+  variableAmount: Money
+  spreadPercent: Percent
+  maxSpreadPercent: Percent
+  step: number
+  floorApplied: boolean
+  currency: string
+}): AnnouncedRange {
+  const fmt = (n: number) => formatMoney(n, input.currency)
+
+  const total = Math.max(0, Math.round(input.total || 0))
+  const variableAmount = Math.min(total, Math.max(0, Math.round(input.variableAmount || 0)))
+  const fixedAmount = Math.max(0, total - variableAmount)
+
+  const spreadPercent = Math.min(100, Math.max(0, input.spreadPercent || 0))
+  let delta = Math.round((variableAmount * spreadPercent) / 100)
+
+  const maxSpreadPercent = Math.max(0, input.maxSpreadPercent || 0)
+  const hardCap = maxSpreadPercent > 0 ? Math.round((total * maxSpreadPercent) / 100) : Number.POSITIVE_INFINITY
+  let capped = false
+  if (delta > hardCap) {
+    delta = hardCap
+    capped = true
+  }
+
+  const step = input.step > 0 ? input.step : 1
+  let minEstimatedPrice = delta > 0 ? roundMoney(Math.max(0, total - delta), step, "down") : total
+  const maxEstimatedPrice = delta > 0 ? roundMoney(total + delta, step, "up") : total
+
+  // روی کف حداقل هزینه، پایین‌تر رفتن معنا ندارد
+  if (input.floorApplied && minEstimatedPrice < total) minEstimatedPrice = total
+
+  const effectivePercent =
+    total > 0 ? Math.round(((maxEstimatedPrice - minEstimatedPrice) / 2 / total) * 1000) / 10 : 0
+
+  const explain =
+    variableAmount <= 0
+      ? `این برآورد بازه ندارد چون همه اجزای آن قطعی است: ${fmt(fixedAmount)} هزینه ثابت. ` +
+        `بازه فقط وقتی ساخته می‌شود که جزء متغیری مانند مسافت مسیر یا مدت انتطار وجود داشته باشد.`
+      : `از ${fmt(total)} مبلغ برآورد، ${fmt(variableAmount)} متغیر است (مسافت، شرایط مسیر، انتطار) و ` +
+        `${fmt(fixedAmount)} قطعی است (هزینه پایه، اضافه‌بهای نوع خودرو، افزودنی‌ها، مالیات). ` +
+        `پهنای بازه فقط روی بخش متغیر حساب شد: ${spreadPercent}٪ × ${fmt(variableAmount)} = ± ${fmt(delta)}` +
+        ` که ${effectivePercent}٪ قیمت مورد انتطار است.` +
+        (capped ? ` این مقدار به سقف ${maxSpreadPercent}٪ محدود شد.` : "") +
+        (input.floorApplied ? ` چون مبلغ به حداقل هزینه رسیده، کف بازه پایین‌تر نمی‌رود.` : "")
+
+  return {
+    expectedPrice: total,
+    minEstimatedPrice,
+    maxEstimatedPrice,
+    rangeBasis: {
+      fixedAmount,
+      variableAmount,
+      spreadPercent,
+      delta: Number.isFinite(delta) ? delta : 0,
+      effectivePercent,
+      explain,
+      capped,
+    },
+  }
+}
+
 export function buildEstimate(
   config: PricingConfig,
   service: ServiceDefinition,
@@ -178,6 +297,19 @@ export function buildEstimate(
   const g = config.general
   const cur = g.currency
   const money = (n: number) => formatMoney(n, cur)
+
+  /* ─── مسیر اختصاصی یدک‌کش ────────────────────── */
+  //
+  // یدک‌کش عمداً از موتور ضریبی عمومی جدا شد. دلیل فنی:
+  // در موتور عمومی، نوع خودرو و وضعیت خودرو و شب و تعطیل و ترافیک، همه
+  // «ضریب» بودند و روی کل جمع ضرب می‌شدند؛ پس یک خودروی لوکس در شبِ
+  // تعطیلِ پرترافیک می‌توانست تا حدود ۳٫۴ برابر شود.
+  // برگه تعرفه انجمن برای یدک‌کش چنین چیزی نمی‌گوید:
+  // ورودی ثابت + نرخ کیلومتری + چند درصد شرایط ویژه.
+  // پس مدل یدک‌کش کاملاً جمع‌شدنی و سقف‌دار است.
+  if (usesYadakEngine(service.id, config.yadakKesh)) {
+    return buildYadakEstimate(config, service, request, basis)
+  }
 
   const warnings: EstimateWarning[] = [...basis.notes]
   const explanation: string[] = []
@@ -595,10 +727,18 @@ export function buildEstimate(
 
   /* ─── بازه اعلامی و هشدارها ──────────────────────────── */
 
-  const spread = Math.max(0, g.rangeSpreadPercent) / 100
   const step = g.roundingEnabled && g.roundTo > 0 ? g.roundTo : 1
-  const priceLow = roundMoney(total * (1 - spread), step, "down")
-  const priceHigh = roundMoney(total * (1 + spread), step, "up")
+  const range = computeAnnouncedRange({
+    total,
+    variableAmount: variableLayerTotal(stack.layers),
+    spreadPercent: g.rangeSpreadPercent,
+    maxSpreadPercent: g.maxRangeSpreadPercent,
+    step,
+    floorApplied: minChargeApplied,
+    currency: cur,
+  })
+  const priceLow = range.minEstimatedPrice
+  const priceHigh = range.maxEstimatedPrice
 
   if (distanceKm > g.maxDistanceKm && g.maxDistanceKm > 0) {
     warnings.push({
@@ -621,14 +761,16 @@ export function buildEstimate(
 
   const travelMinutes = estimateTravelMinutes(distanceKm, request.intercity, g.avgSpeedCityKmh, g.avgSpeedIntercityKmh)
 
-  const formula = formulaParts.join(" ") + " = برآورد نهایی"
-  const formulaWithNumbers = numberParts.join(" ") + ` = ${money(total)}`
+  const formula = joinFormulaParts(formulaParts) + " = برآورد نهایی"
+  const formulaWithNumbers = joinFormulaParts(numberParts) + ` = ${money(total)}`
 
   explanation.push(`جمع مبالغ پیش از ضرایب: ${money(subtotal)}`)
   if (totalCoefficient !== 1) {
     explanation.push(`حاصل‌ضرب همه ضرایب: ${Math.round(totalCoefficient * 1000) / 1000}`)
   }
   explanation.push(`مبلغ نهایی: ${money(total)} (بازه اعلامی به مشتری: ${money(priceLow)} تا ${money(priceHigh)})`)
+
+  explanation.push(range.rangeBasis.explain)
 
   return {
     serviceId: service.id,
@@ -641,8 +783,12 @@ export function buildEstimate(
     totalCoefficient,
     rawTotal,
     total,
+    expectedPrice: range.expectedPrice,
+    minEstimatedPrice: range.minEstimatedPrice,
+    maxEstimatedPrice: range.maxEstimatedPrice,
     priceLow,
     priceHigh,
+    rangeBasis: range.rangeBasis,
     pricingSource: basis.source,
     pricingSourceLabel: basis.sourceLabel,
     matchedCity: basis.matchedCity,
@@ -655,5 +801,225 @@ export function buildEstimate(
     inspectionTotal,
     bundleDiscount,
     inspectionSummary: inspection.summary,
+    addOnTotal: inspectionTotal,
+    appliedAddOns:
+      inspectionTotal > 0
+        ? [{ id: "inspection", title: "کارشناسی خودرو", amount: inspectionTotal }]
+        : [],
+    usedYadakEngine: false,
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   برآورد یدک‌کش — پوسته مشترک
+   ──────────────────────────────────────────────────────────────────
+   محاسبه اصلی در pricing/yadak.ts انجام می‌شود. وظیفه این تابع
+   فقط ترجمه خروجی آن به قالب مشترک EstimateResult است، به‌علاوهٔ
+   چهار لایه مشترک بین همه سرویس‌ها: تعدیل دستی، مالیات، گرد کردن
+   و بازه اعلامی.
+
+   قانون ۱۱ کارفرما (فرمول و جمع باید ریاضی یکی باشند) اینجا با یک
+   قاعده ساده تأمین شده: هر لایه‌ای که مبلغ را تغییر می‌دهد — حتی
+   گرد کردن و حداقل و سقف — در formulaParts و numberParts هم ثبت می‌شود.
+   ══════════════════════════════════════════════════════════════ */
+
+function buildYadakEstimate(
+  config: PricingConfig,
+  service: ServiceDefinition,
+  request: EstimateRequest,
+  basis: PriceBasis,
+): EstimateResult {
+  const g = config.general
+  const cur = g.currency
+  const money = (n: number) => formatMoney(n, cur)
+  const rules = config.yadakKesh
+
+  /*
+   * سازگاری با گذشته: فرم‌ها و موتور مقایسهٔ قبلی فقط needsInspection
+   * را می‌فرستادند و از لیست افزودنی‌ها خبر نداشتند. پس اگر لیست
+   * نیامده ولی مشتری کارشناسی خواسته، خودمان آن را انتخاب می‌کنیم.
+   */
+  const selectedAddOns =
+    request.selectedAddOns != null
+      ? request.selectedAddOns
+      : request.needsInspection
+        ? ["expert-inspection"]
+        : undefined
+
+  const y = calculateYadakKesh(rules, { ...request, selectedAddOns }, cur, g.globalAdjustmentPercent)
+
+  const layers: PriceLayer[] = [...y.layers]
+  const formulaParts = [...y.formulaParts]
+  const numberParts = [...y.numberParts]
+  const explanation = [...y.explanation]
+  const warnings: EstimateWarning[] = [...basis.notes, ...y.warnings]
+
+  const distanceKm = Math.max(0, request.distanceKm || 0)
+  let total = Math.max(0, Math.round(y.total))
+
+  /** افزودن یک لایه مبلغی و به‌روز کردن جمع تجمعی */
+  const pushLayer = (layer: Omit<PriceLayer, "factor" | "runningTotal">) => {
+    total = Math.max(0, Math.round(total + layer.amount))
+    layers.push({ ...layer, factor: 1, runningTotal: total })
+  }
+
+  /* ─── تعدیل دستی اپراتور ────────────────────── */
+
+  const manual = Math.round(request.manualAdjustment ?? 0)
+  if (manual !== 0) {
+    pushLayer({
+      id: "manual",
+      label: "تعدیل دستی اپراتور",
+      kind: "manual",
+      amount: manual,
+      explain: request.manualAdjustmentReason?.trim()
+        ? `دلیل ثبت‌شده: ${request.manualAdjustmentReason.trim()}`
+        : "اپراتور مبلغ را دستی تغییر داده است (بدون ثبت دلیل).",
+      sourceValue: money(manual),
+      editableField: "فرم برآورد ← تعدیل دستی",
+    })
+    formulaParts.push("تعدیل دستی")
+    numberParts.push(money(manual))
+    if (!request.manualAdjustmentReason?.trim()) {
+      warnings.push({ level: "info", message: "برای تعدیل دستی دلیلی ثبت نشده است." })
+    }
+  }
+
+  /* ─── مالیات — فقط اگر قاعده اعمال‌پذیری یدک‌کش روشن باشد ─ */
+
+  if (rules.vatApplies && g.vatPercent > 0) {
+    const vat = Math.round((total * g.vatPercent) / 100)
+    pushLayer({
+      id: "vat",
+      label: `مالیات بر ارزش افزوده (${g.vatPercent}٪)`,
+      kind: "tax",
+      amount: vat,
+      explain: `${g.vatPercent}٪ مالیات روی فاکتور یدک‌کش اعمال شد.`,
+      sourceValue: `${g.vatPercent}٪`,
+      editableField: "یدک‌کش ← اعمال مالیات",
+    })
+    formulaParts.push("مالیات")
+    numberParts.push(money(vat))
+  } else if (g.vatEnabled && g.vatPercent > 0) {
+    explanation.push(
+      "مالیات بر ارزش افزوده روی یدک‌کش اعمال نشد، چون در بخش «یدک‌کش» کلید مالیات خاموش است " +
+        "(برگه تعرفه انجمن ردیف مالیات ندارد).",
+    )
+  }
+
+  /* ─── گرد کردن — در فرمول هم ثبت می‌شود ───────── */
+
+  const rawTotal = total
+  if (g.roundingEnabled && g.roundTo > 0) {
+    const rounded = roundMoney(rawTotal, g.roundTo, g.roundingMode)
+    const delta = rounded - rawTotal
+    if (delta !== 0) {
+      total = rounded
+      layers.push({
+        id: "rounding",
+        label: "گرد کردن مبلغ",
+        kind: "floor",
+        amount: delta,
+        factor: 1,
+        runningTotal: total,
+        explain: `مبلغ به مضرب ${money(g.roundTo)} گرد شد.`,
+        sourceValue: `گرد به ${money(g.roundTo)}`,
+        editableField: "تنطیمات عمومی ← گرد کردن مبلغ",
+      })
+      formulaParts.push("گرد کردن")
+      numberParts.push(`${delta > 0 ? "+" : "−"} ${money(Math.abs(delta))}`)
+    }
+  }
+
+  /* ─── بازه اعلامی — فقط روی بخش متغیر ─────────── */
+
+  const range = computeAnnouncedRange({
+    total,
+    variableAmount: y.variableAmount,
+    spreadPercent: rules.rangeSpreadPercent,
+    maxSpreadPercent: rules.maxRangeSpreadPercent,
+    step: g.roundingEnabled && g.roundTo > 0 ? g.roundTo : 1,
+    floorApplied: y.minChargeApplied,
+    currency: cur,
+  })
+
+  /* ─── هشدارهای مشترک ──────────────────────── */
+
+  if (g.maxDistanceKm > 0 && distanceKm > g.maxDistanceKm) {
+    warnings.push({
+      level: "warning",
+      message: `مسافت این سفر (${Math.round(distanceKm)} کیلومتر) از سقف تعیین‌شده (${g.maxDistanceKm} کیلومتر) بیشتر است. قبل از قول دادن به مشتری، با ناوگان هماهنگ کنید.`,
+    })
+  }
+  if (request.intercity && !service.intercityCapable) {
+    warnings.push({
+      level: "error",
+      message: `سرویس «${service.title}» برای سفر بین‌شهری تعریف نشده است. برای مقصد خارج از استان، «حمل خودرو بین‌شهری» را انتخاب کنید.`,
+    })
+  }
+  if (request.vehicle && service.supportedVehicles.length > 0 && !service.supportedVehicles.includes(request.vehicle)) {
+    warnings.push({
+      level: "warning",
+      message: `سرویس «${service.title}» برای این نوع خودرو تعریف نشده است.`,
+    })
+  }
+
+  /* ─── کارشناسی خودرو — فقط به‌عنوان افزودنی مستقل ─── */
+
+  const inspectionAddOn = y.selectedAddOns.find((addOn) => addOn.id === "expert-inspection")
+  const inspectionTotal = inspectionAddOn?.amount ?? 0
+  const inspectionSummary = inspectionAddOn
+    ? [
+        `${inspectionAddOn.title}: ${money(inspectionAddOn.amount)}`,
+        "این مبلغ یک سرویس مستقل از حمل است: دقیقاً یک بار به فاکتور اضافه می‌شود، هیچ درصد و ضریبی روی آن نمی‌رود و حداقل هزینه حمل هم آن را تغییر نمی‌دهد.",
+      ]
+    : []
+
+  if (request.needsInspection && inspectionTotal === 0) {
+    warnings.push({
+      level: "info",
+      message:
+        "کارشناسی خودرو درخواست شده ولی در فاکتور اعمال نشد. این افزودنی را در بخش «یدک‌کش ← افزودنی‌ها» روشن کنید.",
+    })
+  }
+
+  explanation.push(range.rangeBasis.explain)
+  explanation.push(
+    `مبلغ نهایی: ${money(total)} (بازه اعلامی به مشتری: ${money(range.minEstimatedPrice)} تا ${money(range.maxEstimatedPrice)})`,
+  )
+
+  return {
+    serviceId: service.id,
+    serviceTitle: service.title,
+    layers,
+    formula: joinFormulaParts(formulaParts) + " = قیمت نهایی",
+    formulaWithNumbers: joinFormulaParts(numberParts) + ` = ${money(total)}`,
+    explanation,
+    subtotal: y.baseFee + y.distance.amount,
+    // مدل یدک‌کش هیچ ضریب ضربی ندارد — همین ۱ بودن، تضمین نبود انفجار قیمت است.
+    totalCoefficient: 1,
+    rawTotal,
+    total,
+    expectedPrice: range.expectedPrice,
+    minEstimatedPrice: range.minEstimatedPrice,
+    maxEstimatedPrice: range.maxEstimatedPrice,
+    priceLow: range.minEstimatedPrice,
+    priceHigh: range.maxEstimatedPrice,
+    rangeBasis: range.rangeBasis,
+    pricingSource: "distance-engine",
+    pricingSourceLabel: `مدل اختصاصی یدک‌کش — ${rules.tariffSource}`,
+    matchedCity: undefined,
+    travelMinutes: estimateTravelMinutes(distanceKm, request.intercity, g.avgSpeedCityKmh, g.avgSpeedIntercityKmh),
+    etaMinutes: service.etaMinutes,
+    warnings,
+    minChargeApplied: y.minChargeApplied,
+    maxPriceApplied: y.maxChargeApplied,
+    transportTotal: y.transportTotal,
+    inspectionTotal,
+    bundleDiscount: 0,
+    inspectionSummary,
+    addOnTotal: y.addOnTotal,
+    appliedAddOns: y.selectedAddOns,
+    usedYadakEngine: true,
   }
 }
