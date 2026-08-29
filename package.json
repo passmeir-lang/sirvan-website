@@ -10,8 +10,8 @@
     "lint": "next lint",
     "format": "prettier --write .",
     "typecheck:pricing": "tsc -p tsconfig.pricing.json",
-    "audit:pricing": "tsx scripts/pricing-audit.mts",
-    "validate:pricing": "tsx scripts/pricing-validate.mts",
+    "audit:pricing": "npx tsx scripts/pricing-audit.mts",
+    "validate:pricing": "npx tsx scripts/pricing-validate.mts",
     "check:pricing": "npm run typecheck:pricing && npm run validate:pricing && npm run audit:pricing",
     "kv:create": "npx wrangler kv namespace create PRICING_KV",
     "kv:create:preview": "npx wrangler kv namespace create PRICING_KV --preview",
@@ -40,7 +40,6 @@
     "prettier": "^3.4.2",
     "sharp": "^0.33.5",
     "tailwindcss": "^3.4.17",
-    "tsx": "^4.19.2",
     "typescript": "^5.7.3"
   }
 }
