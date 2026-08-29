@@ -941,12 +941,6 @@ export function Estimator() {
               <p className="mt-2 text-xs font-bold text-primary-500">
                 بازه احتمالی: {faNum(estimate.minEstimatedPrice)} تا{" "}
                 {faNum(estimate.maxEstimatedPrice)} {config.general.currency}
-                {estimate.rangeBasis.effectivePercent > 0
-                  ? ` (±${faNum(estimate.rangeBasis.effectivePercent)}٪)`
-                  : ""}
-              </p>
-              <p className="mt-1.5 text-2xs leading-5 text-primary-500">
-                {estimate.rangeBasis.explain}
               </p>
             </div>
           </div>

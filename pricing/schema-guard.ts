@@ -404,7 +404,7 @@ export function guardPricingConfig(raw: unknown): GuardResult {
       [yk.maxVehicleSurcharge, "سقف اضافه‌بهای نوع خودرو"],
       [yk.maxConditionSurcharge, "سقف اضافه‌بهای وضعیت خودرو"],
       [yk.parkingFee, "هزینه خروج از پارکینگ"],
-      [yk.waitingPerMinute, "نرخ هر دقیقه انتطار"],
+      [yk.waitingPerMinute, "نرخ هر دقیقه انتظار"],
       [yk.extraStopFee, "هزینه توقف اضافه"],
       [yk.maxScheduledDiscount, "سقف تخفیف رزرو"],
     ]

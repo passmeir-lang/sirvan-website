@@ -12,6 +12,7 @@
     "typecheck:pricing": "tsc -p tsconfig.pricing.json",
     "audit:pricing": "npx tsx scripts/pricing-audit.mts",
     "validate:pricing": "npx tsx scripts/pricing-validate.mts",
+    "examples:pricing": "npx tsx scripts/pricing-examples.mts",
     "check:pricing": "npm run typecheck:pricing && npm run validate:pricing && npm run audit:pricing",
     "kv:create": "npx wrangler kv namespace create PRICING_KV",
     "kv:create:preview": "npx wrangler kv namespace create PRICING_KV --preview",
