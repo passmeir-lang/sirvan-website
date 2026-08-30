@@ -31,9 +31,14 @@ import { describePoint, type LocationPoint } from "@/lib/locations"
 import { getDrivingRoute, isSameUrbanArea, type RouteResult } from "@/lib/routing"
 import { routes as transportRoutes } from "@/content/routes"
 import { waLink } from "@/config/site"
+import {
+  findSpecialVehicle,
+  visibleSpecialVehicles,
+} from "@/pricing/special-vehicles"
 import { CallButton } from "@/components/shared/CallButton"
 import { WhatsAppButton } from "@/components/shared/WhatsAppButton"
 import { Advisor } from "./Advisor"
+import { QuoteRequest } from "./QuoteRequest"
 import { LocationPicker } from "./LocationPicker"
 import RouteMap from "@/components/map/RouteMap"
 
@@ -182,6 +187,12 @@ function OptionCard({
 
 export function Estimator() {
   const [serviceId, setServiceId] = useState<string | null>(null)
+  /*
+   * دستهٔ حمل ویژهٔ انتخاب‌شده (ون، لیفتراک، بابکت و ...).
+   * عمداً از serviceId جداست: این دسته‌ها هرگز وارد موتور
+   * محاسبه نمی‌شوند تا هیچ مسیری نتواند برایشان عدد تولید کند.
+   */
+  const [quoteCategoryId, setQuoteCategoryId] = useState<string | null>(null)
   const [showAdvisor, setShowAdvisor] = useState(false)
   const [advisorReason, setAdvisorReason] = useState<string | null>(null)
   const [stepIndex, setStepIndex] = useState(0)
@@ -461,6 +472,19 @@ export function Estimator() {
   ])
 
   /* ────────── نمای انتخاب سرویس ────────── */
+  const specialCategories = visibleSpecialVehicles(config.specialVehicles)
+  const quoteCategory = findSpecialVehicle(config.specialVehicles, quoteCategoryId)
+
+  if (quoteCategory) {
+    return (
+      <QuoteRequest
+        category={quoteCategory}
+        rules={config.specialVehicles}
+        onBack={() => setQuoteCategoryId(null)}
+      />
+    )
+  }
+
   if (!serviceId) {
     return (
       <div className="space-y-4">
@@ -508,6 +532,36 @@ export function Estimator() {
             </button>
           ))}
         </div>
+
+        {specialCategories.length > 0 ? (
+          <div className="rounded-3xl border border-primary-700 bg-primary-800/50 p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-black text-surface">
+                {config.specialVehicles.headline}
+              </span>
+              <span className="rounded-full bg-accent-500/15 px-2.5 py-0.5 text-2xs font-bold text-accent-100">
+                {"قیمت توافقی"}
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs leading-6 text-primary-500">
+              {
+                "این دسته‌ها نرخ ثابت ندارند؛ پس از دیدن شرایط، قیمت را دقیق اعلام می‌کنیم."
+              }
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {specialCategories.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setQuoteCategoryId(c.id)}
+                  className="min-h-11 rounded-2xl border border-primary-700 bg-primary-900 px-3 py-2.5 text-start text-xs font-bold text-surface transition hover:border-accent-500/50"
+                >
+                  {c.title}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </div>
     )
   }

@@ -16,6 +16,7 @@ import { checkInsuranceCoverage } from "./insurance"
 import { checkServices } from "./services"
 import { cityKey } from "./cities"
 import { checkYadakKesh } from "./yadak"
+import { checkSpecialVehicles } from "./special-vehicles"
 import type { PricingConfig } from "./types"
 
 export type IssueLevel = "error" | "warning" | "info"
@@ -79,6 +80,8 @@ export function validateConfig(config: PricingConfig): ValidationReport {
 
   /* ── سرویس‌ها، مسافت، بیمه، ضرایب ───────────────────── */
 
+  for (const m of checkSpecialVehicles(config.specialVehicles))
+    push("warning", "حمل ویژه", m)
   for (const m of checkServices(config.services)) push("warning", "سرویس‌ها", m)
   for (const m of checkBandCoverage(config.distanceBands)) push("warning", "پله‌های مسافت", m)
   for (const m of checkInsuranceCoverage(config.insurance)) push("warning", "بیمه", m)

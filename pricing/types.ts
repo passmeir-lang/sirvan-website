@@ -626,6 +626,9 @@ export type YadakKeshRules = {
   notes: string
 }
 
+import type { SpecialVehicleRules } from "./special-vehicles"
+export type { SpecialVehicleRules } from "./special-vehicles"
+
 export type PricingConfig = {
   /** نسخه ساختار داده — برای مهاجرت خودکار */
   schemaVersion: number
@@ -647,6 +650,11 @@ export type PricingConfig = {
   inspection: InspectionRules
   /** قواعد اختصاصی یدک‌کش — مستقل از موتور ضریبی کفی */
   yadakKesh: YadakKeshRules
+  /**
+   * دسته‌های حمل ویژه با قیمت توافقی (ون، مینی‌بوس، کامیونت، آمبولانس،
+   * بابکت، مینی‌بیل، لیفتراک). این دسته‌ها هیچ عددی در موتور قیمت ندارند.
+   */
+  specialVehicles: SpecialVehicleRules
 }
 
 /* ═══════════════════════════════════════════════════════════════════

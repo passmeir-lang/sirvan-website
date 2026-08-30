@@ -679,3 +679,41 @@ export function compareServices(
   const best = services[0]
   return { services, best, explanation: buildExplanation(profile, best) }
 }
+
+/* ────────── حمل ویژه: دسته‌هایی که موتور مقایسه نباید برایشان قیمت بسازد ────────── */
+
+/**
+ * ون، مینی‌بوس، کامیونت، آمبولانس، بابکت، مینی‌بیل و لیفتراک.
+ *
+ * چرا اینجا فقط متن است و هیچ عددی نیست:
+ * SERVICE_INFO فقط سرویس‌های سواری‌محور را می‌شناسد. اگر یک لیفتراک ۳ تنی وارد
+ * این مسیر شود، خروجی «کفی معمولی» می‌شود که هم تجهیز غلطی است و هم قیمتش
+ * گمراه‌کننده. پس به جای عدد، مسیر استعلام را نشان می‌دهیم.
+ */
+export type SpecialVehicleAdvisory = {
+  needsSpecialEquipment: string
+  automaticPricingUnavailable: string
+  specialistConfirmationRequired: string
+  cta: string
+}
+
+export const SPECIAL_VEHICLE_ADVISORY: SpecialVehicleAdvisory = {
+  needsSpecialEquipment:
+    "این دسته به بارگیر و تجهیزات مخصوص نیاز دارد — کفی سواری معمولی برای آن مناسب نیست.",
+  automaticPricingUnavailable:
+    "محاسبهٔ خودکار قیمت برای این دسته فعال نیست؛ نرخ ثابتی وجود ندارد که بتوان از پیش اعلام کرد.",
+  specialistConfirmationRequired:
+    "قیمت و نوع بارگیر باید توسط کارشناس و بر اساس وزن، ابعاد و شرایط محل تأیید شود.",
+  cta: "ثبت درخواست استعلام",
+}
+
+/** عنوان دسته‌های حمل ویژه — فقط برای نمایش. */
+export const SPECIAL_VEHICLE_LABELS: string[] = [
+  "ون",
+  "مینی‌بوس",
+  "کامیونت",
+  "آمبولانس",
+  "بابکت",
+  "مینی‌بیل",
+  "لیفتراک",
+]

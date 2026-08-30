@@ -29,6 +29,9 @@ import type {
   YadakSurcharge,
 } from "./types"
 import { defaultCityTariffs, TEHRAN_ENTRY_FEE_DEFAULT } from "./data/city-tariffs"
+import { defaultSpecialVehicles } from "./data/special-vehicle-defaults"
+
+export { defaultSpecialVehicles } from "./data/special-vehicle-defaults"
 
 /** نسخه ساختار داده. اگر عوض شود، تنظیمات ذخیره‌شده به‌صورت خودکار مهاجرت می‌کنند. */
 export const SCHEMA_VERSION = 1
@@ -903,6 +906,7 @@ export function createDefaultConfig(): PricingConfig {
     waybill: defaultWaybill,
     inspection: defaultInspection,
     yadakKesh: defaultYadakKesh,
+    specialVehicles: defaultSpecialVehicles,
     coefficients: defaultCoefficients,
     fallbackChain: defaultFallbackChain,
     regionalEstimates: defaultRegionalEstimates,

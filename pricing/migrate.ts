@@ -10,6 +10,7 @@
  */
 
 import { SCHEMA_VERSION, createDefaultConfig } from "./defaults"
+import { normalizeSpecialVehicles } from "./special-vehicles"
 import type { PricingConfig } from "./types"
 
 export function migrateConfig(raw: unknown): PricingConfig {
@@ -63,6 +64,14 @@ export function migrateConfig(raw: unknown): PricingConfig {
     },
     // پیکربندی‌های ذخیره‌شده پیش از سرویس «همراه با کارشناس»، این سرویس را ندارند.
     // به جای کنار گذاشتن ویرایش‌های مدیر، فقط سرویس‌های تازه را اضافه می‌کنیم.
+    /*
+     * دسته‌های حمل ویژه در نسخه‌های قبلی وجود نداشتند. ویرایش‌های مدیر
+     * مقدم است، ولی دستهٔ تازه‌ای که در نسخهٔ جدید برنامه اضافه شده باید
+     * اضافه شود. normalize تضمین می‌کند هیچ دسته‌ای از حالت توافقی خارج نشود.
+     */
+    specialVehicles: normalizeSpecialVehicles(
+      mergeSpecialVehicles(base.specialVehicles, stored.specialVehicles),
+    ),
     services: mergeServices(base, stored),
     cities: stored.cities?.length ? stored.cities.map((c) => ({ ...c })) : base.cities,
     distanceBands: stored.distanceBands?.length ? stored.distanceBands : base.distanceBands,
@@ -89,4 +98,28 @@ function mergeServices(base: PricingConfig, stored: Partial<PricingConfig>): Pri
   }
 
   return merged
+}
+
+/**
+ * ترکیب دسته‌های حمل ویژهٔ ذخیره‌شده با پیش‌فرض‌ها.
+ * قاعده: متن و وضعیت مدیر مقدم است؛ دستهٔ تازه اضافه می‌شود.
+ */
+function mergeSpecialVehicles(
+  base: PricingConfig["specialVehicles"],
+  stored: PricingConfig["specialVehicles"] | undefined,
+): PricingConfig["specialVehicles"] {
+  if (!stored) return base
+
+  const merged = (stored.categories ?? []).map((c) => ({ ...c }))
+  const known = new Set(merged.map((c) => c.id))
+
+  for (const fresh of base.categories) {
+    if (!known.has(fresh.id)) merged.push({ ...fresh })
+  }
+
+  return {
+    ...base,
+    ...stored,
+    categories: merged.length ? merged : base.categories,
+  }
 }

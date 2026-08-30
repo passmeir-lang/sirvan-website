@@ -30,6 +30,7 @@ import { CitiesSection } from "./sections-cities"
 import { InspectionSection } from "./sections-inspection"
 import { ServicesSection } from "./sections-services"
 import { YadakSection } from "./sections-yadak"
+import { SpecialVehiclesSection } from "./sections-special"
 import { ChangelogSection, MarketSection, PlaygroundSection } from "./sections-tools"
 import { Badge, Button, SearchBox, cx, useToast } from "./ui"
 
@@ -42,6 +43,7 @@ const NAV = [
   { id: "waybill", label: "بارنامه", icon: "🧾" },
   { id: "inspection", label: "کارشناسی خودرو", icon: "🔎" },
   { id: "yadak", label: "یدک‌کش", icon: "🪝" },
+  { id: "special", label: "حمل ویژه (توافقی)", icon: "🚜" },
   { id: "coefficients", label: "ضرایب", icon: "✖️" },
   { id: "fallback", label: "زنجیره جایگزین", icon: "🔀" },
   { id: "playground", label: "آزمایش قیمت", icon: "🧮" },
@@ -61,6 +63,7 @@ const SECTION_BY_LABEL: Record<string, SectionId> = {
   "بارنامه": "waybill",
   "کارشناسی": "inspection",
   "یدک‌کش": "yadak",
+  "حمل ویژه": "special",
   "زنجیره جایگزین": "fallback",
   "شهرها": "cities",
 }
@@ -443,6 +446,9 @@ export function PricingAdmin() {
           {section === "waybill" ? <WaybillSection {...sectionProps} /> : null}
           {section === "inspection" ? <InspectionSection {...sectionProps} /> : null}
           {section === "yadak" ? <YadakSection {...sectionProps} /> : null}
+          {section === "special" ? (
+            <SpecialVehiclesSection {...sectionProps} />
+          ) : null}
           {section === "coefficients" ? <CoefficientsSection {...sectionProps} /> : null}
           {section === "fallback" ? <FallbackSection {...sectionProps} /> : null}
           {section === "playground" ? <PlaygroundSection {...sectionProps} /> : null}

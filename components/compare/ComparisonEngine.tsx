@@ -19,6 +19,8 @@ import { waLink } from "@/config/site"
 import {
   compareServices,
   LEVEL_LABEL,
+  SPECIAL_VEHICLE_ADVISORY,
+  SPECIAL_VEHICLE_LABELS,
   VERDICT_LABEL,
   type ComparisonProfile,
   type ComparisonTrip,
@@ -291,6 +293,24 @@ export function ComparisonEngine() {
             aria-hidden="true"
           />
           <p className="text-sm leading-7 text-success-100/90">{result.explanation}</p>
+        </div>
+
+        {/* حمل ویژه — جلوگیری از پیشنهاد اشتباهِ کفی معمولی */}
+        <div className="rounded-3xl border border-accent-500/30 bg-accent-500/5 p-4">
+          <p className="text-xs font-black text-accent-100">
+            خودروی شما {SPECIAL_VEHICLE_LABELS.join("، ")} است؟
+          </p>
+          <ul className="mt-2 space-y-1.5 text-2xs leading-6 text-accent-100/80">
+            <li>• {SPECIAL_VEHICLE_ADVISORY.needsSpecialEquipment}</li>
+            <li>• {SPECIAL_VEHICLE_ADVISORY.automaticPricingUnavailable}</li>
+            <li>• {SPECIAL_VEHICLE_ADVISORY.specialistConfirmationRequired}</li>
+          </ul>
+          <Link
+            href="/estimate/"
+            className="mt-3 inline-flex min-h-11 items-center rounded-2xl border border-accent-500/50 px-4 text-xs font-black text-accent-100 transition hover:bg-accent-500/15"
+          >
+            {SPECIAL_VEHICLE_ADVISORY.cta}
+          </Link>
         </div>
 
         <div className="space-y-3">
