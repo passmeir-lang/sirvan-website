@@ -1,6 +1,7 @@
 import { defaultServices } from "@/pricing/defaults"
 import { estimate as calculateEstimate } from "@/pricing/engine"
 import { findService } from "@/pricing/services"
+import { usesYadakEngine } from "@/pricing/yadak"
 import type { ConditionId, PricingConfig, VehicleTypeId } from "@/pricing/types"
 
 /**
@@ -65,6 +66,12 @@ export type ServiceComparison = {
   arrival: string
   priceLow: number | null
   priceHigh: number | null
+  /**
+   * قیمت یدک‌کش به گروه تعرفه خودرو وابسته است و صفحه مقایسه مدل
+   * دقیق را نمی‌پرسد. پس عدد این ستون «شروع از ارزان‌ترین گروه»
+   * است، نه قیمت قطعی خودروی مشتری — و رابط کاربری باید همین را بگوید.
+   */
+  priceIsStartingPoint?: boolean
   /** دلایل فنی امتیاز — مختص شرایط کاربر */
   reasons: string[]
 }
@@ -124,8 +131,7 @@ const SERVICE_INFO: Record<EstimatorServiceId, ServiceBaseInfo> = {
       "برای خودرویی که قبلاً دیده و تأیید کرده‌اید، بیش از نیاز است",
       "به هماهنگی زمان حضور فروشنده نیاز دارد",
     ],
-    suitableFor:
-      "تحویل خودروی خریداری‌شده از نمایندگی، نمایشگاه، مزایده یا شهر دیگر",
+    suitableFor: "تحویل خودروی خریداری‌شده از نمایندگی، نمایشگاه، مزایده یا شهر دیگر",
     arrival: "هماهنگی زمان حضور کارشناس و کفی — معمولاً همان روز یا روز بعد",
   },
   yadak: {
@@ -285,9 +291,7 @@ function scoreService(
       )
     } else if (id === "kafi") {
       s -= 25
-      reasons.push(
-        "کفی عمومی فقط با تجهیز مهار مخصوص موتور قابل استفاده است",
-      )
+      reasons.push("کفی عمومی فقط با تجهیز مهار مخصوص موتور قابل استفاده است")
     } else if (id === "emdad" || id === "battery" || id === "repair") {
       s -= 15
     } else {
@@ -401,9 +405,7 @@ function scoreService(
       }
       if (p.lockedWheels) {
         s += 30
-        reasons.push(
-          "خودروی چرخ‌قفل باید با وینچ و غلتک روی کفی بارگیری شود",
-        )
+        reasons.push("خودروی چرخ‌قفل باید با وینچ و غلتک روی کفی بارگیری شود")
       }
       if (!p.offroad && !p.lockedWheels) {
         s -= 8
@@ -439,9 +441,7 @@ function scoreService(
       if (p.accident) s -= 30
       if (p.electric && !p.running) {
         s -= 10
-        reasons.push(
-          "سیستم برق خودروهای برقی متفاوت است و به تشخیص تخصصی نیاز دارد",
-        )
+        reasons.push("سیستم برق خودروهای برقی متفاوت است و به تشخیص تخصصی نیاز دارد")
       }
       if (p.trip === "far") s -= 15
       break
@@ -467,9 +467,7 @@ function scoreService(
         )
         if (p.trip === "far" || p.trip === "near") {
           s += 10
-          reasons.push(
-            "خودرو در شهر دیگری است و بازگشت برای اعتراض پرهزینه است",
-          )
+          reasons.push("خودرو در شهر دیگری است و بازگشت برای اعتراض پرهزینه است")
         }
         if (p.luxury || p.electric) {
           s += 8
@@ -558,13 +556,51 @@ function levelsFor(
 
 /* ────────── خروجی مقایسه ────────── */
 
+/**
+ * ارزان‌ترین گروه فرمولی نرخ‌نامه را پیدا می‌کند و یک خودروی واقعی از
+ * همان گروه برمی‌گرداند.
+ *
+ * چرا این‌گونه و نه با فرمول دستی:
+ * صفحه مقایسه فقط «دسته خودرو» را می‌پرسد، نه مدل دقیق را؛ پس
+ * گروه تعرفه قابل تعیین نیست. به جای حدس زدن گروه یا نوشتن دوباره‌ی
+ * فرمول در این فایل، یک خودروی واقعی از ارزان‌ترین گروه را به همان
+ * موتور قیمت می‌دهیم و خروجی را «شروع از» برچسب می‌زنیم. یک منبع
+ * حقیقت می‌ماند و هیچ عددی دروغین نمی‌شود.
+ */
+function cheapestGroupVehicleId(config: PricingConfig): string | null {
+  const groups = (config.yadakKesh?.groups ?? []).filter(
+    (g) => g.enabled && g.pricingMode === "formula" && g.entryFee > 0,
+  )
+  if (groups.length === 0) return null
+  const cheapest = groups.reduce(
+    (min, g) => (g.entryFee < min.entryFee ? g : min),
+    groups[0],
+  )
+  const vehicle = (config.yadakKesh?.vehicles ?? []).find(
+    (v) => v.enabled && !v.needsReview && v.tariffGroup === cheapest.id,
+  )
+  return vehicle?.id ?? null
+}
+
 function estimateFor(
   id: EstimatorServiceId,
   p: ComparisonProfile,
   config: PricingConfig,
-): { priceLow: number | null; priceHigh: number | null } {
+): {
+  priceLow: number | null
+  priceHigh: number | null
+  priceIsStartingPoint: boolean
+} {
+  const empty = {
+    priceLow: null,
+    priceHigh: null,
+    priceIsStartingPoint: false,
+  }
   const model = findService(config.services, id)
-  if (!model) return { priceLow: null, priceHigh: null }
+  if (!model) return empty
+  const yadak = usesYadakEngine(id, config.yadakKesh)
+  const modelId = yadak ? cheapestGroupVehicleId(config) : null
+  if (yadak && !modelId) return empty
   const { distanceKm, intercity } = tripDistanceFor(p.trip)
   try {
     const est = calculateEstimate(config, {
@@ -572,6 +608,8 @@ function estimateFor(
       distanceKm: model.needsDestination ? distanceKm : 0,
       intercity: model.needsDestination ? intercity : false,
       vehicle: model.supportedVehicles.length > 1 ? vehicleTypeFor(p) : null,
+      vehicleModelId: modelId,
+      distanceIsMeasured: true,
       condition: model.needsCondition ? conditionFor(p) : null,
       timing: "immediate",
       night: false,
@@ -587,10 +625,20 @@ function estimateFor(
       writtenReport: true,
       vehicleValue: p.luxury ? 3_200_000_000 : 1_200_000_000,
     })
-    if (!est) return { priceLow: null, priceHigh: null }
-    return { priceLow: est.priceLow, priceHigh: est.priceHigh }
+    if (!est) return empty
+    /*
+     * اگر موتور قیمت به مسیر استعلام رفته، جدول مقایسه حق ندارد
+     * عددی بسازد — صفر هم یک عدد دروغین است. خالی می‌ماند تا
+     * رابط کاربری «نیازمند استعلام» نشان دهد.
+     */
+    if (est.quote) return empty
+    return {
+      priceLow: est.priceLow,
+      priceHigh: est.priceHigh,
+      priceIsStartingPoint: yadak,
+    }
   } catch {
-    return { priceLow: null, priceHigh: null }
+    return empty
   }
 }
 
@@ -612,9 +660,7 @@ function buildExplanation(p: ComparisonProfile, best: ServiceComparison): string
     )
   }
   if (p.lowClearance) {
-    facts.push(
-      "ارتفاع کم شاسی، ریسک برخورد سپر و کف خودرو را در بکسل معمولی بالا می‌برد",
-    )
+    facts.push("ارتفاع کم شاسی، ریسک برخورد سپر و کف خودرو را در بکسل معمولی بالا می‌برد")
   }
   if (p.accident) {
     facts.push(
@@ -625,9 +671,7 @@ function buildExplanation(p: ComparisonProfile, best: ServiceComparison): string
     facts.push("چرخ قفل‌شده نمی‌غلتد و خودرو باید با وینچ بارگیری شود")
   }
   if (p.offroad) {
-    facts.push(
-      "خروج از جاده پیش از حمل، به رهاسازی اصولی با وینچ نیاز دارد",
-    )
+    facts.push("خروج از جاده پیش از حمل، به رهاسازی اصولی با وینچ نیاز دارد")
   }
   if (!p.running && !p.accident) {
     facts.push(
@@ -635,9 +679,7 @@ function buildExplanation(p: ComparisonProfile, best: ServiceComparison): string
     )
   }
   if (p.trip === "far") {
-    facts.push(
-      "برای مسیر طولانی بین‌شهری، حمل کامل روی کفی از بکسل ممتد ایمن‌تر است",
-    )
+    facts.push("برای مسیر طولانی بین‌شهری، حمل کامل روی کفی از بکسل ممتد ایمن‌تر است")
   }
   if (p.newPurchase) {
     facts.push(
@@ -657,7 +699,7 @@ export function compareServices(
     const info = SERVICE_INFO[id]
     const { score, reasons } = scoreService(id, profile)
     const { safety, damageRisk } = levelsFor(id, profile, score)
-    const { priceLow, priceHigh } = estimateFor(id, profile, config)
+    const { priceLow, priceHigh, priceIsStartingPoint } = estimateFor(id, profile, config)
     return {
       serviceId: id,
       title: model?.title ?? id,
@@ -672,6 +714,7 @@ export function compareServices(
       arrival: info.arrival,
       priceLow,
       priceHigh,
+      priceIsStartingPoint,
       reasons,
     }
   }).sort((a, b) => b.score - a.score)

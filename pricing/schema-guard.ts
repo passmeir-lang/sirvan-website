@@ -434,6 +434,141 @@ export function guardPricingConfig(raw: unknown): GuardResult {
       }
     }
 
+    /* ══ ۸ـ۵ـا) ساختار پنج‌گروهی نرخ‌نامه ═════════════
+     *
+     * این بخش قلب قیمت یدک‌کش است. اگر یک بلوب خراب از KV بیاید و اینجا
+     * متوقف نشود، موتور یا قیمت جعلی تولید می‌کند یا همه سفارش‌ها را به
+     * استعلام می‌فرستد — هر دو برای کسب‌وکار مخرب‌اند.
+     */
+
+    if (!Array.isArray(yk.groups)) {
+      pushError("یدک‌کش — گروه‌های نرخ‌نامه: فهرست گروه‌ها وجود ندارد.")
+    } else {
+      const seenGroups = new Set<number>()
+      for (const raw of yk.groups) {
+        const group = raw as Record<string, unknown>
+        const id = group?.id
+        if (!isNum(id) || ![1, 2, 3, 4, 5].includes(id)) {
+          pushError("یدک‌کش — گروه نرخ‌نامه: شناسه گروه باید یکی از ۱ تا ۵ باشد.")
+          continue
+        }
+        if (seenGroups.has(id)) pushError(`یدک‌کش — گروه ${id} دو بار تعریف شده است.`)
+        seenGroups.add(id)
+
+        const mode = group?.pricingMode
+        if (mode !== "formula" && mode !== "quote") {
+          pushError(`یدک‌کش — گروه ${id}: روش قیمت‌گذاری باید «formula» یا «quote» باشد.`)
+        }
+        for (const [value, label] of [
+          [group?.entryFee, "ورودی"],
+          [group?.perKm, "نرخ کیلومتری"],
+        ] as Array<[unknown, string]>) {
+          if (!isNum(value) || value < 0) {
+            pushError(`یدک‌کش — گروه ${id} — ${label}: مقدار عددی معتبر نیست.`)
+          }
+        }
+        if (mode === "quote" && (isNum(group?.entryFee) ? (group.entryFee as number) : 0) > 0) {
+          pushError(`یدک‌کش — گروه ${id} توافقی است و نباید ورودی عددی داشته باشد.`)
+        }
+        if (mode === "formula" && group?.enabled === true) {
+          if (!isNum(group?.entryFee) || (group.entryFee as number) <= 0) {
+            pushError(`یدک‌کش — گروه ${id}: گروه فعال باید ورودی مثبت داشته باشد.`)
+          }
+          if (!isNum(group?.perKm) || (group.perKm as number) <= 0) {
+            pushError(`یدک‌کش — گروه ${id}: گروه فعال باید نرخ کیلومتری مثبت داشته باشد.`)
+          }
+        }
+      }
+      for (const required of [1, 2, 3, 4, 5]) {
+        if (!seenGroups.has(required)) {
+          pushError(`یدک‌کش — گروه ${required} نرخ‌نامه حذف شده است.`)
+        }
+      }
+    }
+
+    if (!Array.isArray(yk.vehicles)) {
+      pushError("یدک‌کش — کاتالوگ خودرو: فهرست خودروها وجود ندارد.")
+    } else {
+      if (yk.vehicles.length === 0) {
+        pushWarning("یدک‌کش — کاتالوگ خودرو خالی است؛ همه سفارش‌ها به استعلام خواهند رفت.")
+      }
+      const seenVehicleIds = new Set<string>()
+      for (const raw of yk.vehicles) {
+        const vehicle = raw as Record<string, unknown>
+        if (!isStr(vehicle?.id)) {
+          pushError("یدک‌کش — کاتالوگ خودرو: ردیفی بدون شناسه وجود دارد.")
+          continue
+        }
+        if (seenVehicleIds.has(vehicle.id)) {
+          pushError(`یدک‌کش — کاتالوگ خودرو: شناسه تکراری «${vehicle.id}».`)
+        }
+        seenVehicleIds.add(vehicle.id)
+
+        const tg = vehicle?.tariffGroup
+        if (tg !== null && (!isNum(tg) || ![1, 2, 3, 4, 5].includes(tg))) {
+          pushError(`یدک‌کش — خودروی «${vehicle.id}»: گروه تعرفه نامعتبر است.`)
+        }
+        if (tg === null && vehicle?.needsReview !== true) {
+          pushError(`یدک‌کش — خودروی «${vehicle.id}»: بدون گروه است ولی برای بررسی علامت‌گذاری نشده.`)
+        }
+        if (!Array.isArray(vehicle?.aliases)) {
+          pushError(`یدک‌کش — خودروی «${vehicle.id}»: فهرست نام‌های دیگر معتبر نیست.`)
+        }
+        if (!isStr(vehicle?.source) || !vehicle.source.trim()) {
+          pushWarning(`یدک‌کش — خودروی «${vehicle.id}»: منبع نگاشت ثبت نشده است.`)
+        }
+      }
+    }
+
+    if (!Array.isArray(yk.specialConditions)) {
+      pushError("یدک‌کش — شرایط ویژه: فهرست شرایط وجود ندارد.")
+    } else {
+      for (const raw of yk.specialConditions) {
+        const row = raw as Record<string, unknown>
+        if (!isStr(row?.id)) {
+          pushError("یدک‌کش — شرایط ویژه: ردیفی بدون شناسه وجود دارد.")
+          continue
+        }
+        if (row?.mode !== "percent" && row?.mode !== "quote") {
+          pushError(`یدک‌کش — شرایط «${row.id}»: روش باید «percent» یا «quote» باشد.`)
+        }
+        if (!isNum(row?.percent) || (row.percent as number) < 0 || (row.percent as number) > 100) {
+          pushError(`یدک‌کش — شرایط «${row.id}»: درصد باید بین ۰ تا ۱۰۰ باشد.`)
+        }
+      }
+    }
+
+    if (yk.modifierStacking !== "sum" && yk.modifierStacking !== "max") {
+      pushError("یدک‌کش — قاعده جمع شرایط خاص باید «sum» یا «max» باشد.")
+    }
+    if (yk.modifierBase !== "tariff-only" && yk.modifierBase !== "transport-total") {
+      pushError("یدک‌کش — مبنای درصد شرایط خاص معتبر نیست.")
+    }
+
+    const rounding = yk.distanceRounding as Record<string, unknown> | undefined
+    if (!rounding || typeof rounding !== "object") {
+      pushError("یدک‌کش — قاعده گرد کردن مسافت تعریف نشده است.")
+    } else {
+      if (!["exact", "ceil", "floor", "nearest"].includes(String(rounding.mode))) {
+        pushError("یدک‌کش — روش گرد کردن مسافت معتبر نیست.")
+      }
+      if (!isNum(rounding.stepKm) || (rounding.stepKm as number) <= 0) {
+        pushError("یدک‌کش — گام گرد کردن مسافت باید مثبت باشد.")
+      }
+      if (!isNum(rounding.minimumKm) || (rounding.minimumKm as number) < 0) {
+        pushError("یدک‌کش — حداقل کیلومتر محاسبه نمی‌تواند منفی باشد.")
+      }
+    }
+
+    const doc = yk.document as Record<string, unknown> | undefined
+    if (!doc || typeof doc !== "object") {
+      pushWarning("یدک‌کش — مشخصات سند نرخ‌نامه ثبت نشده است.")
+    } else if (doc.verificationStatus !== "confirmed") {
+      pushWarning(
+        `یدک‌کش — سال نرخ‌نامه قطعی نیست (متن چاپ‌شده: ${String(doc.documentYear)}، نام فایل: ${String(doc.filenameYear)}).`,
+      )
+    }
+
     if (!isNum(yk.includedKm) || yk.includedKm < 0) {
       pushError("یدک‌کش — کیلومترهای گنجانده‌شده: مقدار معتبر نیست.")
     }

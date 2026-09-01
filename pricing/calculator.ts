@@ -369,7 +369,7 @@ export function buildEstimate(
       g.cityEntryFee,
       "خودرو از داخل شهر تهران جمع‌آوری می‌شود (طبق برگه تعرفه رسمی).",
       money(g.cityEntryFee),
-      "تنظیمات عمومی ← ورودیه داخل تهران",
+      "تنظیمات عمومی ← ��رودیه داخل تهران",
     )
     formulaParts.push("ورودیه تهران")
     numberParts.push(money(g.cityEntryFee))
@@ -848,6 +848,65 @@ function buildYadakEstimate(
 
   const y = calculateYadakKesh(rules, { ...request, selectedAddOns }, cur, g.globalAdjustmentPercent)
 
+  /* ─── مسیر استعلام — گروه پنجم، مدل ناشناس، یا بار/اضافه‌وزن ───
+   *
+   * اینجا عمداً زودتر از هر لایه دیگری خارج می‌شویم: نه مالیات، نه گرد کردن،
+   * نه بازه، نه حداقل، نه تعدیل دستی. هر کدام از این‌ها می‌توانست از صفر یک
+   * عدد قابل نمایش بسازد و قانون ۵ کارفرما (عدد جعلی ممنوع) را بشکند.
+   */
+  if (y.quote) {
+    return {
+      serviceId: service.id,
+      serviceTitle: service.title,
+      layers: [],
+      formula: "قیمت توافقی — فرمولی محاسبه نشد",
+      formulaWithNumbers: "قیمت توافقی — عددی اعلام نمی‌شود",
+      explanation: [...y.explanation],
+      subtotal: 0,
+      totalCoefficient: 1,
+      rawTotal: 0,
+      total: 0,
+      expectedPrice: 0,
+      minEstimatedPrice: 0,
+      maxEstimatedPrice: 0,
+      priceLow: 0,
+      priceHigh: 0,
+      rangeBasis: {
+        fixedAmount: 0,
+        variableAmount: 0,
+        spreadPercent: 0,
+        delta: 0,
+        effectivePercent: 0,
+        explain: "بازه‌ای ساخته نشد؛ قیمت این سفارش توافقی است و کارشناس اعلام می‌کند.",
+        capped: false,
+      },
+      pricingSource: "distance-engine",
+      pricingSourceLabel: `قیمت توافقی — ${y.quote.source}`,
+      matchedCity: undefined,
+      travelMinutes: estimateTravelMinutes(
+        Math.max(0, request.distanceKm || 0),
+        request.intercity,
+        g.avgSpeedCityKmh,
+        g.avgSpeedIntercityKmh,
+      ),
+      etaMinutes: service.etaMinutes,
+      warnings: [...basis.notes, ...y.warnings],
+      minChargeApplied: false,
+      maxPriceApplied: false,
+      transportTotal: 0,
+      inspectionTotal: 0,
+      bundleDiscount: 0,
+      inspectionSummary: [],
+      addOnTotal: 0,
+      appliedAddOns: [],
+      usedYadakEngine: true,
+      quote: y.quote,
+      tariffGroup: null,
+      vehicleModel: y.vehicleModel,
+      billedDistanceKm: 0,
+    }
+  }
+
   const layers: PriceLayer[] = [...y.layers]
   const formulaParts = [...y.formulaParts]
   const numberParts = [...y.numberParts]
@@ -910,8 +969,18 @@ function buildYadakEstimate(
   /* ─── گرد کردن — در فرمول هم ثبت می‌شود ───────── */
 
   const rawTotal = total
-  if (g.roundingEnabled && g.roundTo > 0) {
-    const rounded = roundMoney(rawTotal, g.roundTo, g.roundingMode)
+  /*
+   * گرد کردن مبلغ یدک‌کش عمداً از گرد کردن عمومی سایت جدا شده است.
+   *
+   * اجزای این مبلغ (ورودی گروه، هزینه مسافت، اضافه‌بهای شرایط،
+   * کارشناسی) زیر فاکتور به مشتری نشان داده می‌شود. اگر گرد کردن
+   * عمومی (مضرب ۵۰٬۰۰۰) روی آن سوار شود، جمع اجزا با مبلغ نهایی
+   * نمی‌خواند و آن اختلاف به هیچ ردیفی از نرخ‌نامه قابل ردیابی نیست.
+   * پیش‌فرض صفر است: دقیقاً عدد سند.
+   */
+  const yadakRoundTo = Math.max(0, Math.round(Number(rules.priceRoundTo) || 0))
+  if (yadakRoundTo > 0) {
+    const rounded = roundMoney(rawTotal, yadakRoundTo, g.roundingMode)
     const delta = rounded - rawTotal
     if (delta !== 0) {
       total = rounded
@@ -922,9 +991,9 @@ function buildYadakEstimate(
         amount: delta,
         factor: 1,
         runningTotal: total,
-        explain: `مبلغ به مضرب ${money(g.roundTo)} گرد شد.`,
-        sourceValue: `گرد به ${money(g.roundTo)}`,
-        editableField: "تنطیمات عمومی ← گرد کردن مبلغ",
+        explain: `مبلغ به مضرب ${money(yadakRoundTo)} گرد شد.`,
+        sourceValue: `گرد به ${money(yadakRoundTo)}`,
+        editableField: "یدک‌کش ← گرد کردن مبلغ نهایی",
       })
       formulaParts.push("گرد کردن")
       numberParts.push(`${delta > 0 ? "+" : "−"} ${money(Math.abs(delta))}`)
@@ -938,7 +1007,7 @@ function buildYadakEstimate(
     variableAmount: y.variableAmount,
     spreadPercent: rules.rangeSpreadPercent,
     maxSpreadPercent: rules.maxRangeSpreadPercent,
-    step: g.roundingEnabled && g.roundTo > 0 ? g.roundTo : 1,
+    step: yadakRoundTo > 0 ? yadakRoundTo : 1,
     floorApplied: y.minChargeApplied,
     currency: cur,
   })
@@ -1021,5 +1090,9 @@ function buildYadakEstimate(
     addOnTotal: y.addOnTotal,
     appliedAddOns: y.selectedAddOns,
     usedYadakEngine: true,
+    quote: undefined,
+    tariffGroup: y.tariffGroup,
+    vehicleModel: y.vehicleModel,
+    billedDistanceKm: y.billedDistanceKm,
   }
 }

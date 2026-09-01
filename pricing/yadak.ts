@@ -1,60 +1,68 @@
 /**
- * pricing/yadak.ts — موتور قیمت اختصاصی «یدک‌کش»
- * ═══════════════════════════════════════════════════════════════════════════
- * تنها مسئولیت: محاسبه هزینه یدک‌کش به شکل «جمع‌شدنی» (additive) و قابل توضیح.
+ * pricing/yadak.ts — موتور قیمت اختصاصی «یدک‌کش» (نسخه تعرفه پنج‌گروهی)
+ * ════════════════════════════════════════════════════════════════════════════
+ * فرمول واحد و بدون استثنا:
  *
- * چرا یدک‌کش موتور جدا دارد؟
- *   موتور عمومی (calculator.ts) قیمت را با زنجیره‌ای از ضرایب می‌ساخت:
- *       پایه × ضریب سرویس × ضریب خودرو × ضریب وضعیت × ضریب زمان × شب × تعطیل × ترافیک
- *   این الگو برای «کفی» قابل قبول است (چون قیمت پایه کفی بزرگ و مسیرمحور است)،
- *   ولی برای یدک‌کش سه مشکل جدی می‌ساخت:
- *     ۱) ضریب خودرو کل مبلغ (شامل مسیر) را بزرگ می‌کرد؛ لوکس تا میلیون‌ها تومان اضافه می‌شد.
- *     ۲) ضرایب شب/تعطیل/ترافیک در هم ضرب می‌شدند و انفجار قیمت می‌ساختند.
- *     ۳) برگه تعرفه اتحادیه برای یدک‌کش (ستون «نیسان جرثقیل») ساختار
- *        «ورودی + کیلومتری + درصد شرایط ویژه» دارد، نه ساختار ضریبی.
+ *     قیمت حمل = ورودی گروه تعرفه + (مسافت واقعی جاده × کیلومتری همان گروه)
  *
- * مدل جدید — دقیقاً همان ساختار برگه تعرفه:
+ * سپس — و فقط سپس — مواردی که خود نرخ‌نامه یا سیاست صریح شرکت اجازه داده:
  *
- *   هزینه پایه یدک‌کش      (ورودی)
- * + هزینه مسیر             (کیلومتر × نرخ، پس از کیلومترهای گنجانده‌شده)
- * + هزینه شرایط خاص        (درصد جمع‌شدنی روی «پایه + مسیر»، با سقف)
- * + هزینه نوع خودرو        (مبلغ ثابت و سقف‌دار — هرگز ضریب)
- * + هزینه وضعیت خودرو      (مبلغ ثابت و سقف‌دار)
- * + خدمات عملیاتی          (پارکینگ، انتظار مازاد، توقف اضافه)
- * − تخفیف رزرو             (مبلغ سقف‌دار)
- *   ─────────────────────── کف/سقف هزینه حمل
- * + افزودنی‌های اختیاری     (کارشناسی خودرو — بعد از کف، پس کف آن را بزرگ نمی‌کند)
- *   ═══════════════════════ مبلغ نهایی
+ *   + اضافه‌بهای شرایط ویژه   (درصد جمع‌شدنی روی «ورودی + مسیر» و بس)
+ *   + خدمات عملیاتی         (پارکینگ، معطلی مازاد، توقف اضافه)
+ *   − تخفیف رزرو
+ *   + افزودنی اختیاری         (کارشناسی خودرو — دقیقاً یک بار، بدون هیچ ضریب)
  *
- * ⚠️ هیچ عددی در این فایل ثابت نیست. همه از پیکربندی (پنل مدیریت ← یدک‌کش) می‌آید.
+ * چه چیزهایی عمداً حذف شدند؟
+ *   • اضافه‌بهای «نوع خودرو» — خود گروه‌بندی نرخ‌نامه دقیقاً همین کار را می‌کند.
+ *     نگه داشتنش یعنی دو بار پول گرفتن بابت یک واقعیت.
+ *   • نرخ کیلومتری عمومی — هر گروه نرخ مستقل خودش را دارد.
+ *   • حداقل هزینه حمل پیش‌فرض — خود ورودی گروه کف قیمت است.
+ *   • معیار «تعطیل رسمی» — چنین ردیفی در نرخ‌نامه وجود ندارد.
+ *
+ * گروه پنجم، مدل ناشناس، و بار/اضافه‌وزن هرگز عدد نمی‌گیرند؛ مستقیم به استعلام می‌روند.
+ *
+ * ⚠️ هیچ عددی در این فایل ثابت نیست. همه از `rules` (پنل مدیریت ← یدک‌کش) می‌آید.
  */
 
 import { formatMoney } from "./format"
+import { matchVehicle, type VehicleMatch, type YadakVehicle } from "./vehicle-catalog"
+import {
+  findTariffGroup,
+  findTariffVariant,
+  YADAK_SPECIAL_CONDITIONS,
+  YADAK_TARIFF_GROUPS,
+  type YadakConditionId,
+  type YadakSpecialCondition,
+  type YadakTariffGroup,
+  type YadakTariffGroupId,
+} from "./yadak-tariff"
 import type {
-  ConditionId,
   EstimateRequest,
   EstimateWarning,
   Money,
   Percent,
   PriceLayer,
-  VehicleTypeId,
-  YadakDistanceBand,
   YadakKeshRules,
-  YadakModifier,
   YadakModifierId,
   YadakSurcharge,
 } from "./types"
 
-/* ═══════════════════════════════════════════════════════════════════
+/* ════════════════════════════════════════════════════════════
    خروجی محاسبه
-   ═══════════════════════════════════════════════════════════════════ */
+   ════════════════════════════════════════════════════════════ */
 
 export type YadakDistanceDetail = {
+  /** مسافتی که واقعاً در نرخ کیلومتری ضرب شد */
   chargeableKm: number
+  /** مسافت خام پیش از قاعده گرد کردن */
+  rawKm: number
+  /** همیشه صفر در مدل نرخ‌نامه — نرخ‌نامه کیلومتر رایگان ندارد */
   includedKm: number
   amount: Money
   breakdownText: string
   effectivePerKm: Money
+  /** قاعده گرد کردنی که اعمال شد — برای نمایش شفاف به مشتری */
+  roundingText: string
 }
 
 export type YadakModifierHit = {
@@ -65,21 +73,36 @@ export type YadakModifierHit = {
   source: string
 }
 
+/** دلیل‌های مجاز برای رفتن به مسیر استعلام */
+export type YadakQuoteReason =
+  "group-5" | "unknown-model" | "model-not-selected" | "cargo" | "needs-review"
+
+export type YadakQuote = {
+  required: true
+  reason: YadakQuoteReason
+  title: string
+  message: string
+  source: string
+}
+
+export type YadakResolvedGroup = {
+  id: YadakTariffGroupId
+  label: string
+  entryFee: Money
+  perKm: Money
+  variantLabel: string | null
+  source: string
+}
+
 export type YadakEstimate = {
-  /** لایه‌های صورت‌حساب به ترتیب اعمال */
   layers: PriceLayer[]
-  /** برچسب‌های فرمول قابل نمایش به مشتری */
   formulaParts: string[]
-  /** همان فرمول با اعداد واقعی */
   numberParts: string[]
   explanation: string[]
   warnings: EstimateWarning[]
 
-  /** جمع بخش حمل — پس از کف و سقف، پیش از افزودنی‌ها */
   transportTotal: Money
-  /** جمع افزودنی‌های اختیاری انتخاب‌شده */
   addOnTotal: Money
-  /** مبلغ نهایی پیش از گرد کردن */
   total: Money
 
   /* ── اجزای مبلغ، برای گزارش سلامت قیمت ── */
@@ -96,15 +119,27 @@ export type YadakEstimate = {
   discountAmount: Money
   selectedAddOns: Array<{ id: string; title: string; amount: Money }>
 
-  /** جمعی که واقعاً عدم‌قطعیت دارد — مبنای پهنای بازه */
   variableAmount: Money
   minChargeApplied: boolean
   maxChargeApplied: boolean
+
+  /* ── مخصوص نسخه پنج‌گروهی ── */
+
+  /** اگر پر باشد، هیچ عددی قابل اعلام نیست و همه مبالغ صفرند */
+  quote: YadakQuote | null
+  /** گروه تعرفه‌ای که خودکار تشخیص داده شد */
+  tariffGroup: YadakResolvedGroup | null
+  /** خودروی شناسایی‌شده */
+  vehicleModel: { id: string; brand: string; model: string } | null
+  /** وضعیت تطابق مدل */
+  vehicleMatch: VehicleMatch
+  /** مسافتی که واقعاً فاکتور شد */
+  billedDistanceKm: number
 }
 
-/* ═══════════════════════════════════════════════════════════════════
+/* ════════════════════════════════════════════════════════════
    کمک‌کننده‌ها
-   ═══════════════════════════════════════════════════════════════════ */
+   ════════════════════════════════════════════════════════════ */
 
 const money = (value: Money, currency: string) => formatMoney(value, currency)
 
@@ -116,16 +151,26 @@ function round1(value: number): number {
   return Math.round(value * 10) / 10
 }
 
-/** جست‌وجوی یک اضافه‌بهای جمع‌شدنی در جدول، با احترام به سقف */
+function groupNumber(value: unknown): string {
+  return Math.round(safeNumber(value))
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+}
+
+/**
+ * جست‌وجوی یک اضافه‌بهای جمع‌شدنی در جدول، با احترام به سقف.
+ * در مدل جدید فقط برای جدول «وضعیت خودرو» (سیاست شرکت) به کار می‌رود؛
+ * جدول «نوع خودرو» بازنشسته شده و همه ردیف‌هایش خاموش و صفرند.
+ */
 export function lookupYadakSurcharge(
   table: YadakSurcharge[],
   id: string | null | undefined,
   cap: Money,
 ): { amount: Money; label: string; entry?: YadakSurcharge; capped: boolean } {
   if (!id) return { amount: 0, label: "—", capped: false }
-  const entry = table.find((row) => row.id === id)
+  const entry = (table ?? []).find((row) => row.id === id)
   if (!entry) return { amount: 0, label: `«${id}» تعریف نشده`, capped: false }
-  if (!entry.enabled) return { amount: 0, label: `${entry.label} (غیرفعال)`, entry, capped: false }
+  if (!entry.enabled) return { amount: 0, label: entry.label, entry, capped: false }
 
   const raw = Math.max(0, safeNumber(entry.amount))
   const limit = cap > 0 ? cap : Number.POSITIVE_INFINITY
@@ -134,49 +179,101 @@ export function lookupYadakSurcharge(
 }
 
 /**
+ * قاعده گرد کردن مسافت.
+ *
+ * نرخ‌نامه درباره کسر کیلومتر ساکت است، پس این یک تصمیم پیاده‌سازی است
+ * و از پنل مدیریت قابل تغییر است. متن برگشتی به مشتری نشان داده می‌شود.
+ */
+export function roundYadakDistance(
+  rules: YadakKeshRules,
+  distanceKm: number,
+): { km: number; text: string } {
+  const raw = Math.max(0, safeNumber(distanceKm))
+  const rounding = rules.distanceRounding ?? {
+    mode: "exact" as const,
+    stepKm: 1,
+    minimumKm: 0,
+    source: "",
+  }
+  const step = Math.max(0, safeNumber(rounding.stepKm, 1)) || 1
+  const minimum = Math.max(0, safeNumber(rounding.minimumKm, 0))
+
+  let km = raw
+  let text = "مسافت دقیقاً همان عدد مسیریاب است (بدون گرد کردن)"
+
+  switch (rounding.mode) {
+    case "ceil":
+      km = Math.ceil(raw / step) * step
+      text = `مسافت رو به بالا به مضرب ${round1(step)} کیلومتر گرد شد`
+      break
+    case "floor":
+      km = Math.floor(raw / step) * step
+      text = `مسافت رو به پایین به مضرب ${round1(step)} کیلومتر گرد شد`
+      break
+    case "nearest":
+      km = Math.round(raw / step) * step
+      text = `مسافت به نزدیک‌ترین مضرب ${round1(step)} کیلومتر گرد شد`
+      break
+    default:
+      km = raw
+  }
+
+  if (minimum > 0 && km < minimum) {
+    km = minimum
+    text += ` و تا حداقل ${round1(minimum)} کیلومتر بالا آمد`
+  }
+
+  return { km: Math.max(0, round1(km)), text }
+}
+
+/**
  * هزینه مسیر یدک‌کش.
  *
- * دو حالت پشتیبانی می‌شود:
- *   ۱) نرخ یکنواخت (پیش‌فرض و مطابق برگه تعرفه): کیلومترهای مشمول × perKm
- *   ۲) پله‌ای: اگر مدیر پله تعریف کرده باشد، پله‌ای محاسبه می‌شود
- *
- * در هر دو حالت تابع «پیوسته» است: با یک کیلومتر بیشتر، قیمت فقط به اندازه
- * نرخ همان پله بالا می‌رود. هیچ پرش ناگهانی وجود ندارد.
+ * در مدل نرخ‌نامه، نرخ کیلومتری از گروه تعرفه می‌آید و هیچ کیلومتر
+ * رایگانی وجود ندارد. پله‌بندی دلخواه مدیر فقط وقتی خوانده می‌شود که
+ * صریحاً تعریف شده باشد — و پیش‌فرض خالی است.
  */
-export function calculateYadakDistance(rules: YadakKeshRules, distanceKm: number): YadakDistanceDetail {
-  const km = Math.max(0, safeNumber(distanceKm))
-  const includedKm = Math.max(0, safeNumber(rules.includedKm))
-  const chargeableKm = Math.max(0, km - includedKm)
+export function calculateYadakDistance(
+  rules: YadakKeshRules,
+  distanceKm: number,
+  perKmOverride?: Money,
+): YadakDistanceDetail {
+  const rounded = roundYadakDistance(rules, distanceKm)
+  const km = rounded.km
+  const rawKm = Math.max(0, safeNumber(distanceKm))
 
-  if (chargeableKm === 0) {
+  if (km === 0) {
     return {
       chargeableKm: 0,
-      includedKm: Math.min(includedKm, km),
+      rawKm,
+      includedKm: 0,
       amount: 0,
-      breakdownText:
-        includedKm > 0 && km > 0
-          ? `${round1(km)} کیلومتر — داخل ${round1(includedKm)} کیلومتر گنجانده‌شده در هزینه پایه`
-          : "بدون جابه‌جایی",
+      breakdownText: "بدون جابه‌جایی",
       effectivePerKm: 0,
+      roundingText: rounded.text,
     }
   }
 
-  const bands = rules.distanceBands.filter((band) => band.enabled).sort((a, b) => a.fromKm - b.fromKm)
+  const bands = (rules.distanceBands ?? [])
+    .filter((band) => band.enabled)
+    .sort((a, b) => a.fromKm - b.fromKm)
+  const perKm = Math.max(0, safeNumber(perKmOverride ?? rules.perKm))
 
   if (bands.length === 0) {
-    const perKm = Math.max(0, safeNumber(rules.perKm))
-    const amount = Math.round(chargeableKm * perKm)
+    const amount = Math.round(km * perKm)
     return {
-      chargeableKm,
-      includedKm: Math.min(includedKm, km),
+      chargeableKm: km,
+      rawKm,
+      includedKm: 0,
       amount,
-      breakdownText: `${round1(chargeableKm)} کیلومتر × ${groupNumber(perKm)}`,
+      breakdownText: `${round1(km)} کیلومتر × ${groupNumber(perKm)}`,
       effectivePerKm: perKm,
+      roundingText: rounded.text,
     }
   }
 
-  // حالت پله‌ای — هر کیلومتر با نرخ پله خودش، مثل قبض برق
-  let remaining = chargeableKm
+  // حالت پله‌ای اختیاری مدیر — هر کیلومتر با نرخ پله خودش
+  let remaining = km
   let cursor = 0
   let amount = 0
   const parts: string[] = []
@@ -201,21 +298,17 @@ export function calculateYadakDistance(rules: YadakKeshRules, distanceKm: number
   }
 
   return {
-    chargeableKm,
-    includedKm: Math.min(includedKm, km),
+    chargeableKm: km,
+    rawKm,
+    includedKm: 0,
     amount,
     breakdownText: parts.join(" + "),
-    effectivePerKm: chargeableKm > 0 ? Math.round(amount / chargeableKm) : 0,
+    effectivePerKm: km > 0 ? Math.round(amount / km) : 0,
+    roundingText: rounded.text,
   }
 }
 
-function groupNumber(value: unknown): string {
-  return Math.round(safeNumber(value))
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-}
-
-/** آیا این لحظه در بازه شبانه مخصوص یدک‌کش است؟ (برگه تعرفه: ۱۲ شب تا ۶ صبح) */
+/** آیا این لحظه در بازه شبانه نرخ‌نامه است؟ (۱۲ شب تا ۶ صبح) */
 export function isYadakNight(rules: YadakKeshRules, date: Date = new Date()): boolean {
   const hour = date.getHours()
   const from = Math.max(0, Math.min(23, Math.round(safeNumber(rules.nightFromHour))))
@@ -224,26 +317,35 @@ export function isYadakNight(rules: YadakKeshRules, date: Date = new Date()): bo
   return from > to ? hour >= from || hour < to : hour >= from && hour < to
 }
 
-/** کدام شرایط خاص در این سفارش فعال است؟ */
-function requestedModifiers(request: EstimateRequest): Record<YadakModifierId, boolean> {
+/** کدام شرایط ویژه در این سفارش علامت خورده است؟ */
+function requestedConditions(
+  request: EstimateRequest,
+): Record<YadakConditionId, boolean> {
   return {
-    night: request.night === true,
-    traffic: request.heavyTraffic === true,
     weather: request.badWeather === true,
+    traffic: request.heavyTraffic === true,
+    night: request.night === true,
     mountain: request.mountainRoad === true,
-    holiday: request.holiday === true,
+    cargo: request.cargoLoad === true,
   }
 }
 
-/** افزودنی‌های انتخاب‌شده — با احترام به enabled و پیش‌فرض */
+/** افزودنی‌های انتخاب‌شده — هر کدام دقیقاً یک بار */
 export function resolveYadakAddOns(
   rules: YadakKeshRules,
   selected: string[] | null | undefined,
 ): Array<{ id: string; title: string; amount: Money; description: string }> {
   const wanted = selected == null ? null : new Set(selected)
-  return rules.addOns
+  const seen = new Set<string>()
+  return (rules.addOns ?? [])
     .filter((addOn) => addOn.enabled)
     .filter((addOn) => (wanted ? wanted.has(addOn.id) : addOn.defaultSelected))
+    .filter((addOn) => {
+      // محافظ صریح قانون ۲۳: یک افزودنی هرگز دو بار جمع نمی‌شود
+      if (seen.has(addOn.id)) return false
+      seen.add(addOn.id)
+      return true
+    })
     .map((addOn) => ({
       id: addOn.id,
       title: addOn.title,
@@ -255,13 +357,185 @@ export function resolveYadakAddOns(
 
 /** پایین‌ترین قیمت ممکن یدک‌کش — برای نمایش «از … تومان» در صفحات سئو */
 export function yadakStartingPrice(rules: YadakKeshRules): Money {
-  if (!rules.enabled) return 0
-  return Math.max(Math.max(0, safeNumber(rules.baseFee)), Math.max(0, safeNumber(rules.minTransportCharge)))
+  if (!rules?.enabled) return 0
+  const formulaGroups = (rules.groups ?? []).filter(
+    (group) => group.enabled && group.pricingMode === "formula",
+  )
+  if (formulaGroups.length === 0) return Math.max(0, safeNumber(rules.baseFee))
+  return formulaGroups.reduce(
+    (lowest, group) => Math.min(lowest, Math.max(0, safeNumber(group.entryFee))),
+    Number.POSITIVE_INFINITY,
+  )
 }
 
-/* ═══════════════════════════════════════════════════════════════════
+/* ════════════════════════════════════════════════════════════
+   تشخیص خودکار گروه تعرفه
+   ════════════════════════════════════════════════════════════ */
+
+/** متن‌های رسمی مسیر استعلام — در یک جا، قابل استفاده در همه رابط‌ها */
+export const yadakQuoteMessages: Record<
+  YadakQuoteReason,
+  { title: string; message: string }
+> = {
+  "group-5": {
+    title: "قیمت توافقی",
+    message:
+      "این نوع خودرو در گروه خودروهای توافقی قرار می‌گیرد و قیمت پس از بررسی شرایط حمل توسط کارشناس اعلام می‌شود.",
+  },
+  "unknown-model": {
+    title: "مدل خودرو در فهرست تعرفه موجود نیست.",
+    message:
+      "نیاز به بررسی کارشناس — برای این خودرو در نرخ‌نامه ردیفی ثبت نشده است، پس عمداً هیچ عددی حدس نمی‌زنیم.",
+  },
+  "model-not-selected": {
+    title: "مدل خودرو انتخاب نشده است",
+    message:
+      "برای محاسبه دقیق قیمت یدک‌کش، ابتدا برند و سپس مدل دقیق خودرو را انتخاب کنید. گروه تعرفه خودکار تشخیص داده می‌شود.",
+  },
+  cargo: {
+    title: "بار یا اضافه‌وزن — نیازمند استعلام",
+    message:
+      "نرخ‌نامه برای حمل با بار یا اضافه‌وزن عدد ثابتی ندارد و آن را «توافقی» اعلام کرده است؛ پس قیمت باید توسط کارشناس اعلام شود.",
+  },
+  "needs-review": {
+    title: "نیاز به بررسی کارشناس",
+    message:
+      "نرخ‌نامه گروه تعرفه این خودرو را به صورت قطعی مشخص نکرده است. طبق قاعده کاری، به جای حدس زدن، قیمت را کارشناس اعلام می‌کند.",
+  },
+}
+
+export type YadakTariffResolution = {
+  match: VehicleMatch
+  vehicle: YadakVehicle | null
+  group: YadakTariffGroup | null
+  resolved: YadakResolvedGroup | null
+  quote: YadakQuote | null
+}
+
+/**
+ * تشخیص گروه تعرفه از روی مدل انتخابی مشتری.
+ *
+ * این تابع تنها جایی است که گروه تعیین می‌شود. هیچ قاعده حدسی مانند
+ * «لوکس پس گروه ۴» یا «شاسی‌بلند پس گروه ۳» در کل پروژه وجود ندارد.
+ */
+export function resolveYadakTariff(
+  rules: YadakKeshRules,
+  request: EstimateRequest,
+): YadakTariffResolution {
+  const match = matchVehicle(rules.vehicles ?? [], request.vehicleModelId)
+  const groups = rules.groups ?? []
+
+  const quoteOf = (reason: YadakQuoteReason, source: string): YadakQuote => ({
+    required: true,
+    reason,
+    ...yadakQuoteMessages[reason],
+    source,
+  })
+
+  // بار و اضافه‌وزن قبل از هر چیز دیگری، چون نرخ‌نامه آن را توافقی کرده
+  const cargoCondition = (rules.specialConditions ?? []).find((row) => row.id === "cargo")
+  if (
+    request.cargoLoad === true &&
+    cargoCondition &&
+    cargoCondition.enabled &&
+    cargoCondition.mode === "quote"
+  ) {
+    return {
+      match,
+      vehicle: match.vehicle,
+      group: null,
+      resolved: null,
+      quote: quoteOf(
+        "cargo",
+        `نرخ‌نامه — صفحه ${cargoCondition.page}، ردیف «${cargoCondition.printedText}»`,
+      ),
+    }
+  }
+
+  if (match.status === "not-selected") {
+    return {
+      match,
+      vehicle: null,
+      group: null,
+      resolved: null,
+      quote: quoteOf("model-not-selected", "فرم برآورد"),
+    }
+  }
+
+  if (match.status === "unknown") {
+    return {
+      match,
+      vehicle: null,
+      group: null,
+      resolved: null,
+      quote: quoteOf("unknown-model", match.reason),
+    }
+  }
+
+  if (
+    match.status === "needs-review" ||
+    !match.vehicle ||
+    match.vehicle.tariffGroup == null
+  ) {
+    return {
+      match,
+      vehicle: match.vehicle,
+      group: null,
+      resolved: null,
+      quote: quoteOf("needs-review", match.vehicle?.source ?? match.reason),
+    }
+  }
+
+  const vehicle = match.vehicle
+  const group = findTariffGroup(groups, vehicle.tariffGroup)
+
+  if (!group || !group.enabled) {
+    return {
+      match,
+      vehicle,
+      group: group ?? null,
+      resolved: null,
+      quote: quoteOf(
+        "needs-review",
+        `گروه ${vehicle.tariffGroup} در پیکربندی فعلی غیرفعال یا حذف شده است`,
+      ),
+    }
+  }
+
+  // گروه پنجم — توافقی. هرگز عدد خودکار، هرگز سقوط به گروه چهارم.
+  if (group.pricingMode === "quote") {
+    return {
+      match,
+      vehicle,
+      group,
+      resolved: null,
+      quote: quoteOf(
+        "group-5",
+        `نرخ‌نامه — صفحه ${group.provenance.page}، ${group.label} («${group.provenance.printedEntryText}»)`,
+      ),
+    }
+  }
+
+  // ردیف فرعی گروه — مثلاً «نیسان وانت بدون یخچال» که نرخ جدا دارد
+  const variant = vehicle.variantId ? findTariffVariant(group, vehicle.variantId) : null
+
+  const resolved: YadakResolvedGroup = {
+    id: group.id,
+    label: group.label,
+    entryFee: Math.max(0, safeNumber(variant ? variant.entryFee : group.entryFee)),
+    perKm: Math.max(0, safeNumber(variant ? variant.perKm : group.perKm)),
+    variantLabel: variant ? variant.label : null,
+    source: variant
+      ? `نرخ‌نامه — صفحه ${variant.provenance.page}، ${group.label} ← ردیف «${variant.label}»`
+      : `نرخ‌نامه — صفحه ${group.provenance.page}، ستون ${group.provenance.column}، ${group.label}`,
+  }
+
+  return { match, vehicle, group, resolved, quote: null }
+}
+
+/* ════════════════════════════════════════════════════════════
    سازنده لایه‌ها
-   ═══════════════════════════════════════════════════════════════════ */
+   ════════════════════════════════════════════════════════════ */
 
 class YadakStack {
   readonly layers: PriceLayer[] = []
@@ -271,30 +545,98 @@ class YadakStack {
     if (!Number.isFinite(layer.amount) || layer.amount === 0) return
     const amount = Math.round(layer.amount)
     this.total += amount
-    this.layers.push({ ...layer, amount, factor: 1, runningTotal: Math.round(this.total) })
+    this.layers.push({
+      ...layer,
+      amount,
+      factor: 1,
+      runningTotal: Math.round(this.total),
+    })
   }
 
-  setTo(layer: Omit<PriceLayer, "factor" | "runningTotal" | "amount">, newTotal: Money): boolean {
+  setTo(
+    layer: Omit<PriceLayer, "factor" | "runningTotal" | "amount">,
+    newTotal: Money,
+  ): boolean {
     const delta = Math.round(newTotal - this.total)
     if (delta === 0) return false
     this.total = Math.round(newTotal)
-    this.layers.push({ ...layer, amount: delta, factor: 1, runningTotal: Math.round(this.total) })
+    this.layers.push({
+      ...layer,
+      amount: delta,
+      factor: 1,
+      runningTotal: Math.round(this.total),
+    })
     return true
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   محاسبه اصلی
-   ═══════════════════════════════════════════════════════════════════ */
+/** خروجی خالی برای مسیر استعلام — همه مبالغ صفر */
+function quoteOnlyEstimate(
+  resolution: YadakTariffResolution,
+  rules: YadakKeshRules,
+  request: EstimateRequest,
+): YadakEstimate {
+  const quote = resolution.quote!
+  const rounded = roundYadakDistance(rules, request.distanceKm ?? 0)
 
-/**
- * محاسبه کامل هزینه یدک‌کش.
- *
- * @param rules     قواعد یدک‌کش از پیکربندی (پنل مدیریت ← یدک‌کش)
- * @param request   مشخصات سفارش (مسافت واقعی مسیر از موتور مسیریابی می‌آید)
- * @param currency  واحد پول نمایشی
- * @param globalAdjustmentPercent  اهرم تعدیل کلی شرکت — فقط روی بخش حمل
- */
+  return {
+    layers: [],
+    formulaParts: [],
+    numberParts: [],
+    explanation: [
+      quote.message,
+      `منبع این تصمیم: ${quote.source}`,
+      "هیچ عددی تولید نشد — نه مبلغ، نه بازه، نه حداقل. این رفتار عمدی است.",
+    ],
+    warnings: [{ level: "info", message: `${quote.title} — ${quote.message}` }],
+
+    transportTotal: 0,
+    addOnTotal: 0,
+    total: 0,
+
+    baseFee: 0,
+    distance: {
+      chargeableKm: rounded.km,
+      rawKm: Math.max(0, safeNumber(request.distanceKm)),
+      includedKm: 0,
+      amount: 0,
+      breakdownText: "محاسبه نشد — قیمت این سفارش توافقی است",
+      effectivePerKm: 0,
+      roundingText: rounded.text,
+    },
+    vehicleSurcharge: 0,
+    vehicleLabel: resolution.vehicle?.model ?? "—",
+    conditionSurcharge: 0,
+    conditionLabel: "—",
+    modifierAmount: 0,
+    modifierPercent: 0,
+    modifiers: [],
+    operationalTotal: 0,
+    discountAmount: 0,
+    selectedAddOns: [],
+
+    variableAmount: 0,
+    minChargeApplied: false,
+    maxChargeApplied: false,
+
+    quote,
+    tariffGroup: null,
+    vehicleModel: resolution.vehicle
+      ? {
+          id: resolution.vehicle.id,
+          brand: resolution.vehicle.brand,
+          model: resolution.vehicle.model,
+        }
+      : null,
+    vehicleMatch: resolution.match,
+    billedDistanceKm: 0,
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   محاسبه اصلی
+   ════════════════════════════════════════════════════════════ */
+
 export function calculateYadakKesh(
   rules: YadakKeshRules,
   request: EstimateRequest,
@@ -308,343 +650,377 @@ export function calculateYadakKesh(
   const explanation: string[] = []
   const warnings: EstimateWarning[] = []
 
-  const distanceKm = Math.max(0, safeNumber(request.distanceKm))
+  /* ─── ۱) خودرو ← گروه تعرفه — پیش از هر محاسبه‌ای ─── */
 
-  /* ─── ۱) هزینه پایه (ورودی برگه تعرفه) ──────────────────── */
+  const resolution = resolveYadakTariff(rules, request)
+  if (resolution.quote) return quoteOnlyEstimate(resolution, rules, request)
 
-  const baseFee = Math.max(0, Math.round(safeNumber(rules.baseFee)))
+  const group = resolution.resolved!
+  const vehicle = resolution.vehicle!
+
+  explanation.push(
+    `خودروی شما: ${vehicle.brand} ${vehicle.model} ← گروه تعرفه: ${group.label}` +
+      (group.variantLabel ? ` (ردیف «${group.variantLabel}»)` : ""),
+  )
+  explanation.push(`منبع این گروه: ${group.source}`)
+
+  if (vehicle.confidence !== "high") {
+    warnings.push({
+      level: "info",
+      message:
+        `نگاشت «${vehicle.model}» به ${group.label} با اطمینان کامل ثبت نشده است. ${vehicle.notes}`.trim(),
+    })
+  }
+
+  /* ─── ۲) ورودی گروه ─── */
+
+  const entryFee = group.entryFee
   stack.add({
     id: "yadak-base",
-    label: "هزینه پایه یدک‌کش",
+    label: `ورودی ${group.label}`,
     kind: "base",
-    amount: baseFee,
+    amount: entryFee,
     explain:
-      "ورودی اعزام یدک‌کش طبق برگه تعرفه: رسیدن خودروبر به محل، مهار خودرو و آماده‌سازی برای حرکت." +
-      (rules.includedKm > 0 ? ` ${round1(rules.includedKm)} کیلومتر اول در همین مبلغ گنجانده شده است.` : ""),
-    sourceValue: `${fmt(baseFee)} — ${rules.tariffSource}`,
-    editableField: "یدک‌کش ← هزینه پایه (ورودی)",
+      `حق اعزام ثابت ${group.label} طبق نرخ‌نامه. این مبلغ پوشش حرکت خودروبر تا محل، بارگیری و مهاربندی است.` +
+      (group.variantLabel ? ` ردیف اختصاصی «${group.variantLabel}» اعمال شد.` : ""),
+    sourceValue: group.source,
+    editableField: `یدک‌کش ← تعرفه گروه‌ها ← ${group.label} ← ورودی`,
   })
-  formulaParts.push("هزینه پایه یدک‌کش")
-  numberParts.push(fmt(baseFee))
-  explanation.push(`هزینه پایه یدک‌کش: ${fmt(baseFee)} — ورودی برگه تعرفه.`)
+  formulaParts.push(`ورودی ${group.label}`)
+  numberParts.push(fmt(entryFee))
 
-  /* ─── ۲) هزینه مسیر ─────────────────────────────────────── */
+  /* ─── ۳) هزینه مسیر — مسافت واقعی جاده × کیلومتری همین گروه ─── */
 
-  const distance = calculateYadakDistance(rules, distanceKm)
+  const distance = calculateYadakDistance(rules, request.distanceKm ?? 0, group.perKm)
   if (distance.amount > 0) {
     stack.add({
       id: "yadak-distance",
       label: "هزینه مسیر",
       kind: "distance",
       amount: distance.amount,
-      explain:
-        `مسافت واقعی جاده‌ای از موتور مسیریابی گرفته شد (${round1(distanceKm)} کیلومتر)` +
-        (distance.includedKm > 0 ? ` و ${round1(distance.includedKm)} کیلومتر گنجانده‌شده کم شد` : "") +
-        `. نرخ کیلومتری طبق برگه تعرفه اعمال شد.`,
-      sourceValue: distance.breakdownText,
-      editableField: "یدک‌کش ← نرخ هر کیلومتر",
+      explain: `${distance.breakdownText} — ${distance.roundingText}. نرخ کیلومتری از ${group.label} گرفته شد، نه از یک نرخ عمومی.`,
+      sourceValue: `${groupNumber(group.perKm)} تومان بر کیلومتر — ${group.source}`,
+      editableField: `یدک‌کش ← تعرفه گروه‌ها ← ${group.label} ← نرخ کیلومتری`,
     })
     formulaParts.push("هزینه مسیر")
     numberParts.push(fmt(distance.amount))
-    explanation.push(`هزینه مسیر: ${fmt(distance.amount)} — ${distance.breakdownText}.`)
-  } else if (distanceKm > 0) {
-    explanation.push(`هزینه مسیر: ${distance.breakdownText}.`)
   }
 
-  /** مبنای درصدهای «شرایط خاص» — فقط تعرفه حمل، نه اضافه‌بهای خودرو و نه افزودنی‌ها */
-  const tariffSubtotal = baseFee + distance.amount
+  /** مبنای درصدهای شرایط ویژه — دقیقاً «ورودی + مسیر» و لا غیر */
+  const tariffSubtotal = entryFee + distance.amount
 
-  /* ─── ۳) شرایط خاص — جمع‌شدنی، نه ضرب‌شدنی ──────────────── */
+  /* ─── ۴) شرایط ویژه — جمع جبری، نه ضرب در هم ─── */
 
-  const asked = requestedModifiers(request)
-  const rawPercent = rules.modifiers
-    .filter((modifier) => modifier.applies && asked[modifier.id] === true)
-    .reduce((sum, modifier) => sum + Math.max(0, safeNumber(modifier.percent)), 0)
+  const requested = requestedConditions(request)
+  const stacking = rules.modifierStacking === "max" ? "max" : "sum"
+  const activeConditions: YadakSpecialCondition[] = (
+    rules.specialConditions ?? []
+  ).filter(
+    (condition) =>
+      condition.enabled &&
+      condition.mode === "percent" &&
+      requested[condition.id] === true,
+  )
 
-  const cap = Math.max(0, safeNumber(rules.maxCombinedModifierPercent))
-  const modifierPercent = cap > 0 ? Math.min(rawPercent, cap) : rawPercent
+  const rawPercent =
+    stacking === "max"
+      ? activeConditions.reduce(
+          (top, condition) => Math.max(top, Math.max(0, safeNumber(condition.percent))),
+          0,
+        )
+      : activeConditions.reduce(
+          (sum, condition) => sum + Math.max(0, safeNumber(condition.percent)),
+          0,
+        )
+
+  const percentCap = Math.max(0, safeNumber(rules.maxCombinedModifierPercent))
+  const modifierPercent = percentCap > 0 ? Math.min(rawPercent, percentCap) : rawPercent
   const modifierAmount = Math.round((tariffSubtotal * modifierPercent) / 100)
 
-  const activeModifiers: YadakModifierHit[] = rules.modifiers
-    .filter((modifier) => modifier.applies && asked[modifier.id] === true)
-    .map((modifier) => ({
-      id: modifier.id,
-      label: modifier.label,
-      percent: Math.max(0, safeNumber(modifier.percent)),
-      amount: Math.round((tariffSubtotal * Math.max(0, safeNumber(modifier.percent))) / 100),
-      source: modifier.source,
-    }))
-
-  // شرایطی که مشتری اعلام کرده ولی برای یدک‌کش عمداً خاموش است — شفاف اعلام می‌شود
-  for (const modifier of rules.modifiers) {
-    if (!modifier.applies && asked[modifier.id] === true) {
-      explanation.push(`${modifier.label}: برای یدک‌کش اعمال نشد — ${modifier.help}`)
+  const modifiers: YadakModifierHit[] = activeConditions.map((condition) => {
+    const share =
+      rawPercent > 0 ? Math.max(0, safeNumber(condition.percent)) / rawPercent : 0
+    return {
+      id: condition.id as YadakModifierId,
+      label: condition.label,
+      percent: Math.max(0, safeNumber(condition.percent)),
+      amount: Math.round(modifierAmount * share),
+      source: `نرخ‌نامه — صفحه ${condition.page}، ردیف «${condition.printedText}»`,
     }
-  }
+  })
 
   if (modifierAmount > 0) {
-    const labels = activeModifiers.map((modifier) => `${modifier.label} ${modifier.percent}٪`).join(" + ")
+    const detail = modifiers.map((hit) => `${hit.label} ${hit.percent}٪`).join(" + ")
     stack.add({
       id: "yadak-conditions",
-      label: "هزینه شرایط خاص",
-      kind: "addon",
+      label: `اضافه‌بهای شرایط خاص (${modifierPercent}٪)`,
+      kind: "coefficient",
       amount: modifierAmount,
       explain:
-        `${labels} — درصدها با هم جمع می‌شوند و در هم ضرب نمی‌شوند. ` +
-        `مبنا فقط هزینه پایه و مسیر است (${fmt(tariffSubtotal)})` +
-        (cap > 0 && rawPercent > cap ? `. جمع درصدها از سقف ${cap}٪ عبور کرد و به همان سقف محدود شد.` : "."),
-      sourceValue: `${fmt(tariffSubtotal)} × ${modifierPercent}٪`,
-      editableField: "یدک‌کش ← شرایط خاص",
+        `${detail} — درصدها ${stacking === "max" ? "فقط بزرگترین مورد" : "جمع جبری"} حساب شدند، نه ضرب در هم. ` +
+        `مبنای درصد فقط «ورودی + هزینه مسیر» (${fmt(tariffSubtotal)}) است؛ ` +
+        `پارکینگ، معطلی و کارشناسی درصد نمی‌گیرند.` +
+        (percentCap > 0 && rawPercent > percentCap
+          ? ` جمع درصدها ${rawPercent}٪ می‌شد که به سقف ${percentCap}٪ کاهش یافت.`
+          : ""),
+      sourceValue: modifiers.map((hit) => hit.source).join(" | "),
+      editableField: "یدک‌کش ← شرایط ویژه",
     })
-    formulaParts.push("هزینه شرایط خاص")
+    formulaParts.push("اضافه‌بهای شرایط خاص")
     numberParts.push(fmt(modifierAmount))
-    explanation.push(`هزینه شرایط خاص: ${fmt(modifierAmount)} — ${labels}.`)
 
-    if (cap > 0 && rawPercent > cap) {
+    if (percentCap > 0 && rawPercent > percentCap) {
       warnings.push({
         level: "info",
-        message: `جمع درصد شرایط خاص ${rawPercent}٪ بود و به سقف ${cap}٪ محدود شد تا قیمت منفجر نشود.`,
+        message: `جمع درصدهای شرایط خاص (${rawPercent}٪) از سقف مجاز (${percentCap}٪) بیشتر بود و تا سقف کاهش یافت.`,
       })
     }
   }
 
-  /* ─── ۴) اضافه‌بهای نوع خودرو — مبلغ ثابت و سقف‌دار ─────── */
+  /* ─── ۵) لایه سیاست شرکت — وضعیت خودرو (پیش‌فرض خاموش) ─── */
 
-  const vehicleCap = Math.max(0, safeNumber(rules.maxVehicleSurcharge))
-  const vehicle = lookupYadakSurcharge(
-    rules.vehicleSurcharges,
-    (request.vehicle ?? null) as VehicleTypeId | null,
-    vehicleCap,
-  )
-
-  if (vehicle.amount > 0) {
-    stack.add({
-      id: "yadak-vehicle",
-      label: `هزینه نوع خودرو (${vehicle.label})`,
-      kind: "addon",
-      amount: vehicle.amount,
-      explain:
-        (vehicle.entry?.help ?? "اضافه‌بهای عملیاتی این کلاس خودرو.") +
-        ` این مبلغ ثابت است و در کل فاکتور ضرب نمی‌شود؛ سقف آن ${fmt(vehicleCap)} است.`,
-      sourceValue: `${fmt(vehicle.amount)} (سقف ${fmt(vehicleCap)})`,
-      editableField: `یدک‌کش ← اضافه‌بهای نوع خودرو ← ${vehicle.label}`,
-    })
-    formulaParts.push("هزینه نوع خودرو")
-    numberParts.push(fmt(vehicle.amount))
-    explanation.push(`هزینه نوع خودرو (${vehicle.label}): ${fmt(vehicle.amount)} — مبلغ ثابت، نه ضریب.`)
-  }
-  if (vehicle.capped) {
-    warnings.push({
-      level: "info",
-      message: `اضافه‌بهای «${vehicle.label}» به سقف ${fmt(vehicleCap)} محدود شد.`,
-    })
-  }
-
-  /* ─── ۵) اضافه‌بهای وضعیت خودرو ─────────────────────────── */
-
-  const conditionCap = Math.max(0, safeNumber(rules.maxConditionSurcharge))
   const condition = lookupYadakSurcharge(
-    rules.conditionSurcharges,
-    (request.condition ?? null) as ConditionId | null,
-    conditionCap,
+    rules.conditionSurcharges ?? [],
+    request.condition,
+    Math.max(0, safeNumber(rules.maxConditionSurcharge)),
   )
-
   if (condition.amount > 0) {
     stack.add({
-      id: "yadak-condition",
-      label: `هزینه وضعیت خودرو (${condition.label})`,
+      id: "yadak-condition-state",
+      label: `وضعیت خودرو: ${condition.label}`,
       kind: "addon",
       amount: condition.amount,
       explain:
-        (condition.entry?.help ?? "اضافه‌بهای سختی بارگیری در این وضعیت.") +
-        ` مبلغ ثابت با سقف ${fmt(conditionCap)}.`,
-      sourceValue: `${fmt(condition.amount)} (سقف ${fmt(conditionCap)})`,
-      editableField: `یدک‌کش ← اضافه‌بهای وضعیت خودرو ← ${condition.label}`,
+        "این یک لایه سیاست شرکت است، نه ردیف نرخ‌نامه. مبلغ ثابت است، هیچ درصدی روی آن نمی‌رود و در گروه تعرفه اثر ندارد.",
+      sourceValue: condition.entry?.source ?? "سیاست شرکت",
+      editableField: "یدک‌کش ← وضعیت خودرو",
     })
-    formulaParts.push("هزینه وضعیت خودرو")
+    formulaParts.push("وضعیت خودرو")
     numberParts.push(fmt(condition.amount))
-    explanation.push(`هزینه وضعیت خودرو (${condition.label}): ${fmt(condition.amount)}.`)
   }
 
-  /* ─── ۶) خدمات عملیاتی — فقط وقتی واقعاً لازم باشند ────── */
+  /* ─── ۶) خدمات عملیاتی ─── */
 
   let operationalTotal = 0
+  let variableOperational = 0
 
-  const parkingFee = Math.max(0, Math.round(safeNumber(rules.parkingFee)))
-  if (rules.parkingApplies && request.parking === true && parkingFee > 0) {
-    stack.add({
-      id: "yadak-parking",
-      label: "خروج از پارکینگ",
-      kind: "addon",
-      amount: parkingFee,
-      explain: "خودرو در پارکینگ زیرزمینی یا رامپ شیب‌دار است؛ خارج کردن آن زمان و تجهیزات بیشتری می‌خواهد.",
-      sourceValue: fmt(parkingFee),
-      editableField: "یدک‌کش ← هزینه خروج از پارکینگ",
-    })
-    operationalTotal += parkingFee
-    formulaParts.push("خروج از پارکینگ")
-    numberParts.push(fmt(parkingFee))
-  }
-
-  const waitingMinutes = Math.max(0, safeNumber(request.waitingMinutes))
-  const freeWaiting = Math.max(0, safeNumber(rules.freeWaitingMinutes))
-  const billableWaiting = Math.max(0, waitingMinutes - freeWaiting)
-  const waitingPerMinute = Math.max(0, safeNumber(rules.waitingPerMinute))
-  if (billableWaiting > 0 && waitingPerMinute > 0) {
-    const amount = Math.round(billableWaiting * waitingPerMinute)
-    stack.add({
-      id: "yadak-waiting",
-      label: "انتظار در محل",
-      kind: "addon",
-      amount,
-      explain: `${waitingMinutes} دقیقه انتظار اعلام شد؛ ${freeWaiting} دقیقه اول رایگان است و ${billableWaiting} دقیقه محاسبه شد.`,
-      sourceValue: `${billableWaiting} دقیقه × ${fmt(waitingPerMinute)}`,
-      editableField: "یدک‌کش ← نرخ هر دقیقه انتظار",
-    })
-    operationalTotal += amount
-    formulaParts.push("انتظار در محل")
-    numberParts.push(fmt(amount))
-  }
-
-  const extraStops = Math.max(0, Math.round(safeNumber(request.extraStops)))
-  const extraStopFee = Math.max(0, Math.round(safeNumber(rules.extraStopFee)))
-  if (extraStops > 0 && extraStopFee > 0) {
-    const amount = extraStops * extraStopFee
-    stack.add({
-      id: "yadak-extra-stops",
-      label: "توقف‌های اضافه",
-      kind: "addon",
-      amount,
-      explain: `${extraStops} توقف اضافه در مسیر درخواست شده است.`,
-      sourceValue: `${extraStops} × ${fmt(extraStopFee)}`,
-      editableField: "یدک‌کش ← هزینه هر توقف اضافه",
-    })
-    operationalTotal += amount
-    formulaParts.push("توقف اضافه")
-    numberParts.push(fmt(amount))
-  }
-
-  /* ─── ۷) تعدیل کلی شرکت — فقط روی بخش حمل ──────────────── */
-
-  const adjustPercent = safeNumber(globalAdjustmentPercent)
-  if (adjustPercent !== 0) {
-    const amount = Math.round((stack.total * adjustPercent) / 100)
-    stack.add({
-      id: "yadak-global-adjustment",
-      label: "تعدیل کلی شرکت",
-      kind: "addon",
-      amount,
-      explain: `مدیریت یک تعدیل ${adjustPercent > 0 ? "افزایشی" : "کاهشی"} ${Math.abs(adjustPercent)}٪ روی هزینه حمل فعال کرده است.`,
-      sourceValue: `${adjustPercent}٪`,
-      editableField: "تنظیمات عمومی ← درصد تعدیل کلی",
-    })
-    formulaParts.push("تعدیل کلی")
-    numberParts.push(fmt(amount))
-  }
-
-  /* ─── ۸) تخفیف رزرو زمان‌بندی‌شده ───────────────────────── */
-
-  let discountAmount = 0
-  const discountPercent = Math.max(0, safeNumber(rules.scheduledDiscountPercent))
-  if (request.timing === "scheduled" && discountPercent > 0) {
-    const raw = Math.round((stack.total * discountPercent) / 100)
-    const limit = Math.max(0, safeNumber(rules.maxScheduledDiscount))
-    discountAmount = limit > 0 ? Math.min(raw, limit) : raw
-    if (discountAmount > 0) {
+  if (rules.parkingApplies && request.parking === true) {
+    const parkingFee = Math.max(0, safeNumber(rules.parkingFee))
+    if (parkingFee > 0) {
+      operationalTotal += parkingFee
       stack.add({
-        id: "yadak-scheduled-discount",
-        label: "تخفیف رزرو زمان‌بندی‌شده",
-        kind: "discount",
-        amount: -discountAmount,
+        id: "yadak-parking",
+        label: "خروج از پارکینگ یا طبقه منفی",
+        kind: "addon",
+        amount: parkingFee,
         explain:
-          `رزرو برای زمان مشخص، برنامه‌ریزی ناوگان را ساده می‌کند؛ ${discountPercent}٪ تخفیف اعمال شد` +
-          (limit > 0 && raw > limit ? ` (تا سقف ${fmt(limit)}).` : "."),
-        sourceValue: `− ${fmt(discountAmount)}`,
-        editableField: "یدک‌کش ← درصد تخفیف رزرو",
+          "خارج کردن خودرو از پارکینگ بسته وینچ دستی و زمان اضافه می‌خواهد. مبلغ ثابت است.",
+        sourceValue: fmt(parkingFee),
+        editableField: "یدک‌کش ← خدمات عملیاتی ← پارکینگ",
       })
-      formulaParts.push("− تخفیف رزرو")
-      numberParts.push(`− ${fmt(discountAmount)}`)
+      formulaParts.push("پارکینگ")
+      numberParts.push(fmt(parkingFee))
     }
   }
 
-  /* ─── ۹) کف و سقف هزینه حمل — پیش از افزودنی‌ها ─────────── */
+  const waitingMinutes = Math.max(0, safeNumber(request.waitingMinutes))
+  const freeMinutes = Math.max(0, safeNumber(rules.freeWaitingMinutes))
+  const billableWaiting = Math.max(0, waitingMinutes - freeMinutes)
+  if (billableWaiting > 0) {
+    const waitingAmount = Math.round(
+      billableWaiting * Math.max(0, safeNumber(rules.waitingPerMinute)),
+    )
+    if (waitingAmount > 0) {
+      operationalTotal += waitingAmount
+      variableOperational += waitingAmount
+      stack.add({
+        id: "yadak-waiting",
+        label: "معطلی مازاد",
+        kind: "addon",
+        amount: waitingAmount,
+        explain: `${Math.round(freeMinutes)} دقیقه معطلی رایگان است؛ ${Math.round(billableWaiting)} دقیقه مازاد محاسبه شد.`,
+        sourceValue: `${groupNumber(rules.waitingPerMinute)} تومان بر دقیقه`,
+        editableField: "یدک‌کش ← خدمات عملیاتی ← معطلی",
+      })
+      formulaParts.push("معطلی مازاد")
+      numberParts.push(fmt(waitingAmount))
+    }
+  }
 
-  const minCharge = Math.max(0, Math.round(safeNumber(rules.minTransportCharge)))
+  const extraStops = Math.max(0, Math.round(safeNumber(request.extraStops)))
+  if (extraStops > 0) {
+    const stopAmount = extraStops * Math.max(0, safeNumber(rules.extraStopFee))
+    if (stopAmount > 0) {
+      operationalTotal += stopAmount
+      variableOperational += stopAmount
+      stack.add({
+        id: "yadak-extra-stops",
+        label: `توقف اضافه (${extraStops} مورد)`,
+        kind: "addon",
+        amount: stopAmount,
+        explain: "هر توقف خارج از مبدأ و مقصد، مبلغ ثابتی دارد.",
+        sourceValue: `${groupNumber(rules.extraStopFee)} تومان برای هر توقف`,
+        editableField: "یدک‌کش ← خدمات عملیاتی ← توقف اضافه",
+      })
+      formulaParts.push("توقف اضافه")
+      numberParts.push(fmt(stopAmount))
+    }
+  }
+
+  /* ─── ۷) تخفیف رزرو ─── */
+
+  let discountAmount = 0
+  if (request.timing === "scheduled") {
+    const percent = Math.max(0, safeNumber(rules.scheduledDiscountPercent))
+    if (percent > 0) {
+      const cap = Math.max(0, safeNumber(rules.maxScheduledDiscount))
+      const raw = Math.round((stack.total * percent) / 100)
+      discountAmount = cap > 0 ? Math.min(raw, cap) : raw
+      if (discountAmount > 0) {
+        stack.add({
+          id: "yadak-scheduled-discount",
+          label: `تخفیف رزرو قبلی (${percent}٪)`,
+          kind: "discount",
+          amount: -discountAmount,
+          explain: `رزرو از پیش برنامه‌ریزی ناوگان را آسان می‌کند${cap > 0 ? `، تا سقف ${fmt(cap)}` : ""}.`,
+          sourceValue: `${percent}٪`,
+          editableField: "یدک‌کش ← تخفیف رزرو",
+        })
+        formulaParts.push("تخفیف رزرو")
+        numberParts.push(`− ${fmt(discountAmount)}`)
+      }
+    }
+  }
+
+  /* ─── ۸) تعدیل کلی شرکت — فقط روی بخش حمل ─── */
+
+  const adjustPercent = safeNumber(globalAdjustmentPercent)
+  if (adjustPercent !== 0 && stack.total > 0) {
+    const delta = Math.round((stack.total * adjustPercent) / 100)
+    if (delta !== 0) {
+      stack.add({
+        id: "yadak-global-adjust",
+        label: `تعدیل کلی شرکت (${adjustPercent}٪)`,
+        kind: "coefficient",
+        amount: delta,
+        explain:
+          "اهرم تعدیل کلی شرکت — یک سیاست تجاری است، نه ردیف نرخ‌نامه. فقط روی بخش حمل می‌نشیند، نه روی کارشناسی.",
+        sourceValue: `${adjustPercent}٪`,
+        editableField: "تنظیمات عمومی ← تعدیل کلی",
+      })
+      formulaParts.push("تعدیل کلی")
+      numberParts.push(`${delta > 0 ? "+" : "−"} ${fmt(Math.abs(delta))}`)
+    }
+  }
+
+  /* ─── ۹) کف و سقف ─── */
+
   let minChargeApplied = false
+  let maxChargeApplied = false
+
+  const minCharge = Math.max(0, safeNumber(rules.minTransportCharge))
   if (minCharge > 0 && stack.total < minCharge) {
     minChargeApplied = stack.setTo(
       {
-        id: "yadak-min-charge",
-        label: "حداقل هزینه یدک‌کش",
+        id: "yadak-min",
+        label: "حداقل هزینه حمل",
         kind: "floor",
         explain:
-          `هزینه محاسبه‌شده کمتر از حداقل اعزام بود، پس به ${fmt(minCharge)} رسانده شد. ` +
-          `این کف فقط روی هزینه حمل اعمال می‌شود و افزودنی‌های اختیاری را بزرگ نمی‌کند.`,
+          "این کف یک سیاست شرکت است، نه ردیف نرخ‌نامه. در پیکربندی پیش‌فرض صفر است، چون خود ورودی گروه کف واقعی قیمت است.",
         sourceValue: fmt(minCharge),
         editableField: "یدک‌کش ← حداقل هزینه حمل",
       },
       minCharge,
     )
-    explanation.push(`حداقل هزینه یدک‌کش: مبلغ حمل به ${fmt(minCharge)} افزایش یافت.`)
+    if (minChargeApplied) {
+      formulaParts.push("حداقل هزینه")
+      numberParts.push(fmt(minCharge))
+      warnings.push({
+        level: "info",
+        message: `مبلغ محاسبه‌شده از حداقل پیکربندی‌شده (${fmt(minCharge)}) کمتر بود. دقت کنید که این کف در نرخ‌نامه وجود ندارد.`,
+      })
+    }
   }
 
-  const maxCharge = Math.max(0, Math.round(safeNumber(rules.maxTransportCharge)))
-  let maxChargeApplied = false
+  const maxCharge = Math.max(0, safeNumber(rules.maxTransportCharge))
   if (maxCharge > 0 && stack.total > maxCharge) {
     maxChargeApplied = stack.setTo(
       {
-        id: "yadak-max-charge",
-        label: "سقف هزینه یدک‌کش",
+        id: "yadak-max",
+        label: "سقف هزینه حمل",
         kind: "cap",
-        explain: `هزینه محاسبه‌شده از سقف تعیین‌شده بیشتر بود، پس به ${fmt(maxCharge)} کاهش یافت.`,
+        explain: "مبلغ حمل به سقف پیکربندی‌شده محدود شد.",
         sourceValue: fmt(maxCharge),
         editableField: "یدک‌کش ← سقف هزینه حمل",
       },
       maxCharge,
     )
-    warnings.push({
-      level: "warning",
-      message: `هزینه یدک‌کش به سقف ${fmt(maxCharge)} رسید. اگر درست نیست، سقف را در بخش «یدک‌کش» تغییر دهید.`,
-    })
+    if (maxChargeApplied) {
+      formulaParts.push("سقف هزینه")
+      numberParts.push(fmt(maxCharge))
+    }
   }
 
-  const transportTotal = stack.total
+  const transportTotal = Math.max(0, Math.round(stack.total))
 
-  /* ─── ۱۰) افزودنی‌های اختیاری — بعد از کف، هر کدام یک بار ─ */
+  /* ─── ۱۰) افزودنی اختیاری — پس از کف و سقف، دقیقاً یک بار ─── */
 
-  const addOns = resolveYadakAddOns(rules, request.selectedAddOns)
+  const selectedAddOns = resolveYadakAddOns(rules, request.selectedAddOns)
   let addOnTotal = 0
-  for (const addOn of addOns) {
+  for (const addOn of selectedAddOns) {
+    addOnTotal += addOn.amount
     stack.add({
       id: `yadak-addon-${addOn.id}`,
       label: addOn.title,
-      kind: "inspection",
+      kind: addOn.id === "expert-inspection" ? "inspection" : "addon",
       amount: addOn.amount,
-      explain: addOn.description,
+      explain: `${addOn.description} این مبلغ مستقل از حمل است: دقیقاً یک بار جمع می‌شود، هیچ درصدی روی آن نمی‌رود و گروه تعرفه را تغییر نمی‌دهد.`,
       sourceValue: fmt(addOn.amount),
-      editableField: `یدک‌کش ← افزودنی‌ها ← ${addOn.title}`,
+      editableField: "یدک‌کش ← افزودنی‌ها",
     })
-    addOnTotal += addOn.amount
     formulaParts.push(addOn.title)
     numberParts.push(fmt(addOn.amount))
-    explanation.push(`${addOn.title}: ${fmt(addOn.amount)} — سرویس مستقل، یک بار و بدون ضریب.`)
   }
 
-  /* ─── ۱۱) هشدارهای عملیاتی ─────────────────────────────── */
+  /* ─── ۱۱) بخش واقعاً مبهم — مبنای پهنای بازه ─── */
 
-  const maxRecommendedKm = Math.max(0, safeNumber(rules.maxRecommendedKm))
-  if (maxRecommendedKm > 0 && distanceKm > maxRecommendedKm) {
+  /*
+   * گروه تعرفه قطعی است. ورودی قطعی است. درصدها قطعی‌اند. کارشناسی قطعی است.
+   * تنها چیزهایی که حقیقتاً ممکن است جابه‌جا شوند:
+   *   • معطلی و توقف اضافه (در لحظه معلوم می‌شوند)
+   *   • مسافت، فقط وقتی مسیریاب جواب نداده و عدد تخمینی است
+   */
+  const distanceIsMeasured = request.distanceIsMeasured !== false
+  const variableAmount = variableOperational + (distanceIsMeasured ? 0 : distance.amount)
+
+  if (!distanceIsMeasured && distance.amount > 0) {
     warnings.push({
-      level: "warning",
+      level: "info",
       message:
-        `مسافت این سفر ${Math.round(distanceKm)} کیلومتر است و از ${maxRecommendedKm} کیلومتر توصیه‌شده برای یدک‌کش بیشتر است. ` +
-        `برای مسیر طولانی، «کفی خودروبر» امن‌تر و اغلب اقتصادی‌تر است.`,
+        "مسافت از مسیریاب واقعی خوانده نشد و تخمینی است؛ پس فقط همین بخش بازه می‌سازد.",
     })
   }
 
-  /* ─── ۱۲) مبنای بازه اعلامی — فقط اجزای واقعاً متغیر ───── */
+  /* ─── ۱۲) توضیحات و هشدارهای پایانی ─── */
 
-  const variableAmount = Math.max(0, distance.amount + condition.amount + modifierAmount + operationalTotal)
+  explanation.push(
+    `فرمول حمل: ${fmt(entryFee)} (ورودی ${group.label}) + ${round1(distance.chargeableKm)} کیلومتر × ${groupNumber(group.perKm)} = ${fmt(tariffSubtotal)}`,
+  )
+  if (distance.rawKm !== distance.chargeableKm) {
+    explanation.push(
+      `مسافت مسیریاب: ${round1(distance.rawKm)} کیلومتر ← مسافت فاکتورشده: ${round1(distance.chargeableKm)} کیلومتر (${distance.roundingText}).`,
+    )
+  }
+  explanation.push(
+    "هیچ ضریب نوع خودرویی روی این مبلغ اعمال نشد؛ تفاوت خودروها از پیش در خود گروه تعرفه دیده شده است.",
+  )
+
+  if (rules.maxRecommendedKm > 0 && distance.chargeableKm > rules.maxRecommendedKm) {
+    warnings.push({
+      level: "warning",
+      message: `این مسیر از محدوده معمول یدک‌کش (${rules.maxRecommendedKm} کیلومتر) بیرون است. برای مسیرهای طولانی، کفی خودروبر ایمن‌تر و معمولاً مقرون‌به‌صرفه‌تر است.`,
+    })
+  }
 
   return {
     layers: stack.layers,
@@ -652,139 +1028,294 @@ export function calculateYadakKesh(
     numberParts,
     explanation,
     warnings,
+
     transportTotal,
     addOnTotal,
-    total: stack.total,
-    baseFee,
+    total: Math.max(0, Math.round(stack.total)),
+
+    baseFee: entryFee,
     distance,
-    vehicleSurcharge: vehicle.amount,
-    vehicleLabel: vehicle.label,
+    vehicleSurcharge: 0,
+    vehicleLabel: `${vehicle.brand} ${vehicle.model}`,
     conditionSurcharge: condition.amount,
     conditionLabel: condition.label,
     modifierAmount,
     modifierPercent,
-    modifiers: activeModifiers,
+    modifiers,
     operationalTotal,
     discountAmount,
-    selectedAddOns: addOns.map((addOn) => ({ id: addOn.id, title: addOn.title, amount: addOn.amount })),
+    selectedAddOns: selectedAddOns.map((addOn) => ({
+      id: addOn.id,
+      title: addOn.title,
+      amount: addOn.amount,
+    })),
+
     variableAmount,
     minChargeApplied,
     maxChargeApplied,
+
+    quote: null,
+    tariffGroup: group,
+    vehicleModel: { id: vehicle.id, brand: vehicle.brand, model: vehicle.model },
+    vehicleMatch: resolution.match,
+    billedDistanceKm: distance.chargeableKm,
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   بررسی سلامت تنظیمات یدک‌کش — برای اعتبارسنج پنل و نگهبان سرور
-   ═══════════════════════════════════════════════════════════════════ */
+/* ════════════════════════════════════════════════════════════
+   بازرسی سلامت پیکربندی
+   ════════════════════════════════════════════════════════════ */
 
+/**
+ * بازرسی منطقی پیکربندی یدک‌کش.
+ *
+ * فهرست متن‌های فارسی برمی‌گرداند. آرایه خالی یعنی هیچ ایرادی پیدا نشد.
+ * همین تابع در پنل مدیریت، در `scripts/pricing-validate.mts` و در آزمون‌ها اجرا می‌شود.
+ */
 export function checkYadakKesh(rules: YadakKeshRules | undefined): string[] {
   const issues: string[] = []
-  if (!rules) {
-    issues.push("تنظیمات یدک‌کش وجود ندارد؛ موتور از مقادیر پیش‌فرض کارخانه استفاده می‌کند.")
-    return issues
-  }
+  if (!rules) return ["پیکربندی یدک‌کش وجود ندارد."]
+  if (!rules.enabled) return issues
 
-  if (!rules.enabled) {
-    issues.push("مدل اختصاصی یدک‌کش خاموش است؛ قیمت یدک‌کش با موتور ضریبی عمومی محاسبه می‌شود.")
-  }
-  if (rules.baseFee <= 0) issues.push("هزینه پایه یدک‌کش صفر است.")
-  if (rules.perKm <= 0 && rules.distanceBands.filter((band) => band.enabled).length === 0) {
-    issues.push("نرخ هر کیلومتر یدک‌کش صفر است و هیچ پله مسافتی هم فعال نیست؛ مسیر رایگان حساب می‌شود.")
-  }
-  if (rules.includedKm < 0) issues.push("کیلومترهای گنجانده‌شده در هزینه پایه یدک‌کش منفی است.")
-  if (rules.minTransportCharge > 0 && rules.minTransportCharge < rules.baseFee) {
-    issues.push("حداقل هزینه حمل یدک‌کش از هزینه پایه کمتر است؛ عملاً بی‌اثر می‌ماند.")
-  }
-  if (rules.maxTransportCharge > 0 && rules.maxTransportCharge < rules.minTransportCharge) {
-    issues.push("سقف هزینه حمل یدک‌کش از حداقل آن کمتر است.")
-  }
+  const groups = rules.groups ?? []
+  const vehicles = rules.vehicles ?? []
+  const conditions = rules.specialConditions ?? []
 
-  if (rules.maxVehicleSurcharge <= 0) {
-    issues.push("سقف اضافه‌بهای نوع خودرو در یدک‌کش صفر است؛ سقف ایمنی وجود ندارد.")
-  }
-  for (const row of rules.vehicleSurcharges) {
-    if (row.amount < 0) issues.push(`اضافه‌بهای خودرو «${row.label}» منفی است.`)
-    if (rules.maxVehicleSurcharge > 0 && row.amount > rules.maxVehicleSurcharge) {
+  /* ── ۱) پنج گروه باید سر جایشان باشند ── */
+
+  for (const id of [1, 2, 3, 4, 5] as YadakTariffGroupId[]) {
+    if (!groups.some((group) => group.id === id)) {
       issues.push(
-        `اضافه‌بهای خودرو «${row.label}» (${row.amount}) از سقف ${rules.maxVehicleSurcharge} بیشتر است؛ هنگام محاسبه به سقف محدود می‌شود.`,
+        `گروه ${id} نرخ‌نامه حذف شده است. هر پنج گروه باید جداگانه باقی بمانند.`,
       )
     }
-    if (!row.help?.trim()) issues.push(`اضافه‌بهای خودرو «${row.label}» متن راهنما ندارد.`)
   }
 
-  for (const row of rules.conditionSurcharges) {
-    if (row.amount < 0) issues.push(`اضافه‌بهای وضعیت «${row.label}» منفی است.`)
-    if (rules.maxConditionSurcharge > 0 && row.amount > rules.maxConditionSurcharge) {
-      issues.push(`اضافه‌بهای وضعیت «${row.label}» از سقف تعیین‌شده بیشتر است.`)
-    }
-  }
+  /* ── ۲) هر گروه فرمولی باید ورودی و کیلومتری مثبت داشته باشد ── */
 
-  if (rules.maxCombinedModifierPercent <= 0) {
-    issues.push("سقف جمع درصد شرایط خاص یدک‌کش صفر است؛ هیچ محدودیتی روی جمع درصدها وجود ندارد.")
-  } else {
-    /**
-     * چرا جمع درصد «همه» شرایط را ایراد نمی‌گیریم؟
-     * چون یک سفر واقعی معمولاً فقط یکی دو شرط را همزمان دارد
-     * (مانند «شب + باران»)؛ پس جمع هر پنج شرط عددی است که
-     * هرگز در فاکتور دیده نمی‌شود و هشدار دادن برای آن فقط
-     * مالک را بی‌جهت می‌ترساند. سقف جمع، یک سوپاپ ایمنی است،
-     * نه یک خطای پیکربندی.
-     *
-     * ایراد واقعی وقتی است که یک شرط تنها، خودش از سقف عبور
-     * کند؛ آن وقت حتی همین یک شرط هم بریده می‌شود و عددی که
-     * مالک در جدول می‌بیند با عددی که مشتری می‌پردازد فرق دارد.
-     */
-    for (const modifier of rules.modifiers) {
-      if (modifier.applies && modifier.percent > rules.maxCombinedModifierPercent) {
+  for (const group of groups) {
+    if (group.pricingMode === "quote") {
+      if (safeNumber(group.entryFee) !== 0 || safeNumber(group.perKm) !== 0) {
         issues.push(
-          `درصد شرط «${modifier.label}» (${modifier.percent}٪) از سقف جمع درصدها (${rules.maxCombinedModifierPercent}٪) بیشتر است؛ همین یک شرط هم بریده می‌شود، پس عدد جدول گمراه‌کننده است.`,
+          `${group.label} توافقی است ولی عدد گرفته. گروه توافقی باید ورودی و کیلومتری صفر داشته باشد.`,
         )
       }
+      continue
+    }
+    if (!group.enabled) {
+      issues.push(
+        `${group.label} خاموش شده است؛ خودروهای این گروه به استعلام خواهند رفت.`,
+      )
+    }
+    if (safeNumber(group.entryFee) <= 0) {
+      issues.push(`ورودی ${group.label} صفر یا منفی است.`)
+    }
+    if (safeNumber(group.perKm) <= 0) {
+      issues.push(`نرخ کیلومتری ${group.label} صفر یا منفی است.`)
     }
   }
-  for (const modifier of rules.modifiers) {
-    if (modifier.percent < 0) issues.push(`درصد شرط «${modifier.label}» منفی است.`)
-    if (modifier.percent > 100) issues.push(`درصد شرط «${modifier.label}» بیش از ۱۰۰٪ است.`)
+
+  /* ── ۳) ترتیب صعودی گروه‌های ۱ تا ۴ ── */
+
+  const ordered = groups
+    .filter((group) => group.pricingMode === "formula")
+    .slice()
+    .sort((a, b) => a.id - b.id)
+  for (let i = 1; i < ordered.length; i += 1) {
+    if (safeNumber(ordered[i].entryFee) < safeNumber(ordered[i - 1].entryFee)) {
+      issues.push(
+        `ورودی ${ordered[i].label} از ${ordered[i - 1].label} کمتر است؛ ترتیب نرخ‌نامه به هم خورده.`,
+      )
+    }
+    if (safeNumber(ordered[i].perKm) < safeNumber(ordered[i - 1].perKm)) {
+      issues.push(`نرخ کیلومتری ${ordered[i].label} از ${ordered[i - 1].label} کمتر است.`)
+    }
   }
 
-  if (rules.nightFromHour < 0 || rules.nightFromHour > 23 || rules.nightToHour < 0 || rules.nightToHour > 23) {
-    issues.push("بازه شبانه یدک‌کش باید بین ۰ تا ۲۳ باشد.")
+  /* ── ۴) انحراف از مقدار منبع — هشدار، نه خطا ── */
+
+  for (const group of groups) {
+    const source = YADAK_TARIFF_GROUPS.find((row) => row.id === group.id)
+    if (!source) continue
+    if (source.entryFee !== safeNumber(group.entryFee)) {
+      issues.push(
+        `ورودی ${group.label}: مقدار منبع ${groupNumber(source.entryFee)} است ولی مقدار فعلی ${groupNumber(group.entryFee)} — این یک بازنویسی مالک است و باید دلیلش ثبت باشد.`,
+      )
+    }
+    if (source.perKm !== safeNumber(group.perKm)) {
+      issues.push(
+        `کیلومتری ${group.label}: مقدار منبع ${groupNumber(source.perKm)} است ولی مقدار فعلی ${groupNumber(group.perKm)} — بازنویسی مالک.`,
+      )
+    }
   }
 
-  if (rules.rangeSpreadPercent < 0) issues.push("پهنای بازه اعلامی یدک‌کش منفی است.")
-  if (rules.maxRangeSpreadPercent > 0 && rules.rangeSpreadPercent > rules.maxRangeSpreadPercent) {
+  /* ── ۵) کاتالوگ خودرو ── */
+
+  if (vehicles.length === 0) {
     issues.push(
-      `پهنای بازه یدک‌کش (${rules.rangeSpreadPercent}٪) از سقف پهنای بازه (${rules.maxRangeSpreadPercent}٪) بیشتر است.`,
+      "کاتالوگ خودرو خالی است؛ هیچ مدلی قابل تشخیص نیست و همه سفارش‌ها به استعلام می‌روند.",
     )
   }
 
-  const seen = new Set<string>()
-  for (const addOn of rules.addOns) {
-    if (seen.has(addOn.id)) issues.push(`افزودنی «${addOn.id}» تکراری است.`)
-    seen.add(addOn.id)
-    if (!addOn.title.trim()) issues.push(`یک افزودنی یدک‌کش نام فارسی ندارد.`)
-    if (!addOn.description.trim()) issues.push(`افزودنی «${addOn.title}» توضیح ندارد؛ مشتری دلیل مبلغ را نمی‌فهمد.`)
-    if (addOn.amount < 0) issues.push(`مبلغ افزودنی «${addOn.title}» منفی است.`)
+  const seenIds = new Set<string>()
+  const seenKeys = new Map<string, string>()
+  for (const vehicle of vehicles) {
+    if (seenIds.has(vehicle.id)) {
+      issues.push(`شناسه خودروی تکراری: «${vehicle.id}»`)
+    }
+    seenIds.add(vehicle.id)
+
+    if (
+      vehicle.tariffGroup != null &&
+      !groups.some((group) => group.id === vehicle.tariffGroup)
+    ) {
+      issues.push(
+        `خودروی «${vehicle.model}» به گروه ${vehicle.tariffGroup} اشاره دارد که در پیکربندی نیست.`,
+      )
+    }
+    if (vehicle.tariffGroup == null && !vehicle.needsReview) {
+      issues.push(
+        `خودروی «${vehicle.model}» گروه ندارد ولی برای بررسی علامت‌گذاری نشده است.`,
+      )
+    }
+    if (vehicle.enabled && !vehicle.source.trim()) {
+      issues.push(`خودروی «${vehicle.model}» منبع (provenance) ندارد.`)
+    }
+
+    for (const alias of [vehicle.model, ...vehicle.aliases]) {
+      const key = alias.trim().toLowerCase()
+      if (!key) continue
+      const owner = seenKeys.get(key)
+      if (owner && owner !== vehicle.id) {
+        issues.push(
+          `نام «${alias}» هم‌زمان به «${owner}» و «${vehicle.id}» نسبت داده شده است.`,
+        )
+      }
+      seenKeys.set(key, vehicle.id)
+    }
   }
 
-  if (rules.insuranceApplies) {
-    issues.push("بیمه حمل برای یدک‌کش روشن شده است؛ برگه تعرفه یدک‌کش ردیف بیمه ندارد. مطمئنید؟")
+  /* ── ۶) شرایط ویژه ── */
+
+  const totalPercent = conditions
+    .filter((row) => row.enabled && row.mode === "percent")
+    .reduce((sum, row) => sum + Math.max(0, safeNumber(row.percent)), 0)
+  const cap = Math.max(0, safeNumber(rules.maxCombinedModifierPercent))
+  if (cap <= 0 && totalPercent > 0) {
+    issues.push(
+      `سقف جمع درصدهای شرایط خاص صفر است؛ بدون سقف، جمع همه شرایط می‌تواند تا ${totalPercent}٪ بالا برود.`,
+    )
   }
-  if (rules.waybillApplies) {
-    issues.push("بارنامه برای یدک‌کش روشن شده است؛ بارنامه مخصوص حمل جاده‌ای کفی است. مطمئنید؟")
+  if (cap > 0 && cap > totalPercent && totalPercent > 0) {
+    // سقف بالاتر از جمع ممکن — بی‌ضرر ولی بی‌اثر؛ فقط اطلاع‌رسانی لازم نیست
+  }
+  for (const row of conditions) {
+    const source = YADAK_SPECIAL_CONDITIONS_LOOKUP.get(row.id)
+    if (source && row.mode === "percent" && source.percent !== safeNumber(row.percent)) {
+      issues.push(
+        `شرایط «${row.label}»: مقدار منبع ${source.percent}٪ است ولی مقدار فعلی ${row.percent}٪ — بازنویسی مالک.`,
+      )
+    }
+    if (row.id === "cargo" && row.mode !== "quote") {
+      issues.push(
+        "ردیف «بار و اضافه وزن» در نرخ‌نامه توافقی است و نباید به درصد ثابت تبدیل شود.",
+      )
+    }
+  }
+
+  /* ── ۷) محافظان ضد دوباره‌شماری ── */
+
+  const liveVehicleSurcharge = (rules.vehicleSurcharges ?? []).find(
+    (row) => row.enabled && Math.max(0, safeNumber(row.amount)) > 0,
+  )
+  if (liveVehicleSurcharge) {
+    issues.push(
+      `اضافه‌بهای نوع خودر�� «${liveVehicleSurcharge.label}» روشن است. این لایه بازنشسته است؛ تفاوت خودروها قبلاً در گروه‌بندی دیده شده و روشن کردنش یعنی دو بار پول گرفتن.`,
+    )
+  }
+  if (Math.max(0, safeNumber(rules.maxVehicleSurcharge)) > 0) {
+    issues.push(
+      "سقف اضافه‌بهای نوع خودرو باید صفر بماند؛ این لایه در مدل پنج‌گروهی حذف شده است.",
+    )
+  }
+
+  const cheapestEntry = ordered.length > 0 ? safeNumber(ordered[0].entryFee) : 0
+  if (safeNumber(rules.minTransportCharge) > 0 && cheapestEntry > 0) {
+    issues.push(
+      `حداقل هزینه حمل (${groupNumber(rules.minTransportCharge)}) روشن است. چون ورودی گروه خودش کف قیمت است، این یعنی خطر دوباره‌شماری «حداقل + ورودی».`,
+    )
+  }
+  if (safeNumber(rules.includedKm) > 0) {
+    issues.push("کیلومتر رایگان (includedKm) در نرخ‌نامه وجود ندارد و باید صفر بماند.")
+  }
+  if ((rules.distanceBands ?? []).some((band) => band.enabled)) {
+    issues.push(
+      "پله‌بندی مسافت روشن است و نرخ کیلومتری گروه را کنار می‌زند. در مدل نرخ‌نامه باید خاموش بماند.",
+    )
+  }
+  if (rules.vatApplies) {
+    issues.push("مالیات برای یدک‌کش روشن است؛ نرخ‌نامه ردیف مالیات ندارد.")
   }
   if (rules.useCityTariff) {
-    issues.push("جدول تعرفه شهرها برای یدک‌کش روشن شده است؛ آن جدول برای حمل بین‌شهری کفی ساخته شده است. مطمئنید؟")
+    issues.push("تعرفه شهری برای یدک‌کش روشن است و با نرخ کیلومتری گروه تداخل دارد.")
   }
 
-  if (!rules.tariffSource?.trim()) issues.push("منبع تعرفه یدک‌کش ثبت نشده است.")
-  if (!rules.tariffEffectiveDate?.trim()) issues.push("تاریخ اعتبار تعرفه یدک‌کش ثبت نشده است.")
+  /* ── ۸) افزودنی‌ها ── */
+
+  const addOnIds = new Set<string>()
+  for (const addOn of rules.addOns ?? []) {
+    if (addOnIds.has(addOn.id)) {
+      issues.push(`افزودنی تکراری «${addOn.id}» — خطر دو بار جمع شدن.`)
+    }
+    addOnIds.add(addOn.id)
+    if (addOn.defaultSelected && addOn.id === "expert-inspection") {
+      issues.push("کارشناسی خودرو باید پیش‌فرض خاموش باشد؛ این سرویس اختیاری است.")
+    }
+  }
+
+  /* ── ۹) بازه قیمت ── */
+
+  if (safeNumber(rules.rangeSpreadPercent) > safeNumber(rules.maxRangeSpreadPercent)) {
+    issues.push("پهنای بازه از سقف مجاز خودش بیشتر است.")
+  }
+  if (safeNumber(rules.rangeSpreadPercent) > 5) {
+    issues.push(
+      `پهنای بازه ${rules.rangeSpreadPercent}٪ است. گروه تعرفه و مسافت قطعی‌اند؛ بازه پهن برای مشتری گمراه‌کننده است.`,
+    )
+  }
+
+  /* ── ۱۰) سند منبع ── */
+
+  const doc = rules.document
+  if (!doc) {
+    issues.push("مشخصات سند نرخ‌نامه (provenance) ثبت نشده است.")
+  } else if (doc.verificationStatus !== "confirmed") {
+    issues.push(
+      `سال نرخ‌نامه قطعی نیست: متن چاپ‌شده «${doc.documentYear}» و نام فایل «${doc.filenameYear}». ${doc.verificationNote}`,
+    )
+  }
 
   return issues
 }
 
-/** آیا این سرویس باید با موتور اختصاصی یدک‌کش قیمت بگیرد؟ */
-export function usesYadakEngine(serviceId: string, rules: YadakKeshRules | undefined): boolean {
+/**
+ * جست‌وجوی سریع مقدار منبع شرایط ویژه.
+ *
+ * عمداً از خود `YADAK_SPECIAL_CONDITIONS` ساخته می‌شود و هیچ درصدی اینجا دوباره
+ * تایپ نشده است؛ وگرنه دو منبع حقیقت پیدا می‌کردیم.
+ */
+const YADAK_SPECIAL_CONDITIONS_LOOKUP = new Map<string, { percent: Percent }>(
+  YADAK_SPECIAL_CONDITIONS.map((condition) => [
+    condition.id,
+    { percent: condition.percent },
+  ]),
+)
+
+/** آیا این سرویس باید با موتور یدک‌کش محاسبه شود؟ */
+export function usesYadakEngine(
+  serviceId: string,
+  rules: YadakKeshRules | undefined,
+): boolean {
   if (!rules || !rules.enabled) return false
   return serviceId === rules.serviceId
 }

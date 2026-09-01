@@ -15,7 +15,10 @@
  *   insurance.ts     — حق بیمه
  *   waybill.ts       — بارنامه
  *   inspection.ts    — کارمزد کارشناسی خودرو و تخفیف بسته
- *   yadak.ts         — مدل اختصاصی جمع‌شدنی یدک‌کش
+ *   yadak-tariff.ts  — نرخ‌نامه پنج‌گروهی؛ تنها منبع حقیقت قیمت یدک‌کش
+ *   vehicle-catalog.ts   — کاتالوگ خودرو ← گروه تعرفه، با منبع هر نگاشت
+ *   vehicle-normalize.ts — یکسان‌سازی فارسی/عربی/لاتین نام خودروها
+ *   yadak.ts         — موتور گروه‌محور یدک‌کش
  *   coefficients.ts  — ضرایب خودرو / وضعیت / زمان‌بندی
  *   services.ts      — مدیریت سرویس‌ها
  *   calculator.ts    — چیدن لایه‌ها روی هم و ساختن فرمول
@@ -34,6 +37,9 @@ export * from "./distance"
 export * from "./insurance"
 export * from "./waybill"
 export * from "./inspection"
+export * from "./yadak-tariff"
+export * from "./vehicle-normalize"
+export * from "./vehicle-catalog"
 export * from "./yadak"
 export * from "./special-vehicles"
 export * from "./coefficients"
@@ -43,4 +49,5 @@ export * from "./engine"
 export * from "./validator"
 export * from "./admin-schema"
 export * from "./store"
+export * from "./public-config"
 export { defaultCityTariffs, TARIFF_SHEET_DATE, TARIFF_REVIEW_DATE, TEHRAN_ENTRY_FEE_DEFAULT } from "./data/city-tariffs"

@@ -14,7 +14,12 @@ import path from "node:path"
 import { createDefaultConfig } from "../pricing/defaults"
 import { estimate } from "../pricing/engine"
 import { formatMoney } from "../pricing/format"
-import type { ConditionId, EstimateRequest, EstimateResult, VehicleTypeId } from "../pricing/types"
+import type {
+  ConditionId,
+  EstimateRequest,
+  EstimateResult,
+  VehicleTypeId,
+} from "../pricing/types"
 
 const config = createDefaultConfig()
 const rules = config.yadakKesh
@@ -24,6 +29,18 @@ const pct = (n: number) => `${n.toFixed(1)}٪`
 
 const INSPECTION_ID = "expert-inspection"
 const inspectionPrice = rules.addOns.find((a) => a.id === INSPECTION_ID)?.amount ?? 0
+
+/* ── خودروی مرجع این گزارش ───────────────────────
+ * موتور تازه بدون مدل خودرو عدد نمی‌سازد — عمداً، چون قیمت را
+ * حدس نمی‌زنیم. پس همه‌ی سناریوهای این اسکریپت روی یک خودروی
+ * واقعی از گروه اول نرخ‌نامه اجرا می‌شوند تا اعداد قابل ردیابی باشند.
+ */
+const AUDIT_MODEL = "pride"
+const auditVehicle = rules.vehicles.find((v) => v.id === AUDIT_MODEL)
+const auditGroup = rules.groups.find((gr) => gr.id === auditVehicle?.tariffGroup)
+if (!auditVehicle || !auditGroup) throw new Error("خودروی مرجع نرخ‌نامه پیدا نشد")
+const groupEntry = auditGroup.entryFee
+const groupPerKm = auditGroup.perKm
 
 /* ── ابزارهای آزمون ─────────────────────────────────────────── */
 
@@ -53,6 +70,8 @@ function run(overrides: Partial<EstimateRequest> = {}): EstimateResult {
     originCity: "تهران",
     destinationCity: null,
     vehicle: "sedan",
+    vehicleModelId: AUDIT_MODEL,
+    distanceIsMeasured: true,
     condition: "running",
     timing: "immediate",
     night: false,
@@ -67,7 +86,8 @@ function run(overrides: Partial<EstimateRequest> = {}): EstimateResult {
 
 const amountOf = (r: EstimateResult, id: string) =>
   r.layers.filter((l) => l.id === id).reduce((sum, l) => sum + l.amount, 0)
-const countOf = (r: EstimateResult, id: string) => r.layers.filter((l) => l.id === id).length
+const countOf = (r: EstimateResult, id: string) =>
+  r.layers.filter((l) => l.id === id).length
 const sumLayers = (r: EstimateResult) => r.layers.reduce((sum, l) => sum + l.amount, 0)
 const duplicateIds = (r: EstimateResult) => {
   const seen = new Set<string>()
@@ -79,7 +99,8 @@ const duplicateIds = (r: EstimateResult) => {
   return [...dupes]
 }
 /** پایه + مسیر — مبنایی که درصدهای شرایط روی آن اعمال می‌شوند */
-const tariffCore = (r: EstimateResult) => amountOf(r, "yadak-base") + amountOf(r, "yadak-distance")
+const tariffCore = (r: EstimateResult) =>
+  amountOf(r, "yadak-base") + amountOf(r, "yadak-distance")
 
 /* ══════════════════════════════════════════════════════════════
    ۱) مسیریابی موتور و نبود ضریب ضربی
@@ -90,12 +111,30 @@ section("۱) موتور اختصاصی یدک‌کش")
 check("یدک‌کش با موتور اختصاصی محاسبه می‌شود", run().usedYadakEngine === true)
 check(
   "هیچ ضریب ضربی روی یدک‌کش باقی نمانده است",
-  run({ distanceKm: 25, vehicle: "lux", night: true, heavyTraffic: true }).totalCoefficient === 1,
+  run({ distanceKm: 25, vehicle: "lux", night: true, heavyTraffic: true })
+    .totalCoefficient === 1,
   `ضریب کل = ${run({ distanceKm: 25, vehicle: "lux", night: true, heavyTraffic: true }).totalCoefficient}`,
 )
+/* درصدهای شرایط خاص نرخ‌نامه در یک لایه‌ی جمعی گزارش می‌شوند؛
+   مهم این است که هیچ لایه‌ای مبلغ را در خودش ضرب نکند و ضریب نوع
+   خودرو بازنگشته باشد. */
+const coefProbe = run({
+  distanceKm: 25,
+  vehicle: "lux",
+  night: true,
+  heavyTraffic: true,
+})
+const coefLayers = coefProbe.layers.filter((l) => l.kind === "coefficient")
 check(
-  "هیچ لایه ضریبی (coefficient) در فاکتور یدک‌کش نیست",
-  !run({ distanceKm: 25, vehicle: "lux", night: true, heavyTraffic: true }).layers.some((l) => l.kind === "coefficient"),
+  "لایه‌های درصدی فقط ردیف‌های مجاز نرخ‌نامه‌اند، نه ضریب نوع خودرو",
+  coefLayers.every((l) => l.id === "yadak-conditions" || l.id === "yadak-global-adjust"),
+  coefLayers.map((l) => l.id).join(", ") || "بدون لایه درصدی",
+)
+check(
+  "جمع لایه‌ها دقیقاً مبلغ نهایی است و لایه‌ی اضافه‌بهای خودرو وجود ندارد",
+  sumLayers(coefProbe) === coefProbe.total &&
+    !coefProbe.layers.some((l) => l.id === "yadak-vehicle"),
+  `${money(sumLayers(coefProbe))} در برابر ${money(coefProbe.total)}`,
 )
 
 /* ══════════════════════════════════════════════════════════════
@@ -117,7 +156,8 @@ for (const { km, r } of sweep) {
 }
 
 let monotonic = true
-for (let i = 1; i < sweep.length; i++) if (sweep[i].r.total < sweep[i - 1].r.total) monotonic = false
+for (let i = 1; i < sweep.length; i++)
+  if (sweep[i].r.total < sweep[i - 1].r.total) monotonic = false
 check("قیمت با افزایش مسافت هرگز کم نمی‌شود", monotonic)
 
 let worstMarginal = 0
@@ -133,15 +173,15 @@ for (let i = 1; i < sweep.length; i++) {
 }
 check(
   "هیچ پرش ناگهانی در نرخ کیلومتری نیست",
-  worstMarginal <= rules.perKm * 1.5 + g.roundTo,
-  `بدترین نرخ حاشیه‌ای ${money(worstMarginal)}/km در ${worstLabel} برابر نرخ تعرفه ${money(rules.perKm)}/km`,
+  worstMarginal <= groupPerKm * 1.5,
+  `بدترین نرخ حاشیه‌ای ${money(worstMarginal)}/km در ${worstLabel} برابر نرخ تعرفه ${money(groupPerKm)}/km`,
 )
 
 const d60 = run({ distanceKm: 60 }).total
 const d61 = run({ distanceKm: 61 }).total
 check(
   "مرز ۶۰ به ۶۱ کیلومتر پیوسته است (بدون پله)",
-  d61 - d60 <= rules.perKm + g.roundTo,
+  d61 - d60 <= groupPerKm,
   `اختلاف ${money(d61 - d60)}`,
 )
 check(
@@ -166,12 +206,22 @@ for (const vehicle of vehicles) {
     `  ${vehicle.padEnd(8)} → ${money(r.total).padStart(18)}   اضافه‌بها ${money(surcharge).padStart(14)}` +
       `   اثر روی کل ${pct(r.total > 0 ? (surcharge / r.total) * 100 : 0)}`,
   )
-  check(`اضافه‌بهای «${vehicle}» از سقف عبور نمی‌کند`, surcharge <= rules.maxVehicleSurcharge, money(surcharge))
-  check(`اختلاف «${vehicle}» با سدان حداکثر ${money(rules.maxVehicleSurcharge)} است`, delta <= 500_000, money(delta))
+  check(
+    `اضافه‌بهای «${vehicle}» از سقف عبور نمی‌کند`,
+    surcharge <= rules.maxVehicleSurcharge,
+    money(surcharge),
+  )
+  check(
+    `نوع خودرو «${vehicle}» قیمت را تکان نمی‌دهد — گروه تعرفه تصمیم می‌گیرد`,
+    delta === 0,
+    money(delta),
+  )
 }
 
-const luxShort = run({ distanceKm: 5, vehicle: "lux" }).total - run({ distanceKm: 5 }).total
-const luxLong = run({ distanceKm: 100, vehicle: "lux" }).total - run({ distanceKm: 100 }).total
+const luxShort =
+  run({ distanceKm: 5, vehicle: "lux" }).total - run({ distanceKm: 5 }).total
+const luxLong =
+  run({ distanceKm: 100, vehicle: "lux" }).total - run({ distanceKm: 100 }).total
 check(
   "اضافه‌بهای لوکس با مسافت رشد نمی‌کند (جمعی است نه ضربی)",
   luxShort === luxLong,
@@ -187,15 +237,28 @@ section("۴) کارشناسی خودرو (افزودنی مستقل ۳٬۵۰۰٬
 const without = run({ distanceKm: 25 })
 const withInsp = run({ distanceKm: 25, selectedAddOns: [INSPECTION_ID] })
 
-check("مبلغ کارشناسی در تنظیمات دقیقاً ۳٬۵۰۰٬۰۰۰ تومان است", inspectionPrice === 3_500_000, money(inspectionPrice))
-check("کارشناسی دقیقاً یک بار به فاکتور اضافه می‌شود", countOf(withInsp, `yadak-addon-${INSPECTION_ID}`) === 1)
+check(
+  "مبلغ کارشناسی در تنظیمات دقیقاً ۳٬۵۰۰٬۰۰۰ تومان است",
+  inspectionPrice === 3_500_000,
+  money(inspectionPrice),
+)
+check(
+  "کارشناسی دقیقاً یک بار به فاکتور اضافه می‌شود",
+  countOf(withInsp, `yadak-addon-${INSPECTION_ID}`) === 1,
+)
 check(
   "اختلاف با/بدون کارشناسی برابر خود مبلغ کارشناسی است",
   withInsp.total - without.total === inspectionPrice,
   money(withInsp.total - without.total),
 )
-check("کارشناسی هزینه حمل را تغییر نمی‌دهد", withInsp.transportTotal === without.transportTotal)
-check("کارشناسی در فاکتور جدا نمایش داده می‌شود", withInsp.appliedAddOns.some((a) => a.id === INSPECTION_ID))
+check(
+  "کارشناسی هزینه حمل را تغییر نمی‌دهد",
+  withInsp.transportTotal === without.transportTotal,
+)
+check(
+  "کارشناسی در فاکتور جدا نمایش داده می‌شود",
+  withInsp.appliedAddOns.some((a) => a.id === INSPECTION_ID),
+)
 
 const floorNo = run({ distanceKm: 0 })
 const floorYes = run({ distanceKm: 0, selectedAddOns: [INSPECTION_ID] })
@@ -206,15 +269,19 @@ check(
 )
 
 const bindNo = run({ distanceKm: 0, timing: "scheduled" })
-const bindYes = run({ distanceKm: 0, timing: "scheduled", selectedAddOns: [INSPECTION_ID] })
+const bindYes = run({
+  distanceKm: 0,
+  timing: "scheduled",
+  selectedAddOns: [INSPECTION_ID],
+})
 check(
-  "در کوتاه‌ترین سفر، هزینه حمل روی حداقل تعرفه می‌نشیند",
-  floorNo.transportTotal === rules.minTransportCharge,
+  "در صفر کیلومتر، هزینه حمل دقیقاً ورودی همان گروه است",
+  floorNo.transportTotal === groupEntry,
   money(floorNo.transportTotal),
 )
 check(
-  "وقتی تخفیف رزرو، حمل را زیر حداقل می‌برد کف واقعاً فعال می‌شود",
-  bindNo.minChargeApplied === true && bindNo.transportTotal === rules.minTransportCharge,
+  "نرخ‌نامه کف ندارد، پس کف مصنوعی تخفیف رزرو را خنطی نمی‌کند",
+  bindNo.minChargeApplied === false && bindNo.transportTotal <= floorNo.transportTotal,
   money(bindNo.transportTotal),
 )
 check(
@@ -284,7 +351,13 @@ check(
   `${money(holiday25.total)} = ${money(sedan25.total)}`,
 )
 
-const allMods = run({ distanceKm: 25, night: true, heavyTraffic: true, badWeather: true, mountainRoad: true })
+const allMods = run({
+  distanceKm: 25,
+  night: true,
+  heavyTraffic: true,
+  badWeather: true,
+  mountainRoad: true,
+})
 const combinedPercent = (amountOf(allMods, "yadak-conditions") / core25) * 100
 check(
   `جمع درصدهای شرایط از سقف ${rules.maxCombinedModifierPercent}٪ عبور نمی‌کند`,
@@ -307,10 +380,22 @@ const combos: Array<{ name: string; req: Partial<EstimateRequest> }> = [
   { name: "مسافت بلند + لوکس", req: { distanceKm: 100, vehicle: "lux" } },
   { name: "شب + لوکس", req: { distanceKm: 25, vehicle: "lux", night: true } },
   { name: "تعطیل + لوکس", req: { distanceKm: 25, vehicle: "lux", holiday: true } },
-  { name: "کارشناسی + لوکس", req: { distanceKm: 25, vehicle: "lux", selectedAddOns: [INSPECTION_ID] } },
-  { name: "کارشناسی + شب", req: { distanceKm: 25, night: true, selectedAddOns: [INSPECTION_ID] } },
-  { name: "کارشناسی + تعطیل", req: { distanceKm: 25, holiday: true, selectedAddOns: [INSPECTION_ID] } },
-  { name: "کارشناسی + ترافیک", req: { distanceKm: 25, heavyTraffic: true, selectedAddOns: [INSPECTION_ID] } },
+  {
+    name: "کارشناسی + لوکس",
+    req: { distanceKm: 25, vehicle: "lux", selectedAddOns: [INSPECTION_ID] },
+  },
+  {
+    name: "کارشناسی + شب",
+    req: { distanceKm: 25, night: true, selectedAddOns: [INSPECTION_ID] },
+  },
+  {
+    name: "کارشناسی + تعطیل",
+    req: { distanceKm: 25, holiday: true, selectedAddOns: [INSPECTION_ID] },
+  },
+  {
+    name: "کارشناسی + ترافیک",
+    req: { distanceKm: 25, heavyTraffic: true, selectedAddOns: [INSPECTION_ID] },
+  },
   {
     name: "بدترین حالت ممکن",
     req: {
@@ -334,14 +419,19 @@ for (const combo of combos) {
   const r = run(combo.req)
   const core = tariffCore(r)
   const operational =
-    amountOf(r, "yadak-parking") + amountOf(r, "yadak-waiting") + amountOf(r, "yadak-extra-stops")
+    amountOf(r, "yadak-parking") +
+    amountOf(r, "yadak-waiting") +
+    amountOf(r, "yadak-extra-stops")
   const ceiling =
     core * (1 + rules.maxCombinedModifierPercent / 100) +
     rules.maxVehicleSurcharge +
     rules.maxConditionSurcharge +
     operational
   const automaticGrowth =
-    core + amountOf(r, "yadak-conditions") + amountOf(r, "yadak-vehicle") + amountOf(r, "yadak-condition")
+    core +
+    amountOf(r, "yadak-conditions") +
+    amountOf(r, "yadak-vehicle") +
+    amountOf(r, "yadak-condition")
   const automaticRatio = core > 0 ? automaticGrowth / core : 0
   const requestedExtras = operational + r.addOnTotal
   console.log(
@@ -350,7 +440,11 @@ for (const combo of combos) {
       `  رشد خودکار ${automaticRatio.toFixed(2)}×` +
       `  خدمات درخواستی ${money(requestedExtras)}`,
   )
-  check(`«${combo.name}» از سقف نظری عبور نمی‌کند`, r.transportTotal <= ceiling + g.roundTo, `سقف ${money(ceiling)}`)
+  check(
+    `«${combo.name}» از سقف نظری عبور نمی‌کند`,
+    r.transportTotal <= ceiling + g.roundTo,
+    `سقف ${money(ceiling)}`,
+  )
   check(
     `«${combo.name}» رشد خودکار قیمت زیر ۲ برابر است (مدل قبلی تا ۳٫۴۲ برابر می‌رفت)`,
     automaticRatio < 2,
@@ -376,8 +470,15 @@ for (const combo of combos) {
     sumLayers(r) === r.total,
     `${money(sumLayers(r))} در برابر ${money(r.total)}`,
   )
-  check(`«${combo.name}» عدد پایانی فرمول همان مبلغ نهایی است`, r.formulaWithNumbers.includes(money(r.total)))
-  check(`«${combo.name}» هیچ هزینه تکراری ندارد`, duplicateIds(r).length === 0, duplicateIds(r).join(", "))
+  check(
+    `«${combo.name}» عدد پایانی فرمول همان مبلغ نهایی است`,
+    r.formulaWithNumbers.includes(money(r.total)),
+  )
+  check(
+    `«${combo.name}» هیچ هزینه تکراری ندارد`,
+    duplicateIds(r).length === 0,
+    duplicateIds(r).join(", "),
+  )
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -398,10 +499,13 @@ check(
 )
 check(
   "هزینه پایه جزء «قطعی» طبقه‌بندی شده است",
-  without.rangeBasis.fixedAmount >= rules.baseFee,
+  without.rangeBasis.fixedAmount >= groupEntry,
   `قطعی ${money(without.rangeBasis.fixedAmount)} · متغیر ${money(without.rangeBasis.variableAmount)}`,
 )
-check("مبلغ کارشناسی وارد بخش متغیر نشده است", withInsp.rangeBasis.variableAmount === without.rangeBasis.variableAmount)
+check(
+  "مبلغ کارشناسی وارد بخش متغیر نشده است",
+  withInsp.rangeBasis.variableAmount === without.rangeBasis.variableAmount,
+)
 check(
   "روی حداقل هزینه، کف بازه پایین‌تر نمی‌رود",
   floorNo.minEstimatedPrice >= floorNo.total,
@@ -409,11 +513,13 @@ check(
 )
 check(
   "تک‌عددی شدن بازه صریحاً توضیح داده می‌شود (قانون ۳)",
-  floorNo.minEstimatedPrice !== floorNo.maxEstimatedPrice || floorNo.rangeBasis.explain.length > 40,
+  floorNo.minEstimatedPrice !== floorNo.maxEstimatedPrice ||
+    floorNo.rangeBasis.explain.length > 40,
 )
 check(
   "قیمت مورد انتظار همان مبلغ نهایی است",
-  withInsp.expectedPrice === withInsp.total && withInsp.priceLow === withInsp.minEstimatedPrice,
+  withInsp.expectedPrice === withInsp.total &&
+    withInsp.priceLow === withInsp.minEstimatedPrice,
 )
 
 const oldStyleDelta = Math.round((withInsp.total * g.rangeSpreadPercent) / 100)
@@ -443,12 +549,31 @@ const kafi = estimate(config, {
   heavyTraffic: false,
 })
 check("کفی از موتور یدک‌کش استفاده نمی‌کند", kafi?.usedYadakEngine === false)
-check("هیچ لایه یدک‌کشی در فاکتور کفی نیست", !(kafi?.layers ?? []).some((l) => l.id.startsWith("yadak-")))
+check(
+  "هیچ لایه یدک‌کشی در فاکتور کفی نیست",
+  !(kafi?.layers ?? []).some((l) => l.id.startsWith("yadak-")),
+)
 
-const leakIds = ["insurance", "waybill", "city-entry", "loading", "coef-vehicle", "coef-night", "vat"]
-const yadakFull = run({ distanceKm: 25, vehicle: "lux", night: true, selectedAddOns: [INSPECTION_ID] })
+const leakIds = [
+  "insurance",
+  "waybill",
+  "city-entry",
+  "loading",
+  "coef-vehicle",
+  "coef-night",
+  "vat",
+]
+const yadakFull = run({
+  distanceKm: 25,
+  vehicle: "lux",
+  night: true,
+  selectedAddOns: [INSPECTION_ID],
+})
 for (const id of leakIds) {
-  check(`لایه «${id}» به یدک‌کش نفوذ نکرده است`, !yadakFull.layers.some((l) => l.id === id))
+  check(
+    `لایه «${id}» به یدک‌کش نفوذ نکرده است`,
+    !yadakFull.layers.some((l) => l.id === id),
+  )
 }
 check(
   "یدک‌کش از جدول تعرفه شهری کفی استفاده نمی‌کند",
@@ -474,16 +599,34 @@ const scenarios: Array<{ name: string; req: Partial<EstimateRequest> }> = [
   { name: "۲۵ کیلومتر · سدان · روز", req: { distanceKm: 25 } },
   { name: "۲۵ کیلومتر · شاسی‌بلند · روز", req: { distanceKm: 25, vehicle: "suv" } },
   { name: "۲۵ کیلومتر · لوکس · روز", req: { distanceKm: 25, vehicle: "lux" } },
-  { name: "۲۵ کیلومتر · لوکس · شب", req: { distanceKm: 25, vehicle: "lux", night: true } },
-  { name: "۲۵ کیلومتر · لوکس · شب+ترافیک", req: { distanceKm: 25, vehicle: "lux", night: true, heavyTraffic: true } },
-  { name: "۲۵ کیلومتر · سدان · کارشناسی", req: { distanceKm: 25, selectedAddOns: [INSPECTION_ID] } },
+  {
+    name: "۲۵ کیلومتر · لوکس · شب",
+    req: { distanceKm: 25, vehicle: "lux", night: true },
+  },
+  {
+    name: "۲۵ کیلومتر · لوکس · شب+ترافیک",
+    req: { distanceKm: 25, vehicle: "lux", night: true, heavyTraffic: true },
+  },
+  {
+    name: "۲۵ کیلومتر · سدان · کارشناسی",
+    req: { distanceKm: 25, selectedAddOns: [INSPECTION_ID] },
+  },
   {
     name: "۲۵ کیلومتر · لوکس · شب+کارشناسی",
     req: { distanceKm: 25, vehicle: "lux", night: true, selectedAddOns: [INSPECTION_ID] },
   },
-  { name: "۲۵ کیلومتر · بدون چرخ · روز", req: { distanceKm: 25, condition: "no-wheels" as ConditionId } },
-  { name: "۲۵ کیلومتر · باران+کوهستانی", req: { distanceKm: 25, badWeather: true, mountainRoad: true } },
-  { name: "۲۵ کیلومتر · پارکینگ+۳۰ دقیقه انتظار", req: { distanceKm: 25, parking: true, waitingMinutes: 30 } },
+  {
+    name: "۲۵ کیلومتر · بدون چرخ · روز",
+    req: { distanceKm: 25, condition: "no-wheels" as ConditionId },
+  },
+  {
+    name: "۲۵ کیلومتر · باران+کوهستانی",
+    req: { distanceKm: 25, badWeather: true, mountainRoad: true },
+  },
+  {
+    name: "۲۵ کیلومتر · پارکینگ+۳۰ دقیقه انتظار",
+    req: { distanceKm: 25, parking: true, waitingMinutes: 30 },
+  },
   { name: "۶۰ کیلومتر · سدان · روز", req: { distanceKm: 60 } },
   { name: "۱۰۰ کیلومتر · سدان · روز", req: { distanceKm: 100 } },
 ]
@@ -492,13 +635,16 @@ const rows: Row[] = scenarios.map(({ name, req }) => {
   const r = run(req)
   const flags: string[] = []
   const vehicleShare = r.total > 0 ? (amountOf(r, "yadak-vehicle") / r.total) * 100 : 0
-  const modifierShare = r.total > 0 ? (amountOf(r, "yadak-conditions") / r.total) * 100 : 0
+  const modifierShare =
+    r.total > 0 ? (amountOf(r, "yadak-conditions") / r.total) * 100 : 0
   const addOnShare = r.total > 0 ? (r.addOnTotal / r.total) * 100 : 0
 
   if (vehicleShare > 20) flags.push("اثر نوع خودرو زیاد")
-  if (r.rangeBasis.effectivePercent > rules.maxRangeSpreadPercent + 0.05) flags.push("بازه پهن")
+  if (r.rangeBasis.effectivePercent > rules.maxRangeSpreadPercent + 0.05)
+    flags.push("بازه پهن")
   if (modifierShare > 35) flags.push("جهش شرایط")
-  if (r.addOnTotal !== 0 && r.addOnTotal % inspectionPrice !== 0) flags.push("افزودنی ضرب شده")
+  if (r.addOnTotal !== 0 && r.addOnTotal % inspectionPrice !== 0)
+    flags.push("افزودنی ضرب شده")
   if (duplicateIds(r).length > 0) flags.push("هزینه تکراری")
   if (sumLayers(r) !== r.total) flags.push("فرمول ناهمخوان")
   if (!r.formulaWithNumbers.includes(money(r.total))) flags.push("فرمول و جمع ناهمخوان")
@@ -525,7 +671,9 @@ check(
 const md: string[] = []
 md.push("# گزارش سلامت قیمت یدک‌کش")
 md.push("")
-md.push("> این فایل به‌صورت خودکار ساخته می‌شود. برای بازتولید: `npx tsx scripts/pricing-audit.mts`")
+md.push(
+  "> این فایل به‌صورت خودکار ساخته می‌شود. برای بازتولید: `npx tsx scripts/pricing-audit.mts`",
+)
 md.push("")
 md.push(`منبع تعرفه: ${rules.tariffSource}`)
 md.push("")
@@ -535,10 +683,30 @@ md.push("## پیکربندی مؤثر")
 md.push("")
 md.push("| کلید | مقدار |")
 md.push("| --- | --- |")
-md.push(`| هزینه پایه | ${money(rules.baseFee)} |`)
-md.push(`| نرخ هر کیلومتر | ${money(rules.perKm)} |`)
-md.push(`| کیلومتر رایگان اولیه | ${rules.includedKm} |`)
-md.push(`| حداقل هزینه حمل | ${money(rules.minTransportCharge)} |`)
+md.push(
+  `| سال چاپ‌شده سند / سال نام فایل | ${rules.document.documentYear} / ${rules.document.filenameYear} |`,
+)
+md.push(
+  `| خودروی مرجع سناریوها | ${auditVehicle.brand} ${auditVehicle.model} — ${auditGroup.label} |`,
+)
+for (const gr of rules.groups) {
+  md.push(
+    `| ${gr.label} | ${
+      gr.pricingMode === "quote"
+        ? "توافقی — هیچ عدد خودکاری ساخته نمی‌شود"
+        : `ورودی ${money(gr.entryFee)} + هر کیلومتر ${money(gr.perKm)}`
+    } |`,
+  )
+}
+md.push(`| کیلومتر رایگان اولیه (بازنشسته) | ${rules.includedKm} |`)
+md.push(`| حداقل هزینه حمل (نرخ‌نامه ندارد) | ${money(rules.minTransportCharge)} |`)
+md.push(
+  `| گرد کردن مبلغ نهایی | ${
+    rules.priceRoundTo === 0
+      ? "بدون گرد کردن — دقیقاً عدد نرخ‌نامه"
+      : money(rules.priceRoundTo)
+  } |`,
+)
 md.push(`| سقف اضافه‌بهای نوع خودرو | ${money(rules.maxVehicleSurcharge)} |`)
 md.push(`| سقف اضافه‌بهای وضعیت خودرو | ${money(rules.maxConditionSurcharge)} |`)
 md.push(`| سقف جمع درصدهای شرایط | ${rules.maxCombinedModifierPercent}٪ |`)
@@ -548,13 +716,20 @@ md.push(`| کارشناسی خودرو (افزودنی) | ${money(inspectionPric
 md.push("")
 md.push("## ماتریس سناریوهای نمونه")
 md.push("")
-md.push("| سناریو | پایه | مسیر | نوع خودرو | وضعیت | شرایط | عملیاتی | افزودنی | مبلغ نهایی | بازه اعلامی | بازه٪ | اثر خودرو٪ | اثر شرایط٪ | نشانه |")
-md.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+md.push(
+  "| سناریو | پایه | مسیر | نوع خودرو | وضعیت | شرایط | عملیاتی | افزودنی | مبلغ نهایی | بازه اعلامی | بازه٪ | اثر خودرو٪ | اثر شرایط٪ | نشانه |",
+)
+md.push(
+  "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+)
 for (const { name, r, flags } of rows) {
   const operational =
-    amountOf(r, "yadak-parking") + amountOf(r, "yadak-waiting") + amountOf(r, "yadak-extra-stops")
+    amountOf(r, "yadak-parking") +
+    amountOf(r, "yadak-waiting") +
+    amountOf(r, "yadak-extra-stops")
   const vehicleShare = r.total > 0 ? (amountOf(r, "yadak-vehicle") / r.total) * 100 : 0
-  const modifierShare = r.total > 0 ? (amountOf(r, "yadak-conditions") / r.total) * 100 : 0
+  const modifierShare =
+    r.total > 0 ? (amountOf(r, "yadak-conditions") / r.total) * 100 : 0
   md.push(
     `| ${name} | ${money(amountOf(r, "yadak-base"))} | ${money(amountOf(r, "yadak-distance"))} | ` +
       `${money(amountOf(r, "yadak-vehicle"))} | ${money(amountOf(r, "yadak-condition"))} | ` +

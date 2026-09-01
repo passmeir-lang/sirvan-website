@@ -8,9 +8,10 @@
  * هیچ عددی در کد برنامه هاردکد نشده است: همه از همین فرم به
  * Cloudflare KV می‌رود و بلافاصله روی برآوردگر عمومی اثر می‌گذارد.
  *
- * دو قانون طراحی این صفحه:
- *   ۱) همه اضافه‌بهاها مبلغی و سقف‌دارند — هیچ ضریبی روی کل فاکتور نیست.
- *   ۲) هر لایه یک کلید «اعمال‌پذیری» صریح دارد.
+ * سه قانون طراحی این صفحه:
+ *   ۱) قیمت هر خودرو از گروه تعرفه خودش خوانده می‌شود؛ هیچ ضریب نوع خودرویی وجود ندارد.
+ *   ۲) درصدهای شرایط ویژه فقط روی «ورودی گروه + هزینه مسیر» سوار می‌شوند.
+ *   ۳) گروه پنجم و مدل ناشناخته هرگز عدد خودکار نمی‌گیرند.
  */
 
 import type { FieldSchema } from "@/pricing/admin-schema"
@@ -25,6 +26,12 @@ import {
 } from "@/pricing/admin-schema"
 import { formatMoney } from "@/pricing/format"
 import { checkYadakKesh, yadakStartingPrice } from "@/pricing/yadak"
+import {
+  YadakConditionsCard,
+  YadakDocumentCard,
+  YadakTariffGroupsCard,
+  YadakVehicleCatalogCard,
+} from "./sections-yadak-groups"
 import type { SectionProps } from "./shared"
 import { rid } from "./shared"
 import {
@@ -113,10 +120,24 @@ export function YadakSection({ config, update, query }: SectionProps) {
     activeModifierPercent,
     rules.maxCombinedModifierPercent,
   )
-  const biggestVehicle = rules.vehicleSurcharges
-    .filter((v) => v.enabled)
-    .reduce((max, v) => Math.max(max, v.amount), 0)
-  const effectiveVehicle = Math.min(biggestVehicle, rules.maxVehicleSurcharge)
+  /*
+   * پیش‌تر اینجا «بیشترین اضافه‌بهای نوع خودرو» محاسبه می‌شد. این
+   * جدول بازنشسته و صفر شده است، چون نرخ‌نامه تفاوت خودرو را در
+   * گروه تعرفه می‌بیند، نه در افزودنی جداگانه. نمایش عدد صفر
+   * فقط مالک را گمراه می‌کرد؛ پس به جایش وضعیت واقعی نرخ‌نامه.
+   */
+  const formulaGroups = rules.groups.filter(
+    (g) => g.enabled && g.pricingMode === "formula",
+  ).length
+  const quoteGroups = rules.groups.filter(
+    (g) => g.enabled && g.pricingMode === "quote",
+  ).length
+  const mappedVehicles = rules.vehicles.filter(
+    (v) => v.enabled && v.tariffGroup != null && !v.needsReview,
+  ).length
+  const reviewVehicles = rules.vehicles.filter(
+    (v) => v.enabled && (v.needsReview || v.tariffGroup == null),
+  ).length
   const inspection = rules.addOns.find((a) => a.id === "expert-inspection")
 
   return (
@@ -131,9 +152,9 @@ export function YadakSection({ config, update, query }: SectionProps) {
           hint="همین عدد در صفحات سرویس به عنوان «از … تومان» دیده می‌شود"
         />
         <Stat
-          label="بیشترین اضافه‌بهای نوع خودرو"
-          value={formatMoney(effectiveVehicle, currency)}
-          hint={`سقف ایمنی: ${formatMoney(rules.maxVehicleSurcharge, currency)}`}
+          label="گروه‌های تعرفه نرخ‌نامه"
+          value={`${formulaGroups} گروه فرمولی + ${quoteGroups} توافقی`}
+          hint={`${mappedVehicles} مدل نقشه‌برداری‌شده، ${reviewVehicles} مدل نیازمند بررسی`}
         />
         <Stat
           label="جمع درصد شرایط مجاز"
@@ -165,18 +186,26 @@ export function YadakSection({ config, update, query }: SectionProps) {
         </Card>
       ) : null}
 
-      {/* ─── ۲) فرمول زنده ─── */}
+      {/* ─── ۲) سند مرجع، گروه‌ها، کاتالوگ خودرو و شرایط ویژه ─── */}
+      <YadakDocumentCard config={config} update={update} query={query} />
+      <YadakTariffGroupsCard config={config} update={update} query={query} />
+      <YadakVehicleCatalogCard config={config} update={update} query={query} />
+      <YadakConditionsCard config={config} update={update} query={query} />
+
+      {/* ─── ۳) فرمول زنده ─── */}
       <Card className="mb-5">
         <GroupTitle>قیمت یدک‌کش چطور ساخته می‌شود؟</GroupTitle>
         <p className="text-sm leading-8 text-slate-600 dark:text-slate-300">
-          ورودی اعزام + هزینه مسیر + درصد شرایط خاص (روی همین دو) + اضافه‌بهای نوع خودرو +
-          اضافه‌بهای وضعیت خودرو + خدمات عملیاتی − تخفیف رزرو ← سپس حداقل هزینه حمل اعمال
-          می‌شود ← و در آخر افزودنی‌های اختیاری مانند کارشناسی خودرو فقط یک بار اضافه
-          می‌شوند.
+          ۱) مشتری برند و مدل خودرو را انتخاب می‌کند ← ۲) سامانه گروه تعرفه را از کاتالوگ
+          بالا پیدا می‌کند ← ۳) ورودی همان گروه + (مسافت واقعی مسیر × نرخ کیلومتری همان
+          گروه) ← ۴) درصد شرایط ویژه فقط روی همین دو ← ۵) خدمات عملیاتی مانند پارکینگ و
+          انتظار − تخفیف رزرو ← ۶) در آخر افزودنی‌های اختیاری مانند کارشناسی خودرو فقط یک
+          بار اضافه می‌شوند.
         </p>
         <p className="mt-3 text-sm leading-8 text-slate-600 dark:text-slate-300">
-          چرا این ترتیب مهم است؟ چون حداقل هزینه پیش از افزودنی‌ها اعمال می‌شود، پس مبلغ
-          کارشناسی هرگز با کف قیمت حمل متورم نمی‌شود و هیچ درصدی روی آن سوار نمی‌شود.
+          چرا این ترتیب مهم است؟ چون هیچ درصدی روی کارشناسی و خدمات عملیاتی سوار نمی‌شود و
+          هیچ ضریب نوع خودرویی روی ورودی گروه سوار نمی‌شود. هر مبلغ در فاکتور مشتری به یک
+          ردیف مشخص نرخ‌نامه قابل ردگیری است.
         </p>
       </Card>
 

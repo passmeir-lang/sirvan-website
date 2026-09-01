@@ -12,6 +12,8 @@
 import { SCHEMA_VERSION, createDefaultConfig } from "./defaults"
 import { normalizeSpecialVehicles } from "./special-vehicles"
 import type { PricingConfig } from "./types"
+import { cloneVehicleCatalog } from "./vehicle-catalog"
+import { YADAK_TARIFF_DOCUMENT, cloneSpecialConditions, cloneTariffGroups } from "./yadak-tariff"
 
 export function migrateConfig(raw: unknown): PricingConfig {
   const base = createDefaultConfig()
@@ -43,20 +45,7 @@ export function migrateConfig(raw: unknown): PricingConfig {
     },
     // قواعد یدک‌کش در نسخه‌های قبلی وجود نداشت. اگر مدیر تنطیماتی دارد مقدم است،
     // ولی جدول‌های خالی باید از پیش‌فرض پر شوند وگرنه موتور یدک‌کش بی‌اثر می‌شود.
-    yadakKesh: {
-      ...base.yadakKesh,
-      ...(stored.yadakKesh ?? {}),
-      vehicleSurcharges: stored.yadakKesh?.vehicleSurcharges?.length
-        ? stored.yadakKesh.vehicleSurcharges
-        : base.yadakKesh.vehicleSurcharges,
-      conditionSurcharges: stored.yadakKesh?.conditionSurcharges?.length
-        ? stored.yadakKesh.conditionSurcharges
-        : base.yadakKesh.conditionSurcharges,
-      modifiers: stored.yadakKesh?.modifiers?.length ? stored.yadakKesh.modifiers : base.yadakKesh.modifiers,
-      addOns: stored.yadakKesh?.addOns?.length ? stored.yadakKesh.addOns : base.yadakKesh.addOns,
-      // لیست پله‌ها عمداً می‌تواند خالی باشد (یعنی نرخ یکنواخت)، پس بدون شرط طول کپی می‌شود.
-      distanceBands: stored.yadakKesh?.distanceBands ?? base.yadakKesh.distanceBands,
-    },
+    yadakKesh: migrateYadakKesh(base, stored),
     coefficients: {
       vehicle: stored.coefficients?.vehicle?.length ? stored.coefficients.vehicle : base.coefficients.vehicle,
       condition: stored.coefficients?.condition?.length ? stored.coefficients.condition : base.coefficients.condition,
@@ -78,6 +67,77 @@ export function migrateConfig(raw: unknown): PricingConfig {
     fallbackChain: stored.fallbackChain?.length ? stored.fallbackChain : base.fallbackChain,
     regionalEstimates: stored.regionalEstimates?.length ? stored.regionalEstimates : base.regionalEstimates,
   }
+}
+
+/**
+ * مهاجرت قواعد یدک‌کش به مدل پنج‌گروهی نرخ‌نامه.
+ * ═════════════════════════════════════════════════════════
+ *
+ * یک بلوب قدیمی KV هیچ‌کدام از فیلدهای نرخ‌نامه را ندارد: نه `groups`،
+ * نه `vehicles`، نه `specialConditions`، نه `document`. اگر فقط spread کنیم،
+ * موتور با آرایه خالی روبه‌رو می‌شود و همه سفارش‌ها به استعلام می‌روند.
+ *
+ * دو قاعده مهم:
+ *   ۱) ویرایش مالک مقدم است — اگر مالک ورودی گروه ۲ را عوض کرده، نگه می‌داریم.
+ *   ۲) ریشه‌های بازنشسته صفر می‌شوند — اضافه‌بهای نوع خودرو و نرخ کیلومتری
+ *      عمومی در مدل تازه وظیفه‌ای ندارند و اگر زنده بمانند دو بار پول می‌گیرند.
+ */
+function migrateYadakKesh(base: PricingConfig, stored: Partial<PricingConfig>): PricingConfig["yadakKesh"] {
+  const old = stored.yadakKesh
+  const merged: PricingConfig["yadakKesh"] = {
+    ...base.yadakKesh,
+    ...(old ?? {}),
+
+    /* ── ساختار نرخ‌نامه — اگر نبود، از سند مرجع پر می‌شود ── */
+    groups: old?.groups?.length ? old.groups : cloneTariffGroups(),
+    vehicles: old?.vehicles?.length ? old.vehicles : cloneVehicleCatalog(),
+    specialConditions: old?.specialConditions?.length ? old.specialConditions : cloneSpecialConditions(),
+    document: old?.document ?? YADAK_TARIFF_DOCUMENT,
+    distanceRounding: old?.distanceRounding ?? base.yadakKesh.distanceRounding,
+    priceRoundTo:
+      typeof old?.priceRoundTo === "number" ? old.priceRoundTo : base.yadakKesh.priceRoundTo,
+    modifierStacking: old?.modifierStacking ?? base.yadakKesh.modifierStacking,
+    modifierBase: old?.modifierBase ?? base.yadakKesh.modifierBase,
+    maxRangeSpreadPercent: old?.maxRangeSpreadPercent ?? base.yadakKesh.maxRangeSpreadPercent,
+
+    /* ── جدول‌های قدیمی ── */
+    vehicleSurcharges: old?.vehicleSurcharges?.length ? old.vehicleSurcharges : base.yadakKesh.vehicleSurcharges,
+    conditionSurcharges: old?.conditionSurcharges?.length
+      ? old.conditionSurcharges
+      : base.yadakKesh.conditionSurcharges,
+    modifiers: old?.modifiers?.length ? old.modifiers : base.yadakKesh.modifiers,
+    addOns: old?.addOns?.length ? old.addOns : base.yadakKesh.addOns,
+    // لیست پله‌ها عمداً می‌تواند خالی باشد (یعنی نرخ یکنواخت)، پس بدون شرط طول کپی می‌شود.
+    distanceBands: old?.distanceBands ?? base.yadakKesh.distanceBands,
+  }
+
+  /* ─── بازنشسته‌کردن لایه‌های دوباره‌شمار ───
+   *
+   * این یک مهاجرت یک‌طرفه است و عمدی: در مدل پنج‌گروهی، تفاوت پراید و لکسوس
+   * قبلاً در گروه دیده شده است. اگر اضافه‌بهای نوع خودروی قدیمی را زنده
+   * نگه داریم، مشتری دو بار بابت یک چیز پول می‌دهد (قانون ۱۰ کارفرما).
+   */
+  merged.vehicleSurcharges = merged.vehicleSurcharges.map((row) => ({ ...row, amount: 0, enabled: false }))
+  merged.maxVehicleSurcharge = 0
+  merged.perKm = 0
+  merged.baseFee = 0
+  merged.includedKm = 0
+  merged.minTransportCharge = 0
+  merged.distanceBands = merged.distanceBands.map((band) => ({ ...band, enabled: false }))
+
+  /* مالیات، بیمه، بارنامه، تعرفه شهری — هیچ‌کدام ردیفی در نرخ‌نامه یدک‌کش ندارند. */
+  merged.vatApplies = false
+  merged.insuranceApplies = false
+  merged.waybillApplies = false
+  merged.loadingFeeApplies = false
+  merged.useCityTariff = false
+
+  /* بازه پهن تاریخی (±۱۲٪) دیگر قابل دفاع نیست — گروه و مسافت قطعی‌اند. */
+  if (merged.rangeSpreadPercent > merged.maxRangeSpreadPercent) {
+    merged.rangeSpreadPercent = base.yadakKesh.rangeSpreadPercent
+  }
+
+  return merged
 }
 
 /**

@@ -31,15 +31,13 @@ import { describePoint, type LocationPoint } from "@/lib/locations"
 import { getDrivingRoute, isSameUrbanArea, type RouteResult } from "@/lib/routing"
 import { routes as transportRoutes } from "@/content/routes"
 import { waLink } from "@/config/site"
-import {
-  findSpecialVehicle,
-  visibleSpecialVehicles,
-} from "@/pricing/special-vehicles"
+import { findSpecialVehicle, visibleSpecialVehicles } from "@/pricing/special-vehicles"
 import { CallButton } from "@/components/shared/CallButton"
 import { WhatsAppButton } from "@/components/shared/WhatsAppButton"
 import { Advisor } from "./Advisor"
 import { QuoteRequest } from "./QuoteRequest"
 import { LocationPicker } from "./LocationPicker"
+import { VehiclePicker } from "./VehiclePicker"
 import RouteMap from "@/components/map/RouteMap"
 
 const faNum = (n: number) => n.toLocaleString("fa-IR")
@@ -128,7 +126,9 @@ const SELLER_OPTIONS: Array<{ id: SellerTypeId; label: string; hint: string }> =
 type StepId =
   | "location"
   | "vehicle"
+  | "vehicle-model"
   | "condition"
+  | "conditions"
   | "extra"
   | "value"
   | "inspection"
@@ -140,7 +140,9 @@ type StepId =
 const STEP_LABELS: Record<StepId, string> = {
   location: "مسیر",
   vehicle: "خودرو",
+  "vehicle-model": "مدل خودرو",
   condition: "وضعیت",
+  conditions: "شرایط خاص",
   extra: "جزئیات",
   value: "ارزش",
   inspection: "کارشناسی",
@@ -201,6 +203,15 @@ export function Estimator() {
   const [destination, setDestination] = useState<LocationPoint | null>(null)
   const [pinMode, setPinMode] = useState<"origin" | "destination" | null>(null)
   const [vehicle, setVehicle] = useState<VehicleTypeId | null>(null)
+  /*
+   * مدل دقیق خودرو — تنها ورودی‌ای که گروه تعرفه یدک‌کش را تعیین
+   * می‌کند. عمداً از «نوع خودرو» جدا است: نوع خودرو دیگر روی قیمت
+   * یدک‌کش اثری ندارد و نگه داشتن هر دو، دروازه دوباره‌شماری است.
+   */
+  const [vehicleModelId, setVehicleModelId] = useState<string | null>(null)
+  /** شرایط ویژه نرخ‌نامه که مشتری تیک زده است */
+  const [yadakConditions, setYadakConditions] = useState<string[]>([])
+  const [conditionsTouched, setConditionsTouched] = useState(false)
   const [condition, setCondition] = useState<ConditionId | null>(null)
   const [timing, setTiming] = useState<TimingId>("immediate")
 
@@ -253,8 +264,15 @@ export function Estimator() {
   const steps = useMemo<StepId[]>(() => {
     if (!model) return []
     const s: StepId[] = ["location"]
-    if (model.supportedVehicles.length > 1) s.push("vehicle")
+    /*
+     * یدک‌کش: گروه تعرفه فقط از مدل دقیق خودرو می‌آید، پس قدم عمومی
+     * «نوع خودرو» نمایش داده نمی‌شود — دو بار پرسیدن یک چیز است، و
+     * دقیقاً همان جایی است که دوباره‌شماری ضریب خودرو از آن شروع می‌شد.
+     */
+    if (usesYadak) s.push("vehicle-model")
+    else if (model.supportedVehicles.length > 1) s.push("vehicle")
     if (model.needsCondition) s.push("condition")
+    if (usesYadak) s.push("conditions")
     if (supportsInspection(model) && config.inspection.enabled) {
       s.push("value", "inspection")
       if (needsInspection) s.push("inspection-detail")
@@ -262,7 +280,7 @@ export function Estimator() {
     if (yadakAddOns.length > 0) s.push("addons")
     s.push("timing", "result")
     return s
-  }, [model, config.inspection.enabled, needsInspection, yadakAddOns])
+  }, [model, config.inspection.enabled, needsInspection, yadakAddOns, usesYadak])
 
   const step: StepId | null = steps[stepIndex] ?? null
 
@@ -317,6 +335,33 @@ export function Estimator() {
   // آخر هفته‌ی ایران: پنجشنبه و جمعه
   const weekend = [4, 5].includes(new Date().getDay())
 
+  /*
+   * پنج ردیف «شرایط ویژه» صفحه ۲ نرخ‌نامه، مستقیم از پیکربندی.
+   * هیچ ردیف تازه‌ای اضافه نشده و ردیفی که مالک خاموش کند به مشتری هم
+   * نشان داده نمی‌شود.
+   */
+  const yadakConditionRows = useMemo(
+    () =>
+      usesYadak ? config.yadakKesh.specialConditions.filter((row) => row.enabled) : [],
+    [usesYadak, config.yadakKesh],
+  )
+
+  /* ساعت شبانه را از پیش تیک می‌زنیم، اما اختیار نهایی دست مشتری است */
+  useEffect(() => {
+    if (!usesYadak || conditionsTouched) return
+    setYadakConditions(night ? ["night"] : [])
+  }, [usesYadak, night, conditionsTouched])
+
+  const toggleYadakCondition = (id: string) => {
+    setConditionsTouched(true)
+    setYadakConditions((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    )
+  }
+
+  /** آیا این ردیف نرخ‌نامه الان فعال است؟ */
+  const cond = (id: string) => usesYadak && yadakConditions.includes(id)
+
   const estimate = useMemo(() => {
     if (!serviceId || !model) return null
     return calculateEstimate(config, {
@@ -326,9 +371,19 @@ export function Estimator() {
       originCity: origin?.name ?? null,
       destinationCity: destination?.name ?? null,
       vehicle,
+      vehicleModelId,
       condition,
       timing,
-      night,
+      /*
+       * در یدک‌کش شرط شب را مشتری تیک می‌زند نه ساعت سرور؛ چون ردیف
+       * نرخ‌نامه می‌گوید «حرکت» در آن بازه باشد، نه «ثبت سفارش».
+       */
+      night: usesYadak ? cond("night") : night,
+      badWeather: cond("weather"),
+      heavyTraffic: cond("traffic"),
+      mountainRoad: cond("mountain"),
+      cargoLoad: cond("cargo"),
+      distanceIsMeasured: route?.source === "online",
       weekend,
       vehicleValue,
       needsInspection: needsInspection === true,
@@ -345,9 +400,11 @@ export function Estimator() {
     route,
     intercity,
     vehicle,
+    vehicleModelId,
     condition,
     timing,
     night,
+    yadakConditions,
     weekend,
     origin,
     destination,
@@ -362,6 +419,14 @@ export function Estimator() {
   ])
 
   /** ثبت نقطه از روی نقشه (پین یا جابه‌جایی مارکر) + آدرس‌دهی معکوس زنده */
+  /*
+   * مبلغ یک لایه مشخص از خروجی موتور قیمت. فاکتور روی صفحه هیچ
+   * عددی را خودش دوباره حساب نمی‌کند — دقیقاً همان لایه‌ای را نشان
+   * می‌دهد که موتور ساخته؛ پس فرمول نمایشی و محاسبه واقعی همیشه یکی است.
+   */
+  const layerAmount = (id: string) =>
+    estimate?.layers.find((layer) => layer.id === id)?.amount ?? 0
+
   function placeAt(kind: "origin" | "destination", lat: number, lon: number) {
     const setter = kind === "origin" ? setOrigin : setDestination
     setter(describePoint(lat, lon))
@@ -383,6 +448,9 @@ export function Estimator() {
     setDestination(null)
     setPinMode(null)
     setVehicle(null)
+    setVehicleModelId(null)
+    setYadakConditions([])
+    setConditionsTouched(false)
     setCondition(null)
     setTiming("immediate")
     setRoute(null)
@@ -400,24 +468,30 @@ export function Estimator() {
     setShowAdvisor(false)
     setStepIndex(0)
     setVehicle(null)
+    setVehicleModelId(null)
+    setYadakConditions([])
+    setConditionsTouched(false)
     setCondition(null)
     setVehicleValue(null)
     setNeedsInspection(null)
     setSelectedAddOns(null)
   }
 
-  const canContinue =
-    step === "location"
-      ? Boolean(origin && (!model?.needsDestination || destination) && !routeLoading)
-      : step === "vehicle"
-        ? Boolean(vehicle)
-        : step === "condition"
-          ? Boolean(condition)
-          : step === "value"
-            ? Boolean(vehicleValue)
-            : step === "inspection"
-              ? needsInspection !== null
-              : true
+  const canContinue = (() => {
+    if (step === "location") {
+      return Boolean(origin && (!model?.needsDestination || destination) && !routeLoading)
+    }
+    if (step === "vehicle") return Boolean(vehicle)
+    /*
+     * بدون مدل دقیق، گروه تعرفه قابل تعیین نیست و ما عمداً حدس نمی‌زنیم؛
+     * پس این قدم بدون انتخاب رد نمی‌شود.
+     */
+    if (step === "vehicle-model") return Boolean(vehicleModelId)
+    if (step === "condition") return Boolean(condition)
+    if (step === "value") return Boolean(vehicleValue)
+    if (step === "inspection") return needsInspection !== null
+    return true
+  })()
 
   // لینک‌های سئو — اتصال برآوردگر به صفحات مسیر، سرویس و محتوا
   const matchedRoute = useMemo(() => {
@@ -433,6 +507,15 @@ export function Estimator() {
     if (model) lines.push(`سرویس: ${model.title}`)
     if (origin) lines.push(`مبدأ: ${origin.name}`)
     if (destination) lines.push(`مقصد: ${destination.name}`)
+    if (estimate?.vehicleModel) {
+      lines.push(`خودرو: ${estimate.vehicleModel.brand} ${estimate.vehicleModel.model}`)
+    }
+    if (estimate?.tariffGroup) {
+      lines.push(`گروه تعرفه: ${estimate.tariffGroup.label}`)
+    }
+    if (estimate?.quote) {
+      lines.push(`وضعیت قیمت: توافقی — ${estimate.quote.title}`)
+    }
     const v = VEHICLE_OPTIONS.find((o) => o.id === vehicle)
     if (v) lines.push(`خودرو: ${v.label}`)
     const c = CONDITION_OPTIONS.find((o) => o.id === condition)
@@ -445,7 +528,7 @@ export function Estimator() {
       if (writtenReport) lines.push("گزارش مکتوب: دارد")
       if (priorityInspection) lines.push("کارشناسی فوری: بله")
     }
-    if (estimate && step === "result") {
+    if (estimate && !estimate.quote && step === "result") {
       for (const addOn of estimate.appliedAddOns) {
         lines.push(`${addOn.title}: ${faNum(addOn.amount)} ${config.general.currency}`)
       }
@@ -689,6 +772,16 @@ export function Estimator() {
         </div>
       ) : null}
 
+      {step === "vehicle-model" ? (
+        <VehiclePicker
+          vehicles={config.yadakKesh.vehicles}
+          groups={config.yadakKesh.groups}
+          value={vehicleModelId}
+          onChange={setVehicleModelId}
+          currency={config.general.currency}
+        />
+      ) : null}
+
       {step === "condition" ? (
         <div className="animate-step-in grid grid-cols-2 gap-2.5">
           {CONDITION_OPTIONS.map((o) => (
@@ -700,6 +793,55 @@ export function Estimator() {
               onClick={() => setCondition(o.id)}
             />
           ))}
+        </div>
+      ) : null}
+
+      {step === "conditions" ? (
+        <div className="animate-step-in space-y-2.5">
+          <p className="flex items-start gap-2 text-xs leading-6 text-primary-500">
+            <Info
+              className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
+              aria-hidden="true"
+            />
+            فقط شرایطی را تیک بزنید که واقعاً وجود دارد. هر تیک، درصدی از «ورودی گروه +
+            هزینه مسیر» است — نه از کل فاکتور.
+          </p>
+          {yadakConditionRows.map((row) => {
+            const on = yadakConditions.includes(row.id)
+            return (
+              <button
+                key={row.id}
+                type="button"
+                onClick={() => toggleYadakCondition(row.id)}
+                aria-pressed={on ? "true" : "false"}
+                className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-start transition active:scale-[0.99] ${
+                  on
+                    ? "border-accent-500 bg-accent-500/10"
+                    : "border-primary-600 bg-primary-800 hover:border-primary-500"
+                }`}
+              >
+                <span>
+                  <span
+                    className={`block text-sm font-black ${on ? "text-accent-100" : "text-surface"}`}
+                  >
+                    {row.mode === "quote" ? `${row.label} — نیازمند استعلام` : row.label}
+                  </span>
+                  <span className="mt-0.5 block text-[11px] leading-5 text-primary-500">
+                    {row.printedText}
+                  </span>
+                </span>
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-2xs font-black ${
+                    on
+                      ? "bg-accent-500 text-primary-950"
+                      : "bg-primary-700 text-primary-400"
+                  }`}
+                >
+                  {row.mode === "quote" ? "توافقی" : `${faNum(row.percent)}٪`}
+                </span>
+              </button>
+            )
+          })}
         </div>
       ) : null}
 
@@ -748,7 +890,8 @@ export function Estimator() {
           {needsInspection === true && config.inspection.bundleDiscountPercent > 0 ? (
             <p className="flex items-start gap-2 rounded-2xl border border-success-600/30 bg-success-600/10 p-3 text-xs leading-6 text-success-100/90">
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              چون حمل و کارشناسی را با هم می‌گیرید، تخفیف بسته روی کارمزد کارشناسی اعمال می‌شود.
+              چون حمل و کارشناسی را با هم می‌گیرید، تخفیف بسته روی کارمزد کارشناسی اعمال
+              می‌شود.
             </p>
           ) : null}
         </div>
@@ -812,9 +955,7 @@ export function Estimator() {
 
       {step === "addons" ? (
         <div className="animate-step-in space-y-3">
-          <p className="text-sm font-black text-surface">
-            خدمات اختیاری کنار یدک‌کش
-          </p>
+          <p className="text-sm font-black text-surface">خدمات اختیاری کنار یدک‌کش</p>
           <p className="flex items-start gap-2 text-xs leading-6 text-primary-500">
             <Info
               className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
@@ -920,84 +1061,200 @@ export function Estimator() {
             </div>
           </div>
 
-          {/* ریز صورت‌حساب — آموزش به مشتری، نه فقط یک عدد */}
-          <div className="overflow-hidden rounded-3xl border border-primary-700 bg-primary-800">
-            <div className="space-y-2.5 p-4">
-              {estimate.layers.map((layer) => (
-                <div
-                  key={layer.id}
-                  className="flex items-center justify-between gap-3 text-sm"
-                >
-                  <span className="font-medium text-primary-500">{layer.label}</span>
-                  <span className="ltr-numbers font-bold text-surface">
-                    {faNum(layer.amount)} {config.general.currency}
+          {/* قیمت توافقی — هرگز عدد ساختگی، هرگز سقوط به گروه چهارم */}
+          {estimate.quote ? (
+            <div className="space-y-3 rounded-3xl border border-accent-500/40 bg-accent-500/10 p-4">
+              <p className="text-xs font-bold text-accent-100/80">
+                خودرو:{" "}
+                {estimate.vehicleModel
+                  ? `${estimate.vehicleModel.brand} ${estimate.vehicleModel.model}`
+                  : "انتخاب‌نشده"}
+              </p>
+              <p className="text-lg font-black text-accent-100">وضعیت قیمت: توافقی</p>
+              <p className="text-sm font-black text-surface">{estimate.quote.title}</p>
+              <p className="text-xs leading-6 text-accent-100/90">
+                {estimate.quote.message}
+              </p>
+              <p className="text-[11px] leading-5 text-primary-400">
+                مبنای این تصمیم: {estimate.quote.source}
+              </p>
+              <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
+                <CallButton size="lg" showNumber className="w-full sm:w-auto" />
+                <WhatsAppButton
+                  size="lg"
+                  variant="soft"
+                  className="w-full sm:w-auto"
+                  href={whatsappHref}
+                />
+              </div>
+            </div>
+          ) : null}
+
+          {/*
+            مبنای تعرفه — هر عدد این کارت به یک ردیف نرخ‌نامه وصل است و
+            مستقیم از لایه‌های موتور قیمت خوانده می‌شود، نه دوباره حساب
+            می‌شود؛ پس فرمول نمایشی همیشه برابر محاسبه واقعی است.
+          */}
+          {estimate.tariffGroup && !estimate.quote ? (
+            <div className="overflow-hidden rounded-3xl border border-accent-500/25 bg-accent-500/5">
+              <div className="space-y-2 p-4 text-xs">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-medium text-primary-500">نوع خودرو</span>
+                  <span className="font-black text-surface">
+                    {estimate.vehicleModel
+                      ? `${estimate.vehicleModel.brand} ${estimate.vehicleModel.model}`
+                      : "—"}
                   </span>
                 </div>
-              ))}
-              {estimate.inspectionTotal > 0 ||
-              (estimate.usedYadakEngine && estimate.addOnTotal > 0) ? (
-                <div className="mt-1 space-y-2 rounded-2xl border border-accent-500/25 bg-accent-500/5 p-3">
-                  <div className="flex items-center justify-between gap-3 text-xs">
-                    <span className="font-bold text-primary-500">سهم حمل</span>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-medium text-primary-500">گروه تعرفه</span>
+                  <span className="font-black text-surface">
+                    {estimate.tariffGroup.label}
+                    {estimate.tariffGroup.variantLabel
+                      ? ` — ${estimate.tariffGroup.variantLabel}`
+                      : ""}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-medium text-primary-500">مسافت واقعی</span>
+                  <span className="ltr-numbers font-black text-surface">
+                    {faNum(estimate.billedDistanceKm ?? 0)} کیلومتر
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-medium text-primary-500">
+                    ورودی {estimate.tariffGroup.label}
+                  </span>
+                  <span className="ltr-numbers font-black text-surface">
+                    {faNum(estimate.tariffGroup.entryFee)} {config.general.currency}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-medium text-primary-500">
+                    هزینه مسافت ({faNum(estimate.billedDistanceKm ?? 0)} ×{" "}
+                    {faNum(estimate.tariffGroup.perKm)})
+                  </span>
+                  <span className="ltr-numbers font-black text-surface">
+                    {faNum(layerAmount("yadak-distance"))} {config.general.currency}
+                  </span>
+                </div>
+                {layerAmount("yadak-conditions") > 0 ? (
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-medium text-primary-500">
+                      اضافه‌بهای شرایط خاص
+                    </span>
                     <span className="ltr-numbers font-black text-surface">
-                      {faNum(estimate.transportTotal)} {config.general.currency}
+                      {faNum(layerAmount("yadak-conditions"))} {config.general.currency}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-3 text-xs">
-                    <span className="font-bold text-primary-500">
-                      {estimate.usedYadakEngine
-                        ? "سهم خدمات افزودنی"
-                        : "سهم کارشناسی"}
-                    </span>
+                ) : null}
+                <div className="flex items-center justify-between gap-3 border-t border-primary-700/60 pt-2">
+                  <span className="font-bold text-primary-400">هزینه حمل</span>
+                  <span className="ltr-numbers font-black text-surface">
+                    {faNum(estimate.transportTotal)} {config.general.currency}
+                  </span>
+                </div>
+                {estimate.addOnTotal > 0 ? (
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-medium text-primary-500">کارشناسی خودرو</span>
                     <span className="ltr-numbers font-black text-surface">
-                      {faNum(
-                        estimate.usedYadakEngine
-                          ? estimate.addOnTotal
-                          : estimate.inspectionTotal,
-                      )}{" "}
-                      {config.general.currency}
+                      {faNum(estimate.addOnTotal)} {config.general.currency}
                     </span>
                   </div>
-                  {estimate.bundleDiscount > 0 ? (
+                ) : null}
+                <div className="flex items-center justify-between gap-3 border-t border-primary-700/60 pt-2">
+                  <span className="font-bold text-accent-100">مبلغ برآورد</span>
+                  <span className="ltr-numbers font-black text-accent-100">
+                    {faNum(estimate.expectedPrice)} {config.general.currency}
+                  </span>
+                </div>
+              </div>
+              <p className="border-t border-primary-700/60 bg-primary-900/40 px-4 py-2.5 text-[11px] leading-5 text-primary-500">
+                {estimate.tariffGroup.source}
+              </p>
+            </div>
+          ) : null}
+
+          {/* ریز صورت‌حساب — آموزش به مشتری، نه فقط یک عدد */}
+          {estimate.quote ? null : (
+            <div className="overflow-hidden rounded-3xl border border-primary-700 bg-primary-800">
+              <div className="space-y-2.5 p-4">
+                {estimate.layers.map((layer) => (
+                  <div
+                    key={layer.id}
+                    className="flex items-center justify-between gap-3 text-sm"
+                  >
+                    <span className="font-medium text-primary-500">{layer.label}</span>
+                    <span className="ltr-numbers font-bold text-surface">
+                      {faNum(layer.amount)} {config.general.currency}
+                    </span>
+                  </div>
+                ))}
+                {estimate.inspectionTotal > 0 ||
+                (estimate.usedYadakEngine && estimate.addOnTotal > 0) ? (
+                  <div className="mt-1 space-y-2 rounded-2xl border border-accent-500/25 bg-accent-500/5 p-3">
                     <div className="flex items-center justify-between gap-3 text-xs">
-                      <span className="font-bold text-success-100">تخفیف بسته</span>
-                      <span className="ltr-numbers font-black text-success-100">
-                        −{faNum(estimate.bundleDiscount)} {config.general.currency}
+                      <span className="font-bold text-primary-500">سهم حمل</span>
+                      <span className="ltr-numbers font-black text-surface">
+                        {faNum(estimate.transportTotal)} {config.general.currency}
                       </span>
                     </div>
-                  ) : null}
-                  {estimate.inspectionSummary.length > 0 ? (
-                    <ul className="space-y-1 border-t border-primary-700/60 pt-2">
-                      {estimate.inspectionSummary.map((line) => (
-                        <li key={line} className="text-2xs leading-5 text-primary-500">
-                          {line}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </div>
-              ) : null}
-              {estimate.minChargeApplied && !estimate.usedYadakEngine ? (
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="font-medium text-primary-500">حداقل تعرفه سرویس</span>
-                  <span className="ltr-numbers font-bold text-surface">
-                    {faNum(model.minPrice)} {config.general.currency}
-                  </span>
-                </div>
-              ) : null}
+                    <div className="flex items-center justify-between gap-3 text-xs">
+                      <span className="font-bold text-primary-500">
+                        {estimate.usedYadakEngine ? "سهم خدمات افزودنی" : "سهم کارشناسی"}
+                      </span>
+                      <span className="ltr-numbers font-black text-surface">
+                        {faNum(
+                          estimate.usedYadakEngine
+                            ? estimate.addOnTotal
+                            : estimate.inspectionTotal,
+                        )}{" "}
+                        {config.general.currency}
+                      </span>
+                    </div>
+                    {estimate.bundleDiscount > 0 ? (
+                      <div className="flex items-center justify-between gap-3 text-xs">
+                        <span className="font-bold text-success-100">تخفیف بسته</span>
+                        <span className="ltr-numbers font-black text-success-100">
+                          −{faNum(estimate.bundleDiscount)} {config.general.currency}
+                        </span>
+                      </div>
+                    ) : null}
+                    {estimate.inspectionSummary.length > 0 ? (
+                      <ul className="space-y-1 border-t border-primary-700/60 pt-2">
+                        {estimate.inspectionSummary.map((line) => (
+                          <li key={line} className="text-2xs leading-5 text-primary-500">
+                            {line}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
+                ) : null}
+                {estimate.minChargeApplied && !estimate.usedYadakEngine ? (
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="font-medium text-primary-500">
+                      حداقل تعرفه سرویس
+                    </span>
+                    <span className="ltr-numbers font-bold text-surface">
+                      {faNum(model.minPrice)} {config.general.currency}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+              <div className="border-t border-primary-700 bg-primary-900/60 p-4">
+                <p className="text-xs font-bold text-primary-500">قیمت مورد انتظار</p>
+                <p className="mt-1 text-2xl font-black text-accent-100">
+                  {faNum(estimate.expectedPrice)}{" "}
+                  <span className="text-sm font-bold">{config.general.currency}</span>
+                </p>
+                <p className="mt-2 text-xs font-bold text-primary-500">
+                  بازه احتمالی: {faNum(estimate.minEstimatedPrice)} تا{" "}
+                  {faNum(estimate.maxEstimatedPrice)} {config.general.currency}
+                </p>
+              </div>
             </div>
-            <div className="border-t border-primary-700 bg-primary-900/60 p-4">
-              <p className="text-xs font-bold text-primary-500">قیمت مورد انتظار</p>
-              <p className="mt-1 text-2xl font-black text-accent-100">
-                {faNum(estimate.expectedPrice)}{" "}
-                <span className="text-sm font-bold">{config.general.currency}</span>
-              </p>
-              <p className="mt-2 text-xs font-bold text-primary-500">
-                بازه احتمالی: {faNum(estimate.minEstimatedPrice)} تا{" "}
-                {faNum(estimate.maxEstimatedPrice)} {config.general.currency}
-              </p>
-            </div>
-          </div>
+          )}
 
           <p className="flex items-start gap-2 rounded-2xl border border-primary-700 bg-primary-900/50 p-3.5 text-xs leading-6 text-primary-500">
             <Info

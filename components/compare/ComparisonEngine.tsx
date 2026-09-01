@@ -374,8 +374,17 @@ export function ComparisonEngine() {
                 <span className="flex items-center gap-1 rounded-full bg-primary-900/70 px-2.5 py-1 text-primary-500">
                   <HandCoins className="h-3.5 w-3.5 text-accent-500" aria-hidden="true" />
                   {s.priceLow !== null && s.priceHigh !== null ? (
-                    <span className="ltr-numbers text-surface">
-                      {faNum(s.priceLow)} تا {faNum(s.priceHigh)} {config.general.currency}
+                    <span className="text-surface">
+                      {/*
+                        صفحه مقایسه مدل دقیق خودرو را نمی‌پرسد، پس برای یدک‌کش
+                        عدد ارزان‌ترین گروه نرخ‌نامه نشان داده می‌شود و با «از»
+                        علامت‌گذاری می‌شود — نه قیمت قطعی.
+                      */}
+                      {s.priceIsStartingPoint ? "از " : ""}
+                      <span className="ltr-numbers">
+                        {faNum(s.priceLow)} تا {faNum(s.priceHigh)}{" "}
+                        {config.general.currency}
+                      </span>
                     </span>
                   ) : (
                     <span className="text-surface">استعلام تلفنی</span>

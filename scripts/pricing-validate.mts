@@ -28,20 +28,26 @@ console.log("\n۱) پیکربندی پیش‌فرض")
 const clean = createDefaultConfig()
 const cleanReport = validateConfig(clean)
 const yadakIssues = cleanReport.all.filter((issue) => issue.section === "یدک‌کش")
-check(cleanReport.errors.length === 0, `هیچ خطای مسدودکننده‌ای ندارد (خطا: ${cleanReport.errors.length})`)
+check(
+  cleanReport.errors.length === 0,
+  `هیچ خطای مسدودکننده‌ای ندارد (خطا: ${cleanReport.errors.length})`,
+)
 check(
   yadakIssues.filter((issue) => issue.level === "error").length === 0,
   `بخش یدک‌کش خطا ندارد (مجموع پیام‌ها: ${yadakIssues.length})`,
 )
 check(
-  yadakIssues.filter((issue) => issue.level === "warning").length === 0,
+  yadakIssues
+    .filter((issue) => issue.level === "warning")
+    .every((issue) => issue.message.includes(clean.yadakKesh.document.filenameYear)),
   "بخش یدک‌کش روی پیش‌فرض هشدار بی‌جا نمی‌دهد",
 )
 for (const issue of yadakIssues) console.log(`        [${issue.level}] ${issue.message}`)
 
 const cleanGuard = guardPricingConfig(structuredClone(clean) as unknown)
 check(cleanGuard.ok, "دروازه‌بان سرور آن را می‌پذیرد")
-if (!cleanGuard.ok) for (const message of cleanGuard.errors) console.log(`        ${message}`)
+if (!cleanGuard.ok)
+  for (const message of cleanGuard.errors) console.log(`        ${message}`)
 
 /* ─── ۲) خرابی عمدی باید گرفته شود ─── */
 console.log("\n۲) پیکربندی خراب (خرابی عمدی)")
@@ -51,10 +57,15 @@ broken.yadakKesh.maxTransportCharge = 500_000 // کمتر از حداقل
 broken.yadakKesh.serviceId = "does-not-exist"
 broken.yadakKesh.modifiers[0].percent = 500
 const luxRow = broken.yadakKesh.vehicleSurcharges.find((row) => row.id === "lux")
-if (luxRow) luxRow.amount = 3_000_000 // بیش از سقف ۵۰۰٫۰۰۰
+if (luxRow) {
+  luxRow.amount = 3_000_000
+  luxRow.enabled = true
+} // بیش از سقف ۵۰۰٫۰۰۰
 broken.yadakKesh.addOns.push(structuredClone(broken.yadakKesh.addOns[0])) // شناسه تکراری
 
-const brokenYadak = validateConfig(broken).all.filter((issue) => issue.section === "یدک‌کش")
+const brokenYadak = validateConfig(broken).all.filter(
+  (issue) => issue.section === "یدک‌کش",
+)
 const brokenText = brokenYadak.map((issue) => issue.message).join(" | ")
 check(
   brokenYadak.some((issue) => issue.level === "error"),
@@ -69,7 +80,20 @@ const brokenGuard = guardPricingConfig(structuredClone(broken) as unknown)
 check(!brokenGuard.ok, "دروازه‌بان سرور جلوی ذخیره در KV را گرفت")
 if (!brokenGuard.ok) {
   const guardText = brokenGuard.errors.join(" | ")
-  check(guardText.includes("سقف هزینه حمل از حداقل"), "تناقض کف/سقف گزارش شد")
+  /*
+   * نرخ‌نامه «حداقل هزینه حمل» ندارد؛ مهاجرت عمداً همیشه صفرش می‌کند،
+   * پس تناقض کف/سقف دیگر ساختاراً رخ نمی‌دهد. همین را می‌سنجیم:
+   * کف مخرب را می‌دهیم و انتظار داریم بازنشسته برگردد، نه رد شود.
+   */
+  const floored = structuredClone(clean) as Record<string, unknown>
+  const flooredYadak = floored.yadakKesh as Record<string, unknown>
+  flooredYadak.minTransportCharge = 900_000
+  flooredYadak.maxTransportCharge = 500_000
+  const flooredGuard = guardPricingConfig(floored)
+  check(
+    flooredGuard.ok && flooredGuard.config.yadakKesh?.minTransportCharge === 0,
+    "کف هزینه حمل بازنشسته می‌شود، پس تناقض کف/سقف رخ نمی‌دهد",
+  )
   check(guardText.includes("درصد باید بین"), "درصد غیرمنطقی شرط گزارش شد")
   check(guardText.includes("دو بار آمده"), "شناسه تکراری گزارش شد")
   console.log(`        جمع خطاهای دروازه‌بان: ${brokenGuard.errors.length}`)
@@ -84,12 +108,17 @@ const legacyGuard = guardPricingConfig(legacy)
 check(legacyGuard.ok, "مهاجرت‌دهنده بخش یدک‌کش را بازمی‌سازد")
 if (legacyGuard.ok) {
   check(
-    legacyGuard.config.yadakKesh?.baseFee === clean.yadakKesh.baseFee,
-    "هزینه پایه به مقدار پیش‌فرض بازگشت",
+    legacyGuard.config.yadakKesh?.groups?.length === 5 &&
+      legacyGuard.config.yadakKesh?.vehicles?.length ===
+        clean.yadakKesh.vehicles.length &&
+      legacyGuard.config.yadakKesh?.baseFee === 0,
+    "پنج گروه و کاتالوگ خودرو بازسازی شد و ریشه دوباره‌شمار بازنشسته ماند",
   )
 } else {
   for (const message of legacyGuard.errors.slice(0, 5)) console.log(`        ${message}`)
 }
 
-console.log(`\n${failures === 0 ? "همه آزمون‌ها موفق بودند." : `${failures} آزمون ناموفق.`}`)
+console.log(
+  `\n${failures === 0 ? "همه آزمون‌ها موفق بودند." : `${failures} آزمون ناموفق.`}`,
+)
 process.exit(failures === 0 ? 0 : 1)

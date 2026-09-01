@@ -545,12 +545,72 @@ export type YadakKeshRules = {
   /** کدام سرویس با این مدل قیمت می‌گیرد */
   serviceId: string
 
+  /* ── تعرفه پنج گروهی — قلب مدل یدک‌کش ── */
+
+  /**
+   * پنج گروه نرخ‌نامه، هر کدام با ورودی و کیلومتری مستقل خودشان.
+   * این جدول جایگزین baseFee/perKm عمومی شده است.
+   */
+  groups: YadakTariffGroup[]
+
+  /** فهرست خودروها و نگاشت آن‌ها به گروه تعرفه */
+  vehicles: YadakVehicle[]
+
+  /** شرایط ویژه صفحه ۲ سند — درصدهای مجاز */
+  specialConditions: YadakSpecialCondition[]
+
+  /** شناسنامه سند منبع — سال، نام فایل، وضعیت راستی‌آزمایی */
+  document: YadakTariffDocument
+
+  /**
+   * قاعده گرد کردن مسافت. نرخ‌نامه درباره آن ساکت است، پس قابل تنظیم است.
+   * exact = بدون گرد کردن ، ceil = رو به بالا ، floor = رو به پایین ، nearest = نزدیک‌ترین
+   */
+  /**
+   * گرد کردن مبلغ نهایی یدک‌کش (تومان). صفر یعنی بدون گرد کردن.
+   *
+   * چرا جدا از گرد کردن عمومی سایت: مبلغ این سرویس مستقیماً از
+   * نرخ‌نامه می‌آید و اجزایش زیر فاکتور نمایش داده می‌شود. گرد کردن
+   * عمومی به مضرب ۵۰٬۰۰۰ باعث می‌شد جمع اجزای نمایش‌داده‌شده با
+   * مبلغ نهایی نخواند — مشتری حق دارد بپرسد این عدد اضافه از کدام
+   * ردیف سند آمده است. سند درباره گرد کردن ساکت است، پس پیش‌فرض
+   * ما صفر است و مالک می‌تواند از پنل عوضش کند.
+   */
+  priceRoundTo: Money
+
+  distanceRounding: {
+    mode: "exact" | "ceil" | "floor" | "nearest"
+    /** گام گرد کردن (کیلومتر) */
+    stepKm: number
+    /** حداقل مسافت قابل محاسبه — صفر یعنی بدون حداقل */
+    minimumKm: number
+    /** منبع/دلیل این انتخاب — در پنل نمایش داده می‌شود */
+    source: string
+  }
+
+  /**
+   * قاعده جمع‌شدن درصدهای شرایط ویژه:
+   *   sum = جمع جبری همه درصدهای فعال (سپس سقف)
+   *   max = فقط بزرگترین درصد فعال
+   * نرخ‌نامه درباره جمع‌شدن ساکت است، پس این کلید قابل تنظیم و مستند است.
+   */
+  modifierStacking: "sum" | "max"
+
+  /**
+   * درصدهای شرایط ویژه روی کدام مبلغ می‌نشینند؟
+   * طبق سند: فقط روی «ورودی + هزینه مسیر»، نه روی افزودنی‌ها.
+   */
+  modifierBase: "tariff-only"
+
   /* ── تعرفه پایه ── */
-  /** ورودی اعزام (برگه تعرفه: ستون نیسان جرثقیل) */
+  /**
+   * @deprecated از نسخه تعرفه پنج‌گروهی به بعد، ورودی از گروه تعرفه می‌آید.
+   * فقط برای سازگاری با پیکربندی‌های قدیمی KV نگه داشته شده و در محاسبه استفاده نمی‌شود.
+   */
   baseFee: Money
   /** چند کیلومتر اول در هزینه پایه گنجانده شده است؟ (طبق برگه تعرفه: ۰) */
   includedKm: number
-  /** نرخ هر کیلومتر پس از کیلومترهای گنجانده‌شده */
+  /** @deprecated نرخ کیلومتری از گروه تعرفه می‌آید؛ این فیلد فقط برای سازگاری مانده است. */
   perKm: Money
   /** پله‌های مسافتی اختیاری — لیست خالی یعنی نرخ یکنواخت */
   distanceBands: YadakDistanceBand[]
@@ -563,7 +623,10 @@ export type YadakKeshRules = {
   /** بیشترین مسافت توصیه‌شده برای یدک‌کش — بیشتر از آن فقط هشدار می‌دهد */
   maxRecommendedKm: number
 
-  /* ── اضافه‌بهای نوع خودرو — مبلغی و سقف‌دار ── */
+  /**
+   * @deprecated حذف‌شده از محاسبه. این جدول همان «اضافه‌بهای نوع خودرو» بود که روی
+   * گروه‌بندی نرخ‌نامه می‌نشست و دوباره‌شماری می‌ساخت. فقط برای مهاجرت KV مانده است.
+   */
   vehicleSurcharges: YadakSurcharge[]
   /** سقف مطلق اضافه‌بهای نوع خودرو — سوپاپ اطمینان قانون کاری شماره ۵ */
   maxVehicleSurcharge: Money
@@ -629,6 +692,24 @@ export type YadakKeshRules = {
 import type { SpecialVehicleRules } from "./special-vehicles"
 export type { SpecialVehicleRules } from "./special-vehicles"
 
+import type {
+  YadakSpecialCondition,
+  YadakTariffDocument,
+  YadakTariffGroup,
+  YadakTariffGroupId,
+} from "./yadak-tariff"
+import type { YadakVehicle } from "./vehicle-catalog"
+export type {
+  YadakConditionId,
+  YadakPricingMode,
+  YadakSpecialCondition,
+  YadakTariffDocument,
+  YadakTariffGroup,
+  YadakTariffGroupId,
+  YadakTariffVariant,
+} from "./yadak-tariff"
+export type { YadakVehicle, VehicleMatch, VehicleMatchStatus } from "./vehicle-catalog"
+
 export type PricingConfig = {
   /** نسخه ساختار داده — برای مهاجرت خودکار */
   schemaVersion: number
@@ -675,6 +756,11 @@ export type EstimateRequest = {
   destinationCity?: string | null
 
   vehicle?: VehicleTypeId | null
+  /**
+   * شناسه دقیق مدل خودرو از فهرست تعرفه (مثلاً "samand").
+   * تنها ورودی‌ای است که گروه تعرفه یدک‌کش را تعیین می‌کند.
+   */
+  vehicleModelId?: string | null
   condition?: ConditionId | null
   timing?: TimingId
 
@@ -688,6 +774,16 @@ export type EstimateRequest = {
   badWeather?: boolean
   /** جاده کوهستانی — ردیف صریح برگه تعرفه یدک‌کش */
   mountainRoad?: boolean
+  /**
+   * بار یا اضافه‌وزن — ردیف «توافقی» نرخ‌نامه.
+   * انتخابش برآورد را به حالت استعلام می‌برد و هیچ عددی تولید نمی‌شود.
+   */
+  cargoLoad?: boolean
+  /**
+   * آیا مسافت از مسیریاب واقعی آمده است؟
+   * مسافت اندازه‌گیری‌شده قطعی است و هیچ بازه عدم‌قطعیتی نمی‌سازد.
+   */
+  distanceIsMeasured?: boolean
   parking?: boolean
   loading?: boolean
   cityEntry?: boolean
@@ -858,4 +954,38 @@ export type EstimateResult = {
   appliedAddOns: Array<{ id: string; title: string; amount: Money }>
   /** آیا این محاسبه با موتور اختصاصی یدک‌کش انجام شد؟ */
   usedYadakEngine: boolean
+
+  /* ── مسیر قیمت توافقی / استعلام ── */
+
+  /**
+   * اگر این فیلد مقدار داشته باشد، هیچ عددی قابل اعلام نیست.
+   * مصرف‌کننده موظف است مبلغ‌ها را نشان ندهد و مسیر تماس با کارشناس را نشان دهد.
+   */
+  quote?: {
+    required: true
+    reason: "group-5" | "unknown-model" | "model-not-selected" | "cargo" | "needs-review"
+    /** عنوان کوتاه برای مشتری */
+    title: string
+    /** متن کامل توضیح برای مشتری */
+    message: string
+    /** منبع این تصمیم در نرخ‌نامه */
+    source: string
+  }
+
+  /** گروه تعرفه‌ای که خودکار تشخیص داده شد */
+  tariffGroup?: {
+    id: YadakTariffGroupId
+    label: string
+    entryFee: Money
+    perKm: Money
+    /** اگر ردیف فرعی گروه اعمال شده باشد */
+    variantLabel?: string | null
+    source: string
+  } | null
+
+  /** خودرویی که مشتری انتخاب کرد — برای نمایش در فاکتور */
+  vehicleModel?: { id: string; brand: string; model: string } | null
+
+  /** مسافتی که واقعاً در فرمول ضرب شد (پس از قاعده گرد کردن) */
+  billedDistanceKm?: number
 }
