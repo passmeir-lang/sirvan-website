@@ -341,6 +341,37 @@ export function guardPricingConfig(raw: unknown): GuardResult {
     pushError("بارنامه: حداقل مبلغ از سقف آن بیشتر است.")
   }
 
+  /* ══ ۶.۵) بارنامه و بیمه‌نامه بر پایه ارزش خودرو ══════ */
+
+  const docs = config.documentFees
+  if (!docs || typeof docs !== "object") {
+    pushError("بارنامه و بیمه‌نامه: این بخش در پیکربندی وجود ندارد.")
+  } else {
+    if (!["ceil", "proportional"].includes(String(docs.stepRounding))) {
+      pushError("بارنامه و بیمه‌نامه: روش شمارش پله نامعتبر است.")
+    }
+    for (const [value, label] of [
+      [docs.feePerStep, "مبلغ هر پله"],
+      [docs.minAmount, "حداقل مبلغ"],
+      [docs.maxAmount, "سقف مبلغ"],
+      [docs.defaultVehicleValue, "ارزش پیش‌فرض خودرو"],
+    ] as Array<[unknown, string]>) {
+      if (!isNum(value)) pushError("بارنامه و بیمه‌نامه — " + label + ": مقدار عددی معتبر نیست.")
+      else if (value < 0) pushError("بارنامه و بیمه‌نامه — " + label + ": مقدار منفی مجاز نیست.")
+    }
+    if (!isNum(docs.valueStep) || docs.valueStep <= 0) {
+      pushError("بارنامه و بیمه‌نامه — پله ارزش خودرو: باید بزرگ‌تر از صفر باشد (تقسیم بر صفر می‌شود).")
+    }
+    if (
+      isNum(docs.maxAmount) &&
+      docs.maxAmount > 0 &&
+      isNum(docs.minAmount) &&
+      docs.minAmount > docs.maxAmount
+    ) {
+      pushError("بارنامه و بیمه‌نامه: حداقل مبلغ از سقف آن بیشتر است.")
+    }
+  }
+
   /* ══ ۷) ضرایب ═════════════════════════════════════════ */
 
   const tables: Array<[string, unknown]> = [

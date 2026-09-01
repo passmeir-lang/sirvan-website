@@ -193,9 +193,29 @@ export type ServiceDefinition = {
    */
   inspectionApplies?: boolean
 
+  /**
+   * دسته‌های اصلی فرم برآورد که این سرویس در آن‌ها دیده می‌شود.
+   * یک سرویس می‌تواند در هر دو دسته باشد (کفی و یدک‌کش همین‌طورند)
+   * و قیمتش همان یک سرویس می‌ماند. مقدار تعریف‌نشده یعنی
+   * نگاشت پیش‌فرض `pricing/service-tree.ts` حاکم است.
+   */
+  categories?: ServiceCategoryId[]
+  /**
+   * زیرمجموعه درون دسته (مانند «حمل خودرو» داخل امداد خودرو).
+   * null یعنی مستقیم زیر دسته نشان داده شود.
+   */
+  subgroupId?: string | null
+
   /** یادداشت داخلی مدیر */
   notes?: string
 }
+
+/**
+ * دسته اصلی فرم برآورد.
+ *   transport = حمل خودرو (کفی، یدک‌کش، بین‌شهری، موتورسیکلت)
+ *   roadside  = امداد خودرو (حمل، باتری‌به‌دست، تعمیر در محل، رهاسازی)
+ */
+export type ServiceCategoryId = "transport" | "roadside"
 
 /* ═══════════════════════════════════════════════════════════════════
    ۴) شهرها و جدول تعرفه
@@ -308,6 +328,45 @@ export type WaybillRules = {
   maxAmount: Money
   /** فقط برای سفرهای بین‌شهری صادر شود؟ */
   intercityOnly: boolean
+}
+
+/* ══════════════════════════════════════════════════════════
+   ۷.۵) بارنامه و بیمه‌نامه بر پایه ارزش خودرو
+   ══════════════════════════════════════════════════════════
+   قاعده کسب‌وکار: مبلغ اسناد حمل (بارنامه + بیمه‌نامه) از ارزش خودرو
+   تعیین می‌شود: هر ۱ میلیارد تومان ارزش → ۵۰۰ هزار تومان.
+   هر دو عدد از پنل قابل تغییرند و در کد هاردکد نمی‌شوند.
+   ══════════════════════════════════════════════════════════ */
+
+/** روش تبدیل ارزش خودرو به تعداد پله */
+export type DocumentFeeStepRounding = "ceil" | "proportional"
+
+export type DocumentFeeRules = {
+  enabled: boolean
+  /** برچسبی که در فاکتور مشتری دیده می‌شود */
+  label: string
+  /** هر چند تومان ارزش خودرو یک پله است (پیش‌فرض ۱ میلیارد) */
+  valueStep: Money
+  /** مبلغ هر پله (پیش‌فرض ۵۰۰ هزار) */
+  feePerStep: Money
+  /**
+   * ceil         = هر پله شروع‌شده کامل حساب می‌شود (۱۲۰۰م → ۲ پله)
+   * proportional = نسبتی حساب می‌شود (۱۲۰۰م → ۱٫۲ پله)
+   */
+  stepRounding: DocumentFeeStepRounding
+  /** حداقل مبلغ — ۰ یعنی بدون حداقل */
+  minAmount: Money
+  /** سقف مبلغ — ۰ یعنی بدون سقف */
+  maxAmount: Money
+  /** وقتی مشتری ارزش خودرو را اعلام نکرده، این ارزش فرض می‌شود */
+  defaultVehicleValue: Money
+  /**
+   * true یعنی این ردیف جای دو ردیف قدیمی «بیمه» و «بارنامه» را
+   * می‌گیرد تا هزینه اسناد دو بار حساب نشود.
+   */
+  replacesInsuranceAndWaybill: boolean
+  /** منبع عدد — برای ردیابی در پنل */
+  source: string
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -658,7 +717,7 @@ export type YadakKeshRules = {
   insuranceApplies: boolean
   /** بارنامه (مخصوص حمل جاده‌ای) */
   waybillApplies: boolean
-  /** هزینه بارگیری روی کفی */
+  /** هزینه بارگی��ی روی کفی */
   loadingFeeApplies: boolean
   /** مالیات بر ارزش افزوده */
   vatApplies: boolean
@@ -724,6 +783,7 @@ export type PricingConfig = {
   distanceBands: DistanceBand[]
   insurance: InsuranceRules
   waybill: WaybillRules
+  documentFees: DocumentFeeRules
   coefficients: CoefficientTables
   fallbackChain: FallbackStep[]
   regionalEstimates: RegionalEstimate[]

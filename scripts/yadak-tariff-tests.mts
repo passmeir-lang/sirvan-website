@@ -19,6 +19,8 @@
  */
 
 import { createDefaultConfig } from "../pricing/defaults"
+import { customerLayersTotal, isInternalText } from "../pricing/customer-view"
+import { calculateDocumentFees } from "../pricing/document-fees"
 import { estimate } from "../pricing/engine"
 import type { EstimateRequest, EstimateResult, PricingConfig } from "../pricing/types"
 
@@ -473,6 +475,66 @@ for (const g of GOLDEN) {
 {
   const g5 = run({ distanceKm: 25, vehicleModelId: "land-cruiser" })
   check(g5.quote?.reason === "group-5", "گروه ۵ — لندکروز: توافقی، بدون عدد")
+}
+
+/* \u2550\u2550\u2550\u2550\u2550 DOCUMENT FEES \u2550\u2550\u2550\u2550\u2550 */
+
+const DOC = "\u0628\u0627\u0631\u0646\u0627\u0645\u0647 \u0648 \u0628\u06cc\u0645\u0647\u200c\u0646\u0627\u0645\u0647"
+const HIDE = "\u0645\u062a\u0646 \u0641\u0646\u06cc"
+
+{
+  const docs = base.documentFees
+  eq(calculateDocumentFees(docs, 800_000_000).amount, 500_000, `${DOC}: 800M`)
+  eq(calculateDocumentFees(docs, 1_000_000_000).amount, 500_000, `${DOC}: 1B`)
+  eq(calculateDocumentFees(docs, 1_200_000_000).amount, 1_000_000, `${DOC}: 1.2B`)
+  eq(calculateDocumentFees(docs, 3_000_000_000).amount, 1_500_000, `${DOC}: 3B`)
+  eq(
+    calculateDocumentFees({ ...docs, stepRounding: "proportional" }, 1_500_000_000)
+      .amount,
+    750_000,
+    `${DOC}: 1.5B proportional`,
+  )
+  check(calculateDocumentFees(docs, null).usedDefaultValue, `${DOC}: default value`)
+  eq(calculateDocumentFees(docs, 1_000_000_000, false).amount, 0, `${DOC}: service off`)
+}
+
+{
+  const r = run({
+    serviceId: "kafi",
+    distanceKm: 25,
+    vehicle: "sedan",
+    vehicleValue: 1_200_000_000,
+  })
+  eq(layer(r, "document-fees"), 1_000_000, `${DOC}: kafi 1.2B`)
+  eq(layerCount(r, "insurance"), 0, `${DOC}: legacy insurance off`)
+  eq(layerCount(r, "waybill"), 0, `${DOC}: legacy waybill off`)
+}
+
+{
+  const r = run({
+    distanceKm: 25,
+    vehicleModelId: "soren",
+    vehicleValue: 3_000_000_000,
+  })
+  eq(layerCount(r, "document-fees"), 0, `${DOC}: yadak untouched`)
+  eq(customerLayersTotal(r.layers), r.expectedPrice, `${HIDE}: visible sum == total`)
+}
+
+{
+  check(
+    isInternalText("\u06af\u0631\u062f \u06a9\u0631\u062f\u0646 \u0645\u0628\u0644\u063a"),
+    `${HIDE}: sample 1 hidden`,
+  )
+  check(
+    isInternalText(
+      "\u06af\u0631\u0648\u0647 \u062a\u0639\u0631\u0641\u0647: \u06af\u0631\u0648\u0647 \u0633\u0648\u0645",
+    ),
+    `${HIDE}: sample 2 hidden`,
+  )
+  check(
+    !isInternalText("\u0647\u0632\u06cc\u0646\u0647 \u0627\u0639\u0632\u0627\u0645"),
+    `${HIDE}: normal text kept`,
+  )
 }
 
 /* ═════════ جمع‌بندی ═════════ */

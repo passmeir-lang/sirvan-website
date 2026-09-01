@@ -460,7 +460,7 @@ export function ComparisonEngine() {
         <p className="flex items-start gap-2 rounded-2xl border border-primary-700 bg-primary-900/50 p-3.5 text-xs leading-6 text-primary-500">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" aria-hidden="true" />
           این مقایسه بر اساس پاسخ‌های شما و تعرفه‌های جاری ماست. قیمت‌ها بازه برآوردی
-          هستند و انتخاب نهایی سرویس و مبلغ دقیق، پیش از اعزام توسط اپراتور سیروان تأیید
+          هستند و انتخاب نهایی سرویس و مبلغ دقیق، پیش از اعزام توسط کارشناس سیروان تأیید
           می‌شود.
         </p>
 

@@ -12,6 +12,7 @@
 import { checkCoefficients } from "./coefficients"
 import { checkBandCoverage } from "./distance"
 import { checkInspection } from "./inspection"
+import { checkDocumentFees } from "./document-fees"
 import { checkInsuranceCoverage } from "./insurance"
 import { checkServices } from "./services"
 import { cityKey } from "./cities"
@@ -188,6 +189,27 @@ export function validateConfig(config: PricingConfig): ValidationReport {
     }
     if (w.minAmount > 0 && w.maxAmount > 0 && w.minAmount > w.maxAmount) {
       push("error", "بارنامه", "حداقل بارنامه از سقف آن بیشتر است.")
+    }
+  }
+
+  /* ── بارنامه و بیمه‌نامه بر پایه ارزش خودرو ─────── */
+
+  const docs = config.documentFees
+  if (docs) {
+    for (const message of checkDocumentFees(docs)) {
+      push("warning", "بارنامه و بیمه‌نامه", message)
+    }
+
+    /*
+     * خطر دوباره‌شماری: اگر قاعده ارزش خودرو فعال باشد ولی جایگزین
+     * دو ردیف قدیمی نشود، مشتری هم بیمه می‌دهد هم بارنامه و هم این ردیف.
+     */
+    if (docs.enabled && !docs.replacesInsuranceAndWaybill && (config.insurance.enabled || w.enabled)) {
+      push(
+        "warning",
+        "بارنامه و بیمه‌نامه",
+        "قاعده ارزش خودرو فعال است ولی جایگزین ردیف‌های قدیمی بیمه و بارنامه نشده؛ مشتری ممکن است دو بار بابت اسناد حمل پرداخت کند.",
+      )
     }
   }
 

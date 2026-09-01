@@ -32,6 +32,7 @@ export function migrateConfig(raw: unknown): PricingConfig {
       brackets: stored.insurance?.brackets?.length ? stored.insurance.brackets : base.insurance.brackets,
     },
     waybill: { ...base.waybill, ...(stored.waybill ?? {}) },
+    documentFees: { ...base.documentFees, ...(stored.documentFees ?? {}) },
     inspection: {
       ...base.inspection,
       ...(stored.inspection ?? {}),

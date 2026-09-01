@@ -12,12 +12,14 @@ import type { FieldSchema } from "@/pricing/admin-schema"
 import {
   GENERAL_GROUPS,
   distanceBandColumns,
+  documentFeesSchema,
   generalSchema,
   insuranceColumns,
   insuranceGeneralSchema,
   sectionIntros,
   waybillSchema,
 } from "@/pricing/admin-schema"
+import { calculateDocumentFees } from "@/pricing/document-fees"
 import { pricingSourceLabels } from "@/pricing/engine"
 import { formatMoney, formatMultiplierAsPercent } from "@/pricing/format"
 import type { CoefficientEntry } from "@/pricing/types"
@@ -429,6 +431,64 @@ export function WaybillSection({ config, update }: SectionProps) {
         «روش محاسبه» تعیین می‌کند کدام فیلدها اثر دارند: مبلغ ثابت، درصدی از کرایه، یا به‌ازای هر کیلومتر.
         حداقل و سقف در هر سه حالت اعمال می‌شوند.
       </p>
+    </div>
+  )
+}
+
+/* ============================================================
+   ۴٫۵) بارنامه و بیمه‌نامه — بر پایه ارزش خودرو
+   ============================================================ */
+
+/** چند ارزش نمونه تا مدیر اثر تغییرش را فوری ببیند. */
+const DOC_FEE_PREVIEW_VALUES = [500_000_000, 1_000_000_000, 1_200_000_000, 3_000_000_000]
+
+export function DocumentFeesSection({ config, update }: SectionProps) {
+  const rules = config.documentFees
+
+  return (
+    <div>
+      <SectionHeader title="بارنامه و بیمه‌نامه" intro={sectionIntros.documentFees} />
+      <Card>
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {documentFeesSchema.map((f) => (
+            <SmartField
+              key={f.key}
+              field={f}
+              value={asRecord(config.documentFees)[f.key]}
+              onChange={(v) =>
+                update(
+                  (d) => {
+                    asRecord(d.documentFees)[f.key] = v
+                  },
+                  `تغییر «${f.label}»`,
+                  "بارنامه و بیمه‌نامه",
+                )
+              }
+            />
+          ))}
+        </div>
+      </Card>
+
+      <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-6 text-slate-600 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-300">
+        <div className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+          پیش‌نمایش زنده
+        </div>
+        <div className="mb-2">
+          قاعده فعلی: هر {formatMoney(rules.valueStep)} ارزش خودرو ← {formatMoney(rules.feePerStep)}
+          {rules.enabled ? "" : " — این بخش الان خاموش است و مبلغی گرفته نمی‌شود."}
+        </div>
+        <ul className="space-y-1">
+          {DOC_FEE_PREVIEW_VALUES.map((value) => (
+            <li key={value}>
+              ارزش خودرو {formatMoney(value)} ←{" "}
+              <b>{formatMoney(calculateDocumentFees(rules, value).amount)}</b>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2">
+          این ردیف فقط روی سرویس‌هایی حساب می‌شود که در بخش «سرویس‌ها» تیک بیمه یا بارنامه دارند.
+        </p>
+      </div>
     </div>
   )
 }

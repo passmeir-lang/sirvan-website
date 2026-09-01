@@ -15,6 +15,7 @@
 import type {
   CoefficientTables,
   DistanceBand,
+  DocumentFeeRules,
   FallbackStep,
   GeneralSettings,
   InspectionRules,
@@ -113,6 +114,8 @@ export const defaultServices: ServiceDefinition[] = [
     coefficient: 1,
     visible: true,
     priority: 1,
+    categories: ["transport", "roadside"],
+    subgroupId: "haml",
     color: "#F5A623",
     emergency: false,
     etaMinutes: 30,
@@ -137,6 +140,8 @@ export const defaultServices: ServiceDefinition[] = [
     coefficient: 1,
     visible: true,
     priority: 2,
+    categories: ["transport"],
+    subgroupId: null,
     color: "#8B5CF6",
     emergency: false,
     etaMinutes: 45,
@@ -163,6 +168,8 @@ export const defaultServices: ServiceDefinition[] = [
     coefficient: 1,
     visible: true,
     priority: 3,
+    categories: ["transport"],
+    subgroupId: null,
     color: "#2F80ED",
     emergency: false,
     etaMinutes: 90,
@@ -190,6 +197,8 @@ export const defaultServices: ServiceDefinition[] = [
     coefficient: 1,
     visible: true,
     priority: 4,
+    categories: ["transport", "roadside"],
+    subgroupId: "haml",
     color: "#27AE60",
     emergency: false,
     etaMinutes: 25,
@@ -215,6 +224,8 @@ export const defaultServices: ServiceDefinition[] = [
     coefficient: 1,
     visible: true,
     priority: 5,
+    categories: ["roadside"],
+    subgroupId: null,
     color: "#D93025",
     emergency: true,
     etaMinutes: 20,
@@ -239,6 +250,8 @@ export const defaultServices: ServiceDefinition[] = [
     coefficient: 1,
     visible: true,
     priority: 6,
+    categories: ["roadside"],
+    subgroupId: null,
     color: "#F2C94C",
     emergency: true,
     etaMinutes: 20,
@@ -262,6 +275,8 @@ export const defaultServices: ServiceDefinition[] = [
     coefficient: 1,
     visible: true,
     priority: 7,
+    categories: ["roadside"],
+    subgroupId: null,
     color: "#9B51E0",
     emergency: true,
     etaMinutes: 30,
@@ -285,6 +300,8 @@ export const defaultServices: ServiceDefinition[] = [
     coefficient: 1,
     visible: true,
     priority: 8,
+    categories: ["roadside"],
+    subgroupId: null,
     color: "#EB5757",
     emergency: true,
     etaMinutes: 40,
@@ -308,6 +325,8 @@ export const defaultServices: ServiceDefinition[] = [
     coefficient: 1,
     visible: true,
     priority: 9,
+    categories: ["transport"],
+    subgroupId: null,
     color: "#56CCF2",
     emergency: false,
     etaMinutes: 35,
@@ -370,6 +389,33 @@ export const defaultWaybill: WaybillRules = {
   intercityOnly: true,
 }
 
+/* ──────────────────────────────────────────────
+   بارنامه و بیمه‌نامه بر پایه ارزش خودرو
+
+   دستور مالک: «مبلغ بارنامه و بیمه‌نامه براساس ارزش ماشین تعیین
+   می‌شود. هر ۱ میلیارد، ۵۰۰ هزار تومن.»
+
+   دو تصمیم که صریح ثبت می‌شوند تا بعداً قابل بازبینی باشند:
+     ۱) این مبلغ «مجموع بارنامه + بیمه‌نامه» در نظر گرفته شده، نه هرکدام
+        جداگانه. اگر منظور هرکدام جداگانه باشد، کافیست feePerStep را
+        در پنل روی ۱٬۰۰۰٬۰۰۰ بگذارید — هیچ کدی عوض نمی‌شود.
+     ۲) پله ناکامل به بالا گرد می‌شود (ceil)؛ یعنی خودروی ۱٫۲ میلیاردی
+        ۲ پله حساب می‌شود. حالت نسبتی هم از پنل قابل انتخاب است.
+   ────────────────────────────────────────────── */
+
+export const defaultDocumentFees: DocumentFeeRules = {
+  enabled: true,
+  label: "بارنامه و بیمه‌نامه",
+  valueStep: 1_000_000_000,
+  feePerStep: 500_000,
+  stepRounding: "ceil",
+  minAmount: 0,
+  maxAmount: 0,
+  defaultVehicleValue: 800_000_000,
+  replacesInsuranceAndWaybill: true,
+  source: "دستور مالک — هر ۱ میلیارد تومان ارزش خودرو، ۵۰۰ هزار تومان",
+}
+
 /* ──────────────────────────────────────────────────────────
    ضرایب
    ────────────────────────────────────────────────────────── */
@@ -396,7 +442,7 @@ export const defaultInspection: InspectionRules = {
       id: "zero-km",
       label: "خودروی صفر کیلومتر",
       description:
-        "کنترل تحویل خودروی صفر از نمایندگی: تطابق شماره شاسی و موتور با ��رارداد، ضخامت رنگ کارخانه، خط و خش حمل، کارکرد زیر ۵۰ کیلومتر، سلامت تجهیزات و کامل بودن مدارک و لوازم همراه.",
+        "کنترل تحویل خودروی صفر از نمایندگی: تطابق شماره شاسی و موتور با ����رارداد، ضخامت رنگ کارخانه، خط و خش حمل، کارکرد زیر ۵۰ کیلومتر، سلامت تجهیزات و کامل بودن مدارک و لوازم همراه.",
       surcharge: 300_000,
       coefficient: 1,
       checkpoints: 96,
@@ -950,6 +996,7 @@ export function createDefaultConfig(): PricingConfig {
     distanceBands: defaultDistanceBands,
     insurance: defaultInsurance,
     waybill: defaultWaybill,
+    documentFees: defaultDocumentFees,
     inspection: defaultInspection,
     yadakKesh: defaultYadakKesh,
     specialVehicles: defaultSpecialVehicles,

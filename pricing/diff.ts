@@ -16,6 +16,7 @@ const SECTION_LABELS: Record<string, string> = {
   distanceBands: "پله‌های مسافت",
   insurance: "بیمه",
   waybill: "بارنامه",
+  documentFees: "بارنامه و بیمه‌نامه",
   coefficients: "ضرایب",
   vehicle: "نوع خودرو",
   condition: "وضعیت خودرو",
@@ -34,6 +35,13 @@ const SECTION_LABELS: Record<string, string> = {
 
 const FIELD_LABELS: Record<string, string> = {
   currency: "واحد پول",
+  valueStep: "پله ارزش خودرو",
+  feePerStep: "مبلغ هر پله",
+  stepRounding: "روش شمارش پله",
+  defaultVehicleValue: "ارزش پیش‌فرض خودرو",
+  replacesInsuranceAndWaybill: "جایگزین بیمه و بارنامه قدیمی",
+  categories: "دسته‌های فرم برآورد",
+  subgroupId: "زیرمجموعه",
   cityPerKm: "نرخ هر کیلومتر داخل شهر",
   intercityPerKm: "نرخ هر کیلومتر بین‌شهری",
   minimumCharge: "حداقل مبلغ",

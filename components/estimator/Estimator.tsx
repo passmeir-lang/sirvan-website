@@ -16,6 +16,15 @@ import {
 
 import { usePricingConfig } from "@/lib/use-pricing-config"
 import { estimate as calculateEstimate, isNightTime } from "@/pricing/engine"
+import { customerLayers } from "@/pricing/customer-view"
+import { documentFeesApply } from "@/pricing/document-fees"
+import {
+  buildServiceTree,
+  categoriesWithServices,
+  findServiceCategory,
+  findServiceSubgroup,
+  servicesInSubgroup,
+} from "@/pricing/service-tree"
 import { findService, supportsInspection, visibleServices } from "@/pricing/services"
 import { isYadakNight, usesYadakEngine } from "@/pricing/yadak"
 import type {
@@ -41,6 +50,35 @@ import { VehiclePicker } from "./VehiclePicker"
 import RouteMap from "@/components/map/RouteMap"
 
 const faNum = (n: number) => n.toLocaleString("fa-IR")
+
+/** کارت انتخاب سرویس */
+function ServiceCard({
+  service,
+  onPick,
+}: {
+  service: { id: string; title: string; description: string }
+  onPick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      className="rounded-3xl border border-primary-700 bg-primary-800 p-4 text-start transition hover:border-accent-500/50 hover:shadow-raised active:scale-[0.99]"
+    >
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-sm font-black text-surface">{service.title}</span>
+        {service.id === "kafi" ? (
+          <span className="rounded-full bg-accent-500/15 px-2.5 py-0.5 text-2xs font-bold text-accent-100">
+            پیشنهاد سیروان
+          </span>
+        ) : null}
+      </span>
+      <span className="mt-1.5 block text-xs leading-6 text-primary-500">
+        {service.description}
+      </span>
+    </button>
+  )
+}
 
 const VEHICLE_OPTIONS: Array<{ id: VehicleTypeId; label: string; hint: string }> = [
   { id: "sedan", label: "سواری", hint: "پژو، سمند، دنا، سراتو و..." },
@@ -196,6 +234,9 @@ export function Estimator() {
    */
   const [quoteCategoryId, setQuoteCategoryId] = useState<string | null>(null)
   const [showAdvisor, setShowAdvisor] = useState(false)
+  /* دسته و زیرمجموعه انتخاب‌شده — فقط ناوبری */
+  const [categoryId, setCategoryId] = useState<string | null>(null)
+  const [subgroupId, setSubgroupId] = useState<string | null>(null)
   const [advisorReason, setAdvisorReason] = useState<string | null>(null)
   const [stepIndex, setStepIndex] = useState(0)
 
@@ -276,11 +317,21 @@ export function Estimator() {
     if (supportsInspection(model) && config.inspection.enabled) {
       s.push("value", "inspection")
       if (needsInspection) s.push("inspection-detail")
+    } else if (documentFeesApply(config.documentFees, model)) {
+      /* بارنامه و بیمه‌نامه از ارزش خودرو حساب می‌شود */
+      s.push("value")
     }
     if (yadakAddOns.length > 0) s.push("addons")
     s.push("timing", "result")
     return s
-  }, [model, config.inspection.enabled, needsInspection, yadakAddOns, usesYadak])
+  }, [
+    model,
+    config.inspection.enabled,
+    config.documentFees,
+    needsInspection,
+    yadakAddOns,
+    usesYadak,
+  ])
 
   const step: StepId | null = steps[stepIndex] ?? null
 
@@ -441,6 +492,8 @@ export function Estimator() {
 
   function reset() {
     setServiceId(null)
+    setCategoryId(null)
+    setSubgroupId(null)
     setShowAdvisor(false)
     setAdvisorReason(null)
     setStepIndex(0)
@@ -510,9 +563,6 @@ export function Estimator() {
     if (estimate?.vehicleModel) {
       lines.push(`خودرو: ${estimate.vehicleModel.brand} ${estimate.vehicleModel.model}`)
     }
-    if (estimate?.tariffGroup) {
-      lines.push(`گروه تعرفه: ${estimate.tariffGroup.label}`)
-    }
     if (estimate?.quote) {
       lines.push(`وضعیت قیمت: توافقی — ${estimate.quote.title}`)
     }
@@ -569,6 +619,17 @@ export function Estimator() {
   }
 
   if (!serviceId) {
+    /* انتخاب سرویس: دسته اصلی و زیرمجموعه */
+    const serviceCategories = categoriesWithServices(visibleServices(config.services))
+    const activeCategory = findServiceCategory(categoryId)
+    const activeSubgroup = findServiceSubgroup(subgroupId)
+    const serviceTree = activeCategory
+      ? buildServiceTree(config.services, activeCategory.id)
+      : []
+    const subgroupServices = activeSubgroup
+      ? servicesInSubgroup(config.services, activeSubgroup.id)
+      : []
+
     return (
       <div className="space-y-4">
         {showAdvisor ? (
@@ -593,28 +654,79 @@ export function Estimator() {
           </button>
         )}
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {visibleServices(config.services).map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => startService(s.id)}
-              className="rounded-3xl border border-primary-700 bg-primary-800 p-4 text-start transition hover:border-accent-500/50 hover:shadow-raised active:scale-[0.99]"
-            >
-              <span className="flex items-center justify-between gap-2">
-                <span className="text-sm font-black text-surface">{s.title}</span>
-                {s.id === "kafi" ? (
-                  <span className="rounded-full bg-accent-500/15 px-2.5 py-0.5 text-2xs font-bold text-accent-100">
-                    پیشنهاد سیروان
-                  </span>
-                ) : null}
+        {/* انتخاب سرویس: دسته اصلی و زیرمجموعه */}
+        {!activeCategory ? (
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {serviceCategories.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => {
+                  setCategoryId(c.id)
+                  setSubgroupId(null)
+                }}
+                className="rounded-3xl border border-primary-700 bg-primary-800 p-4 text-start transition hover:border-accent-500/50 hover:shadow-raised active:scale-[0.99]"
+              >
+                <span className="text-sm font-black text-surface">{c.title}</span>
+                <span className="mt-1.5 block text-xs leading-6 text-primary-500">
+                  {c.description}
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  activeSubgroup ? setSubgroupId(null) : setCategoryId(null)
+                }
+                className="flex min-h-11 items-center gap-1.5 rounded-2xl border border-primary-700 bg-primary-900 px-3 py-2 text-xs font-bold text-primary-400 transition hover:text-surface"
+              >
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                بازگشت
+              </button>
+              <span className="text-xs font-bold text-primary-500">
+                {activeSubgroup ? activeSubgroup.title : activeCategory.title}
               </span>
-              <span className="mt-1.5 block text-xs leading-6 text-primary-500">
-                {s.description}
-              </span>
-            </button>
-          ))}
-        </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {activeSubgroup
+                ? subgroupServices.map((s) => (
+                    <ServiceCard
+                      key={s.id}
+                      service={s}
+                      onPick={() => startService(s.id)}
+                    />
+                  ))
+                : serviceTree.map((node) =>
+                    node.kind === "service" ? (
+                      <ServiceCard
+                        key={node.service.id}
+                        service={node.service}
+                        onPick={() => startService(node.service.id)}
+                      />
+                    ) : (
+                      <button
+                        key={node.subgroup.id}
+                        type="button"
+                        onClick={() => setSubgroupId(node.subgroup.id)}
+                        className="rounded-3xl border border-primary-700 bg-primary-800 p-4 text-start transition hover:border-accent-500/50 hover:shadow-raised active:scale-[0.99]"
+                      >
+                        <span className="text-sm font-black text-surface">
+                          {node.subgroup.title}
+                        </span>
+                        <span className="mt-1.5 block text-xs leading-6 text-primary-500">
+                          {node.services.map((s) => s.title).join(" • ")}
+                        </span>
+                      </button>
+                    ),
+                  )}
+            </div>
+          </div>
+        )}
 
         {specialCategories.length > 0 ? (
           <div className="rounded-3xl border border-primary-700 bg-primary-800/50 p-4">
@@ -852,7 +964,7 @@ export function Estimator() {
               className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
               aria-hidden="true"
             />
-            ارزش تقریبی خودرو روی کارمزد کارشناسی و سقف پوشش بیمه‌ی حمل اثر می‌گذارد.
+            ارزش تقریبی خودرو را انتخاب کنید؛ مبلغ بارنامه و بیمه‌نامه از همین ارزش حساب می‌شود.
           </p>
           <div className="grid grid-cols-2 gap-2.5">
             {VALUE_OPTIONS.map((o) => (
@@ -961,8 +1073,7 @@ export function Estimator() {
               className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
               aria-hidden="true"
             />
-            هر خدمت اختیاری مبلغ ثابت خودش را دارد: هیچ درصد و ضریبی روی آن نمی‌رود و
-            حداقل هزینه حمل هم آن را تغییر نمی‌دهد. با یک لمس روشن یا خاموشش کنید.
+            هر خدمت اختیاری مبلغ ثابت خودش را دارد. با یک لمس روشن یا خاموشش کنید.
           </p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {yadakAddOns.map((addOn) => (
@@ -1075,9 +1186,6 @@ export function Estimator() {
               <p className="text-xs leading-6 text-accent-100/90">
                 {estimate.quote.message}
               </p>
-              <p className="text-[11px] leading-5 text-primary-400">
-                مبنای این تصمیم: {estimate.quote.source}
-              </p>
               <div className="flex flex-col gap-2.5 pt-1 sm:flex-row">
                 <CallButton size="lg" showNumber className="w-full sm:w-auto" />
                 <WhatsAppButton
@@ -1107,24 +1215,13 @@ export function Estimator() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-medium text-primary-500">گروه تعرفه</span>
-                  <span className="font-black text-surface">
-                    {estimate.tariffGroup.label}
-                    {estimate.tariffGroup.variantLabel
-                      ? ` — ${estimate.tariffGroup.variantLabel}`
-                      : ""}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-3">
                   <span className="font-medium text-primary-500">مسافت واقعی</span>
                   <span className="ltr-numbers font-black text-surface">
                     {faNum(estimate.billedDistanceKm ?? 0)} کیلومتر
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-medium text-primary-500">
-                    ورودی {estimate.tariffGroup.label}
-                  </span>
+                  <span className="font-medium text-primary-500">هزینه اعزام</span>
                   <span className="ltr-numbers font-black text-surface">
                     {faNum(estimate.tariffGroup.entryFee)} {config.general.currency}
                   </span>
@@ -1170,7 +1267,8 @@ export function Estimator() {
                 </div>
               </div>
               <p className="border-t border-primary-700/60 bg-primary-900/40 px-4 py-2.5 text-[11px] leading-5 text-primary-500">
-                {estimate.tariffGroup.source}
+                این مبلغ برآورد اولیه است؛ مبلغ نهایی پس از تأیید مسیر و شرایط خودرو اعلام
+                می‌شود.
               </p>
             </div>
           ) : null}
@@ -1179,7 +1277,7 @@ export function Estimator() {
           {estimate.quote ? null : (
             <div className="overflow-hidden rounded-3xl border border-primary-700 bg-primary-800">
               <div className="space-y-2.5 p-4">
-                {estimate.layers.map((layer) => (
+                {customerLayers(estimate.layers).map((layer) => (
                   <div
                     key={layer.id}
                     className="flex items-center justify-between gap-3 text-sm"
@@ -1262,7 +1360,7 @@ export function Estimator() {
               aria-hidden="true"
             />
             این مبلغ، برآوردی بر اساس مسیر و مشخصات انتخابی شماست. قیمت نهایی پیش از اعزام
-            توسط اپراتور سیروان تأیید می‌شود.
+            توسط کارشناس سیروان تأیید می‌شود.
             {model.notes ? ` ${model.notes}` : ""}
           </p>
 

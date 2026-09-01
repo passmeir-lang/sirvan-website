@@ -21,6 +21,7 @@ import { downloadTextFile, exportConfigJson, importConfigJson } from "@/pricing/
 import {
   CoefficientsSection,
   DistanceSection,
+  DocumentFeesSection,
   FallbackSection,
   GeneralSection,
   InsuranceSection,
@@ -41,6 +42,7 @@ const NAV = [
   { id: "distance", label: "پله‌های مسافت", icon: "📏" },
   { id: "insurance", label: "بیمه", icon: "🛡️" },
   { id: "waybill", label: "بارنامه", icon: "🧾" },
+  { id: "documentFees", label: "بارنامه و بیمه‌نامه", icon: "📄" },
   { id: "inspection", label: "کارشناسی خودرو", icon: "🔎" },
   { id: "yadak", label: "یدک‌کش", icon: "🪝" },
   { id: "special", label: "حمل ویژه (توافقی)", icon: "🚜" },
@@ -61,6 +63,7 @@ const SECTION_BY_LABEL: Record<string, SectionId> = {
   "بیمه": "insurance",
   "ضرایب": "coefficients",
   "بارنامه": "waybill",
+  "بارنامه و بیمه‌نامه": "documentFees",
   "کارشناسی": "inspection",
   "یدک‌کش": "yadak",
   "حمل ویژه": "special",
@@ -260,7 +263,7 @@ export function PricingAdmin() {
                   `sirvan-pricing-${new Date().toISOString().slice(0, 10)}.json`,
                   exportConfigJson(config),
                 )
-                show("نسخه‌ی پشتیبان دانلود شد")
+                show("نسخه‌ی پشتیبا�� دانلود شد")
               }}
               title="پشتیبان‌گیری — قیمت‌های زنده روی سرور هستند"
             >
@@ -444,6 +447,7 @@ export function PricingAdmin() {
           {section === "distance" ? <DistanceSection {...sectionProps} /> : null}
           {section === "insurance" ? <InsuranceSection {...sectionProps} /> : null}
           {section === "waybill" ? <WaybillSection {...sectionProps} /> : null}
+          {section === "documentFees" ? <DocumentFeesSection {...sectionProps} /> : null}
           {section === "inspection" ? <InspectionSection {...sectionProps} /> : null}
           {section === "yadak" ? <YadakSection {...sectionProps} /> : null}
           {section === "special" ? (

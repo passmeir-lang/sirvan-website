@@ -24,6 +24,7 @@
 
 import { conditionCoefficient, timingCoefficient, vehicleCoefficient } from "./coefficients"
 import { calculateDistancePrice, estimateTravelMinutes } from "./distance"
+import { calculateDocumentFees, documentFeesReplaceLegacy } from "./document-fees"
 import { formatMoney, joinFormulaParts, roundMoney } from "./format"
 import { calculateBundleDiscount, calculateInspection } from "./inspection"
 import { calculateInsurance } from "./insurance"
@@ -508,7 +509,19 @@ export function buildEstimate(
 
   const haulSubtotal = stack.total
 
-  const insurance = calculateInsurance(config.insurance, request.vehicleValue, service.insuranceApplies)
+  /* بارنامه و بیمه‌نامه از ارزش خودرو — جایگزین دو ردیف قدیمی */
+  const docFeesReplaceLegacy = documentFeesReplaceLegacy(config.documentFees)
+  const documentFees = calculateDocumentFees(
+    config.documentFees,
+    request.vehicleValue,
+    service.insuranceApplies || service.waybillApplies,
+  )
+
+  const insurance = calculateInsurance(
+    config.insurance,
+    request.vehicleValue,
+    service.insuranceApplies && !docFeesReplaceLegacy,
+  )
   if (insurance.amount > 0) {
     stack.add(
       "insurance",
@@ -529,7 +542,7 @@ export function buildEstimate(
     haulSubtotal,
     distanceKm,
     request.intercity,
-    service.waybillApplies,
+    service.waybillApplies && !docFeesReplaceLegacy,
     null,
   )
   if (waybill.amount > 0) {
@@ -545,6 +558,26 @@ export function buildEstimate(
     formulaParts.push("بارنامه")
     numberParts.push(money(waybill.amount))
     explanation.push(`بارنامه: ${money(waybill.amount)} — ${waybill.explain}`)
+  }
+
+  if (documentFees.amount > 0) {
+    stack.add(
+      "document-fees",
+      config.documentFees.label,
+      "addon",
+      documentFees.amount,
+      documentFees.explain,
+      documentFees.explain,
+      "بارنامه و بیمه‌نامه ← قاعده ارزش خودرو",
+    )
+    formulaParts.push(config.documentFees.label)
+    numberParts.push(money(documentFees.amount))
+    explanation.push(
+      `${config.documentFees.label}: ${money(documentFees.amount)} — ${documentFees.explain}`,
+    )
+    if (documentFees.usedDefaultValue) {
+      warnings.push({ level: "info", message: documentFees.explain })
+    }
   }
 
   /* ─── ج‌۲) کارشناسی خودرو و تخفیف بسته ────────────── */
