@@ -12,16 +12,8 @@ import { segments } from "@/content/segments"
 import { routes } from "@/content/routes"
 import { posts } from "@/content/blog"
 import { generalFaqs } from "@/content/faq"
-import { PremiumServiceBadge } from "@/components/expert/badges"
 import { ExpertCtaBanner } from "@/components/expert/ExpertCta"
-import {
-  EXPERT_SERVICE_PATH,
-  checklistItemCount,
-  expertBenefits,
-  expertLandings,
-  landingHref,
-} from "@/content/expert"
-import { toFaDigits } from "@/pricing/format"
+import { ExpertHomeSection } from "@/components/expert/ExpertHomeSection"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { itemListSchema } from "@/lib/schema"
 import { pageMetadata } from "@/lib/seo"
@@ -55,71 +47,7 @@ export default function HomePage() {
       <ProofStrip />
 
       {/* سرویس ویژه — همراه با کارشناس */}
-      <Section
-        title="همراه با کارشناس — خودرو را پیش از امضای تحویل بشناسید"
-        lead="کفی و کارشناس خودرو با هم به محل تحویل می‌آیند: خودرو در محل بررسی و با عکس مستند می‌شود، گزارش را می‌بینید و پس از تأیید شما بارگیری انجام می‌شود."
-      >
-        <div className="mb-8 flex flex-wrap items-center gap-3">
-          <PremiumServiceBadge />
-          <span className="text-sm text-primary-500">
-            تا {toFaDigits(checklistItemCount)} نقطه بازرسی · گزارش مکتوب و عکس‌دار ·
-            حمل کامل روی کفی
-          </span>
-        </div>
-
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {expertBenefits.map((b) => (
-            <li
-              key={b.title}
-              className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 bg-white p-5"
-            >
-              <span className="flex items-start gap-2 font-black">
-                <ShieldCheck
-                  className="mt-1 h-4 w-4 shrink-0 text-accent-600"
-                  aria-hidden="true"
-                />
-                {b.title}
-              </span>
-              <span className="text-sm leading-7 text-primary-500">{b.description}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {expertLandings.slice(0, 4).map((l) => (
-            <Link
-              key={l.slug}
-              href={landingHref(l.slug)}
-              className="flex h-full flex-col gap-1 rounded-xl border border-primary-900/10 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
-            >
-              <span className="font-bold">{l.title}</span>
-              <span className="text-sm text-primary-500">{l.audience}</span>
-            </Link>
-          ))}
-        </div>
-
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link
-            href={EXPERT_SERVICE_PATH}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-900 px-6 py-2.5 font-black text-white transition-colors hover:bg-primary-800"
-          >
-            معرفی کامل سرویس
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          <Link
-            href="/estimate/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary-900/20 px-6 py-2.5 font-bold transition-colors hover:border-accent-600 hover:text-accent-600"
-          >
-            برآورد حمل + کارشناسی
-          </Link>
-          <Link
-            href="/compare/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary-900/20 px-6 py-2.5 font-bold transition-colors hover:border-accent-600 hover:text-accent-600"
-          >
-            مقایسه با سایر سرویس‌ها
-          </Link>
-        </div>
-      </Section>
+      <ExpertHomeSection />
 
       {/* سگمنت‌های تخصصی کفی خودروبر */}
       <Section

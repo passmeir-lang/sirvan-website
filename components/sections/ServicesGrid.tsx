@@ -5,14 +5,15 @@ import { flagshipService, serviceHref, supportingServices } from "@/content/serv
 
 /**
  * کارت‌های خدمات — کفی خودروبر به‌عنوان خدمت اصلی برجسته می‌شود؛
- * سایر خدمات نقش پشتیبان دارند و به قیف کفی هدایت می‌کنند.
+ * بقیه‌ی خدمات با ترتیب فیلد order نمایش داده می‌شوند (content/services.ts).
+ * همه‌ی کارت‌ها یک اندازه، یک قاب و یک ریتم دارند تا شبکه به‌هم‌ریخته دیده نشود.
  */
 export function ServicesGrid() {
   const FlagIcon = flagshipService.icon
   return (
     <Section
       title="خدمات ما"
-      lead="تخصص اصلی ما حمل خودرو با کفی است؛ امداد سیار، یدک‌کش و حمل بین‌شهری مکمل همین تخصص هستند — همه با بیمه حمل و تجهیزات استاندارد."
+      lead="تخصص اصلی ما حمل خودرو با کفی است؛ حمل همراه با کارشناس، حمل بین‌شهری، امداد در محل، یدک‌کش، باتری‌به‌دست، تعمیر اضطراری، رهاسازی با وینچ و حمل موتورسیکلت هم با همان استاندارد انجام می‌شود."
       tone="soft"
     >
       <Link
@@ -43,31 +44,32 @@ export function ServicesGrid() {
           />
         </span>
       </Link>
-      <div className="mt-6 grid gap-6 sm:grid-cols-3">
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {supportingServices.map((s) => {
           const Icon = s.icon
           return (
-            <Link
-              key={s.slug}
-              href={serviceHref(s)}
-              className="group flex flex-col gap-4 rounded-xl bg-white p-6 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
-            >
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-100 text-accent-600">
-                <Icon className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <h3 className="text-lg">{s.title}</h3>
-              <p className="text-sm text-primary-500">{s.excerpt}</p>
-              <span className="mt-auto inline-flex items-center gap-1 text-sm font-bold text-accent-600">
-                جزئیات خدمت
-                <ArrowLeft
-                  className="h-4 w-4 transition-transform group-hover:-translate-x-1"
-                  aria-hidden="true"
-                />
-              </span>
-            </Link>
+            <li key={s.slug}>
+              <Link
+                href={serviceHref(s)}
+                className="group flex h-full flex-col gap-3 rounded-xl bg-white p-5 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
+              >
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-100 text-accent-600">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="text-base leading-7 md:text-lg">{s.title}</h3>
+                <p className="text-sm leading-7 text-primary-500">{s.excerpt}</p>
+                <span className="mt-auto inline-flex items-center gap-1 pt-1 text-sm font-bold text-accent-600">
+                  جزئیات خدمت
+                  <ArrowLeft
+                    className="h-4 w-4 transition-transform group-hover:-translate-x-1"
+                    aria-hidden="true"
+                  />
+                </span>
+              </Link>
+            </li>
           )
         })}
-      </div>
+      </ul>
     </Section>
   )
 }

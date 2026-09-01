@@ -20,8 +20,10 @@ import { expertLandings, landingHref, EXPERT_INDEX_PATH } from "@/content/expert
  * تکراری در ده‌ها جا (الگوی اسپم).
  */
 
-export type ClusterId = "flatbed" | "intercity" | "zero-km" | "expert" | "roadside" | "pricing"
-export type LinkKind = "service" | "segment" | "city" | "route" | "expert" | "article" | "tool"
+export type ClusterId =
+  "flatbed" | "intercity" | "zero-km" | "expert" | "roadside" | "pricing"
+export type LinkKind =
+  "service" | "segment" | "city" | "route" | "expert" | "article" | "tool"
 
 export type LinkTarget = {
   kind: LinkKind
@@ -50,12 +52,26 @@ export function clusterFromSlug(slug: string, relatedService?: string): ClusterI
   if (hasAny(slug, ["otoban", "batri", "emdad"])) return "roadside"
   if (hasAny(slug, ["sefr", "nemayandegi", "namayeshgah"])) return "zero-km"
   if (hasAny(slug, ["beynshahri", "shahr-digar"])) return "intercity"
-  if (hasAny(slug, ["khodrobar", "kafi", "lux", "automatic", "tasadofi", "sport", "barghi", "classic", "kharab", "motorcycle"]))
+  if (
+    hasAny(slug, [
+      "khodrobar",
+      "kafi",
+      "lux",
+      "automatic",
+      "tasadofi",
+      "sport",
+      "barghi",
+      "classic",
+      "kharab",
+      "motorcycle",
+    ])
+  )
     return "flatbed"
   if (slug.includes("tahvil")) return "zero-km"
   if (hasAny(slug, ["hazine", "gheymat", "price"])) return "pricing"
   if (relatedService === "haml-beynshahri") return "intercity"
-  if (relatedService === "emdad-khodro" || relatedService === "yadak-kesh") return "roadside"
+  if (relatedService === "emdad-khodro" || relatedService === "yadak-kesh")
+    return "roadside"
   return "flatbed"
 }
 
@@ -88,7 +104,19 @@ function serviceAnchors(slug: string, title: string): string[] {
   if (slug === "haml-beynshahri")
     return ["حمل خودرو بین‌شهری", "خودروبر بین‌شهری از تهران", "ارسال خودرو به شهرستان"]
   if (slug === "expert-flatbed")
-    return ["حمل خودرو همراه با کارشناس", "کفی همراه کارشناس فنی", "کارشناسی خودرو پیش از حمل"]
+    return [
+      "حمل خودرو همراه با کارشناس",
+      "کفی همراه کارشناس فنی",
+      "کارشناسی خودرو پیش از حمل",
+    ]
+  if (slug === "batri-be-dast")
+    return ["باتری به دست تهران", "استارت خودرو در محل", "امداد باتری خودرو"]
+  if (slug === "tamir-dar-mahal")
+    return ["تعمیر خودرو در محل", "مکانیک سیار تهران", "رفع خرابی خودرو در محل"]
+  if (slug === "rahasazi-va-winch")
+    return ["وینچ خودرو", "رهاسازی خودرو از گل و برف", "خارج کردن خودرو از پارکینگ"]
+  if (slug === "haml-motorsiklet")
+    return ["حمل موتورسیکلت با کفی", "حمل موتور سنگین", "خودروبر موتورسیکلت"]
   return [title]
 }
 
@@ -123,7 +151,11 @@ const cityTargets: LinkTarget[] = cities.map((c) => ({
   title: c.title,
   blurb: `زمان رسیدن تخمینی در ${c.title}: ${c.responseTime}`,
   cluster: "flatbed" as const,
-  anchors: [`خودروبر کفی در ${c.title}`, `حمل خودرو در ${c.title}`, `کفی خودروبر ${c.title}`],
+  anchors: [
+    `خودروبر کفی در ${c.title}`,
+    `حمل خودرو در ${c.title}`,
+    `کفی خودروبر ${c.title}`,
+  ],
   serviceSlugs: ["khodrobar", "emdad-khodro", "yadak-kesh"],
   geo: geoOf(c.slug),
 }))
@@ -135,7 +167,11 @@ const routeTargets: LinkTarget[] = routes.map((r) => ({
   title: r.title,
   blurb: `${r.distance} — زمان تحویل تخمینی ${r.duration}`,
   cluster: "intercity" as const,
-  anchors: [r.title, `حمل خودرو به ${r.destination}`, `قیمت حمل خودرو تهران به ${r.destination}`],
+  anchors: [
+    r.title,
+    `حمل خودرو به ${r.destination}`,
+    `قیمت حمل خودرو تهران به ${r.destination}`,
+  ],
   serviceSlugs: ["haml-beynshahri", "khodrobar"],
   geo: geoOf(r.slug),
 }))
@@ -172,7 +208,11 @@ const toolTargets: LinkTarget[] = [
     title: "برآورد آنلاین قیمت",
     blurb: "مسیر را روی نقشه مشخص کنید و بازه‌ی قیمت را همان لحظه ببینید.",
     cluster: "pricing",
-    anchors: ["برآورد آنلاین قیمت حمل خودرو", "قیمت حمل خودرو با کفی", "محاسبه‌ی هزینه‌ی خودروبر"],
+    anchors: [
+      "برآورد آنلاین قیمت حمل خودرو",
+      "قیمت حمل خودرو با کفی",
+      "محاسبه‌ی هزینه‌ی خودروبر",
+    ],
     serviceSlugs: services.map((s) => s.slug),
     geo: [],
   },
@@ -268,8 +308,13 @@ export function scoreTarget(source: LinkSource, target: LinkTarget): number {
   score += target.serviceSlugs.filter((s) => source.serviceSlugs.includes(s)).length * 22
   score += target.geo.filter((g) => source.geo.includes(g)).length * 26
   const sourceTokens = new Set(source.slug.split("-").filter((t) => t.length > 2))
-  score += target.slug.split("-").filter((t) => t.length > 2 && sourceTokens.has(t)).length * 7
-  if (source.kind === "article" && (target.kind === "service" || target.kind === "segment")) score += 14
+  score +=
+    target.slug.split("-").filter((t) => t.length > 2 && sourceTokens.has(t)).length * 7
+  if (
+    source.kind === "article" &&
+    (target.kind === "service" || target.kind === "segment")
+  )
+    score += 14
   if (source.kind !== "article" && target.kind === "article") score += 10
   return score
 }
@@ -293,7 +338,10 @@ export function relatedLinks(
  * بسته‌ی کامل لینک برای یک مقاله: خدمت تجاری + منطقه + مسیر + کارشناس
  * + برآورد قیمت، به‌علاوه‌ی حداکثر ۵ مقاله‌ی پشتیبان.
  */
-export function articleLinkBundle(post: BlogPost): { commercial: LinkTarget[]; articles: LinkTarget[] } {
+export function articleLinkBundle(post: BlogPost): {
+  commercial: LinkTarget[]
+  articles: LinkTarget[]
+} {
   const source = sourceFromPost(post)
   const commercial = [
     ...relatedLinks(source, { kinds: ["service", "segment"], limit: 2 }),

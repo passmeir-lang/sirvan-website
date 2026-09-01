@@ -6,9 +6,12 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react"
+import { extraServices } from "./services-extra"
 
 export type Service = {
   slug: string
+  /** ترتیب نمایش در فهرست خدمات — عدد کوچک‌تر یعنی بالاتر */
+  order: number
   /** مسیر سفارشی صفحه — اگر تعریف شود، به‌جای /services/[slug]/ استفاده می‌شود */
   href?: string
   title: string
@@ -26,6 +29,7 @@ export type Service = {
 export const services: Service[] = [
   {
     slug: "emdad-khodro",
+    order: 3,
     title: "امداد خودرو سیار",
     metaTitle: "امداد خودرو شبانه‌روزی تهران | خودروبر سیروان",
     metaDescription:
@@ -71,6 +75,7 @@ export const services: Service[] = [
   },
   {
     slug: "yadak-kesh",
+    order: 4,
     title: "یدک‌کش و جرثقیل خودرو",
     metaTitle: "یدک کش تهران، شبانه‌روزی | خودروبر سیروان",
     metaDescription:
@@ -116,6 +121,7 @@ export const services: Service[] = [
   },
   {
     slug: "khodrobar",
+    order: 0,
     href: "/khodrobar/",
     title: "کفی خودروبر",
     metaTitle: "خودروبر کفی تهران | حمل امن خودرو | خودروبر سیروان",
@@ -161,6 +167,7 @@ export const services: Service[] = [
   },
   {
     slug: "haml-beynshahri",
+    order: 2,
     title: "حمل خودرو بین‌شهری",
     metaTitle: "حمل خودرو بین شهری از تهران به سراسر کشور | خودروبر سیروان",
     metaDescription:
@@ -207,6 +214,7 @@ export const services: Service[] = [
   },
   {
     slug: "expert-flatbed",
+    order: 1,
     href: "/services/expert-flatbed/",
     title: "حمل خودرو همراه با کارشناس",
     metaTitle: "حمل خودرو همراه با کارشناس | کارشناسی در محل + کفی خودروبر",
@@ -263,6 +271,7 @@ export const services: Service[] = [
       },
     ],
   },
+  ...extraServices,
 ]
 
 export function getService(slug: string): Service | undefined {
@@ -278,4 +287,9 @@ export function serviceHref(s: Service): string {
 export const flagshipService = services.find((s) => s.slug === "khodrobar")!
 
 /** خدمات پشتیبان (همه به‌جز کفی خودروبر) */
-export const supportingServices = services.filter((s) => s.slug !== "khodrobar")
+export const supportingServices = services
+  .filter((s) => s.slug !== "khodrobar")
+  .sort((a, b) => a.order - b.order)
+
+/** همه‌ی خدمات به ترتیب نمایش */
+export const orderedServices = [...services].sort((a, b) => a.order - b.order)
