@@ -15,14 +15,12 @@
 
 import { useState } from "react"
 import {
-  INSPECTION_GROUPS,
-  inspectionClassColumns,
-  inspectionSchema,
   inspectionTypeColumns,
   inspectionValueColumns,
   sectionIntros,
 } from "@/pricing/admin-schema"
 import { formatMoney, toFaDigits } from "@/pricing/format"
+import { INSPECTION_FLAT_FEE } from "@/pricing/inspection"
 import type { SectionProps } from "./shared"
 import { rid } from "./shared"
 import {
@@ -59,12 +57,8 @@ export function InspectionSection({ config, update, query }: SectionProps) {
     (s) => s.visible && s.inspectionApplies,
   )
 
-  /* ── محاسبه‌ی «شروع قیمت» فقط برای نمایش، نه برای فاکتور ───────── */
-  const cheapestType = enabledTypes.reduce<number | null>((min, t) => {
-    const v = (insp.baseFee + t.surcharge) * t.coefficient
-    return min === null || v < min ? v : min
-  }, null)
-  const startingPrice = Math.max(insp.minFee, cheapestType ?? insp.baseFee)
+  /* نرخ کارشناسی ثابت است — هیچ محاسبه‌ای لازم نیست. */
+  const flatFee = INSPECTION_FLAT_FEE
 
   return (
     <div>
@@ -92,9 +86,9 @@ export function InspectionSection({ config, update, query }: SectionProps) {
       {/* ── وضعیت یک‌نگاهی ───────────────────────────────────────── */}
       <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
-          label="کارشناسی از"
-          value={formatMoney(startingPrice)}
-          hint="ارزان‌ترین حالت ممکن — همین عدد در صفحه سرویس نمایش داده می‌شود."
+          label="نرخ کارشناسی (ثابت)"
+          value={formatMoney(flatFee)}
+          hint="در هر مسافت و هر شرایطی همین عدد — بیشتر از این محاسبه نمی‌شود."
         />
         <Stat
           label="انواع فعال کارشناسی"
@@ -106,17 +100,9 @@ export function InspectionSection({ config, update, query }: SectionProps) {
           }
         />
         <Stat
-          label="تخفیف بسته"
-          value={
-            insp.bundleDiscountPercent > 0
-              ? `${toFaDigits(String(insp.bundleDiscountPercent))}٪`
-              : "ندارد"
-          }
-          hint={
-            insp.bundleDiscountTarget === "total"
-              ? "روی کل فاکتور اعمال می‌شود"
-              : "فقط روی کارمزد کارشناسی"
-          }
+          label="اعزام، گزارش و فوریت"
+          value="رایگان"
+          hint="مسافت، گزارش کتبی و تصویری، رزرو فوری، شب و تعطیلی داخل همین مبلغ است."
         />
         <Stat
           label="سرویس‌های دارای کارشناسی"
@@ -152,49 +138,30 @@ export function InspectionSection({ config, update, query }: SectionProps) {
         </Card>
       ) : null}
 
-      {/* ── تنظیمات عمومی، گروه‌بندی‌شده ─────────────────────────── */}
+      {/* نرخ ثابت کارشناسی */}
       <Card className="mb-6">
-        {INSPECTION_GROUPS.map((group) => {
-          const fields = inspectionSchema.filter(
-            (f) =>
-              f.group === group &&
-              f.key !== "enabled" &&
-              (matches(f.label) || matches(f.help) || matches(group)),
-          )
-          if (fields.length === 0) return null
-          return (
-            <div key={group} className="mb-6 last:mb-0">
-              <GroupTitle>{group}</GroupTitle>
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {fields.map((f) => (
-                  <SmartField
-                    key={f.key}
-                    field={f}
-                    value={asRecord(insp)[f.key]}
-                    onChange={(v) =>
-                      update(
-                        (d) => {
-                          asRecord(d.inspection)[f.key] = v
-                        },
-                        `تغییر «${f.label}» در کارشناسی خودرو`,
-                        SECTION,
-                      )
-                    }
-                  />
-                ))}
-              </div>
-            </div>
-          )
-        })}
+        <GroupTitle>نرخ ثابت کارشناسی</GroupTitle>
+        <p className="mb-3 font-display text-2xl font-black text-primary-900 dark:text-white">
+          {formatMoney(flatFee)}
+        </p>
+        <p className="text-sm leading-8 text-slate-600 dark:text-slate-300">
+          کارمزد کارشناسی خودرو در هر مسافت و هر شرایطی همین عدد است و هرگز بیشتر
+          محاسبه نمی‌شود: نوع کارشناسی، ارزش خودرو، کلاس خودرو، محل تحویل، گزارش کتبی و
+          تصویری، فاصله‌ی اعزام کارشناس، رزرو فوری، آخر هفته، تعطیل رسمی و ساعات شبانه —
+          هیچ‌کدام مبلغی اضافه نمی‌کنند.
+        </p>
+        <p className="mt-3 text-xs leading-7 text-slate-500 dark:text-slate-400">
+          به همین دلیل فیلدهای عددی قیمت از این بخش برداشته شده‌اند؛ دکمه‌ای که کاری
+          نمی‌کند فقط اشتباه می‌سازد. برای تغییر نرخ، ثابت INSPECTION_FLAT_FEE در فایل
+          pricing/inspection.ts عوض می‌شود و همه‌ی سایت، فرم برآورد و فاکتورها با آن هم‌گام می‌شوند.
+        </p>
       </Card>
 
       {/* ── انواع کارشناسی ───────────────────────────────────────── */}
       <div className="mb-6">
         <GroupTitle>انواع کارشناسی</GroupTitle>
         <p className="mb-3 text-sm leading-8 text-slate-600 dark:text-slate-300">
-          مشتری در فرم برآورد یکی از این‌ها را انتخاب می‌کند. «مبلغ اضافه» روی
-          کارمزد پایه جمع می‌شود و «ضریب» بعد از آن روی کل کارمزد کارشناسی
-          اعمال می‌گردد.
+          مشتری در فرم برآورد یکی از این‌ها را انتخاب می‌کند. نوع کارشناسی فقط دامنه‌ی کار و مدت حضور کارشناس را توضیح می‌دهد؛ روی مبلغ اثری ندارد و هر چهار نوع، همین نرخ ثابت را دارند.
         </p>
 
         {insp.types.length === 0 ? (
@@ -219,20 +186,12 @@ export function InspectionSection({ config, update, query }: SectionProps) {
                           {type.label}
                         </span>
                         {!type.enabled ? <Badge>خاموش</Badge> : null}
-                        {type.coefficient !== 1 ? (
-                          <Badge tone="warn">
-                            ضریب {toFaDigits(String(type.coefficient))}
-                          </Badge>
-                        ) : null}
                         <Badge tone="info">
                           {toFaDigits(String(type.checkpoints))} بند بازرسی
                         </Badge>
                       </div>
                       <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        کارمزد پایه {formatMoney(insp.baseFee)}
-                        {type.surcharge > 0
-                          ? ` + ${formatMoney(type.surcharge)} اضافه`
-                          : " بدون مبلغ اضافه"}
+                        {formatMoney(flatFee)} — نرخ ثابت
                         {" — حدود "}
                         {toFaDigits(String(type.durationMinutes))} دقیقه در محل
                       </div>
@@ -325,13 +284,11 @@ export function InspectionSection({ config, update, query }: SectionProps) {
         </div>
 
         <p className="mb-3 text-sm leading-8 text-slate-600 dark:text-slate-300">
-          هر چه خودرو گران‌تر باشد، مسئولیت کارشناس سنگین‌تر است. برای هر بازه
-          می‌توانید یک مبلغ ثابت اضافه بگذارید یا درصدی از ارزش خودرو بگیرید —
-          یا هر دو. اگر «ارزش خودرو تا» را صفر بگذارید یعنی «به بالا».
+          این پله‌ها فقط توضیحی‌اند: در ریز فاکتور می‌نویسیم خودرو در کدام بازه‌ی ارزشی است، ولی ارزش خودرو هیچ مبلغی به کارمزد ثابت کارشناسی اضافه نمی‌کند. اگر «ارزش خودرو تا» را صفر بگذارید یعنی «به بالا».
         </p>
 
         {insp.valueBrackets.length === 0 ? (
-          <EmptyState text="پله‌ای تعریف نشده است. بدون پله، ارزش خودرو روی کارمزد اثری ندارد." />
+          <EmptyState text="پله‌ای تعریف نشده است. بدون پله، بازه‌ی ارزش خودرو در فاکتور نوشته نمی‌شود." />
         ) : (
           <Table>
             <thead>
@@ -402,49 +359,14 @@ export function InspectionSection({ config, update, query }: SectionProps) {
         )}
       </div>
 
-      {/* ── ضریب کلاس خودرو ──────────────────────────────────────── */}
+      {/* کلاس خودرو در کارشناسی */}
       <div className="mb-2">
-        <GroupTitle>ضریب کلاس خودرو در کارشناسی</GroupTitle>
-        <p className="mb-3 text-sm leading-8 text-slate-600 dark:text-slate-300">
-          این ضریب‌ها کاملاً جدا از ضریب‌های حمل هستند. حمل یک خودروی برقی سخت‌تر
-          نیست، ولی کارشناسی آن تخصص و ابزار دیگری می‌خواهد — پس دو عدد جدا
-          دارند.
+        <GroupTitle>کلاس خودرو در کارشناسی</GroupTitle>
+        <p className="text-sm leading-8 text-slate-600 dark:text-slate-300">
+          کلاس خودرو (سواری، شاسی‌بلند، لوکس، برقی، کلاسیک و …) در کارشناسی هیچ ضریبی
+          ندارد؛ کارشناسی یک پراید و یک خودروی لوکس، هر دو {formatMoney(flatFee)} است.
+          ضریب‌های کلاس خودرو فقط در بخش حمل معنا دارند و از همانجا ویرایش می‌شوند.
         </p>
-
-        <Table>
-          <thead>
-            <tr>
-              {inspectionClassColumns.map((f) => (
-                <Th key={f.key}>{f.label}</Th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {insp.vehicleClassCoefficients.map((entry, index) => (
-              <tr key={entry.id} className={cx(!entry.enabled && "opacity-50")}>
-                {inspectionClassColumns.map((f) => (
-                  <Td key={f.key}>
-                    <SmartCell
-                      field={f}
-                      value={asRecord(entry)[f.key]}
-                      onChange={(v) =>
-                        update(
-                          (d) => {
-                            asRecord(
-                              d.inspection.vehicleClassCoefficients[index],
-                            )[f.key] = v
-                          },
-                          `تغییر «${f.label}» برای کلاس «${entry.label}»`,
-                          SECTION,
-                        )
-                      }
-                    />
-                  </Td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </Table>
       </div>
     </div>
   )

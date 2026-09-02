@@ -26,6 +26,7 @@ import {
   servicesInSubgroup,
 } from "@/pricing/service-tree"
 import { findService, supportsInspection, visibleServices } from "@/pricing/services"
+import { INSPECTION_FLAT_FEE } from "@/pricing/inspection"
 import { isYadakNight, usesYadakEngine } from "@/pricing/yadak"
 import type {
   ConditionId,
@@ -999,11 +1000,12 @@ export function Estimator() {
               onClick={() => setNeedsInspection(false)}
             />
           </div>
-          {needsInspection === true && config.inspection.bundleDiscountPercent > 0 ? (
+          {needsInspection === true ? (
             <p className="flex items-start gap-2 rounded-2xl border border-success-600/30 bg-success-600/10 p-3 text-xs leading-6 text-success-100/90">
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              چون حمل و کارشناسی را با هم می‌گیرید، تخفیف بسته روی کارمزد کارشناسی اعمال
-              می‌شود.
+              کارمزد کارشناسی خودرو {faNum(INSPECTION_FLAT_FEE)} {config.general.currency} است — نرخ
+              ثابت در هر مسافت و هر شرایطی. اعزام کارشناس، گزارش تصویری و گزارش کتبی
+              داخل همین مبلغ است.
             </p>
           ) : null}
         </div>
@@ -1051,13 +1053,13 @@ export function Estimator() {
               <OptionCard
                 selected={writtenReport}
                 label="گزارش مکتوب و شماره‌دار"
-                hint="نسخه‌ی رسمی قابل ارائه به فروشنده"
+                hint="نسخه‌ی رسمی قابل ارائه به فروشنده — بدون هزینه اضافه"
                 onClick={() => setWrittenReport(!writtenReport)}
               />
               <OptionCard
                 selected={priorityInspection}
                 label="کارشناسی فوری"
-                hint="اعزام در اولین نوبت آزاد"
+                hint="اعزام در اولین نوبت آزاد — بدون هزینه اضافه"
                 onClick={() => setPriorityInspection(!priorityInspection)}
               />
             </div>
@@ -1073,7 +1075,7 @@ export function Estimator() {
               className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
               aria-hidden="true"
             />
-            هر خدمت اختیاری مبلغ ثابت خودش را دارد. با یک لمس روشن یا خاموشش کنید.
+            هر خدمت اختیاری مبلغ ��ابت خودش را دارد. با یک لمس روشن یا خاموشش کنید.
           </p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {yadakAddOns.map((addOn) => (
@@ -1310,14 +1312,6 @@ export function Estimator() {
                         {config.general.currency}
                       </span>
                     </div>
-                    {estimate.bundleDiscount > 0 ? (
-                      <div className="flex items-center justify-between gap-3 text-xs">
-                        <span className="font-bold text-success-100">تخفیف بسته</span>
-                        <span className="ltr-numbers font-black text-success-100">
-                          −{faNum(estimate.bundleDiscount)} {config.general.currency}
-                        </span>
-                      </div>
-                    ) : null}
                     {estimate.inspectionSummary.length > 0 ? (
                       <ul className="space-y-1 border-t border-primary-700/60 pt-2">
                         {estimate.inspectionSummary.map((line) => (

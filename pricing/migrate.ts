@@ -14,6 +14,7 @@ import { normalizeSpecialVehicles } from "./special-vehicles"
 import type { PricingConfig } from "./types"
 import { cloneVehicleCatalog } from "./vehicle-catalog"
 import { YADAK_TARIFF_DOCUMENT, cloneSpecialConditions, cloneTariffGroups } from "./yadak-tariff"
+import { normalizeInspectionRules } from "./inspection"
 
 export function migrateConfig(raw: unknown): PricingConfig {
   const base = createDefaultConfig()
@@ -33,7 +34,13 @@ export function migrateConfig(raw: unknown): PricingConfig {
     },
     waybill: { ...base.waybill, ...(stored.waybill ?? {}) },
     documentFees: { ...base.documentFees, ...(stored.documentFees ?? {}) },
-    inspection: {
+    /*
+     * کارشناسی خودرو نرخ ثابت دارد (۳٬۵۰۰٬۰۰۰ تومان در هر مسافت و هر شرایطی).
+     * متن‌های ویرایش‌شدهی مالک (نام انواع، توضیح‌ها، برچسب پله‌ها) حفظ می‌شود،
+     * ولی همه‌ی اعداد از normalizeInspectionRules رد می‌شوند. پس یک بلوب قدیمی در KV
+     * یا یک ویرایش اشتباهی در پنل، هرگز نمی‌تواند کارمزد کارشناسی را بالاتر ببرد.
+     */
+    inspection: normalizeInspectionRules({
       ...base.inspection,
       ...(stored.inspection ?? {}),
       types: stored.inspection?.types?.length ? stored.inspection.types : base.inspection.types,
@@ -43,7 +50,7 @@ export function migrateConfig(raw: unknown): PricingConfig {
       vehicleClassCoefficients: stored.inspection?.vehicleClassCoefficients?.length
         ? stored.inspection.vehicleClassCoefficients
         : base.inspection.vehicleClassCoefficients,
-    },
+    }),
     // قواعد یدک‌کش در نسخه‌های قبلی وجود نداشت. اگر مدیر تنطیماتی دارد مقدم است،
     // ولی جدول‌های خالی باید از پیش‌فرض پر شوند وگرنه موتور یدک‌کش بی‌اثر می‌شود.
     yadakKesh: migrateYadakKesh(base, stored),

@@ -31,6 +31,7 @@ import type {
 } from "./types"
 import { defaultCityTariffs, TEHRAN_ENTRY_FEE_DEFAULT } from "./data/city-tariffs"
 import { defaultSpecialVehicles } from "./data/special-vehicle-defaults"
+import { INSPECTION_FLAT_FEE } from "./inspection"
 import {
   cloneSpecialConditions,
   cloneTariffGroups,
@@ -154,7 +155,7 @@ export const defaultServices: ServiceDefinition[] = [
     insuranceApplies: true,
     inspectionApplies: true,
     notes:
-      "سرویس پرمیوم مجموعه. هزینه حمل و کارمزد کارشناسی جداگانه محاسبه می‌شوند و در صورت سفارش هم‌زمان، تخفیف بسته اعمال می‌شود. اعداد کارشناسی در بخش «کارشناسی» پنل قابل ویرایش است.",
+      "سرویس پرمیوم مجموعه. هزینه حمل و کارمزد کارشناسی جداگانه محاسبه می‌شوند؛ کارمزد کارشناسی در هر مسافت و هر شرایطی ۳٬۵۰۰٬۰۰۰ تومان ثابت است و از پنل قابل تغییر نیست (ثابت INSPECTION_FLAT_FEE در pricing/inspection.ts).",
   },
   {
     id: "intercity",
@@ -420,22 +421,32 @@ export const defaultDocumentFees: DocumentFeeRules = {
    ضرایب
    ────────────────────────────────────────────────────────── */
 
-/* ────────────────────────────────────────────
+/* ───────────────────────────────────────────
    کارشناسی خودرو — سرویس «همراه با کارشناس»
 
-   مبنای اعداد (تحقیق بازار کارشناسی خودروی ایران):
-   • کارشناسی سیار رنگ و بدنه در تهران: حدود ۸۵۰ هزار تا ۱٫۵ میلیون تومان
-   • کارشناسی جامع (بدنه + فنی + دیاگ): حدود ۲ تا ۳ میلیون تومان
-   • خودروهای بالای ۴ میلیارد: عرف بازار ۰٫۱٪ ارزش خودروست
-   • کارشناسی خودروی وارداتی: به دلیل کنترل VIN، سوابق خارجی و گمرک گران‌تر است
-   • تخفیف بسته: چون کارشناس و کفی در یک اعزام می‌روند، هزینه سفر دوبار نمی‌شود
-   ──────────────────────────────────────────── */
+   ⚠️ نرخ ثابت — دستور صریح کارفرما:
+   کارمزد کارشناسی در هر مسافت و هر شرایطی ۳٬۵۰۰٬۰۰۰ تومان است و نباید
+   بیشتر محاسبه شود. برای همین، همه‌ی اعداد این بخش عمداً بی‌اثر شده‌اند:
+
+   • پایه و کف و سقف، هر سه برابر INSPECTION_FLAT_FEE — سقف یعنی قفلِ «بیشتر نشود»
+   • اضافه‌بهای نوع کارشناسی، پله‌های ارزش خودرو و ضریب کلاس خودرو → صفر / ۱
+   • گزارش کتبی و گزارش تصویری → داخل همین مبلغ، رایگان
+   • اعزام کارشناس (شعاع رایگان و نرخ کیلومتری) → صفر؛ مسافت بی‌اثر است
+   • فوریت، آخر هفته، تعطیل رسمی و شب → ضریب ۱ و مبلغ صفر
+   • تخفیف بسته → صفر؛ مشتری باید دقیقاً همین عدد را ببیند، نه کمتر و نه بیشتر
+
+   متن و چک‌لیست انواع کارشناسی نگه داشته شده، چون دامنه‌ی کار را به مشتری
+   توضیح می‌دهد — ولی روی مبلغ هیچ اثری ندارد. تنها جای تغییر عدد،
+   ثابت INSPECTION_FLAT_FEE در pricing/inspection.ts است.
+   ─────────────────────────────────────────── */
 
 export const defaultInspection: InspectionRules = {
   enabled: true,
-  baseFee: 1_200_000,
-  minFee: 1_400_000,
-  maxFee: 0,
+
+  /* نرخ ثابت: پایه = کف = سقف. سقف برابر نرخ ثابت یعنی هیچ مسیری بالاتر نمی‌رود. */
+  baseFee: INSPECTION_FLAT_FEE,
+  minFee: INSPECTION_FLAT_FEE,
+  maxFee: INSPECTION_FLAT_FEE,
 
   types: [
     {
@@ -443,7 +454,7 @@ export const defaultInspection: InspectionRules = {
       label: "خودروی صفر کیلومتر",
       description:
         "کنترل تحویل خودروی صفر از نمایندگی: تطابق شماره شاسی و موتور با ����رارداد، ضخامت رنگ کارخانه، خط و خش حمل، کارکرد زیر ۵۰ کیلومتر، سلامت تجهیزات و کامل بودن مدارک و لوازم همراه.",
-      surcharge: 300_000,
+      surcharge: 0,
       coefficient: 1,
       checkpoints: 96,
       durationMinutes: 45,
@@ -454,7 +465,7 @@ export const defaultInspection: InspectionRules = {
       label: "خودروی کارکرده",
       description:
         "کارشناسی کامل خودروی دست دوم: ضخامت‌سنجی تمام قطعات بدنه، تشخیص تعویضی و صافکاری، تست دیاگ موتور و گیربکس، بررسی شاسی، تعلیق، ترمز و استعلام دستکاری کیلومترشمار.",
-      surcharge: 800_000,
+      surcharge: 0,
       coefficient: 1,
       checkpoints: 168,
       durationMinutes: 75,
@@ -465,8 +476,8 @@ export const defaultInspection: InspectionRules = {
       label: "خودروی وارداتی",
       description:
         "علاوه بر کارشناسی کامل، کنترل VIN و سوابق خارجی خودرو، تطابق مدارک گمرکی و ترخیص، بررسی تغییرات فنی مخصوص بازار ایران و تأمین قطعات یدکی.",
-      surcharge: 1_500_000,
-      coefficient: 1.15,
+      surcharge: 0,
+      coefficient: 1,
       checkpoints: 192,
       durationMinutes: 100,
       enabled: true,
@@ -476,8 +487,8 @@ export const defaultInspection: InspectionRules = {
       label: "خودروی لوکس و کلاسیک",
       description:
         "کارشناسی تخصصی خودروی لوکس: بررسی اصالت قطعات، کنترل سوابق سرویس رسمی، سامانه‌های الکترونیکی پیچیده، تعلیق بادی و ارزش‌گذاری دقیق بازار.",
-      surcharge: 2_200_000,
-      coefficient: 1.25,
+      surcharge: 0,
+      coefficient: 1,
       checkpoints: 210,
       durationMinutes: 120,
       enabled: true,
@@ -498,7 +509,7 @@ export const defaultInspection: InspectionRules = {
       id: "iv-2",
       fromValue: 1_000_000_000,
       toValue: 2_500_000_000,
-      extraFee: 300_000,
+      extraFee: 0,
       percentOfValue: 0,
       label: "۱ تا ۲٫۵ میلیارد تومان",
       enabled: true,
@@ -507,7 +518,7 @@ export const defaultInspection: InspectionRules = {
       id: "iv-3",
       fromValue: 2_500_000_000,
       toValue: 4_000_000_000,
-      extraFee: 800_000,
+      extraFee: 0,
       percentOfValue: 0,
       label: "۲٫۵ تا ۴ میلیارد تومان",
       enabled: true,
@@ -517,45 +528,45 @@ export const defaultInspection: InspectionRules = {
       fromValue: 4_000_000_000,
       toValue: null,
       extraFee: 0,
-      percentOfValue: 0.1,
+      percentOfValue: 0,
       label: "بالای ۴ میلیارد تومان",
       enabled: true,
     },
   ],
 
   vehicleClassCoefficients: [
-    { id: "sedan", label: "سواری", value: 1, help: "حالت مبنای کارشناسی.", enabled: true },
-    { id: "suv", label: "شاسی‌بلند", value: 1.1, help: "قطعات بیشتر و زیربندی بزرگ‌تر — زمان بازدید بیشتر.", enabled: true },
-    { id: "pickup", label: "وانت / پیکاپ", value: 1.1, help: "بررسی اتاق بار و شاسی جداگانه لازم است.", enabled: true },
-    { id: "van", label: "ون / مینی‌بوس", value: 1.15, help: "تعداد قطعات بدنه و صندلی بالاتر.", enabled: true },
-    { id: "lux", label: "خودروی لوکس", value: 1.3, help: "مسئولیت سنگین‌تر و نیاز به کارشناس متخصص برند.", enabled: true },
-    { id: "sport", label: "خودروی اسپرت", value: 1.3, help: "موتور و تعلیق خاص، نیاز به دیاگ اختصاصی.", enabled: true },
-    { id: "classic", label: "خودروی کلاسیک", value: 1.35, help: "اصالت‌سنجی قطعات و ارزش‌گذاری تخصصی می‌خواهد.", enabled: true },
-    { id: "electric", label: "خودروی برقی", value: 1.25, help: "تست سلامت باتری و سامانه شارژ تخصصی است.", enabled: true },
-    { id: "commercial", label: "خودروی سنگین / تجاری", value: 1.4, help: "بازدید شاسی، محورها و سوابق کاری زمان‌بر است.", enabled: true },
-    { id: "motorcycle", label: "موتورسیکلت", value: 0.7, help: "قطعات کمتر و بازدید سریع‌تر.", enabled: true },
+    { id: "sedan", label: "سواری", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
+    { id: "suv", label: "شاسی‌بلند", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
+    { id: "pickup", label: "وانت / پیکاپ", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
+    { id: "van", label: "ون / مینی‌بوس", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
+    { id: "lux", label: "خودروی لوکس", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
+    { id: "sport", label: "خودروی اسپرت", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
+    { id: "classic", label: "خودروی کلاسیک", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
+    { id: "electric", label: "خودروی برقی", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
+    { id: "commercial", label: "خودروی سنگین / تجاری", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
+    { id: "motorcycle", label: "موتورسیکلت", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
   ],
 
-  writtenReportFee: 450_000,
-  photoReportFee: 250_000,
+  writtenReportFee: 0,
+  photoReportFee: 0,
   photoReportIncluded: true,
 
-  dealerPickupFee: 600_000,
-  auctionPickupFee: 900_000,
+  dealerPickupFee: 0,
+  auctionPickupFee: 0,
 
-  priorityCoefficient: 1.25,
-  priorityFee: 400_000,
+  priorityCoefficient: 1,
+  priorityFee: 0,
 
-  weekendCoefficient: 1.1,
-  holidayCoefficient: 1.2,
-  nightCoefficient: 1.15,
+  weekendCoefficient: 1,
+  holidayCoefficient: 1,
+  nightCoefficient: 1,
 
-  freeTravelKm: 30,
-  travelPerKm: 18_000,
-  travelMaxFee: 3_500_000,
+  freeTravelKm: 0,
+  travelPerKm: 0,
+  travelMaxFee: 0,
 
-  bundleDiscountPercent: 15,
-  bundleDiscountMax: 1_500_000,
+  bundleDiscountPercent: 0,
+  bundleDiscountMax: 0,
   bundleDiscountTarget: "inspection",
 }
 
@@ -866,7 +877,7 @@ export const defaultYadakAddOns: YadakAddOn[] = [
     title: "کارشناسی خودرو",
     description:
       "حضور کارشناس فنی مس��قل در محل، بررسی بدنه و موتور و دیاگ، و ارائه گزارش رسمی. این یک سرویس مستقل از حمل است، یک بار به فاکتور اضافه می‌شود و هیچ درصد یا ضریبی روی آن اعمال نمی‌شود.",
-    amount: 3_500_000,
+    amount: INSPECTION_FLAT_FEE,
     defaultSelected: false,
     enabled: true,
     source: "دستور صریح کارفرما — قانون کاری شماره ۶",

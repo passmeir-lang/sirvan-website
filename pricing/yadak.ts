@@ -25,6 +25,7 @@
  */
 
 import { formatMoney } from "./format"
+import { INSPECTION_FLAT_FEE } from "./inspection"
 import { matchVehicle, type VehicleMatch, type YadakVehicle } from "./vehicle-catalog"
 import {
   findTariffGroup,
@@ -349,7 +350,14 @@ export function resolveYadakAddOns(
     .map((addOn) => ({
       id: addOn.id,
       title: addOn.title,
-      amount: Math.max(0, Math.round(safeNumber(addOn.amount))),
+      /*
+       * کارشناسی خودرو نرخ ثابت دارد و در هیچ شرایطی بیشتر از آن محاسبه نمی‌شود؛
+       * حتی اگر عدد دیگری در تنظیمات افزودنی‌های یدک‌کش ثبت شده باشد.
+       */
+      amount:
+        addOn.id === "expert-inspection"
+          ? INSPECTION_FLAT_FEE
+          : Math.max(0, Math.round(safeNumber(addOn.amount))),
       description: addOn.description,
     }))
     .filter((addOn) => addOn.amount > 0)

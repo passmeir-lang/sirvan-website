@@ -1,30 +1,32 @@
 /**
  * pricing/inspection.ts — موتور قیمت کارشناسی خودرو (سرویس «همراه با کارشناس»)
  * ═══════════════════════════════════════════════════════════════════════════
- * تنها مسئولیت: محاسبه کارمزد کارشناسی خودرو، مستقل از هزینه حمل.
+ * تنها مسئولیت: اعلام کارمزد کارشناسی خودرو، مستقل از هزینه حمل.
  *
- * چرا مستقل؟ چون مشتری ممکن است فقط کارشناسی بخواهد (خودرو را خودش می‌برد)،
- * فقط حمل بخواهد (خودرو را قبلاً دیده)، یا هر دو را با هم سفارش دهد.
- * وقتی هر دو با هم باشند، تخفیف بسته اعمال می‌شود — چون کارشناس و کفی
- * در یک اعزام به محل می‌روند و هزینه سفر یک‌بار پرداخت می‌شود.
+ * ⚠️ قانون قیمت‌گذاری (دستور صریح کارفرما):
  *
- * ترتیب محاسبه — ثابت و قابل توضیح به مشتری:
+ *   کارشناسی خودرو یک نرخ ثابت دارد: ۳٬۵۰۰٬۰۰۰ تومان.
+ *   این عدد «در هر مسافت و هر شرایطی» یکسان است و هرگز بیشتر محاسبه نمی‌شود:
  *
- *   الف) کارمزد پایه حضور کارشناس
- *   ب ) + مبلغ اضافه نوع کارشناسی (صفر / کارکرده / وارداتی / لوکس)
- *   ج ) + پله ارزش خودرو (مبلغ ثابت + درصدی از ارزش)
- *   د ) + هماهنگی نمایندگی یا مزایده
- *   ه‌) + گزارش کتبی + گزارش تصویری
- *   و ) + اعزام کارشناس (کیلومترهای فراتر از شعاع رایگان)
- *   ز ) × ضریب کلاس خودرو × ضریب نوع کارشناسی
- *   ح ) × رزرو فوری + مبلغ ثابت فوریت
- *   ط ) × آخر هفته / تعطیل رسمی / شب
- *   ی ) کف و سقف کارمزد کارشناسی
+ *     • مسافت و اعزام کارشناس  → بی‌اثر (رایگان، بدون نرخ کیلومتری)
+ *     • نوع کارشناسی (صفر / کارکرده / وارداتی / لوکس) → بی‌اثر
+ *     • ارزش خودرو و پله‌های ارزش → بی‌اثر (نه مبلغ ثابت، نه درصد)
+ *     • کلاس خودرو (سواری، شاسی‌بلند، لوکس، برقی …) → بی‌اثر
+ *     • نمایندگی / نمایشگاه / مزایده → بی‌اثر
+ *     • گزارش کتبی و گزارش تصویری → داخل همین مبلغ، بدون هزینه اضافه
+ *     • رزرو فوری، آخر هفته، تعطیل رسمی، شب → بی‌اثر
  *
- * ⚠️ هیچ عددی در این فایل ثابت نیست. همه از پنل مدیریت (بخش «کارشناسی») می‌آیند.
+ * چرا مستقل از حمل؟ چون مشتری ممکن است فقط کارشناسی بخواهد (خودرو را خودش می‌برد)،
+ * فقط حمل بخواهد (خودرو را قبلاً دیده)، یا هر دو را با هم سفارش دهد. در هر سه
+ * حالت، سهم کارشناسی در فاکتور دقیقاً همین نرخ ثابت است — نه بیشتر، نه کمتر.
+ *
+ * پیاده‌سازی این قانون سه لایه محافظ دارد تا با تغییر تنظیمات هم نشکند:
+ *   ۱) `INSPECTION_FLAT_FEE` تنها منبع عدد است.
+ *   ۲) `calculateInspection` هیچ اضافه‌بها و ضریبی را نمی‌خواند و همیشه همین عدد را برمی‌گرداند.
+ *   ۳) `normalizeInspectionRules` هر پیکربندی ذخیره‌شده در KV یا ویرایش پنل را
+ *      به همین مدل ثابت برمی‌گرداند، پس یک عدد قدیمی نمی‌تواند فاکتور را بالا ببرد.
  */
 
-import { lookupCoefficient } from "./coefficients"
 import { formatMoney } from "./format"
 import type {
   EstimateRequest,
@@ -32,12 +34,34 @@ import type {
   InspectionTypeId,
   InspectionTypeRule,
   InspectionValueBracket,
-  LayerKind,
   Money,
-  Multiplier,
   PriceLayer,
-  VehicleTypeId,
 } from "./types"
+
+/* ═══════════════════════════════════════════════════════════════════
+   نرخ ثابت کارشناسی — تنها منبع حقیقت
+   ═══════════════════════════════════════════════════════════════════ */
+
+/**
+ * کارمزد کارشناسی خودرو: ۳ میلیون و ۵۰۰ هزار تومان.
+ *
+ * این عدد تنها جایی است که مبلغ کارشناسی نوشته می‌شود. اگر روزی تغییر کرد،
+ * فقط همین یک خط عوض می‌شود و کل سایت، پنل مدیریت، فرم برآورد و اسناد
+ * خودکار با آن هم‌گام می‌شوند.
+ *
+ * توجه: عدد ۳٬۵۰۰٬۰۰۰ در نرخ‌نامه یدک‌کش هم دیده می‌شود (ورودی کفی گروه چهارم).
+ * آن یک تصادف است و هیچ ربطی به این کارمزد ندارد؛ این دو را با هم اشتباه نکنید.
+ */
+export const INSPECTION_FLAT_FEE: Money = 3_500_000
+
+/** برچسبی که در فاکتور و ریز صورت‌حساب به مشتری نشان داده می‌شود */
+export const INSPECTION_FLAT_LABEL = "کارشناسی خودرو (نرخ ثابت)"
+
+/** توضیح یک‌خطی نرخ ثابت — در فاکتور، فرم برآورد و صفحات سایت استفاده می‌شود */
+export const INSPECTION_FLAT_NOTE =
+  "کارمزد کارشناسی خودرو نرخ ثابت است و در هر مسافت و هر شرایطی تغییر نمی‌کند: " +
+  "حضور کارشناس در محل، بازدید کامل، دیاگ، گزارش تصویری و گزارش کتبی همه داخل همین مبلغ است. " +
+  "اعزام کارشناس، فوریت، آخر هفته، تعطیل رسمی و ساعات شبانه هیچ مبلغی به آن اضافه نمی‌کنند."
 
 /* ═══════════════════════════════════════════════════════════════════
    خروجی محاسبه کارشناسی
@@ -46,15 +70,15 @@ import type {
 export type InspectionResult = {
   /** آیا اصلاً کارشناسی محاسبه شد؟ */
   applies: boolean
-  /** مبلغ نهایی کارشناسی (پس از کف و سقف) */
+  /** مبلغ نهایی کارشناسی — همیشه برابر نرخ ثابت */
   total: Money
   /** لایه‌های مستقل کارشناسی — برای نمایش ریز صورت‌حساب */
   layers: PriceLayer[]
   /** توضیح فارسی خط‌به‌خط برای مشتری و مدیر */
   summary: string[]
-  /** نوع کارشناسی انتخاب‌شده */
+  /** نوع کارشناسی انتخاب‌شده — فقط برای توضیح دامنه کار، بی‌اثر بر قیمت */
   type?: InspectionTypeRule
-  /** پله ارزش خودروی تطبیق‌یافته */
+  /** پله ارزش خودروی تطبیق‌یافته — فقط نمایشی، بی‌اثر بر قیمت */
   valueBracket?: InspectionValueBracket
   /** مدت تقریبی کارشناسی در محل (دقیقه) */
   durationMinutes: number
@@ -93,7 +117,10 @@ export function activeInspectionTypes(rules: InspectionRules): InspectionTypeRul
   return rules.types.filter((t) => t.enabled)
 }
 
-/** پله ارزش خودرو مربوط به یک مبلغ */
+/**
+ * پله ارزش خودرو مربوط به یک مبلغ.
+ * فقط برای نمایش «این خودرو در چه بازه ارزشی است» می‌ماند؛ روی قیمت اثری ندارد.
+ */
 export function findInspectionValueBracket(
   rules: InspectionRules,
   vehicleValue: number | null | undefined,
@@ -105,121 +132,108 @@ export function findInspectionValueBracket(
     .find((b) => vehicleValue >= b.fromValue && (b.toValue == null || vehicleValue < b.toValue))
 }
 
-/** هزینه اعزام کارشناس بر اساس مسافت */
-export function expertTravelFee(rules: InspectionRules, distanceKm: number): Money {
-  const billable = Math.max(0, (distanceKm || 0) - Math.max(0, rules.freeTravelKm))
-  if (billable <= 0 || rules.travelPerKm <= 0) return 0
-  const raw = Math.round(billable * rules.travelPerKm)
-  return rules.travelMaxFee > 0 ? Math.min(raw, rules.travelMaxFee) : raw
+/**
+ * هزینه اعزام کارشناس — همیشه صفر.
+ *
+ * نرخ کارشناسی ثابت است، پس مسافت هیچ مبلغی اضافه نمی‌کند. این تابع فقط برای
+ * سازگاری با کدهای قبلی نگه داشته شده و عمداً بدون خواندن مسافت صفر برمی‌گرداند.
+ */
+export function expertTravelFee(_rules: InspectionRules, _distanceKm: number): Money {
+  return 0
 }
 
 /**
- * پایین‌ترین کارمزد ممکن کارشناسی — برای نمایش «از … تومان» در صفحات سئو.
- * عمداً بدون گزارش کتبی، بدون فوریت و بدون سفر محاسبه می‌شود.
+ * کارمزد کارشناسی برای نمایش در صفحات سئو و فرم برآورد.
+ *
+ * چون نرخ ثابت است، «از … تومان» و «تا … تومان» معنایی ندارند:
+ * همیشه دقیقاً همین یک عدد اعلام می‌شود.
  */
 export function inspectionStartingPrice(
   rules: InspectionRules,
-  typeId: InspectionTypeId | null = null,
+  _typeId: InspectionTypeId | null = null,
 ): Money {
   if (!rules.enabled) return 0
-  const type = findInspectionType(rules, typeId)
-  const base = rules.baseFee + (type?.surcharge ?? 0)
-  const withCoefficient = Math.round(base * (type?.coefficient ?? 1))
-  return Math.max(withCoefficient, rules.minFee)
+  return INSPECTION_FLAT_FEE
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   سازنده لایه‌ها — همان الگوی calculator.ts تا صورت‌حساب یکدست بماند
-   ═══════════════════════════════════════════════════════════════════ */
+/** همان نرخ ثابت — نامی صریح‌تر برای استفاده در رابط کاربری */
+export function inspectionFlatFee(rules: InspectionRules): Money {
+  return rules.enabled ? INSPECTION_FLAT_FEE : 0
+}
 
-class InspectionStack {
-  readonly layers: PriceLayer[] = []
-  total = 0
+/**
+ * هم‌گام‌سازی هر پیکربندی کارشناسی با نرخ ثابت.
+ *
+ * این تابع نگهبان قانون است: پیکربندی‌های ذخیره‌شده در KV (که ممکن است از
+ * نسخه‌های قبلی مانده باشند) و ویرایش‌های پنل مدیریت، هر دو از اینجا رد می‌شوند.
+ * نتیجه: هیچ عدد قدیمی یا ویرایش اشتباهی نمی‌تواند کارشناسی را گران‌تر کند.
+ */
+export function normalizeInspectionRules(rules: InspectionRules): InspectionRules {
+  return {
+    ...rules,
 
-  add(
-    id: string,
-    label: string,
-    kind: LayerKind,
-    amount: Money,
-    explain: string,
-    sourceValue: string,
-    editableField: string,
-  ): void {
-    if (!Number.isFinite(amount) || amount === 0) return
-    const rounded = Math.round(amount)
-    this.total += rounded
-    this.layers.push({
-      id,
-      label,
-      kind,
-      amount: rounded,
-      factor: 1,
-      runningTotal: Math.round(this.total),
-      explain,
-      sourceValue,
-      editableField,
-    })
-  }
+    /* پایه = کف = سقف. سقف برابر نرخ ثابت یعنی «بیشتر از این محاسبه نشو». */
+    baseFee: INSPECTION_FLAT_FEE,
+    minFee: INSPECTION_FLAT_FEE,
+    maxFee: INSPECTION_FLAT_FEE,
 
-  multiply(
-    id: string,
-    label: string,
-    factor: Multiplier,
-    explain: string,
-    sourceValue: string,
-    editableField: string,
-  ): void {
-    if (!Number.isFinite(factor) || factor === 1 || factor <= 0) return
-    const before = this.total
-    const after = before * factor
-    const delta = Math.round(after - before)
-    if (delta === 0) return
-    this.total = Math.round(after)
-    this.layers.push({
-      id,
-      label,
-      kind: "coefficient",
-      amount: delta,
-      factor,
-      runningTotal: Math.round(this.total),
-      explain,
-      sourceValue,
-      editableField,
-    })
-  }
+    /* انواع کارشناسی می‌مانند (برای توضیح دامنه کار)، ولی بی‌اثر بر قیمت. */
+    types: (rules.types ?? []).map((t) => ({ ...t, surcharge: 0, coefficient: 1 })),
 
-  setTo(
-    id: string,
-    label: string,
-    kind: LayerKind,
-    newTotal: Money,
-    explain: string,
-    sourceValue: string,
-    editableField: string,
-  ): void {
-    const delta = Math.round(newTotal - this.total)
-    if (delta === 0) return
-    this.total = Math.round(newTotal)
-    this.layers.push({
-      id,
-      label,
-      kind,
-      amount: delta,
-      factor: 1,
-      runningTotal: Math.round(this.total),
-      explain,
-      sourceValue,
-      editableField,
-    })
+    /* پله‌های ارزش خودرو فقط نمایشی‌اند: نه مبلغ ثابت، نه درصد از ارزش. */
+    valueBrackets: (rules.valueBrackets ?? []).map((b) => ({
+      ...b,
+      extraFee: 0,
+      percentOfValue: 0,
+    })),
+
+    /* ضریب کلاس خودرو در کارشناسی بی‌اثر است. */
+    vehicleClassCoefficients: (rules.vehicleClassCoefficients ?? []).map((c) => ({
+      ...c,
+      value: 1,
+    })),
+
+    /* گزارش‌ها داخل نرخ ثابت‌اند. */
+    writtenReportFee: 0,
+    photoReportFee: 0,
+    photoReportIncluded: true,
+
+    /* محل تحویل خودرو مبلغی اضافه نمی‌کند. */
+    dealerPickupFee: 0,
+    auctionPickupFee: 0,
+
+    /* فوریت و تقویم بی‌اثرند. */
+    priorityCoefficient: 1,
+    priorityFee: 0,
+    weekendCoefficient: 1,
+    holidayCoefficient: 1,
+    nightCoefficient: 1,
+
+    /* اعزام کارشناس در هر مسافتی رایگان است. */
+    freeTravelKm: 0,
+    travelPerKm: 0,
+    travelMaxFee: 0,
+
+    /*
+     * تخفیف بسته هم صفر می‌شود: قرار است مشتری در هر شرایطی دقیقاً
+     * همین عدد را ببیند، پس نه اضافه‌بها می‌گیرد و نه تخفیف.
+     */
+    bundleDiscountPercent: 0,
+    bundleDiscountMax: 0,
   }
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   محاسبه اصلی
+   محاسبه اصلی — یک لایه، یک عدد
    ═══════════════════════════════════════════════════════════════════ */
 
 /**
- * محاسبه کامل کارمزد کارشناسی خودرو.
+ * اعلام کارمزد کارشناسی خودرو.
+ *
+ * برخلاف موتور حمل، اینجا هیچ جمع و ضربی وجود ندارد: خروجی همیشه یک لایه با
+ * مبلغ `INSPECTION_FLAT_FEE` است. ورودی‌های سفارش (مسافت، نوع کارشناسی، ارزش
+ * خودرو، فوریت، شب و تعطیل) فقط برای «توضیح دادن» خوانده می‌شوند تا در صورت‌حساب
+ * صریح بنویسیم که این شرایط چیزی به مبلغ اضافه نکرده‌اند.
  *
  * @param rules      قواعد کارشناسی از پیکربندی (پنل مدیریت ← کارشناسی)
  * @param request    مشخصات سفارش
@@ -237,298 +251,87 @@ export function calculateInspection(
   if (!request.needsInspection) return NOT_APPLIED
 
   const money = (n: number) => formatMoney(n, currency)
-  const stack = new InspectionStack()
-  const summary: string[] = []
-
-  /* ─── الف) کارمزد پایه ────────────────────────────────── */
-
-  stack.add(
-    "inspection-base",
-    "کارمزد پایه کارشناسی",
-    "inspection",
-    rules.baseFee,
-    "حضور کارشناس رسمی در محل خودرو، بازدید کامل و ثبت وضعیت.",
-    money(rules.baseFee),
-    "کارشناسی ← کارمزد پایه",
-  )
-  summary.push(`کارمزد پایه کارشناسی: ${money(rules.baseFee)}`)
-
-  /* ─── ب) نوع کارشناسی ─────────────────────────────────── */
+  const total = INSPECTION_FLAT_FEE
 
   const type = findInspectionType(rules, request.inspectionType)
-  if (type && type.surcharge !== 0) {
-    stack.add(
-      "inspection-type",
-      `نوع کارشناسی: ${type.label}`,
-      "inspection",
-      type.surcharge,
-      type.description,
-      money(type.surcharge),
-      `کارشناسی ← انواع ← ${type.label} ← مبلغ اضافه`,
-    )
-    summary.push(`${type.label}: ${money(type.surcharge)} — ${type.description}`)
-  } else if (type) {
-    summary.push(`${type.label}: بدون مبلغ اضافه — ${type.description}`)
-  }
-
-  /* ─── ج) پله ارزش خودرو ───────────────────────────────── */
-
   const bracket = findInspectionValueBracket(rules, request.vehicleValue)
-  if (bracket) {
-    if (bracket.extraFee > 0) {
-      stack.add(
-        "inspection-value",
-        `پله ارزش خودرو (${bracket.label})`,
-        "inspection",
-        bracket.extraFee,
-        "خودروی گران‌قیمت‌تر به بررسی دقیق‌تر، زمان بیشتر و مسئولیت سنگین‌تر کارشناس نیاز دارد.",
-        money(bracket.extraFee),
-        `کارشناسی ← پله‌های ارزش ← ${bracket.label} ← مبلغ ثابت`,
-      )
-      summary.push(`پله ارزش «${bracket.label}»: ${money(bracket.extraFee)}`)
-    }
-
-    if (bracket.percentOfValue > 0 && (request.vehicleValue ?? 0) > 0) {
-      const pctAmount = Math.round(((request.vehicleValue ?? 0) * bracket.percentOfValue) / 100)
-      stack.add(
-        "inspection-value-percent",
-        `درصدی از ارزش خودرو (${bracket.percentOfValue}٪)`,
-        "inspection",
-        pctAmount,
-        "برای خودروهای بسیار گران، کارمزد کارشناسی درصدی از ارزش خودرو محاسبه می‌شود — الگوی رایج بازار کارشناسی ایران.",
-        `${money(request.vehicleValue ?? 0)} × ${bracket.percentOfValue}٪`,
-        `کارشناسی ← پله‌های ارزش ← ${bracket.label} ← درصد از ارزش`,
-      )
-      summary.push(
-        `${bracket.percentOfValue}٪ از ارزش اعلامی خودرو: ${money(pctAmount)}`,
-      )
-    }
-  }
-
-  /* ─── د) محل تحویل: نمایندگی، نمایشگاه یا مزایده ──────── */
-
-  if (request.sellerType === "dealer" && rules.dealerPickupFee > 0) {
-    stack.add(
-      "inspection-dealer",
-      "هماهنگی تحویل از نمایندگی یا نمایشگاه",
-      "inspection",
-      rules.dealerPickupFee,
-      "هماهنگی با نمایندگی، حضور در زمان تعیین‌شده تحویل، کنترل چک‌لیست تحویل و ثبت ایرادها پیش از امضای برگه تحویل.",
-      money(rules.dealerPickupFee),
-      "کارشناسی ← هزینه هماهنگی نمایندگی",
-    )
-    summary.push(
-      `هماهنگی تحویل از نمایندگی: ${money(rules.dealerPickupFee)} — کارشناس پیش از امضای برگه تحویل، ایرادها را ثبت می‌کند.`,
-    )
-  }
-
-  if (request.sellerType === "auction" && rules.auctionPickupFee > 0) {
-    stack.add(
-      "inspection-auction",
-      "هماهنگی خرید از مزایده",
-      "inspection",
-      rules.auctionPickupFee,
-      "بازدید در بازه محدود مزایده، ثبت سریع وضعیت و اعلام تلفنی نتیجه پیش از پایان مهلت پیشنهاد.",
-      money(rules.auctionPickupFee),
-      "کارشناسی ← هزینه هماهنگی مزایده",
-    )
-    summary.push(`هماهنگی مزایده: ${money(rules.auctionPickupFee)}`)
-  }
-
-  /* ─── ه‌) گزارش‌ها ─────────────────────────────────────── */
-
-  if (request.writtenReport && rules.writtenReportFee > 0) {
-    stack.add(
-      "inspection-written-report",
-      "گزارش کتبی مهر و امضا شده",
-      "inspection",
-      rules.writtenReportFee,
-      "گزارش شماره‌دار با مهر و امضای کارشناس — قابل ارائه به فروشنده، خریدار بعدی یا مرجع حقوقی.",
-      money(rules.writtenReportFee),
-      "کارشناسی ← هزینه گزارش کتبی",
-    )
-    summary.push(`گزارش کتبی مهرشده: ${money(rules.writtenReportFee)}`)
-  }
-
-  if (request.photoReport) {
-    if (rules.photoReportIncluded || rules.photoReportFee <= 0) {
-      summary.push("گزارش تصویری: رایگان و در همه کارشناسی‌ها گنجانده شده است.")
-    } else {
-      stack.add(
-        "inspection-photo-report",
-        "گزارش تصویری مستند",
-        "inspection",
-        rules.photoReportFee,
-        "عکس و ویدئوی زمان‌دار از تمام قطعات بدنه، موتور و داخل کابین — پیوست گزارش دیجیتال.",
-        money(rules.photoReportFee),
-        "کارشناسی ← هزینه گزارش تصویری",
-      )
-      summary.push(`گزارش تصویری: ${money(rules.photoReportFee)}`)
-    }
-  }
-
-  /* ─── و) اعزام کارشناس ────────────────────────────────── */
-
   const distanceKm = Math.max(0, request.distanceKm || 0)
-  const travel = expertTravelFee(rules, distanceKm)
-  if (travel > 0) {
-    const billableKm = Math.max(0, distanceKm - rules.freeTravelKm)
-    stack.add(
-      "inspection-travel",
-      "اعزام کارشناس به محل",
-      "inspection",
-      travel,
-      `تا ${rules.freeTravelKm} کیلومتر اعزام کارشناس رایگان است؛ ${Math.round(billableKm)} کیلومتر مازاد محاسبه شد.`,
-      `${Math.round(billableKm)} کیلومتر × ${money(rules.travelPerKm)}`,
-      "کارشناسی ← نرخ هر کیلومتر اعزام",
+
+  /* ─── تنها لایه کارشناسی ─────────────────────────────── */
+
+  const layers: PriceLayer[] = [
+    {
+      id: "inspection-flat",
+      label: INSPECTION_FLAT_LABEL,
+      kind: "inspection",
+      amount: total,
+      factor: 1,
+      runningTotal: total,
+      explain: INSPECTION_FLAT_NOTE,
+      sourceValue: money(total),
+      editableField: "کارشناسی ← نرخ ثابت کارشناسی",
+    },
+  ]
+
+  /* ─── توضیح خط‌به‌خط ─────────────────────────────────── */
+
+  const summary: string[] = [
+    `کارمزد کارشناسی خودرو: ${money(total)} — نرخ ثابت و مقطوع.`,
+  ]
+
+  if (type) {
+    summary.push(
+      `${type.label}: ${type.checkpoints} بند بررسی، حدود ${type.durationMinutes} دقیقه در محل — ` +
+        `${type.description}`,
     )
-    summary.push(`اعزام کارشناس: ${money(travel)} (${Math.round(billableKm)} کیلومتر مازاد بر شعاع رایگان)`)
-  } else if (distanceKm > 0) {
-    summary.push(`اعزام کارشناس: رایگان (داخل شعاع ${rules.freeTravelKm} کیلومتری).`)
+    summary.push("نوع کارشناسی دامنه بررسی را تعیین می‌کند، ولی مبلغ را تغییر نمی‌دهد.")
   }
 
-  /* ─── ز) ضرایب کلاس خودرو و نوع کارشناسی ──────────────── */
+  summary.push(
+    distanceKm > 0
+      ? `اعزام کارشناس تا ${Math.round(distanceKm)} کیلومتر: بدون هزینه اضافه — مسافت روی کارمزد کارشناسی اثر ندارد.`
+      : "اعزام کارشناس به محل: بدون هزینه اضافه در هر مسافتی.",
+  )
 
-  const vehicleId: VehicleTypeId | null = request.vehicle ?? null
-  const vehicleHit = lookupCoefficient(rules.vehicleClassCoefficients, vehicleId)
-  if (vehicleHit.effective) {
-    stack.multiply(
-      "inspection-coef-vehicle",
-      `کلاس خودرو در کارشناسی (${vehicleHit.label})`,
-      vehicleHit.value,
-      vehicleHit.entry?.help ?? "کلاس خودرو بر زمان و عمق کارشناسی اثر می‌گذارد.",
-      `× ${vehicleHit.value}`,
-      "کارشناسی ← ضرایب کلاس خودرو",
-    )
-    summary.push(`ضریب کلاس خودرو (${vehicleHit.label}): × ${vehicleHit.value}`)
+  summary.push("گزارش تصویری و گزارش کتبی مهر و امضاشده: داخل همین مبلغ، رایگان.")
+
+  if (bracket) {
+    summary.push(`ارزش اعلامی خودرو در بازه «${bracket.label}» است — بی‌اثر بر کارمزد کارشناسی.`)
   }
 
-  if (type && type.coefficient !== 1) {
-    stack.multiply(
-      "inspection-coef-type",
-      `ضریب نوع کارشناسی (${type.label})`,
-      type.coefficient,
-      type.description,
-      `× ${type.coefficient}`,
-      `کارشناسی ← انواع ← ${type.label} ← ضریب`,
-    )
-    summary.push(`ضریب ${type.label}: × ${type.coefficient}`)
+  if (request.sellerType === "dealer") {
+    summary.push("هماهنگی تحویل از نمایندگی یا نمایشگاه: بدون هزینه اضافه.")
+  } else if (request.sellerType === "auction") {
+    summary.push("هماهنگی بازدید در مزایده: بدون هزینه اضافه.")
   }
 
-  /* ─── ح) رزرو فوری ────────────────────────────────────── */
-
-  if (request.priorityInspection) {
-    if (rules.priorityCoefficient !== 1) {
-      stack.multiply(
-        "inspection-priority-coef",
-        "رزرو فوری کارشناس",
-        rules.priorityCoefficient,
-        "اعزام کارشناس در کمتر از ۲۴ ساعت، خارج از نوبت برنامه‌ریزی‌شده.",
-        `× ${rules.priorityCoefficient}`,
-        "کارشناسی ← ضریب رزرو فوری",
-      )
-    }
-    if (rules.priorityFee > 0) {
-      stack.add(
-        "inspection-priority-fee",
-        "هزینه ثابت فوریت",
-        "inspection",
-        rules.priorityFee,
-        "جابه‌جایی برنامه کارشناس برای رسیدن به موعد فوری شما.",
-        money(rules.priorityFee),
-        "کارشناسی ← مبلغ ثابت رزرو فوری",
-      )
-    }
-    summary.push("رزرو فوری: کارشناس در کمتر از ۲۴ ساعت اعزام می‌شود.")
+  const timing: string[] = []
+  if (request.priorityInspection) timing.push("رزرو فوری (کمتر از ۲۴ ساعت)")
+  if (request.weekend) timing.push("آخر هفته")
+  if (request.holiday) timing.push("تعطیل رسمی")
+  if (request.night) timing.push("ساعات شبانه")
+  if (timing.length > 0) {
+    summary.push(`${timing.join("، ")}: بدون افزایش قیمت — کارمزد کارشناسی همان ${money(total)} است.`)
   }
 
-  /* ─── ط) آخر هفته، تعطیل، شب ──────────────────────────── */
-
-  if (request.weekend && rules.weekendCoefficient !== 1) {
-    stack.multiply(
-      "inspection-weekend",
-      "کارشناسی آخر هفته",
-      rules.weekendCoefficient,
-      "پنجشنبه و جمعه — بیشترین تقاضای بازدید خودرو در همین دو روز است.",
-      `× ${rules.weekendCoefficient}`,
-      "کارشناسی ← ضریب آخر هفته",
-    )
-    summary.push(`ضریب آخر هفته: × ${rules.weekendCoefficient}`)
-  }
-
-  if (request.holiday && rules.holidayCoefficient !== 1) {
-    stack.multiply(
-      "inspection-holiday",
-      "کارشناسی در تعطیل رسمی",
-      rules.holidayCoefficient,
-      "تعطیل رسمی — اعزام کارشناس خارج از تقویم کاری.",
-      `× ${rules.holidayCoefficient}`,
-      "کارشناسی ← ضریب تعطیل رسمی",
-    )
-    summary.push(`ضریب تعطیل رسمی: × ${rules.holidayCoefficient}`)
-  }
-
-  if (request.night && rules.nightCoefficient !== 1) {
-    stack.multiply(
-      "inspection-night",
-      "کارشناسی در ساعات شبانه",
-      rules.nightCoefficient,
-      "کارشناسی رنگ و بدنه در شب به نورافکن حرفه‌ای نیاز دارد و دقت آن از روز کمتر است؛ در صورت امکان روز را انتخاب کنید.",
-      `× ${rules.nightCoefficient}`,
-      "کارشناسی ← ضریب شب",
-    )
-    summary.push(`ضریب شب: × ${rules.nightCoefficient}`)
-  }
-
-  /* ─── ی) کف و سقف ─────────────────────────────────────── */
-
-  let minApplied = false
-  let maxApplied = false
-
-  if (rules.minFee > 0 && stack.total < rules.minFee) {
-    stack.setTo(
-      "inspection-min",
-      "حداقل کارمزد کارشناسی",
-      "floor",
-      rules.minFee,
-      `مبلغ محاسبه‌شده کمتر از حداقل کارمزد کارشناسی بود، پس به ${money(rules.minFee)} رسانده شد.`,
-      money(rules.minFee),
-      "کارشناسی ← حداقل کارمزد",
-    )
-    minApplied = true
-  }
-
-  if (rules.maxFee > 0 && stack.total > rules.maxFee) {
-    stack.setTo(
-      "inspection-max",
-      "سقف کارمزد کارشناسی",
-      "cap",
-      rules.maxFee,
-      `مبلغ محاسبه‌شده از سقف کارمزد کارشناسی بیشتر بود، پس به ${money(rules.maxFee)} کاهش یافت.`,
-      money(rules.maxFee),
-      "کارشناسی ← سقف کارمزد",
-    )
-    maxApplied = true
-  }
-
-  summary.push(`جمع کارشناسی: ${money(stack.total)}`)
+  summary.push(`جمع کارشناسی: ${money(total)}`)
 
   return {
     applies: true,
-    total: stack.total,
-    layers: stack.layers,
+    total,
+    layers,
     summary,
     type,
     valueBracket: bracket,
     durationMinutes: type?.durationMinutes ?? 60,
     checkpoints: type?.checkpoints ?? 0,
-    minApplied,
-    maxApplied,
+    minApplied: false,
+    maxApplied: false,
   }
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   تخفیف بسته — وقتی حمل و کارشناسی با هم سفارش داده می‌شوند
+   تخفیف بسته — غیرفعال
    ═══════════════════════════════════════════════════════════════════ */
 
 export type BundleDiscountResult = {
@@ -540,47 +343,22 @@ export type BundleDiscountResult = {
   capped: boolean
 }
 
+const NO_BUNDLE_DISCOUNT: BundleDiscountResult = { amount: 0, explain: "", base: 0, capped: false }
+
 /**
- * محاسبه تخفیف بسته «حمل + کارشناسی».
+ * تخفیف بسته «حمل + کارشناسی» — همیشه صفر.
  *
- * @param rules            قواعد کارشناسی
- * @param transportTotal   جمع بخش حمل
- * @param inspectionTotal  جمع بخش کارشناسی
- * @param currency         واحد پول
+ * قرار است مشتری در هر شرایطی دقیقاً ۳٬۵۰۰٬۰۰۰ تومان کارشناسی ببیند؛ اگر تخفیف
+ * بسته اعمال شود، همان عدد در حالت «حمل + کارشناسی» کمتر می‌شود و اعلام قیمت
+ * ثابت بی‌معنا می‌گردد. تابع برای سازگاری با موتور اصلی نگه داشته شده است.
  */
 export function calculateBundleDiscount(
-  rules: InspectionRules,
-  transportTotal: Money,
-  inspectionTotal: Money,
-  currency = "تومان",
+  _rules: InspectionRules,
+  _transportTotal: Money,
+  _inspectionTotal: Money,
+  _currency = "تومان",
 ): BundleDiscountResult {
-  const none: BundleDiscountResult = { amount: 0, explain: "", base: 0, capped: false }
-
-  if (!rules.enabled) return none
-  if (rules.bundleDiscountPercent <= 0) return none
-  // تخفیف بسته فقط وقتی معنا دارد که هر دو بخش واقعاً وجود داشته باشند
-  if (transportTotal <= 0 || inspectionTotal <= 0) return none
-
-  const money = (n: number) => formatMoney(n, currency)
-  const base = rules.bundleDiscountTarget === "total" ? transportTotal + inspectionTotal : inspectionTotal
-
-  let amount = Math.round((base * rules.bundleDiscountPercent) / 100)
-  let capped = false
-
-  if (rules.bundleDiscountMax > 0 && amount > rules.bundleDiscountMax) {
-    amount = rules.bundleDiscountMax
-    capped = true
-  }
-
-  if (amount <= 0) return none
-
-  const target = rules.bundleDiscountTarget === "total" ? "کل سفارش" : "کارمزد کارشناسی"
-  const explain =
-    `چون حمل و کارشناسی را با هم سفارش داده‌اید، کارشناس و کفی در یک اعزام به محل می‌روند. ` +
-    `${rules.bundleDiscountPercent}٪ از ${target} (${money(base)}) به‌عنوان تخفیف بسته کم شد` +
-    (capped ? ` — تا سقف ${money(rules.bundleDiscountMax)}.` : ".")
-
-  return { amount, explain, base, capped }
+  return NO_BUNDLE_DISCOUNT
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -595,12 +373,51 @@ export function checkInspection(rules: InspectionRules): string[] {
     return issues
   }
 
-  if (rules.baseFee <= 0) {
-    issues.push("کارمزد پایه کارشناسی صفر است؛ کارشناسی عملاً رایگان محاسبه می‌شود.")
+  /* ── نگهبان نرخ ثابت ──
+   *
+   * موتور در هر حالتی نرخ ثابت را برمی‌گرداند، پس این پیام‌ها فقط هشدار
+   * ناهماهنگی پنل‌اند: عددی که مدیر می‌بیند باید همان عددی باشد که محاسبه می‌شود.
+   */
+  for (const [label, value] of [
+    ["کارمزد پایه", rules.baseFee],
+    ["حداقل کارمزد", rules.minFee],
+    ["سقف کارمزد", rules.maxFee],
+  ] as const) {
+    if (value !== INSPECTION_FLAT_FEE) {
+      issues.push(
+        `${label} کارشناسی در تنظیمات ${value.toLocaleString("fa-IR")} تومان است، ولی نرخ کارشناسی ثابت و ` +
+          `برابر ${INSPECTION_FLAT_FEE.toLocaleString("fa-IR")} تومان محاسبه می‌شود. عدد پنل را هم‌گام کنید.`,
+      )
+    }
   }
-  if (rules.minFee > 0 && rules.maxFee > 0 && rules.minFee > rules.maxFee) {
-    issues.push("حداقل کارمزد کارشناسی از سقف آن بیشتر است.")
+
+  const extras: Array<readonly [string, number]> = [
+    ["هزینه گزارش کتبی", rules.writtenReportFee],
+    ["هزینه گزارش تصویری", rules.photoReportFee],
+    ["هزینه هماهنگی نمایندگی", rules.dealerPickupFee],
+    ["هزینه هماهنگی مزایده", rules.auctionPickupFee],
+    ["مبلغ ثابت رزرو فوری", rules.priorityFee],
+    ["نرخ هر کیلومتر اعزام کارشناس", rules.travelPerKm],
+    ["درصد تخفیف بسته", rules.bundleDiscountPercent],
+  ]
+  for (const [label, value] of extras) {
+    if (value > 0) {
+      issues.push(`${label} صفر نیست، ولی در نرخ ثابت کارشناسی نادیده گرفته می‌شود.`)
+    }
   }
+
+  for (const [label, value] of [
+    ["ضریب رزرو فوری", rules.priorityCoefficient],
+    ["ضریب آخر هفته", rules.weekendCoefficient],
+    ["ضریب تعطیل رسمی", rules.holidayCoefficient],
+    ["ضریب شب", rules.nightCoefficient],
+  ] as const) {
+    if (value !== 1) {
+      issues.push(`${label} در کارشناسی برابر ${value} است، ولی روی نرخ ثابت اعمال نمی‌شود (۱ یعنی بی‌اثر).`)
+    }
+  }
+
+  /* ── سلامت انواع کارشناسی (متن و دامنه کار، نه قیمت) ── */
 
   const active = rules.types.filter((t) => t.enabled)
   if (active.length === 0) {
@@ -613,10 +430,16 @@ export function checkInspection(rules: InspectionRules): string[] {
     seen.add(t.id)
     if (!t.label.trim()) issues.push(`نوع کارشناسی «${t.id}» نام فارسی ندارد.`)
     if (!t.description.trim()) issues.push(`نوع کارشناسی «${t.label}» توضیح ندارد.`)
-    if (t.coefficient <= 0) issues.push(`ضریب نوع کارشناسی «${t.label}» باید بزرگ‌تر از صفر باشد.`)
-    if (t.surcharge < 0) issues.push(`مبلغ اضافه نوع کارشناسی «${t.label}» منفی است.`)
     if (t.durationMinutes <= 0) issues.push(`مدت کارشناسی «${t.label}» صفر است.`)
+    if (t.surcharge !== 0) {
+      issues.push(`مبلغ اضافه نوع کارشناسی «${t.label}» صفر نیست، ولی در نرخ ثابت اعمال نمی‌شود.`)
+    }
+    if (t.coefficient !== 1) {
+      issues.push(`ضریب نوع کارشناسی «${t.label}» یک نیست، ولی در نرخ ثابت اعمال نمی‌شود.`)
+    }
   }
+
+  /* ── پله‌های ارزش: فقط نمایشی، ولی نباید مبلغ داشته باشند ── */
 
   const brackets = rules.valueBrackets.filter((b) => b.enabled).sort((a, b) => a.fromValue - b.fromValue)
   for (let i = 0; i < brackets.length - 1; i++) {
@@ -632,32 +455,11 @@ export function checkInspection(rules: InspectionRules): string[] {
   }
 
   for (const b of rules.valueBrackets) {
-    if (b.percentOfValue < 0) issues.push(`درصد ارزش در پله «${b.label}» منفی است.`)
-    if (b.percentOfValue > 5) {
-      issues.push(`درصد ارزش در پله «${b.label}» برابر ${b.percentOfValue}٪ است — برای کارشناسی بسیار بالاست. مطمئنید؟`)
+    if (b.extraFee !== 0 || b.percentOfValue !== 0) {
+      issues.push(
+        `پله ارزش «${b.label}» مبلغ یا درصد دارد، ولی ارزش خودرو روی کارمزد ثابت کارشناسی اثری ندارد.`,
+      )
     }
-  }
-
-  for (const [label, value] of [
-    ["ضریب رزرو فوری", rules.priorityCoefficient],
-    ["ضریب آخر هفته", rules.weekendCoefficient],
-    ["ضریب تعطیل رسمی", rules.holidayCoefficient],
-    ["ضریب شب", rules.nightCoefficient],
-  ] as const) {
-    if (value <= 0) issues.push(`${label} در کارشناسی باید بزرگ‌تر از صفر باشد. (۱ یعنی بی‌اثر)`)
-    else if (value > 2) issues.push(`${label} در کارشناسی برابر ${value} است — بیش از دو برابر شدن کارمزد. مطمئنید؟`)
-  }
-
-  if (rules.bundleDiscountPercent < 0 || rules.bundleDiscountPercent > 60) {
-    issues.push("درصد تخفیف بسته باید بین ۰ تا ۶۰ باشد.")
-  }
-  if (rules.travelPerKm > 0 && rules.freeTravelKm < 0) {
-    issues.push("شعاع رایگان اعزام کارشناس منفی است.")
-  }
-
-  const vehicleActive = rules.vehicleClassCoefficients.filter((c) => c.enabled)
-  if (vehicleActive.length === 0) {
-    issues.push("هیچ ضریب کلاس خودرویی برای کارشناسی فعال نیست؛ همه خودروها یکسان قیمت می‌خورند.")
   }
 
   return issues
