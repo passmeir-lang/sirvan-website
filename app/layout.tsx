@@ -3,6 +3,7 @@ import { EmergencyBanner } from "@/components/shared/EmergencyBanner"
 import { Header } from "@/components/shared/Header"
 import { Footer } from "@/components/shared/Footer"
 import { StickyActionBar } from "@/components/shared/StickyActionBar"
+import { SourceTracker } from "@/components/shared/SourceTracker"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { localBusinessSchema, organizationSchema } from "@/lib/schema"
 import { site } from "@/config/site"
@@ -61,6 +62,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>{children}</main>
         <Footer />
         <StickyActionBar />
+        {/* رهگیری منبع مشتری و کلیک تماس — درون‌دامنه، بدون ابزار خارجی */}
+        <SourceTracker />
       </body>
     </html>
   )

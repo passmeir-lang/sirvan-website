@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { Section } from "@/components/shared/Section"
 import { CallButton } from "@/components/shared/CallButton"
 import { WhatsAppButton } from "@/components/shared/WhatsAppButton"
+import { LeadForm } from "@/components/shared/LeadForm"
 import { site, telLink } from "@/config/site"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { webPageSchema } from "@/lib/schema"
@@ -37,6 +38,13 @@ export default function ContactPage() {
         <div className="mt-6 flex flex-wrap gap-3">
           <CallButton size="lg" showNumber />
           <WhatsAppButton size="lg" />
+        </div>
+        {/*
+          مسیر دوم تبدیل: مشتری‌ای که امروز فقط دارد قیمت می‌گیرد یا در محیط
+          ساکت نمی‌تواند حرف بزند، تا پیش از این بی‌نشان می‌رفت.
+        */}
+        <div className="mt-8 max-w-content">
+          <LeadForm />
         </div>
       </div>
       <Section title="راه‌های تماس" tone="soft">

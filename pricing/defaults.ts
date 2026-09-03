@@ -32,6 +32,9 @@ import type {
 import { defaultCityTariffs, TEHRAN_ENTRY_FEE_DEFAULT } from "./data/city-tariffs"
 import { defaultSpecialVehicles } from "./data/special-vehicle-defaults"
 import { INSPECTION_FLAT_FEE } from "./inspection"
+import { MOTORCYCLE_PARITY_NOTE, normalizeMotorcycleCoefficient } from "./motorcycle-parity"
+import { ROADSIDE_DISPATCH_FEE, ROADSIDE_LABOR_NOTE } from "./roadside-tariff"
+import { guardedServices } from "./services"
 import {
   cloneSpecialConditions,
   cloneTariffGroups,
@@ -216,12 +219,15 @@ export const defaultServices: ServiceDefinition[] = [
   {
     id: "emdad",
     title: "امداد خودرو سیار",
-    description: "اعزام امدادگر برای عیب‌یابی و رفع خرابی در محل",
+    description: "اعزام امدادگر برای عیب‌یابی و رفع خرابی در محل — ایاب و ذهاب ثابت، اجرت توافقی",
     href: "/services/emdad-khodro/",
-    basePrice: 600_000,
+    // نرخ‌نامه انجمن، ستون «اجرت خدمات ← تعمیرات فوری»: ایاب و ذهاب ۵۰۰٬۰۰۰ تومان،
+    // اجرت عیب‌یابی «توافقی». پس همان یک عدد هم کف است و هم سقف.
+    // (عدد قبلی ۶۰۰٬۰۰۰ بود؛ ۱۰۰٬۰۰۰ تومان بیشتر از سند.)
+    basePrice: ROADSIDE_DISPATCH_FEE,
     perKm: null,
-    minPrice: 600_000,
-    maxPrice: 0,
+    minPrice: ROADSIDE_DISPATCH_FEE,
+    maxPrice: ROADSIDE_DISPATCH_FEE,
     coefficient: 1,
     visible: true,
     priority: 5,
@@ -238,16 +244,19 @@ export const defaultServices: ServiceDefinition[] = [
     waybillApplies: false,
     insuranceApplies: false,
     inspectionApplies: false,
+    notes: ROADSIDE_LABOR_NOTE,
   },
   {
     id: "battery",
     title: "باتری‌به‌دست سیار",
-    description: "استارت با باتری کمکی یا تعویض باتری در محل",
+    description: "استارت با باتری کمکی یا تعویض باتری در محل — ایاب و ذهاب ثابت، اجرت توافقی",
     href: "/services/emdad-khodro/",
-    basePrice: 600_000,
+    // همان خانه سند: «باطری به باطری / تعویض فیوز» — ایاب و ذهاب ۵۰۰٬۰۰۰ تومان،
+    // اجرت «توافقی». (عدد قبلی ۶۰۰٬۰۰۰ بود؛ ۱۰۰٬۰۰۰ تومان بیشتر از سند.)
+    basePrice: ROADSIDE_DISPATCH_FEE,
     perKm: null,
-    minPrice: 600_000,
-    maxPrice: 0,
+    minPrice: ROADSIDE_DISPATCH_FEE,
+    maxPrice: ROADSIDE_DISPATCH_FEE,
     coefficient: 1,
     visible: true,
     priority: 6,
@@ -263,16 +272,20 @@ export const defaultServices: ServiceDefinition[] = [
     useCityTariff: false,
     waybillApplies: false,
     insuranceApplies: false,
+    notes: ROADSIDE_LABOR_NOTE,
   },
   {
     id: "repair",
     title: "تعمیر اضطراری در محل",
-    description: "مکانیک سیار برای خرابی‌های قابل رفع در محل",
+    description: "مکانیک سیار برای خرابی‌های قابل رفع در محل — ایاب و ذهاب ثابت، اجرت توافقی",
     href: "/services/emdad-khodro/",
-    basePrice: 950_000,
+    // نرخ‌نامه انجمن، ستون «تعمیر» (تعویض قطعات، پنچرگیری و تعویض زاپاس):
+    // ایاب و ذهاب ۵۰۰٬۰۰۰ تومان و اجرت تعمیر «توافقی».
+    // (عدد قبلی ۹۵۰٬۰۰۰ بود؛ ۴۵۰٬۰۰۰ تومان بیشتر از سند محاسبه می‌شد.)
+    basePrice: ROADSIDE_DISPATCH_FEE,
     perKm: null,
-    minPrice: 950_000,
-    maxPrice: 0,
+    minPrice: ROADSIDE_DISPATCH_FEE,
+    maxPrice: ROADSIDE_DISPATCH_FEE,
     coefficient: 1,
     visible: true,
     priority: 7,
@@ -288,12 +301,15 @@ export const defaultServices: ServiceDefinition[] = [
     useCityTariff: false,
     waybillApplies: false,
     insuranceApplies: false,
+    notes: ROADSIDE_LABOR_NOTE,
   },
   {
     id: "winch",
     title: "رهاسازی و وینچ",
     description: "خارج کردن خودرو از گل، برف، کانال یا پارکینگ",
     href: "/services/emdad-khodro/",
+    // رهاسازی و وینچ در نرخ‌نامه انجمن هیچ ستونی ندارد؛ عدد زیر «سیاست شرکت» است
+    // نه تعرفه. پس نه با سند تطبیق داده می‌شود و نه با قفل ۵۰۰٬۰۰۰ تومانی تعمیر در محل.
     basePrice: 1_500_000,
     perKm: null,
     minPrice: 1_500_000,
@@ -313,15 +329,24 @@ export const defaultServices: ServiceDefinition[] = [
     useCityTariff: false,
     waybillApplies: false,
     insuranceApplies: false,
+    notes:
+      "این سرویس در نرخ‌نامه انجمن نیامده است؛ قیمتش سیاست داخلی شرکت است و از پنل قابل تغییر است.",
   },
   {
     id: "motorcycle",
     title: "حمل موتورسیکلت",
-    description: "حمل امن موتور روی کفی با مهار مخصوص",
+    description: "حمل امن موتور روی کفی با مهار مخصوص — با همان نرخ حمل خودرو با کفی",
     href: "/khodrobar/",
-    basePrice: 750_000,
-    perKm: 27_000,
-    minPrice: 1_000_000,
+    /*
+     * ⚠️ این اعداد باید عیناً برابر سرویس «کفی خودروبر» باشند.
+     * قاعده کارفرما: حمل موتورسیکلت با کفی ارزان‌تر از حمل خودرو با کفی نیست.
+     * (اعداد قبلی: پایه ۷۵۰٬۰۰۰، کیلومتری ۲۷٬۰۰۰، حداقل ۱٬۰۰۰٬۰۰۰ — خیلی ارزان‌تر از کفی.)
+     * قفل نهایی در pricing/motorcycle-parity.ts است؛ اگر نرخ کفی عوض شود،
+     * موتور خودکار همان عدد را می‌گیرد و این اعداد فقط نمای پنل‌اند.
+     */
+    basePrice: 3_500_000,
+    perKm: 43_000,
+    minPrice: 3_500_000,
     maxPrice: 0,
     coefficient: 1,
     visible: true,
@@ -334,12 +359,14 @@ export const defaultServices: ServiceDefinition[] = [
     supportedVehicles: ["motorcycle"],
     intercityCapable: true,
     needsDestination: true,
-    needsCondition: false,
-    useCityTariff: false,
+    // همه‌ی این کلیدها هم از سرویس کفی آینه شده‌اند: همان جدول تعرفه شهرها،
+    // همان پرسش وضعیت خودرو و همان بیمه حمل؛ وگرنه دو قیمت متفاوت درمی‌آمد.
+    needsCondition: true,
+    useCityTariff: true,
     waybillApplies: true,
-    insuranceApplies: false,
+    insuranceApplies: true,
     inspectionApplies: false,
-    notes: "تعرفه جدول شهرها مخصوص خودرو است، برای موتور محاسبه کیلومتری انجام می‌شود.",
+    notes: MOTORCYCLE_PARITY_NOTE,
   },
 ]
 
@@ -402,7 +429,7 @@ export const defaultWaybill: WaybillRules = {
         در پنل روی ۱٬۰۰۰٬۰۰۰ بگذارید — هیچ کدی عوض نمی‌شود.
      ۲) پله ناکامل به بالا گرد می‌شود (ceil)؛ یعنی خودروی ۱٫۲ میلیاردی
         ۲ پله حساب می‌شود. حالت نسبتی هم از پنل قابل انتخاب است.
-   ────────────────────────────────────────────── */
+   ──────────────────────────────���─────────────── */
 
 export const defaultDocumentFees: DocumentFeeRules = {
   enabled: true,
@@ -658,7 +685,7 @@ export const defaultRegionalEstimates: RegionalEstimate[] = buildRegionalEstimat
 
    ⚠️ گروه پنجم جدول (بنز/BMW شاسی، لکزوس، لندکروز، موهاوی …) «توافقی» است.
      پس عددی برای آن اختراع نکردیم؛ فقط سقف ایمن کارفرما (۵۰۰٬۰۰۰) را گزاشتیم.
-   ──────────────────────────────────────────────────────── */
+   ────────────────────────────────────────────────────��─── */
 
 /** منبع رسمی تعرفه یدک‌کش — در هر لایه قیمت به مشتری و مدیر نشان داده می‌شود */
 export const YADAK_TARIFF_SOURCE =
@@ -785,7 +812,7 @@ export const defaultYadakVehicleSurcharges: YadakSurcharge[] = [
     id: "motorcycle",
     label: "موتورسیکلت",
     amount: 0,
-    help: "بازنشسته — تفاوت نوع خودرو از پیش در گروه‌بندی نرخ‌نامه دیده شده است.",
+    help: "بازنشسته — تفاوت ��وع خودرو از پیش در گروه‌بندی نرخ‌نامه دیده شده است.",
     source: "بازنشسته در نسخه تعرفه پنج‌گروهی",
     confidence: "high",
     enabled: false,
@@ -815,7 +842,7 @@ export const defaultYadakConditionSurcharges: YadakSurcharge[] = [
     id: "low-clearance",
     label: "خودروی خیلی کوتاه",
     amount: 0,
-    help: "لایه سیاست شرکت، جدا از نرخ‌نامه. پیش‌فرض خاموش و صفر است تا برآورد دقیقاً برابر نرخ‌نامه باشد. مالک می‌تواند آن را روشن کند، ولی آن مبلغ به نرخ‌نامه مستند نیست.",
+    help: "لایه سیاست شرکت، جدا از ��رخ‌نامه. پیش‌فرض خاموش و صفر است تا برآورد دقیقاً برابر نرخ‌نامه باشد. مالک می‌تواند آن را روشن کند، ولی آن مبلغ به نرخ‌نامه مستند نیست.",
     source: "سیاست شرکت — در نرخ‌نامه ردیفی برای وضعیت خودرو وجود ندارد",
     confidence: "high",
     enabled: false,
@@ -967,7 +994,7 @@ export const defaultYadakKesh: YadakKeshRules = {
   /**
    * بازه قیمت — پیش‌فرض صفر.
    *
-   * گروه تعرفه قطعی است، مسافت مسیریاب قطعی است، درصدها قطعی اند.
+   * گروه تعرفه قط��ی است، مسافت مسیریاب قطعی است، درصدها قطعی اند.
    * پس دلیلی برای ±۸٪ اختراعی وجود ندارد. فقط اجزای واقعاً مبهم
    * (معطلی، توقف اضافه، یا مسافت تخمینی وقتی مسیریاب نداریم) بازه می‌سازند.
    */
@@ -991,7 +1018,7 @@ export const defaultYadakKesh: YadakKeshRules = {
     "قیمت حمل دقیقاً از پنج گروه نرخ‌نامه می‌آید: ورودی گروه + (مسافت واقعی × کیلومتری گروه). " +
     "گروه خودرو از روی مدل انتخابی مشتری تعیین می‌شود، نه از روی حدس لوکس بودن یا شاسی‌بلند بودن. " +
     "ستون کناری «کفی خودروبر» است و عددهای آن (۲٬۰۰۰٬۰۰۰ تا ۳٬۵۰۰٬۰۰۰) عمداً در موتور یدک‌کش استفاده نشده است. " +
-    "دقت کنید: ورودی کفی گروه چهارم در نرخ‌نامه دقیقاً ۳٬۵۰۰٬۰۰۰ است و این عدد هیچ ربطی به مبلغ «کارشناسی خودرو» ندارد؛ این دو را با هم اشتباه نکنید. " +
+    "دقت کنید: ور��دی کفی گروه چهارم در نرخ‌نامه دقیقاً ۳٬۵۰۰٬۰۰۰ است و این عدد هیچ ربطی به مبلغ «کارشناسی خودرو» ندارد؛ این دو را با هم اشتباه نکنید. " +
     "تعطیل رسمی، بیمه، بارنامه، تعرفه شهری، بارگیری، مالیات، حداقل و حداکثر در این نرخ‌نامه وجود ندارند؛ پس هر کدام یا خاموش‌اند یا به‌عنوان سیاست شرکت علامت‌گذاری شده‌اند. " +
     "گروه پنجم (لکسوس، لندکروز، بنز شاسی …) «توافقی» است و هرگز عدد خودکار نمی‌گیرد.",
 }
@@ -1002,7 +1029,9 @@ export function createDefaultConfig(): PricingConfig {
     updatedAt: new Date(0).toISOString(),
     label: "پیش‌فرض کارخانه",
     general: defaultGeneral,
-    services: defaultServices,
+    // قفل‌های نرخ‌نامه روی پیش‌فرض کارخانه هم اعمال می‌شوند تا هیچ نسخه‌ای از برنامه
+    // با تعمیر در محل گران‌تر از سند یا موتور ارزان‌تر از کفی بالا نیاید.
+    services: guardedServices(defaultServices),
     cities: defaultCityTariffs,
     distanceBands: defaultDistanceBands,
     insurance: defaultInsurance,
@@ -1011,7 +1040,11 @@ export function createDefaultConfig(): PricingConfig {
     inspection: defaultInspection,
     yadakKesh: defaultYadakKesh,
     specialVehicles: defaultSpecialVehicles,
-    coefficients: defaultCoefficients,
+    coefficients: {
+      ...defaultCoefficients,
+      // ضریب موتورسیکلت هرگز کمتر از سواری معمولی نمی‌ماند.
+      vehicle: normalizeMotorcycleCoefficient(defaultCoefficients.vehicle),
+    },
     fallbackChain: defaultFallbackChain,
     regionalEstimates: defaultRegionalEstimates,
   })

@@ -15,7 +15,9 @@ import { buildEstimate, type PriceBasis } from "./calculator"
 import { normalizeCityName } from "./cities"
 import { calculateDistancePrice } from "./distance"
 import { formatMoney } from "./format"
-import { findService, visibleServices } from "./services"
+import { normalizeMotorcycleCoefficient } from "./motorcycle-parity"
+import { isRoadsideTariffService, roadsideLaborWarning } from "./roadside-tariff"
+import { findService, guardedServices, visibleServices } from "./services"
 import { compareTariffWithDistance, lookupCityTariff } from "./tariff-table"
 import type {
   EstimateRequest,
@@ -162,16 +164,39 @@ export function resolveBasis(
 }
 
 /**
+ * اعمال قفل‌های نرخ‌نامه پیش از محاسبه — نه بعد از آن.
+ * ════════════════════════════════════════════════════
+ *   • تعمیر در محل با ایاب و ذهاب ۵۰۰٬۰۰۰ تومانی سند حساب می‌شود.
+ *   • حمل موتورسیکلت عیناً نرخ کفی خودروبر را می‌گیرد.
+ *   • ضریب نوع خودروی موتورسیکلت از سواری معمولی کمتر نمی‌شود.
+ *
+ * قفل ضریب عمداً اینجا هم هست: اگر فقط اعداد سرویس قفل شود ولی ضریب
+ * موتور کمتر از ۱ بماند، قیمت نهایی حمل موتور باز ارزان‌تر از حمل خودرو
+ * درمی‌آید (در مسیرهای شبانه و ترافیکی این اختلاف در عمل دیده شد).
+ */
+function guardedConfig(config: PricingConfig): PricingConfig {
+  return {
+    ...config,
+    services: guardedServices(config.services),
+    coefficients: {
+      ...config.coefficients,
+      vehicle: normalizeMotorcycleCoefficient(config.coefficients.vehicle),
+    },
+  }
+}
+
+/**
  * محاسبه یک برآورد کامل.
  * اگر از جدول تعرفه استفاده شود، محاسبه کیلومتری هم انجام می‌شود
  * تا دو عدد مقایسه شوند و در صورت اختلاف زیاد هشدار داده شود (فاز ۱۱).
  */
 export function estimate(config: PricingConfig, request: EstimateRequest): EstimateResult | null {
-  const service = findService(config.services, request.serviceId)
+  const cfg = guardedConfig(config)
+  const service = findService(cfg.services, request.serviceId)
   if (!service) return null
 
-  const basis = resolveBasis(config, service, request)
-  const result = buildEstimate(config, service, request, basis)
+  const basis = resolveBasis(cfg, service, request)
+  const result = buildEstimate(cfg, service, request, basis)
 
   if (basis.source === "city-tariff" && request.distanceKm > 0) {
     const distanceBasis: PriceBasis = {
@@ -184,7 +209,7 @@ export function estimate(config: PricingConfig, request: EstimateRequest): Estim
       includesDistance: false,
       notes: [],
     }
-    const distanceResult = buildEstimate(config, service, request, distanceBasis)
+    const distanceResult = buildEstimate(cfg, service, request, distanceBasis)
     result.distanceEngineTotal = distanceResult.total
 
     const cmp = compareTariffWithDistance(result.total, distanceResult.total, config.general.tariffVsDistanceWarnPercent)
@@ -194,6 +219,14 @@ export function estimate(config: PricingConfig, request: EstimateRequest): Estim
         `مقایسه: محاسبه کیلومتری برای این مسیر ${formatMoney(distanceResult.total, config.general.currency)} می‌شد.`,
       )
     }
+  }
+
+  /*
+   * «اجرت تعمیر توافقی» سند: عددی برایش نمی‌سازیم، ولی مشتری باید بداند
+   * مبلغ اعلام‌شده فقط ایاب و ذهاب است و اجرت پس از عیب‌یابی توافق می‌شود.
+   */
+  if (isRoadsideTariffService(service.id)) {
+    result.warnings.push(roadsideLaborWarning())
   }
 
   return result

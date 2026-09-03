@@ -36,7 +36,11 @@ export interface KVNamespace {
   get(key: string, options?: KVNamespaceGetOptions): Promise<string | null>
   put(key: string, value: string, options?: KVNamespacePutOptions): Promise<void>
   delete(key: string): Promise<void>
-  list(options?: { prefix?: string; limit?: number; cursor?: string }): Promise<KVNamespaceListResult>
+  list(options?: {
+    prefix?: string
+    limit?: number
+    cursor?: string
+  }): Promise<KVNamespaceListResult>
 }
 
 /**
@@ -55,6 +59,13 @@ export interface Env {
   ENVIRONMENT?: string
   /** فقط روی دستگاه توسعه‌دهنده و فقط همراه ENVIRONMENT=development */
   ALLOW_INSECURE_LOCAL_ADMIN?: string
+  /**
+   * توکن ربات تلگرام برای اعلام فوری لید (اختیاری).
+   * اگر تنظیم نشود، لید فقط در KV ذخیره می‌شود و پنل مدیریت آن را نشان می‌دهد.
+   */
+  TELEGRAM_BOT_TOKEN?: string
+  /** شناسه‌ی گفتگو یا کانال تلگرام که اعلان لید به آن می‌رود */
+  TELEGRAM_CHAT_ID?: string
 }
 
 export interface PagesContext {

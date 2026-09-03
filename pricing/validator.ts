@@ -14,6 +14,8 @@ import { checkBandCoverage } from "./distance"
 import { checkInspection } from "./inspection"
 import { checkDocumentFees } from "./document-fees"
 import { checkInsuranceCoverage } from "./insurance"
+import { checkMotorcycleParity } from "./motorcycle-parity"
+import { checkRoadsideTariff } from "./roadside-tariff"
 import { checkServices } from "./services"
 import { cityKey } from "./cities"
 import { checkYadakKesh } from "./yadak"
@@ -88,6 +90,16 @@ export function validateConfig(config: PricingConfig): ValidationReport {
   for (const m of checkInsuranceCoverage(config.insurance)) push("warning", "بیمه", m)
   for (const m of checkCoefficients(config.coefficients)) push("warning", "ضرایب", m)
   for (const m of checkInspection(config.inspection)) push("warning", "کارشناسی", m)
+
+  /*
+   * دو قاعده‌ای که از پنل قابل شکستن نیست. انحراف از این‌ها «خطا» است نه هشدار،
+   * چون مستقیم روی عددی که به مشتری اعلام می‌شود اثر می‌گذارد:
+   *   ۱) تعمیر در محل = ایاب و ذهاب ۵۰۰٬۰۰۰ تومان نرخ‌نامه (اجرت توافقی)
+   *   ۲) حمل موتورسیکلت = همان نرخ کفی خودروبر و نه ارزان‌تر
+   */
+  for (const m of checkRoadsideTariff(config.services)) push("error", "سرویس‌ها", m)
+  for (const m of checkMotorcycleParity(config.services, config.coefficients.vehicle))
+    push("error", "سرویس‌ها", m)
 
   /* ── یدک‌کش ──────────────────────────────── */
 

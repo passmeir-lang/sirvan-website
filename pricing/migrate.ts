@@ -15,6 +15,8 @@ import type { PricingConfig } from "./types"
 import { cloneVehicleCatalog } from "./vehicle-catalog"
 import { YADAK_TARIFF_DOCUMENT, cloneSpecialConditions, cloneTariffGroups } from "./yadak-tariff"
 import { normalizeInspectionRules } from "./inspection"
+import { normalizeMotorcycleCoefficient } from "./motorcycle-parity"
+import { guardedServices } from "./services"
 
 export function migrateConfig(raw: unknown): PricingConfig {
   const base = createDefaultConfig()
@@ -55,7 +57,13 @@ export function migrateConfig(raw: unknown): PricingConfig {
     // ولی جدول‌های خالی باید از پیش‌فرض پر شوند وگرنه موتور یدک‌کش بی‌اثر می‌شود.
     yadakKesh: migrateYadakKesh(base, stored),
     coefficients: {
-      vehicle: stored.coefficients?.vehicle?.length ? stored.coefficients.vehicle : base.coefficients.vehicle,
+      /*
+       * ضریب موتورسیکلت هرگز کمتر از ضریب سواری معمولی نمی‌ماند؛ وگرنه
+       * با اعداد کاملاً یکسان هم قیمت نهایی حمل موتور کمتر از حمل خودرو درمی‌آمد.
+       */
+      vehicle: normalizeMotorcycleCoefficient(
+        stored.coefficients?.vehicle?.length ? stored.coefficients.vehicle : base.coefficients.vehicle,
+      ),
       condition: stored.coefficients?.condition?.length ? stored.coefficients.condition : base.coefficients.condition,
       timing: stored.coefficients?.timing?.length ? stored.coefficients.timing : base.coefficients.timing,
     },
@@ -69,7 +77,15 @@ export function migrateConfig(raw: unknown): PricingConfig {
     specialVehicles: normalizeSpecialVehicles(
       mergeSpecialVehicles(base.specialVehicles, stored.specialVehicles),
     ),
-    services: mergeServices(base, stored),
+    /*
+     * قفل نرخ‌نامه پس از ادغام ویرایش‌های مدیر:
+     *   ۱) تعمیر در محل (عیب‌یابی، باتری، تعمیر) = ایاب و ذهاب ۵۰۰٬۰۰۰ تومان سند
+     *      با اجرت «توافقی» که خودکار به فاکتور اضافه نمی‌شود.
+     *   ۲) حمل موتورسیکلت = عیناً نرخ کفی خودروبر و هرگز ارزان‌تر.
+     * ویرایش مدیر روی بقیه میدان‌ها محترم است، ولی این دو قاعده از پنل
+     * قابل شکستن نیست؛ هر بلوب قدیمی KV هم همین‌جا اصلاح می‌شود.
+     */
+    services: guardedServices(mergeServices(base, stored)),
     cities: stored.cities?.length ? stored.cities.map((c) => ({ ...c })) : base.cities,
     distanceBands: stored.distanceBands?.length ? stored.distanceBands : base.distanceBands,
     fallbackChain: stored.fallbackChain?.length ? stored.fallbackChain : base.fallbackChain,

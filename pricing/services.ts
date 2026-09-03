@@ -5,7 +5,22 @@
  * هیچ محاسبه قیمتی اینجا انجام نمی‌شود.
  */
 
+import { normalizeMotorcycleParity } from "./motorcycle-parity"
+import { normalizeRoadsideServices } from "./roadside-tariff"
 import type { ServiceDefinition, VehicleTypeId } from "./types"
+
+/**
+ * فهرست سرویس‌ها پس از اعمال قفل‌های نرخ‌نامه — موتور قیمت فقط این نسخه را می‌بیند.
+ *
+ *   ۱) تعمیر در محل (عیب‌یابی، باتری، تعمیر) = ایاب و ذهاب ۵۰۰٬۰۰۰ تومان نرخ‌نامه
+ *   ۲) حمل موتورسیکلت = آینه‌ی کامل نرخ کفی خودروبر
+ *
+ * این تابع خالص است و چیزی را ذخیره نمی‌کند؛ فقط تضمین می‌کند حتی اگر
+ * پیکربندی دست‌کاری‌شده‌ای به موتور برسد، قیمت اعلامی از نرخ‌نامه بیرون نزند.
+ */
+export function guardedServices(services: ServiceDefinition[]): ServiceDefinition[] {
+  return normalizeMotorcycleParity(normalizeRoadsideServices(services))
+}
 
 /** آیا این سرویس کارشناسی خودرو ارائه می‌دهد؟ (مقدار تعریف‌نشده = خیر) */
 export function supportsInspection(service: ServiceDefinition | null | undefined): boolean {
