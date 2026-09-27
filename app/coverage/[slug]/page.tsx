@@ -53,7 +53,9 @@ export default async function CityPage({ params }: Props) {
         ]}
       />
       <div className="mx-auto max-w-page px-4 pt-6 md:px-8">
-        <h1 className="text-3xl md:text-4xl">کفی خودروبر و امداد خودرو در {city.title}</h1>
+        <h1 className="text-3xl md:text-4xl">
+          کفی خودروبر و امداد خودرو در {city.title}
+        </h1>
         <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-success-100 px-4 py-1.5 text-sm font-bold text-success-700">
           <Clock className="h-4 w-4" aria-hidden="true" />
           میانگین زمان رسیدن: {city.responseTime}

@@ -23,8 +23,10 @@ export type GuardResult =
 const MAX_REPORTED = 40
 const MAX_MULTIPLIER = 10
 
-const isNum = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value)
-const isStr = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0
+const isNum = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value)
+const isStr = (value: unknown): value is string =>
+  typeof value === "string" && value.trim().length > 0
 const isBool = (value: unknown): value is boolean => typeof value === "boolean"
 
 type Range = { from: number; to: number | null; label: string }
@@ -41,12 +43,20 @@ function checkRanges(
   const sorted = [...ranges].sort((a, b) => a.from - b.from)
   const first = sorted[0]
   if (first.from !== 0) {
-    pushWarning(section + ": پله‌ها از صفر شروع نمی‌شوند؛ مقادیر کوچک‌تر از " + first.from + " پوشش داده نمی‌شود.")
+    pushWarning(
+      section +
+        ": پله‌ها از صفر شروع نمی‌شوند؛ مقادیر کوچک‌تر از " +
+        first.from +
+        " پوشش داده نمی‌شود.",
+    )
   }
 
   const openEnded = sorted.filter((range) => range.to === null)
   if (openEnded.length > 1) {
-    pushError(section + ": بیش از یک پله بدون سقف تعریف شده است. فقط آخرین پله می‌تواند باز باشد.")
+    pushError(
+      section +
+        ": بیش از یک پله بدون سقف تعریف شده است. فقط آخرین پله می‌تواند باز باشد.",
+    )
   }
   const lastRange = sorted[sorted.length - 1]
   if (openEnded.length === 1 && lastRange.to !== null) {
@@ -56,15 +66,31 @@ function checkRanges(
   for (let index = 0; index < sorted.length; index++) {
     const range = sorted[index]
     if (range.to !== null && range.to <= range.from) {
-      pushError(section + " «" + range.label + "»: مقدار پایان باید بزرگ‌تر از مقدار شروع باشد.")
+      pushError(
+        section + " «" + range.label + "»: مقدار پایان باید بزرگ‌تر از مقدار شروع باشد.",
+      )
     }
     const next = sorted[index + 1]
     if (!next) continue
     if (range.to === null) continue
     if (next.from < range.to) {
-      pushError(section + ": پله‌های «" + range.label + "» و «" + next.label + "» روی هم افتاده‌اند.")
+      pushError(
+        section +
+          ": پله‌های «" +
+          range.label +
+          "» و «" +
+          next.label +
+          "» روی هم افتاده‌اند.",
+      )
     } else if (next.from > range.to) {
-      pushWarning(section + ": بین «" + range.label + "» و «" + next.label + "» فاصله پوشش‌داده‌نشده وجود دارد.")
+      pushWarning(
+        section +
+          ": بین «" +
+          range.label +
+          "» و «" +
+          next.label +
+          "» فاصله پوشش‌داده‌نشده وجود دارد.",
+      )
     }
   }
 }
@@ -77,7 +103,8 @@ export function guardPricingConfig(raw: unknown): GuardResult {
     if (errors.length < MAX_REPORTED && !errors.includes(message)) errors.push(message)
   }
   const pushWarning = (message: string) => {
-    if (warnings.length < MAX_REPORTED && !warnings.includes(message)) warnings.push(message)
+    if (warnings.length < MAX_REPORTED && !warnings.includes(message))
+      warnings.push(message)
   }
 
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
@@ -88,7 +115,10 @@ export function guardPricingConfig(raw: unknown): GuardResult {
   try {
     config = migrateConfig(raw)
   } catch {
-    return { ok: false, errors: ["پیکربندی قابل خواندن نیست. فایل یا داده ارسالی خراب است."] }
+    return {
+      ok: false,
+      errors: ["پیکربندی قابل خواندن نیست. فایل یا داده ارسالی خراب است."],
+    }
   }
 
   /* ══ ۱) تنظیمات عمومی ═════════════════════════════════ */
@@ -123,8 +153,18 @@ export function guardPricingConfig(raw: unknown): GuardResult {
   ]
   for (const [value, label] of multiplierFields) {
     if (!isNum(value)) pushError("تنظیمات عمومی — " + label + ": مقدار عددی معتبر نیست.")
-    else if (value <= 0) pushError("تنظیمات عمومی — " + label + ": ضریب باید بزرگ‌تر از صفر باشد (۱ یعنی بی‌اثر).")
-    else if (value > MAX_MULTIPLIER) pushError("تنظیمات عمومی — " + label + ": ضریب غیرمنطقی است (بیش از " + MAX_MULTIPLIER + ").")
+    else if (value <= 0)
+      pushError(
+        "تنظیمات عمومی — " + label + ": ضریب باید بزرگ‌تر از صفر باشد (۱ یعنی بی‌اثر).",
+      )
+    else if (value > MAX_MULTIPLIER)
+      pushError(
+        "تنظیمات عمومی — " +
+          label +
+          ": ضریب غیرمنطقی است (بیش از " +
+          MAX_MULTIPLIER +
+          ").",
+      )
   }
 
   for (const [value, label] of [
@@ -139,10 +179,18 @@ export function guardPricingConfig(raw: unknown): GuardResult {
   if (!isNum(g.vatPercent) || g.vatPercent < 0 || g.vatPercent > 100) {
     pushError("تنظیمات عمومی — درصد مالیات: باید بین ۰ تا ۱۰۰ باشد.")
   }
-  if (!isNum(g.rangeSpreadPercent) || g.rangeSpreadPercent < 0 || g.rangeSpreadPercent > 100) {
+  if (
+    !isNum(g.rangeSpreadPercent) ||
+    g.rangeSpreadPercent < 0 ||
+    g.rangeSpreadPercent > 100
+  ) {
     pushError("تنظیمات عمومی — پهنای بازه اعلامی: باید بین ۰ تا ۱۰۰ باشد.")
   }
-  if (!isNum(g.globalAdjustmentPercent) || g.globalAdjustmentPercent < -100 || g.globalAdjustmentPercent > 100) {
+  if (
+    !isNum(g.globalAdjustmentPercent) ||
+    g.globalAdjustmentPercent < -100 ||
+    g.globalAdjustmentPercent > 100
+  ) {
     pushError("تنظیمات عمومی — تعدیل کلی: باید بین منفی ۱۰۰ تا ۱۰۰ درصد باشد.")
   }
   if (!isNum(g.tariffVsDistanceWarnPercent) || g.tariffVsDistanceWarnPercent < 0) {
@@ -165,12 +213,17 @@ export function guardPricingConfig(raw: unknown): GuardResult {
   } else {
     const seenIds = new Set<string>()
     for (const service of config.services) {
-      const name = isStr(service?.title) ? service.title : isStr(service?.id) ? service.id : "بدون نام"
+      const name = isStr(service?.title)
+        ? service.title
+        : isStr(service?.id)
+          ? service.id
+          : "بدون نام"
       if (!isStr(service?.id)) {
         pushError("سرویس «" + name + "»: شناسه خالی است.")
         continue
       }
-      if (seenIds.has(service.id)) pushError("سرویس تکراری: شناسه «" + service.id + "» دو بار آمده است.")
+      if (seenIds.has(service.id))
+        pushError("سرویس تکراری: شناسه «" + service.id + "» دو بار آمده است.")
       seenIds.add(service.id)
 
       if (!isStr(service.title)) pushError("سرویس «" + service.id + "»: عنوان خالی است.")
@@ -181,8 +234,10 @@ export function guardPricingConfig(raw: unknown): GuardResult {
         [service.maxPrice, "سقف قیمت"],
         [service.etaMinutes, "زمان رسیدن"],
       ] as Array<[unknown, string]>) {
-        if (!isNum(value)) pushError("سرویس «" + name + "» — " + label + ": مقدار عددی معتبر نیست.")
-        else if (value < 0) pushError("سرویس «" + name + "» — " + label + ": مقدار منفی مجاز نیست.")
+        if (!isNum(value))
+          pushError("سرویس «" + name + "» — " + label + ": مقدار عددی معتبر نیست.")
+        else if (value < 0)
+          pushError("سرویس «" + name + "» — " + label + ": مقدار منفی مجاز نیست.")
       }
 
       if (service.perKm !== null && (!isNum(service.perKm) || service.perKm < 0)) {
@@ -191,9 +246,16 @@ export function guardPricingConfig(raw: unknown): GuardResult {
       if (!isNum(service.coefficient) || service.coefficient <= 0) {
         pushError("سرویس «" + name + "» — ضریب: باید بزرگ‌تر از صفر باشد.")
       } else if (service.coefficient > MAX_MULTIPLIER) {
-        pushError("سرویس «" + name + "» — ضریب غیرمنطقی است (بیش از " + MAX_MULTIPLIER + ").")
+        pushError(
+          "سرویس «" + name + "» — ضریب غیرمنطقی است (بیش از " + MAX_MULTIPLIER + ").",
+        )
       }
-      if (isNum(service.maxPrice) && service.maxPrice > 0 && isNum(service.minPrice) && service.minPrice > service.maxPrice) {
+      if (
+        isNum(service.maxPrice) &&
+        service.maxPrice > 0 &&
+        isNum(service.minPrice) &&
+        service.minPrice > service.maxPrice
+      ) {
         pushError("سرویس «" + name + "»: حداقل قیمت از سقف قیمت بیشتر است.")
       }
       if (!Array.isArray(service.supportedVehicles)) {
@@ -218,14 +280,21 @@ export function guardPricingConfig(raw: unknown): GuardResult {
       const key = cityKey(city)
       seenCities.set(key, (seenCities.get(key) ?? 0) + 1)
 
-      if (!isNum(city.basePrice)) pushError("شهر «" + city.city + "»: قیمت پایه عدد معتبر نیست.")
-      else if (city.basePrice < 0) pushError("شهر «" + city.city + "»: قیمت پایه منفی مجاز نیست.")
-      else if (city.enabled && city.basePrice === 0) pushError("شهر «" + city.city + "»: فعال است ولی قیمت پایه صفر دارد.")
+      if (!isNum(city.basePrice))
+        pushError("شهر «" + city.city + "»: قیمت پایه عدد معتبر نیست.")
+      else if (city.basePrice < 0)
+        pushError("شهر «" + city.city + "»: قیمت پایه منفی مجاز نیست.")
+      else if (city.enabled && city.basePrice === 0)
+        pushError("شهر «" + city.city + "»: فعال است ولی قیمت پایه صفر دارد.")
 
       if (city.priceMax !== undefined && city.priceMax !== null) {
         if (!isNum(city.priceMax) || city.priceMax < 0) {
           pushError("شهر «" + city.city + "»: سقف قیمت معتبر نیست.")
-        } else if (isNum(city.basePrice) && city.priceMax > 0 && city.priceMax < city.basePrice) {
+        } else if (
+          isNum(city.basePrice) &&
+          city.priceMax > 0 &&
+          city.priceMax < city.basePrice
+        ) {
           pushError("شهر «" + city.city + "»: سقف قیمت کمتر از قیمت پایه است.")
         }
       }
@@ -254,7 +323,9 @@ export function guardPricingConfig(raw: unknown): GuardResult {
 
     for (const [key, count] of seenCities) {
       if (count > 1) {
-        pushError("شهر تکراری: «" + key.split("|")[0] + "» " + count + " بار در جدول آمده است.")
+        pushError(
+          "شهر تکراری: «" + key.split("|")[0] + "» " + count + " بار در جدول آمده است.",
+        )
       }
     }
   }
@@ -266,7 +337,11 @@ export function guardPricingConfig(raw: unknown): GuardResult {
   } else {
     const ranges: Range[] = []
     for (const band of config.distanceBands) {
-      const label = isStr(band?.label) ? band.label : isStr(band?.id) ? band.id : "بدون نام"
+      const label = isStr(band?.label)
+        ? band.label
+        : isStr(band?.id)
+          ? band.id
+          : "بدون نام"
       if (!isNum(band.fromKm) || band.fromKm < 0) {
         pushError("پله مسافت «" + label + "»: مقدار شروع معتبر نیست.")
         continue
@@ -294,7 +369,11 @@ export function guardPricingConfig(raw: unknown): GuardResult {
   } else {
     const ranges: Range[] = []
     for (const bracket of insurance.brackets) {
-      const label = isStr(bracket?.label) ? bracket.label : isStr(bracket?.id) ? bracket.id : "بدون نام"
+      const label = isStr(bracket?.label)
+        ? bracket.label
+        : isStr(bracket?.id)
+          ? bracket.id
+          : "بدون نام"
       if (!isNum(bracket.percent) || bracket.percent < 0 || bracket.percent > 100) {
         pushError("بیمه «" + label + "»: درصد بیمه باید بین ۰ تا ۱۰۰ باشد.")
       }
@@ -303,13 +382,20 @@ export function guardPricingConfig(raw: unknown): GuardResult {
         [bracket.maxFee, "سقف مبلغ"],
         [bracket.fromValue, "از ارزش"],
       ] as Array<[unknown, string]>) {
-        if (!isNum(value)) pushError("بیمه «" + label + "» — " + fieldLabel + ": مقدار عددی معتبر نیست.")
-        else if (value < 0) pushError("بیمه «" + label + "» — " + fieldLabel + ": مقدار منفی مجاز نیست.")
+        if (!isNum(value))
+          pushError("بیمه «" + label + "» — " + fieldLabel + ": مقدار عددی معتبر نیست.")
+        else if (value < 0)
+          pushError("بیمه «" + label + "» — " + fieldLabel + ": مقدار منفی مجاز نیست.")
       }
       if (bracket.toValue !== null && (!isNum(bracket.toValue) || bracket.toValue < 0)) {
         pushError("بیمه «" + label + "» — تا ارزش: مقدار معتبر نیست.")
       }
-      if (isNum(bracket.maxFee) && bracket.maxFee > 0 && isNum(bracket.minFee) && bracket.minFee > bracket.maxFee) {
+      if (
+        isNum(bracket.maxFee) &&
+        bracket.maxFee > 0 &&
+        isNum(bracket.minFee) &&
+        bracket.minFee > bracket.maxFee
+      ) {
         pushError("بیمه «" + label + "»: حداقل مبلغ از سقف آن بیشتر است.")
       }
       if (bracket.enabled && isNum(bracket.fromValue)) {
@@ -337,7 +423,12 @@ export function guardPricingConfig(raw: unknown): GuardResult {
   if (!isNum(waybill.percent) || waybill.percent < 0 || waybill.percent > 100) {
     pushError("بارنامه — درصد: باید بین ۰ تا ۱۰۰ باشد.")
   }
-  if (isNum(waybill.maxAmount) && waybill.maxAmount > 0 && isNum(waybill.minAmount) && waybill.minAmount > waybill.maxAmount) {
+  if (
+    isNum(waybill.maxAmount) &&
+    waybill.maxAmount > 0 &&
+    isNum(waybill.minAmount) &&
+    waybill.minAmount > waybill.maxAmount
+  ) {
     pushError("بارنامه: حداقل مبلغ از سقف آن بیشتر است.")
   }
 
@@ -356,11 +447,15 @@ export function guardPricingConfig(raw: unknown): GuardResult {
       [docs.maxAmount, "سقف مبلغ"],
       [docs.defaultVehicleValue, "ارزش پیش‌فرض خودرو"],
     ] as Array<[unknown, string]>) {
-      if (!isNum(value)) pushError("بارنامه و بیمه‌نامه — " + label + ": مقدار عددی معتبر نیست.")
-      else if (value < 0) pushError("بارنامه و بیمه‌نامه — " + label + ": مقدار منفی مجاز نیست.")
+      if (!isNum(value))
+        pushError("بارنامه و بیمه‌نامه — " + label + ": مقدار عددی معتبر نیست.")
+      else if (value < 0)
+        pushError("بارنامه و بیمه‌نامه — " + label + ": مقدار منفی مجاز نیست.")
     }
     if (!isNum(docs.valueStep) || docs.valueStep <= 0) {
-      pushError("بارنامه و بیمه‌نامه — پله ارزش خودرو: باید بزرگ‌تر از صفر باشد (تقسیم بر صفر می‌شود).")
+      pushError(
+        "بارنامه و بیمه‌نامه — پله ارزش خودرو: باید بزرگ‌تر از صفر باشد (تقسیم بر صفر می‌شود).",
+      )
     }
     if (
       isNum(docs.maxAmount) &&
@@ -386,7 +481,11 @@ export function guardPricingConfig(raw: unknown): GuardResult {
     }
     const seen = new Set<string>()
     for (const entry of table) {
-      const label = isStr(entry?.label) ? entry.label : isStr(entry?.id) ? entry.id : "بدون نام"
+      const label = isStr(entry?.label)
+        ? entry.label
+        : isStr(entry?.id)
+          ? entry.id
+          : "بدون نام"
       if (!isStr(entry?.id)) {
         pushError(tableLabel + " «" + label + "»: شناسه خالی است.")
         continue
@@ -395,9 +494,18 @@ export function guardPricingConfig(raw: unknown): GuardResult {
       seen.add(entry.id)
 
       if (!isNum(entry.value) || entry.value <= 0) {
-        pushError(tableLabel + " «" + label + "»: ضریب باید بزرگ‌تر از صفر باشد (۱ یعنی بی‌اثر).")
+        pushError(
+          tableLabel + " «" + label + "»: ضریب باید بزرگ‌تر از صفر باشد (۱ یعنی بی‌اثر).",
+        )
       } else if (entry.value > MAX_MULTIPLIER) {
-        pushError(tableLabel + " «" + label + "»: ضریب غیرمنطقی است (بیش از " + MAX_MULTIPLIER + ").")
+        pushError(
+          tableLabel +
+            " «" +
+            label +
+            "»: ضریب غیرمنطقی است (بیش از " +
+            MAX_MULTIPLIER +
+            ").",
+        )
       }
     }
   }
@@ -498,7 +606,10 @@ export function guardPricingConfig(raw: unknown): GuardResult {
             pushError(`یدک‌کش — گروه ${id} — ${label}: مقدار عددی معتبر نیست.`)
           }
         }
-        if (mode === "quote" && (isNum(group?.entryFee) ? (group.entryFee as number) : 0) > 0) {
+        if (
+          mode === "quote" &&
+          (isNum(group?.entryFee) ? (group.entryFee as number) : 0) > 0
+        ) {
           pushError(`یدک‌کش — گروه ${id} توافقی است و نباید ورودی عددی داشته باشد.`)
         }
         if (mode === "formula" && group?.enabled === true) {
@@ -521,7 +632,9 @@ export function guardPricingConfig(raw: unknown): GuardResult {
       pushError("یدک‌کش — کاتالوگ خودرو: فهرست خودروها وجود ندارد.")
     } else {
       if (yk.vehicles.length === 0) {
-        pushWarning("یدک‌کش — کاتالوگ خودرو خالی است؛ همه سفارش‌ها به استعلام خواهند رفت.")
+        pushWarning(
+          "یدک‌کش — کاتالوگ خودرو خالی است؛ همه سفارش‌ها به استعلام خواهند رفت.",
+        )
       }
       const seenVehicleIds = new Set<string>()
       for (const raw of yk.vehicles) {
@@ -540,7 +653,9 @@ export function guardPricingConfig(raw: unknown): GuardResult {
           pushError(`یدک‌کش — خودروی «${vehicle.id}»: گروه تعرفه نامعتبر است.`)
         }
         if (tg === null && vehicle?.needsReview !== true) {
-          pushError(`یدک‌کش — خودروی «${vehicle.id}»: بدون گروه است ولی برای بررسی علامت‌گذاری نشده.`)
+          pushError(
+            `یدک‌کش — خودروی «${vehicle.id}»: بدون گروه است ولی برای بررسی علامت‌گذاری نشده.`,
+          )
         }
         if (!Array.isArray(vehicle?.aliases)) {
           pushError(`یدک‌کش — خودروی «${vehicle.id}»: فهرست نام‌های دیگر معتبر نیست.`)
@@ -563,7 +678,11 @@ export function guardPricingConfig(raw: unknown): GuardResult {
         if (row?.mode !== "percent" && row?.mode !== "quote") {
           pushError(`یدک‌کش — شرایط «${row.id}»: روش باید «percent» یا «quote» باشد.`)
         }
-        if (!isNum(row?.percent) || (row.percent as number) < 0 || (row.percent as number) > 100) {
+        if (
+          !isNum(row?.percent) ||
+          (row.percent as number) < 0 ||
+          (row.percent as number) > 100
+        ) {
           pushError(`یدک‌کش — شرایط «${row.id}»: درصد باید بین ۰ تا ۱۰۰ باشد.`)
         }
       }
@@ -646,7 +765,11 @@ export function guardPricingConfig(raw: unknown): GuardResult {
       pushError("یدک‌کش — شرایط خاص: باید فهرست باشد.")
     } else {
       for (const modifier of yk.modifiers) {
-        const name = isStr(modifier?.label) ? modifier.label : isStr(modifier?.id) ? modifier.id : "بدون نام"
+        const name = isStr(modifier?.label)
+          ? modifier.label
+          : isStr(modifier?.id)
+            ? modifier.id
+            : "بدون نام"
         if (!isNum(modifier?.percent) || modifier.percent < 0 || modifier.percent > 100) {
           pushError("یدک‌کش — شرط «" + name + "»: درصد باید بین ۰ تا ۱۰۰ باشد.")
         }
@@ -674,7 +797,11 @@ export function guardPricingConfig(raw: unknown): GuardResult {
           pushError("یدک‌کش — پله مسافت: نرخ هر کیلومتر معتبر نیست.")
           continue
         }
-        yadakRanges.push({ from: band.fromKm, to: band.toKm, label: isStr(band.label) ? band.label : "پله" })
+        yadakRanges.push({
+          from: band.fromKm,
+          to: band.toKm,
+          label: isStr(band.label) ? band.label : "پله",
+        })
       }
       checkRanges(yadakRanges, "یدک‌کش — پله‌های مسافت", pushError, pushWarning)
     }
@@ -684,7 +811,11 @@ export function guardPricingConfig(raw: unknown): GuardResult {
     } else {
       const seenAddOn = new Set<string>()
       for (const addOn of yk.addOns) {
-        const name = isStr(addOn?.title) ? addOn.title : isStr(addOn?.id) ? addOn.id : "بدون نام"
+        const name = isStr(addOn?.title)
+          ? addOn.title
+          : isStr(addOn?.id)
+            ? addOn.id
+            : "بدون نام"
         if (!isStr(addOn?.id)) {
           pushError("یدک‌کش — افزودنی‌ها: افزودنی‌ای بدون شناسه وجود دارد.")
           continue
@@ -693,7 +824,8 @@ export function guardPricingConfig(raw: unknown): GuardResult {
           pushError("یدک‌کش — افزودنی تکراری: شناسه «" + addOn.id + "» دو بار آمده است.")
         }
         seenAddOn.add(addOn.id)
-        if (!isStr(addOn.title)) pushError("یدک‌کش — افزودنی «" + name + "»: نام خالی است.")
+        if (!isStr(addOn.title))
+          pushError("یدک‌کش — افزودنی «" + name + "»: نام خالی است.")
         if (!isNum(addOn.amount) || addOn.amount < 0) {
           pushError("یدک‌کش — افزودنی «" + name + "»: مبلغ معتبر نیست.")
         }

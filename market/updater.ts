@@ -91,7 +91,8 @@ function buildRecommendation(probe: Probe): MarketRecommendation | null {
   const suggested = probe.transform ? probe.transform(stats.median) : stats.median
   if (!Number.isFinite(suggested) || suggested <= 0) return null
 
-  const deltaPercent = probe.current === 0 ? 100 : ((suggested - probe.current) / probe.current) * 100
+  const deltaPercent =
+    probe.current === 0 ? 100 : ((suggested - probe.current) / probe.current) * 100
 
   const metricLabel = probe.metrics.map((m) => marketMetricLabels[m]).join(" / ")
   const direction = deltaPercent > 0 ? "بالاتر" : "پایین‌تر"
@@ -213,7 +214,6 @@ export function buildMarketReport(config: PricingConfig): MarketReport {
     battery: ["battery"],
     repair: ["repair"],
     winch: ["winch"],
-    motorcycle: ["motorcycle"],
   }
 
   for (const service of config.services) {

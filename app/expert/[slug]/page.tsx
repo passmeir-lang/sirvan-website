@@ -85,7 +85,10 @@ export default async function ExpertLandingPage({ params }: Props) {
               key={point}
               className="flex items-start gap-3 rounded-xl border border-primary-900/10 bg-white p-4 shadow-ambient"
             >
-              <Check className="mt-0.5 h-5 w-5 shrink-0 text-success-600" aria-hidden="true" />
+              <Check
+                className="mt-0.5 h-5 w-5 shrink-0 text-success-600"
+                aria-hidden="true"
+              />
               <span className="text-sm font-bold">{point}</span>
             </li>
           ))}
@@ -197,7 +200,9 @@ export default async function ExpertLandingPage({ params }: Props) {
                         />
                         <span>
                           <span className="font-bold">{item.title}</span>
-                          <span className="mt-1 block text-primary-500">{item.excerpt}</span>
+                          <span className="mt-1 block text-primary-500">
+                            {item.excerpt}
+                          </span>
                         </span>
                       </Link>
                     </li>
@@ -221,7 +226,9 @@ export default async function ExpertLandingPage({ params }: Props) {
                         />
                         <span>
                           <span className="font-bold">{post.title}</span>
-                          <span className="mt-1 block text-primary-500">{post.excerpt}</span>
+                          <span className="mt-1 block text-primary-500">
+                            {post.excerpt}
+                          </span>
                         </span>
                       </Link>
                     </li>

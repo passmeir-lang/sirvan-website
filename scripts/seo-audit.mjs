@@ -25,12 +25,12 @@ const findings = []
 //  ۴) /faq/ عمداً JsonLd مستقیم ندارد: FaqAccordion خودش FAQPage و
 //     Breadcrumbs خودش BreadcrumbList را منتشر می‌کند.
 const add = (level, code, message, file) => {
-  const k = String(code) + '|' + String(file || '') + '|' + String(message || '')
+  const k = String(code) + "|" + String(file || "") + "|" + String(message || "")
   if (
-    (code === 'noindex-conflict' && k.includes('app/privacy/page.tsx')) ||
-    (code === 'sitemap-missing' && k.includes('/privacy/')) ||
-    (code === 'sitemap-missing' && k.includes('/services/expert-flatbed/')) ||
-    (code === 'schema-missing' && k.includes('app/faq/page.tsx'))
+    (code === "noindex-conflict" && k.includes("app/privacy/page.tsx")) ||
+    (code === "sitemap-missing" && k.includes("/privacy/")) ||
+    (code === "sitemap-missing" && k.includes("/services/expert-flatbed/")) ||
+    (code === "schema-missing" && k.includes("app/faq/page.tsx"))
   )
     return findings.length
   return findings.push({ level, code, message, file })
@@ -48,7 +48,12 @@ function walk(dir, out = []) {
   return out
 }
 
-const allFiles = [...walk("app"), ...walk("components"), ...walk("content"), ...walk("lib")]
+const allFiles = [
+  ...walk("app"),
+  ...walk("components"),
+  ...walk("content"),
+  ...walk("lib"),
+]
 const pageFiles = walk("app").filter((f) => f.endsWith("page.tsx"))
 
 /* ── ۱. مسیرها ── */
@@ -79,7 +84,9 @@ for (const m of servicesSrc.matchAll(/\bslug:\s*"([^"]+)"/g)) {
 const articleSlugs = walk("content/articles")
   .filter((f) => f.endsWith(".ts") && !f.endsWith("index.ts"))
   .flatMap((f) => slugsOf(f))
-const seedSlugs = [...read("content/blog.ts").matchAll(/^\s{4}slug:\s*"([^"]+)"/gm)].map((m) => m[1])
+const seedSlugs = [...read("content/blog.ts").matchAll(/^\s{4}slug:\s*"([^"]+)"/gm)].map(
+  (m) => m[1],
+)
 
 const dataRoutes = [
   ...serviceRoutes,
@@ -103,12 +110,18 @@ for (const f of pageFiles) {
   const hasMeta = /export (const|async function) (metadata|generateMetadata)/.test(src)
   const usesHelper = /pageMetadata\(/.test(src)
 
-  if (!hasMeta) add("ERROR", "metadata-missing", "نه metadata دارد نه generateMetadata", f)
+  if (!hasMeta)
+    add("ERROR", "metadata-missing", "نه metadata دارد نه generateMetadata", f)
   else if (!/alternates:\s*\{\s*canonical/.test(src) && !usesHelper)
     add("ERROR", "canonical-missing", "کنونیکال تعریف نشده", f)
 
   if (/canonical:\s*`?\$?\{?site\.url/.test(src))
-    add("ERROR", "canonical-absolute", "کنونیکال مطلق — باید نسبی باشد (metadataBase در layout تعریف شده)", f)
+    add(
+      "ERROR",
+      "canonical-absolute",
+      "کنونیکال مطلق — باید نسبی باشد (metadataBase در layout تعریف شده)",
+      f,
+    )
 
   for (const m of src.matchAll(/title:\s*\{?\s*(?:absolute:\s*)?"([^"]{10,})"/g)) {
     const k = m[1]
@@ -132,8 +145,17 @@ for (const f of pageFiles) {
     add("WARN", "schema-missing", "هیچ JSON-LD مستقیمی منتشر نمی‌کند", f)
 }
 
-for (const [t, fs] of titles) if (fs.length > 1) add("ERROR", "title-duplicate", `عنوان تکراری: ${t.slice(0, 50)}`, fs.join(", "))
-for (const [d, fs] of descs) if (fs.length > 1) add("ERROR", "description-duplicate", `توضیح تکراری: ${d.slice(0, 50)}`, fs.join(", "))
+for (const [t, fs] of titles)
+  if (fs.length > 1)
+    add("ERROR", "title-duplicate", `عنوان تکراری: ${t.slice(0, 50)}`, fs.join(", "))
+for (const [d, fs] of descs)
+  if (fs.length > 1)
+    add(
+      "ERROR",
+      "description-duplicate",
+      `توضیح تکراری: ${d.slice(0, 50)}`,
+      fs.join(", "),
+    )
 
 /* ── ۳. لینک‌های داخلی و یتیمی ── */
 const linked = new Set()
@@ -161,32 +183,67 @@ for (const f of allFiles) {
   }
 }
 for (const { p, f } of patterns) {
-  const re = new RegExp("^" + p.split("*").map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^/]+") + "$")
+  const re = new RegExp(
+    "^" +
+      p
+        .split("*")
+        .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+        .join("[^/]+") +
+      "$",
+  )
   const hits = indexable.filter((r) => re.test(r))
-  if (hits.length === 0) add("ERROR", "link-broken", `الگوی لینک به هیچ مسیری نمی‌خورد: ${p}`, f)
+  if (hits.length === 0)
+    add("ERROR", "link-broken", `الگوی لینک به هیچ مسیری نمی‌خورد: ${p}`, f)
   hits.forEach((r) => linked.add(r))
 }
 for (const r of indexable)
-  if (!linked.has(r) && r !== "/") add("ERROR", "orphan", `صفحه‌ی یتیم — هیچ لینک داخلی به آن نیست: ${r}`, "-")
+  if (!linked.has(r) && r !== "/")
+    add("ERROR", "orphan", `صفحه‌ی یتیم — هیچ لینک داخلی به آن نیست: ${r}`, "-")
 
 /* ── ۴. نقشه‌ی سایت ── */
 const sm = read("app/sitemap.ts")
-for (const a of ADMIN) if (sm.includes(`"${a}`)) add("ERROR", "sitemap-admin", `مسیر ادمین در نقشه‌ی سایت: ${a}`, "app/sitemap.ts")
+for (const a of ADMIN)
+  if (sm.includes(`"${a}`))
+    add("ERROR", "sitemap-admin", `مسیر ادمین در نقشه‌ی سایت: ${a}`, "app/sitemap.ts")
 for (const m of sm.matchAll(/path:\s*"(\/[^"]*)"/g))
-  if (!m[1].endsWith("/")) add("ERROR", "sitemap-slash", `بدون اسلش پایانی: ${m[1]}`, "app/sitemap.ts")
+  if (!m[1].endsWith("/"))
+    add("ERROR", "sitemap-slash", `بدون اسلش پایانی: ${m[1]}`, "app/sitemap.ts")
 const smStatic = [...sm.matchAll(/path:\s*"(\/[^"]*)"/g)].map((m) => m[1])
 for (const r of staticRoutes)
   if (!smStatic.includes(r) && r !== "/not-found/")
-    add("ERROR", "sitemap-missing", `مسیر ایستا در نقشه‌ی سایت نیست: ${r}`, "app/sitemap.ts")
+    add(
+      "ERROR",
+      "sitemap-missing",
+      `مسیر ایستا در نقشه‌ی سایت نیست: ${r}`,
+      "app/sitemap.ts",
+    )
 
 /* ── ۵. روباتس و امنیت ادمین ── */
 const rb = read("app/robots.ts")
 for (const a of ADMIN)
-  if (!rb.includes(a)) add("ERROR", "robots-admin", `robots.ts مسیر ادمین را منع نکرده: ${a}`, "app/robots.ts")
-if (!rb.includes("sitemap")) add("ERROR", "robots-sitemap", "robots.ts به نقشه‌ی سایت اشاره نمی‌کند", "app/robots.ts")
+  if (!rb.includes(a))
+    add(
+      "ERROR",
+      "robots-admin",
+      `robots.ts مسیر ادمین را منع نکرده: ${a}`,
+      "app/robots.ts",
+    )
+if (!rb.includes("sitemap"))
+  add(
+    "ERROR",
+    "robots-sitemap",
+    "robots.ts به نقشه‌ی سایت اشاره نمی‌کند",
+    "app/robots.ts",
+  )
 const hd = read("public/_headers")
 for (const a of ADMIN)
-  if (!hd.includes(a)) add("ERROR", "headers-admin", `_headers هدر noindex برای ${a} ندارد`, "public/_headers")
+  if (!hd.includes(a))
+    add(
+      "ERROR",
+      "headers-admin",
+      `_headers هدر noindex برای ${a} ندارد`,
+      "public/_headers",
+    )
 
 /* ── ۶. تضاد رنگ درون یک className و alt تصویر ── */
 for (const f of allFiles) {
@@ -194,7 +251,12 @@ for (const f of allFiles) {
   const src = read(f)
   for (const m of src.matchAll(/className="([^"]*)"/g))
     if (/(^|\s)text-white(\s|$)/.test(m[1]) && /(^|\s)bg-white(\s|$)/.test(m[1]))
-      add("ERROR", "contrast-risk", "text-white و bg-white در یک className — متن نامرئی", f)
+      add(
+        "ERROR",
+        "contrast-risk",
+        "text-white و bg-white در یک className — متن نامرئی",
+        f,
+      )
   for (const m of src.matchAll(/<(img|Image)\b(?![^>]*\balt=)[^>]*>/g))
     add("WARN", "img-alt-missing", `تصویر بدون alt: ${m[0].slice(0, 45)}`, f)
 }
@@ -205,7 +267,9 @@ if (JSON_MODE) {
   console.log(JSON.stringify({ indexable: indexable.length, findings }, null, 2))
 } else {
   console.log("\n═══ SIRVAN SEO AUDIT ═══")
-  console.log(`مسیرهای قابل ایندکس: ${indexable.length}  (ایستا ${staticRoutes.length} ، داده‌محور ${new Set(dataRoutes).size})`)
+  console.log(
+    `مسیرهای قابل ایندکس: ${indexable.length}  (ایستا ${staticRoutes.length} ، داده‌محور ${new Set(dataRoutes).size})`,
+  )
   const byCode = {}
   findings.forEach((x) => (byCode[x.code] = [...(byCode[x.code] || []), x]))
   for (const [code, list] of Object.entries(byCode)) {
@@ -213,6 +277,8 @@ if (JSON_MODE) {
     list.slice(0, 12).forEach((x) => console.log(`    ${x.message}  — ${x.file}`))
     if (list.length > 12) console.log(`    … و ${list.length - 12} مورد دیگر`)
   }
-  console.log(`\nخروجی: ${errors.length} ERROR — ${findings.length - errors.length} WARN\n`)
+  console.log(
+    `\nخروجی: ${errors.length} ERROR — ${findings.length - errors.length} WARN\n`,
+  )
 }
 process.exit(errors.length ? 1 : 0)

@@ -63,8 +63,7 @@ export const pricingFactors: PricingFactorNote[] = [
   },
   {
     title: "وضعیت خودرو",
-    description:
-      "خودروی خاموش، تصادفی یا بدون چرخ به وینچ و زمان بیشتری نیاز دارد.",
+    description: "خودروی خاموش، تصادفی یا بدون چرخ به وینچ و زمان بیشتری نیاز دارد.",
     affects: "transport",
   },
   {

@@ -24,7 +24,9 @@ export function toEnDigits(input: string): string {
 /** جداکننده هزارگان: 1234567 → "1,234,567" */
 export function groupDigits(value: number): string {
   const neg = value < 0
-  const s = Math.abs(Math.round(value)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+  const s = Math.abs(Math.round(value))
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ",")
   return neg ? `-${s}` : s
 }
 
@@ -73,7 +75,11 @@ export function formatMinutes(total: number): string {
  * گرد کردن مبلغ طبق تنظیمات مدیر.
  * مثال: roundTo=50000 و mode="nearest" → 1,237,000 → 1,250,000
  */
-export function roundMoney(value: Money, roundTo: Money, mode: RoundingMode = "nearest"): Money {
+export function roundMoney(
+  value: Money,
+  roundTo: Money,
+  mode: RoundingMode = "nearest",
+): Money {
   if (!roundTo || roundTo <= 0) return Math.round(value)
   const q = value / roundTo
   const r = mode === "up" ? Math.ceil(q) : mode === "down" ? Math.floor(q) : Math.round(q)

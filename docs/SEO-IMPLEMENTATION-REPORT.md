@@ -139,15 +139,15 @@
 
 ### اجرا شد — همه موفق
 
-| دستور | نتیجه |
-|---|---|
-| `npx tsc -p tsconfig.pricing.json` | **exit 0** |
-| `npx tsx scripts/pricing-audit.mts` | **۱۰۷ موفق / ۰ ناموفق** |
-| `npx tsx scripts/pricing-validate.mts` | **همه موفق** |
-| `node scripts/seo-audit.mjs` | **۷۶ مسیر ایندکس‌پذیر · ۰ ERROR · ۰ WARN** |
-| `node scripts/check-images.mjs` | **۰ ERROR · ۰ WARN** |
-| `node scripts/check-captions.mjs` | **۰ ERROR · ۰ WARN** |
-| `npx prettier <file>` (پارس ۹ فایل) | **همه PARSE_OK** |
+| دستور                                  | نتیجه                                      |
+| -------------------------------------- | ------------------------------------------ |
+| `npx tsc -p tsconfig.pricing.json`     | **exit 0**                                 |
+| `npx tsx scripts/pricing-audit.mts`    | **۱۰۷ موفق / ۰ ناموفق**                    |
+| `npx tsx scripts/pricing-validate.mts` | **همه موفق**                               |
+| `node scripts/seo-audit.mjs`           | **۷۶ مسیر ایندکس‌پذیر · ۰ ERROR · ۰ WARN** |
+| `node scripts/check-images.mjs`        | **۰ ERROR · ۰ WARN**                       |
+| `node scripts/check-captions.mjs`      | **۰ ERROR · ۰ WARN**                       |
+| `npx prettier <file>` (پارس ۹ فایل)    | **همه PARSE_OK**                           |
 
 ### اجرا نشد — محدودیت محیط
 
@@ -188,7 +188,6 @@
 **دو تا چهار هفتهٔ آینده:**
 ۵. صفحهٔ نرخ عددی (P1-1) — بالاترین بازدهی
 ۶. انتشار شش مقالهٔ نوشته‌شدهٔ منتشرنشده — کم‌هزینه‌ترین محتوا
-۷. صفحهٔ وینچ/رهاسازی و حمل موتورسیکلت (P1-3)
 ۸. پخش عکس‌های واقعی در صفحات سرویس (P2-3)
 
 **پس از رسیدن دادهٔ GSC:**

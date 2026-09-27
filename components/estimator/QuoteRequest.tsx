@@ -45,7 +45,9 @@ function Field({
   return (
     <label className="block">
       <span className="block text-xs font-bold text-surface">{label}</span>
-      {hint ? <span className="mt-0.5 block text-2xs text-primary-500">{hint}</span> : null}
+      {hint ? (
+        <span className="mt-0.5 block text-2xs text-primary-500">{hint}</span>
+      ) : null}
       <span className="mt-1.5 block">{children}</span>
     </label>
   )
@@ -112,9 +114,7 @@ export function QuoteRequest({
       {/* سربرگ */}
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold text-primary-500">
-            {"حمل ویژه"}
-          </p>
+          <p className="text-xs font-bold text-primary-500">{"حمل ویژه"}</p>
           <h3 className="text-base font-black text-surface">{category.title}</h3>
         </div>
         <button
@@ -131,9 +131,7 @@ export function QuoteRequest({
       <div className="rounded-3xl border border-accent-500/40 bg-accent-500/10 p-4">
         <div className="flex items-center gap-2">
           <BadgeCheck className="h-5 w-5 text-accent-100" aria-hidden="true" />
-          <span className="text-sm font-black text-accent-100">
-            {"نیازمند استعلام"}
-          </span>
+          <span className="text-sm font-black text-accent-100">{"نیازمند استعلام"}</span>
           <span className="rounded-full bg-accent-500/20 px-2.5 py-0.5 text-2xs font-bold text-accent-100">
             {"قیمت توافقی"}
           </span>
@@ -174,10 +172,7 @@ export function QuoteRequest({
         </div>
 
         <div className="grid gap-3.5 sm:grid-cols-2">
-          <Field
-            label={"مسافت تقریبی (کیلومتر)"}
-            hint={"اگر نمی‌دانید خالی بگذارید"}
-          >
+          <Field label={"مسافت تقریبی (کیلومتر)"} hint={"اگر نمی‌دانید خالی بگذارید"}>
             <input
               className={`${inputClass} ltr-numbers`}
               inputMode="numeric"
@@ -217,10 +212,7 @@ export function QuoteRequest({
 
         {showHeavyFields ? (
           <div className="grid gap-3.5 sm:grid-cols-2">
-            <Field
-              label={"وزن تقریبی (تن)"}
-              hint={"مهم‌ترین عدد برای انتخاب بارگیر"}
-            >
+            <Field label={"وزن تقریبی (تن)"} hint={"مهم‌ترین عدد برای انتخاب بارگیر"}>
               <input
                 className={`${inputClass} ltr-numbers`}
                 inputMode="decimal"
@@ -265,10 +257,7 @@ export function QuoteRequest({
           </button>
         </div>
 
-        <Field
-          label={"شماره تماس شما"}
-          hint={rules.callbackNote}
-        >
+        <Field label={"شماره تماس شما"} hint={rules.callbackNote}>
           <input
             className={`${inputClass} ltr-numbers`}
             inputMode="tel"
@@ -285,9 +274,7 @@ export function QuoteRequest({
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-primary-500" aria-hidden="true" />
             <span className="text-xs font-black text-surface">
-              {
-                "کارشناس این موارد را خواهد پرسید"
-              }
+              {"کارشناس این موارد را خواهد پرسید"}
             </span>
           </div>
           <ul className="mt-2 space-y-1 text-2xs leading-6 text-primary-500">
@@ -322,9 +309,7 @@ export function QuoteRequest({
       </div>
 
       <p className="text-center text-2xs leading-6 text-primary-500">
-        {
-          "پیام واتساپ با همین مشخصات آماده می‌شود — فقط دکمهٔ ارسال را بزنید."
-        }
+        {"پیام واتساپ با همین مشخصات آماده می‌شود — فقط دکمهٔ ارسال را بزنید."}
       </p>
     </div>
   )

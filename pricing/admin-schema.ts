@@ -858,7 +858,6 @@ export const vehicleLabels: Record<string, string> = {
   classic: "کلاسیک",
   electric: "برقی",
   commercial: "سنگین / تجاری",
-  motorcycle: "موتورسیکلت",
 }
 
 export const conditionLabels: Record<string, string> = {

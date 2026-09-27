@@ -230,7 +230,8 @@ function SelectedVehiclePanel({
       <div className="rounded-2xl border border-accent-500/40 bg-accent-500/10 p-4">
         <p className="text-sm font-black text-accent-100">نیاز به بررسی کارشناس</p>
         <p className="mt-1.5 text-xs leading-6 text-accent-100/90">
-          خودروی شما: <b>{vehicle.model}</b> ({vehicle.brand}) — این خودرو نرخ ثابت ندارد؛ پس به جای حدس زدن، کارشناس مبلغ دقیق را اعلام می‌کند.
+          خودروی شما: <b>{vehicle.model}</b> ({vehicle.brand}) — این خودرو نرخ ثابت ندارد؛
+          پس به جای حدس زدن، کارشناس مبلغ دقیق را اعلام می‌کند.
         </p>
       </div>
     )
@@ -256,9 +257,7 @@ function SelectedVehiclePanel({
 
   return (
     <div className="rounded-2xl border border-success-600/40 bg-success-600/10 p-4">
-      <p className="text-sm font-black text-surface">
-        خودروی شما: {vehicle.model}
-      </p>
+      <p className="text-sm font-black text-surface">خودروی شما: {vehicle.model}</p>
       <dl className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
         <div className="rounded-xl bg-primary-800/70 p-2.5">
           <dt className="text-primary-400">ورودی اعزام</dt>

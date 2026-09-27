@@ -32,7 +32,6 @@ import type {
 import { defaultCityTariffs, TEHRAN_ENTRY_FEE_DEFAULT } from "./data/city-tariffs"
 import { defaultSpecialVehicles } from "./data/special-vehicle-defaults"
 import { INSPECTION_FLAT_FEE } from "./inspection"
-import { MOTORCYCLE_PARITY_NOTE, normalizeMotorcycleCoefficient } from "./motorcycle-parity"
 import { ROADSIDE_DISPATCH_FEE, ROADSIDE_LABOR_NOTE } from "./roadside-tariff"
 import { guardedServices } from "./services"
 import {
@@ -46,7 +45,7 @@ import { cloneVehicleCatalog } from "./vehicle-catalog"
 export { defaultSpecialVehicles } from "./data/special-vehicle-defaults"
 
 /** نسخه ساختار داده. اگر عوض شود، تنظیمات ذخیره‌شده به‌صورت خودکار مهاجرت می‌کنند. */
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 /* ──────────────────────────────────────────────────────────
    تنظیمات عمومی
@@ -185,7 +184,8 @@ export const defaultServices: ServiceDefinition[] = [
     waybillApplies: true,
     insuranceApplies: true,
     inspectionApplies: true,
-    notes: "برای مقاصد خارج از استان تهران. اولویت با جدول تعرفه است. کارشناسی خودرو برای خرید از شهر دیگر روی این سرویس هم فعال است.",
+    notes:
+      "برای مقاصد خارج از استان تهران. اولویت با جدول تعرفه است. کارشناسی خودرو برای خرید از شهر دیگر روی این سرویس هم فعال است.",
   },
   {
     id: "yadak",
@@ -219,7 +219,8 @@ export const defaultServices: ServiceDefinition[] = [
   {
     id: "emdad",
     title: "امداد خودرو سیار",
-    description: "اعزام امدادگر برای عیب‌یابی و رفع خرابی در محل — ایاب و ذهاب ثابت، اجرت توافقی",
+    description:
+      "اعزام امدادگر برای عیب‌یابی و رفع خرابی در محل — ایاب و ذهاب ثابت، اجرت توافقی",
     href: "/services/emdad-khodro/",
     // نرخ‌نامه انجمن، ستون «اجرت خدمات ← تعمیرات فوری»: ایاب و ذهاب ۵۰۰٬۰۰۰ تومان،
     // اجرت عیب‌یابی «توافقی». پس همان یک عدد هم کف است و هم سقف.
@@ -249,7 +250,8 @@ export const defaultServices: ServiceDefinition[] = [
   {
     id: "battery",
     title: "باتری‌به‌دست سیار",
-    description: "استارت با باتری کمکی یا تعویض باتری در محل — ایاب و ذهاب ثابت، اجرت توافقی",
+    description:
+      "استارت با باتری کمکی یا تعویض باتری در محل — ایاب و ذهاب ثابت، اجرت توافقی",
     href: "/services/emdad-khodro/",
     // همان خانه سند: «باطری به باطری / تعویض فیوز» — ایاب و ذهاب ۵۰۰٬۰۰۰ تومان،
     // اجرت «توافقی». (عدد قبلی ۶۰۰٬۰۰۰ بود؛ ۱۰۰٬۰۰۰ تومان بیشتر از سند.)
@@ -277,7 +279,8 @@ export const defaultServices: ServiceDefinition[] = [
   {
     id: "repair",
     title: "تعمیر اضطراری در محل",
-    description: "مکانیک سیار برای خرابی‌های قابل رفع در محل — ایاب و ذهاب ثابت، اجرت توافقی",
+    description:
+      "مکانیک سیار برای خرابی‌های قابل رفع در محل — ایاب و ذهاب ثابت، اجرت توافقی",
     href: "/services/emdad-khodro/",
     // نرخ‌نامه انجمن، ستون «تعمیر» (تعویض قطعات، پنچرگیری و تعویض زاپاس):
     // ایاب و ذهاب ۵۰۰٬۰۰۰ تومان و اجرت تعمیر «توافقی».
@@ -332,42 +335,6 @@ export const defaultServices: ServiceDefinition[] = [
     notes:
       "این سرویس در نرخ‌نامه انجمن نیامده است؛ قیمتش سیاست داخلی شرکت است و از پنل قابل تغییر است.",
   },
-  {
-    id: "motorcycle",
-    title: "حمل موتورسیکلت",
-    description: "حمل امن موتور روی کفی با مهار مخصوص — با همان نرخ حمل خودرو با کفی",
-    href: "/khodrobar/",
-    /*
-     * ⚠️ این اعداد باید عیناً برابر سرویس «کفی خودروبر» باشند.
-     * قاعده کارفرما: حمل موتورسیکلت با کفی ارزان‌تر از حمل خودرو با کفی نیست.
-     * (اعداد قبلی: پایه ۷۵۰٬۰۰۰، کیلومتری ۲۷٬۰۰۰، حداقل ۱٬۰۰۰٬۰۰۰ — خیلی ارزان‌تر از کفی.)
-     * قفل نهایی در pricing/motorcycle-parity.ts است؛ اگر نرخ کفی عوض شود،
-     * موتور خودکار همان عدد را می‌گیرد و این اعداد فقط نمای پنل‌اند.
-     */
-    basePrice: 3_500_000,
-    perKm: 43_000,
-    minPrice: 3_500_000,
-    maxPrice: 0,
-    coefficient: 1,
-    visible: true,
-    priority: 9,
-    categories: ["transport"],
-    subgroupId: null,
-    color: "#56CCF2",
-    emergency: false,
-    etaMinutes: 35,
-    supportedVehicles: ["motorcycle"],
-    intercityCapable: true,
-    needsDestination: true,
-    // همه‌ی این کلیدها هم از سرویس کفی آینه شده‌اند: همان جدول تعرفه شهرها،
-    // همان پرسش وضعیت خودرو و همان بیمه حمل؛ وگرنه دو قیمت متفاوت درمی‌آمد.
-    needsCondition: true,
-    useCityTariff: true,
-    waybillApplies: true,
-    insuranceApplies: true,
-    inspectionApplies: false,
-    notes: MOTORCYCLE_PARITY_NOTE,
-  },
 ]
 
 /* ──────────────────────────────────────────────────────────
@@ -376,11 +343,46 @@ export const defaultServices: ServiceDefinition[] = [
    ────────────────────────────────────────────────────────── */
 
 export const defaultDistanceBands: DistanceBand[] = [
-  { id: "b1", fromKm: 0, toKm: 20, perKm: 43_000, label: "۰ تا ۲۰ کیلومتر — داخل شهر", enabled: true },
-  { id: "b2", fromKm: 20, toKm: 50, perKm: 38_000, label: "۲۰ تا ۵۰ کیلومتر — حومه", enabled: true },
-  { id: "b3", fromKm: 50, toKm: 100, perKm: 32_000, label: "۵۰ تا ۱۰۰ کیلومتر — حومه دور", enabled: true },
-  { id: "b4", fromKm: 100, toKm: 300, perKm: 26_000, label: "۱۰۰ تا ۳۰۰ کیلومتر — بین‌شهری", enabled: true },
-  { id: "b5", fromKm: 300, toKm: null, perKm: 22_000, label: "بیش از ۳۰۰ کیلومتر — مسیر بلند", enabled: true },
+  {
+    id: "b1",
+    fromKm: 0,
+    toKm: 20,
+    perKm: 43_000,
+    label: "۰ تا ۲۰ کیلومتر — داخل شهر",
+    enabled: true,
+  },
+  {
+    id: "b2",
+    fromKm: 20,
+    toKm: 50,
+    perKm: 38_000,
+    label: "۲۰ تا ۵۰ کیلومتر — حومه",
+    enabled: true,
+  },
+  {
+    id: "b3",
+    fromKm: 50,
+    toKm: 100,
+    perKm: 32_000,
+    label: "۵۰ تا ۱۰۰ کیلومتر — حومه دور",
+    enabled: true,
+  },
+  {
+    id: "b4",
+    fromKm: 100,
+    toKm: 300,
+    perKm: 26_000,
+    label: "۱۰۰ تا ۳۰۰ کیلومتر — بین‌شهری",
+    enabled: true,
+  },
+  {
+    id: "b5",
+    fromKm: 300,
+    toKm: null,
+    perKm: 22_000,
+    label: "بیش از ۳۰۰ کیلومتر — مسیر بلند",
+    enabled: true,
+  },
 ]
 
 /* ──────────────────────────────────────────────────────────
@@ -394,11 +396,56 @@ export const defaultInsurance: InsuranceRules = {
   enabled: true,
   defaultFee: 500_000,
   brackets: [
-    { id: "i1", fromValue: 0, toValue: 300 * M, percent: 0.15, minFee: 300_000, maxFee: 0, label: "تا ۳۰۰ میلیون تومان", enabled: true },
-    { id: "i2", fromValue: 300 * M, toValue: 700 * M, percent: 0.15, minFee: 300_000, maxFee: 0, label: "۳۰۰ تا ۷۰۰ میلیون تومان", enabled: true },
-    { id: "i3", fromValue: 700 * M, toValue: 1 * B, percent: 0.15, minFee: 400_000, maxFee: 0, label: "۷۰۰ میلیون تا ۱ میلیارد تومان", enabled: true },
-    { id: "i4", fromValue: 1 * B, toValue: 2 * B, percent: 0.15, minFee: 500_000, maxFee: 0, label: "۱ تا ۲ میلیارد تومان", enabled: true },
-    { id: "i5", fromValue: 2 * B, toValue: null, percent: 0.15, minFee: 700_000, maxFee: 0, label: "بیش از ۲ میلیارد تومان", enabled: true },
+    {
+      id: "i1",
+      fromValue: 0,
+      toValue: 300 * M,
+      percent: 0.15,
+      minFee: 300_000,
+      maxFee: 0,
+      label: "تا ۳۰۰ میلیون تومان",
+      enabled: true,
+    },
+    {
+      id: "i2",
+      fromValue: 300 * M,
+      toValue: 700 * M,
+      percent: 0.15,
+      minFee: 300_000,
+      maxFee: 0,
+      label: "۳۰۰ تا ۷۰۰ میلیون تومان",
+      enabled: true,
+    },
+    {
+      id: "i3",
+      fromValue: 700 * M,
+      toValue: 1 * B,
+      percent: 0.15,
+      minFee: 400_000,
+      maxFee: 0,
+      label: "۷۰۰ میلیون تا ۱ میلیارد تومان",
+      enabled: true,
+    },
+    {
+      id: "i4",
+      fromValue: 1 * B,
+      toValue: 2 * B,
+      percent: 0.15,
+      minFee: 500_000,
+      maxFee: 0,
+      label: "۱ تا ۲ میلیارد تومان",
+      enabled: true,
+    },
+    {
+      id: "i5",
+      fromValue: 2 * B,
+      toValue: null,
+      percent: 0.15,
+      minFee: 700_000,
+      maxFee: 0,
+      label: "بیش از ۲ میلیارد تومان",
+      enabled: true,
+    },
   ],
 }
 
@@ -562,16 +609,69 @@ export const defaultInspection: InspectionRules = {
   ],
 
   vehicleClassCoefficients: [
-    { id: "sedan", label: "سواری", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
-    { id: "suv", label: "شاسی‌بلند", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
-    { id: "pickup", label: "وانت / پیکاپ", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
-    { id: "van", label: "ون / مینی‌بوس", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
-    { id: "lux", label: "خودروی لوکس", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
-    { id: "sport", label: "خودروی اسپرت", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
-    { id: "classic", label: "خودروی کلاسیک", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
-    { id: "electric", label: "خودروی برقی", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
-    { id: "commercial", label: "خودروی سنگین / تجاری", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
-    { id: "motorcycle", label: "موتورسیکلت", value: 1, help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.", enabled: true },
+    {
+      id: "sedan",
+      label: "سواری",
+      value: 1,
+      help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.",
+      enabled: true,
+    },
+    {
+      id: "suv",
+      label: "شاسی‌بلند",
+      value: 1,
+      help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.",
+      enabled: true,
+    },
+    {
+      id: "pickup",
+      label: "وانت / پیکاپ",
+      value: 1,
+      help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.",
+      enabled: true,
+    },
+    {
+      id: "van",
+      label: "ون / مینی‌بوس",
+      value: 1,
+      help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.",
+      enabled: true,
+    },
+    {
+      id: "lux",
+      label: "خودروی لوکس",
+      value: 1,
+      help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.",
+      enabled: true,
+    },
+    {
+      id: "sport",
+      label: "خودروی اسپرت",
+      value: 1,
+      help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.",
+      enabled: true,
+    },
+    {
+      id: "classic",
+      label: "خودروی کلاسیک",
+      value: 1,
+      help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.",
+      enabled: true,
+    },
+    {
+      id: "electric",
+      label: "خودروی برقی",
+      value: 1,
+      help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.",
+      enabled: true,
+    },
+    {
+      id: "commercial",
+      label: "خودروی سنگین / تجاری",
+      value: 1,
+      help: "نرخ کارشناسی ثابت است؛ این ضریب بی‌اثر است و روی ۱ می‌ماند.",
+      enabled: true,
+    },
   ],
 
   writtenReportFee: 0,
@@ -599,28 +699,129 @@ export const defaultInspection: InspectionRules = {
 
 export const defaultCoefficients: CoefficientTables = {
   vehicle: [
-    { id: "sedan", label: "سواری معمولی", value: 1, help: "پراید، پژو، سمند، تیبا و مشابه. مبنای قیمت‌گذاری است و بهتر است ۱ بماند.", enabled: true },
-    { id: "suv", label: "شاسی‌بلند", value: 1.15, help: "وزن و ابعاد بیشتر، مهار دشوارتر. ۱٫۱۵ یعنی ۱۵٪ گران‌تر.", enabled: true },
-    { id: "pickup", label: "وانت / پیکاپ", value: 1.15, help: "مشابه شاسی‌بلند از نظر وزن و فضای اشغالی روی کفی.", enabled: true },
-    { id: "van", label: "ون / مینی‌بوس", value: 1.2, help: "طول بیشتر از کفی استاندارد می‌گیرد.", enabled: true },
-    { id: "lux", label: "خودروی لوکس", value: 1.35, help: "ریسک خسارت بالا، نیاز به مهار و راننده مجرب.", enabled: true },
-    { id: "sport", label: "خودروی اسپرت", value: 1.35, help: "ارتفاع کم از زمین؛ نیاز به رمپ مخصوص.", enabled: true },
-    { id: "classic", label: "خودروی کلاسیک", value: 1.35, help: "ارزش بالا و قطعات غیرقابل جایگزینی.", enabled: true },
-    { id: "electric", label: "خودروی برقی", value: 1.35, help: "وزن باتری بالا و ملاحظات ایمنی حمل.", enabled: true },
-    { id: "commercial", label: "خودروی سنگین / تجاری", value: 1.6, help: "کامیونت، مینی‌بوس و مشابه — نیاز به کفی سنگین.", enabled: true },
-    { id: "motorcycle", label: "موتورسیکلت", value: 1, help: "موتور فضای کمی می‌گیرد؛ ضریب اضافه ندارد.", enabled: true },
+    {
+      id: "sedan",
+      label: "سواری معمولی",
+      value: 1,
+      help: "پراید، پژو، سمند، تیبا و مشابه. مبنای قیمت‌گذاری است و بهتر است ۱ بماند.",
+      enabled: true,
+    },
+    {
+      id: "suv",
+      label: "شاسی‌بلند",
+      value: 1.15,
+      help: "وزن و ابعاد بیشتر، مهار دشوارتر. ۱٫۱۵ یعنی ۱۵٪ گران‌تر.",
+      enabled: true,
+    },
+    {
+      id: "pickup",
+      label: "وانت / پیکاپ",
+      value: 1.15,
+      help: "مشابه شاسی‌بلند از نظر وزن و فضای اشغالی روی کفی.",
+      enabled: true,
+    },
+    {
+      id: "van",
+      label: "ون / مینی‌بوس",
+      value: 1.2,
+      help: "طول بیشتر از کفی استاندارد می‌گیرد.",
+      enabled: true,
+    },
+    {
+      id: "lux",
+      label: "خودروی لوکس",
+      value: 1.35,
+      help: "ریسک خسارت بالا، نیاز به مهار و راننده مجرب.",
+      enabled: true,
+    },
+    {
+      id: "sport",
+      label: "خودروی اسپرت",
+      value: 1.35,
+      help: "ارتفاع کم از زمین؛ نیاز به رمپ مخصوص.",
+      enabled: true,
+    },
+    {
+      id: "classic",
+      label: "خودروی کلاسیک",
+      value: 1.35,
+      help: "ارزش بالا و قطعات غیرقابل جایگزینی.",
+      enabled: true,
+    },
+    {
+      id: "electric",
+      label: "خودروی برقی",
+      value: 1.35,
+      help: "وزن باتری بالا و ملاحظات ایمنی حمل.",
+      enabled: true,
+    },
+    {
+      id: "commercial",
+      label: "خودروی سنگین / تجاری",
+      value: 1.6,
+      help: "کامیونت، مینی‌بوس و مشابه — نیاز به کفی سنگین.",
+      enabled: true,
+    },
   ],
   condition: [
-    { id: "running", label: "��وشن می‌شود و حرکت می‌کند", value: 1, help: "حالت عادی. بدون هزینه اضافه.", enabled: true },
-    { id: "not-running", label: "روشن نمی‌شود", value: 1.25, help: "نیاز به وینچ برای بالا کشیدن روی کفی.", enabled: true },
-    { id: "accident", label: "تصادفی سنگین", value: 1.35, help: "مهار ویژه، زمان بارگیری بیشتر و ریسک بالاتر.", enabled: true },
-    { id: "low-clearance", label: "ارتفاع کم از زمین", value: 1.15, help: "نیاز به رمپ بلند و زمان بیشتر.", enabled: true },
-    { id: "locked-wheels", label: "چرخ‌ها قفل است", value: 1.3, help: "نیاز به جک و سامانه کمکی برای جابه‌جایی.", enabled: true },
-    { id: "no-wheels", label: "فاقد چرخ", value: 1.5, help: "سخت‌ترین حالت بارگیری.", enabled: true },
+    {
+      id: "running",
+      label: "��وشن می‌شود و حرکت می‌کند",
+      value: 1,
+      help: "حالت عادی. بدون هزینه اضافه.",
+      enabled: true,
+    },
+    {
+      id: "not-running",
+      label: "روشن نمی‌شود",
+      value: 1.25,
+      help: "نیاز به وینچ برای بالا کشیدن روی کفی.",
+      enabled: true,
+    },
+    {
+      id: "accident",
+      label: "تصادفی سنگین",
+      value: 1.35,
+      help: "مهار ویژه، زمان بارگیری بیشتر و ریسک بالاتر.",
+      enabled: true,
+    },
+    {
+      id: "low-clearance",
+      label: "ارتفاع کم از زمین",
+      value: 1.15,
+      help: "نیاز به رمپ بلند و زمان بیشتر.",
+      enabled: true,
+    },
+    {
+      id: "locked-wheels",
+      label: "چرخ‌ها قفل است",
+      value: 1.3,
+      help: "نیاز به جک و سامانه کمکی برای جابه‌جایی.",
+      enabled: true,
+    },
+    {
+      id: "no-wheels",
+      label: "فاقد چرخ",
+      value: 1.5,
+      help: "سخت‌ترین حالت بارگیری.",
+      enabled: true,
+    },
   ],
   timing: [
-    { id: "immediate", label: "اعزام فوری", value: 1, help: "الان اعزام می‌شود. بدون تخ��یف.", enabled: true },
-    { id: "scheduled", label: "رزرو برای زمان دیگر", value: 0.95, help: "برنامه‌ریزی ناوگان راحت‌تر می‌کند — ۵٪ تخفیف.", enabled: true },
+    {
+      id: "immediate",
+      label: "اعزام فوری",
+      value: 1,
+      help: "الان اعزام می‌شود. بدون تخ��یف.",
+      enabled: true,
+    },
+    {
+      id: "scheduled",
+      label: "رزرو برای زمان دیگر",
+      value: 0.95,
+      help: "برنامه‌ریزی ناوگان راحت‌تر می‌کند — ۵٪ تخفیف.",
+      enabled: true,
+    },
   ],
 }
 
@@ -646,7 +847,8 @@ function buildRegionalEstimates(): RegionalEstimate[] {
   return [...byProvince.entries()]
     .map(([province, prices]) => ({
       province,
-      estimatedBasePrice: Math.round(prices.reduce((a, b) => a + b, 0) / prices.length / 500_000) * 500_000,
+      estimatedBasePrice:
+        Math.round(prices.reduce((a, b) => a + b, 0) / prices.length / 500_000) * 500_000,
       coefficient: 1,
       enabled: true,
     }))
@@ -804,15 +1006,6 @@ export const defaultYadakVehicleSurcharges: YadakSurcharge[] = [
     label: "خودروی تجاری سبک",
     amount: 0,
     help: "بازنشسته — تفاوت نوع خودرو از پیش در گروه‌بندی نرخ‌نامه دیده شده است.",
-    source: "بازنشسته در نسخه تعرفه پنج‌گروهی",
-    confidence: "high",
-    enabled: false,
-  },
-  {
-    id: "motorcycle",
-    label: "موتورسیکلت",
-    amount: 0,
-    help: "بازنشسته — تفاوت ��وع خودرو از پیش در گروه‌بندی نرخ‌نامه دیده شده است.",
     source: "بازنشسته در نسخه تعرفه پنج‌گروهی",
     confidence: "high",
     enabled: false,
@@ -1030,7 +1223,7 @@ export function createDefaultConfig(): PricingConfig {
     label: "پیش‌فرض کارخانه",
     general: defaultGeneral,
     // قفل‌های نرخ‌نامه روی پیش‌فرض کارخانه هم اعمال می‌شوند تا هیچ نسخه‌ای از برنامه
-    // با تعمیر در محل گران‌تر از سند یا موتور ارزان‌تر از کفی بالا نیاید.
+    // با تعمیر در محل گران‌تر از نرخ‌نامه بالا نیاید.
     services: guardedServices(defaultServices),
     cities: defaultCityTariffs,
     distanceBands: defaultDistanceBands,
@@ -1040,11 +1233,7 @@ export function createDefaultConfig(): PricingConfig {
     inspection: defaultInspection,
     yadakKesh: defaultYadakKesh,
     specialVehicles: defaultSpecialVehicles,
-    coefficients: {
-      ...defaultCoefficients,
-      // ضریب موتورسیکلت هرگز کمتر از سواری معمولی نمی‌ماند.
-      vehicle: normalizeMotorcycleCoefficient(defaultCoefficients.vehicle),
-    },
+    coefficients: defaultCoefficients,
     fallbackChain: defaultFallbackChain,
     regionalEstimates: defaultRegionalEstimates,
   })

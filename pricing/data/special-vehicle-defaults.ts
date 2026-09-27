@@ -139,8 +139,7 @@ export const defaultSpecialVehicles: SpecialVehicleRules = {
       id: "forklift",
       code: "SPV-FORKLIFT",
       title: "لیفتراک",
-      description:
-        "لیفتراک دیزلی، گازی و برقی — انتقال بین انبار، کارخانه و نمایشگاه.",
+      description: "لیفتراک دیزلی، گازی و برقی — انتقال بین انبار، کارخانه و نمایشگاه.",
       quoteOnly: true,
       enabled: true,
       order: 70,

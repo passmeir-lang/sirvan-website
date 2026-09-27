@@ -20,6 +20,8 @@ export type BlogPost = {
   excerpt: string
   cluster: string
   publishDate: string
+  /** تاریخ آخرین بازبینی واقعی محتوا؛ در صورت نبود، تاریخ انتشار استفاده می‌شود */
+  dateModified?: string
   readingMinutes: number
   relatedService?: string
   sections: BlogSection[]

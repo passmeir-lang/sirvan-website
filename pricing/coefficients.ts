@@ -21,24 +21,37 @@ export type CoefficientHit = {
 const NEUTRAL: CoefficientHit = { value: 1, label: "بدون ضریب", effective: false }
 
 /** جست‌وجوی یک ضریب در یک جدول */
-export function lookupCoefficient(table: CoefficientEntry[], id: string | null | undefined): CoefficientHit {
+export function lookupCoefficient(
+  table: CoefficientEntry[],
+  id: string | null | undefined,
+): CoefficientHit {
   if (!id) return NEUTRAL
   const entry = table.find((e) => e.id === id)
   if (!entry) return { ...NEUTRAL, label: `ضریب «${id}» تعریف نشده` }
-  if (!entry.enabled) return { value: 1, entry, label: `${entry.label} (غیرفعال)`, effective: false }
+  if (!entry.enabled)
+    return { value: 1, entry, label: `${entry.label} (غیرفعال)`, effective: false }
   const value = Number.isFinite(entry.value) && entry.value > 0 ? entry.value : 1
   return { value, entry, label: entry.label, effective: value !== 1 }
 }
 
-export function vehicleCoefficient(tables: CoefficientTables, id: string | null | undefined): CoefficientHit {
+export function vehicleCoefficient(
+  tables: CoefficientTables,
+  id: string | null | undefined,
+): CoefficientHit {
   return lookupCoefficient(tables.vehicle, id)
 }
 
-export function conditionCoefficient(tables: CoefficientTables, id: string | null | undefined): CoefficientHit {
+export function conditionCoefficient(
+  tables: CoefficientTables,
+  id: string | null | undefined,
+): CoefficientHit {
   return lookupCoefficient(tables.condition, id)
 }
 
-export function timingCoefficient(tables: CoefficientTables, id: string | null | undefined): CoefficientHit {
+export function timingCoefficient(
+  tables: CoefficientTables,
+  id: string | null | undefined,
+): CoefficientHit {
   return lookupCoefficient(tables.timing, id)
 }
 
@@ -69,7 +82,9 @@ export function checkCoefficients(tables: CoefficientTables): string[] {
         issues.push(`ضریب «${e.label}» در جدول «${name}» باید عددی بزرگ‌تر از صفر باشد.`)
       }
       if (e.value > 3) {
-        issues.push(`ضریب «${e.label}» برابر ${e.value} است — یعنی قیمت بیش از ۳ برابر می‌شود. مطمئنید؟`)
+        issues.push(
+          `ضریب «${e.label}» برابر ${e.value} است — یعنی قیمت بیش از ۳ برابر می‌شود. مطمئنید؟`,
+        )
       }
       if (!e.help?.trim()) {
         issues.push(`ضریب «${e.label}» متن راهنما ندارد.`)

@@ -156,8 +156,7 @@ export function Badge({
   tone?: "neutral" | "good" | "warn" | "bad" | "info"
 }) {
   const tones = {
-    neutral:
-      "bg-slate-100 text-slate-700 dark:bg-primary-700 dark:text-slate-200",
+    neutral: "bg-slate-100 text-slate-700 dark:bg-primary-700 dark:text-slate-200",
     good: "bg-success-100 text-success-700",
     warn: "bg-accent-100 text-accent-600",
     bad: "bg-danger-100 text-danger-600",
@@ -198,9 +197,7 @@ export function Stat({
       <div className="mt-1 font-display text-lg font-bold text-primary-900 dark:text-white">
         {value}
       </div>
-      {hint ? (
-        <div className="mt-1 text-xs text-slate-400">{hint}</div>
-      ) : null}
+      {hint ? <div className="mt-1 text-xs text-slate-400">{hint}</div> : null}
     </div>
   )
 }
@@ -235,9 +232,7 @@ export function FieldRow({
     <label className="block">
       <span className="mb-1.5 flex items-center justify-between gap-2 text-sm font-semibold text-primary-900 dark:text-white">
         <span>{label}</span>
-        {unit ? (
-          <span className="text-xs font-normal text-slate-400">{unit}</span>
-        ) : null}
+        {unit ? <span className="text-xs font-normal text-slate-400">{unit}</span> : null}
       </span>
       {children}
       {help ? <HelpText>{help}</HelpText> : null}
@@ -606,9 +601,7 @@ function FieldControl({
       )
       break
     case "boolean":
-      control = (
-        <Switch checked={value === true} onChange={(v) => onChange(v)} />
-      )
+      control = <Switch checked={value === true} onChange={(v) => onChange(v)} />
       break
     case "select":
       control = (
@@ -653,20 +646,12 @@ function FieldControl({
 export function Table({ children }: { children: ReactNode }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-primary-600">
-      <table className="w-full min-w-[52rem] border-collapse text-sm">
-        {children}
-      </table>
+      <table className="w-full min-w-[52rem] border-collapse text-sm">{children}</table>
     </div>
   )
 }
 
-export function Th({
-  children,
-  className,
-}: {
-  children: ReactNode
-  className?: string
-}) {
+export function Th({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <th
       className={cx(
@@ -680,13 +665,7 @@ export function Th({
   )
 }
 
-export function Td({
-  children,
-  className,
-}: {
-  children: ReactNode
-  className?: string
-}) {
+export function Td({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <td
       className={cx(
@@ -723,7 +702,9 @@ export function Toast({
 }
 
 export function useToast() {
-  const [toast, setToast] = useState<{ message: string; tone: "good" | "bad" } | null>(null)
+  const [toast, setToast] = useState<{ message: string; tone: "good" | "bad" } | null>(
+    null,
+  )
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   function show(message: string, tone: "good" | "bad" = "good") {

@@ -25,10 +25,10 @@
 2. **Settings ← Bindings ← Add ← KV namespace**
 3. دقیقاً این‌ها را پر کنید:
 
-| فیلد | مقدار |
-|---|---|
-| Variable name | `PRICING_KV` |
-| KV namespace | `sirvan-pricing` |
+| فیلد          | مقدار            |
+| ------------- | ---------------- |
+| Variable name | `PRICING_KV`     |
+| KV namespace  | `sirvan-pricing` |
 
 4. همین کار را برای محیط **Preview** با `sirvan-pricing-preview` تکرار کنید
 

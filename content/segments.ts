@@ -437,7 +437,6 @@ export const segments: Segment[] = [
       },
     ],
   },
-
 ]
 
 export function getSegment(slug: string): Segment | undefined {

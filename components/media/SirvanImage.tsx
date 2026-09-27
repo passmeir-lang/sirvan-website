@@ -1,9 +1,5 @@
 import { cn } from "@/lib/utils"
-import {
-  photoFallbackSrc,
-  photoSrcSet,
-  type SirvanPhoto,
-} from "@/content/gallery"
+import { photoFallbackSrc, photoSrcSet, type SirvanPhoto } from "@/content/gallery"
 
 type Props = {
   photo: SirvanPhoto

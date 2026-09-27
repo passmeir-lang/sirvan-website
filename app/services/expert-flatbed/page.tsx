@@ -77,14 +77,14 @@ export default function ExpertFlatbedPage() {
         </h1>
         <div className="mt-6 max-w-content space-y-4 text-primary-500">
           <p>
-            خودرو را از نمایندگی، نمایشگاه، مزایده یا فروشنده‌ی شخصی خریده‌اید؛ اما تا وقتی یک
-            نفر متخصص خودرو را ندیده باشد، فقط به روایت فروشنده اعتماد کرده‌اید. ما کارشناس و
-            کفی را با هم می‌فرستیم.
+            خودرو را از نمایندگی، نمایشگاه، مزایده یا فروشنده‌ی شخصی خریده‌اید؛ اما تا
+            وقتی یک نفر متخصص خودرو را ندیده باشد، فقط به روایت فروشنده اعتماد کرده‌اید.
+            ما کارشناس و کفی را با هم می‌فرستیم.
           </p>
           <p>
-            کارشناس در محل خودرو را بررسی می‌کند، ایرادها را با عکس مستند می‌کند و گزارش را
-            همان لحظه برای شما می‌فرستد. تصمیم با شماست: اگر تأیید کنید، خودرو روی کفی می‌رود و
-            تا مقصد می‌آید؛ اگر نه، خودرو حرکت نمی‌کند.
+            کارشناس در محل خودرو را بررسی می‌کند، ایرادها را با عکس مستند می‌کند و گزارش
+            را همان لحظه برای شما می‌فرستد. تصمیم با شماست: اگر تأیید کنید، خودرو روی کفی
+            می‌رود و تا مقصد می‌آید؛ اگر نه، خودرو حرکت نمی‌کند.
           </p>
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -100,7 +100,9 @@ export default function ExpertFlatbedPage() {
         </div>
         <p className="mt-4 text-sm text-primary-500">
           چک‌لیست کارشناسی ما شامل{" "}
-          <span className="ltr-numbers font-bold text-primary-900">{checklistItemCount}</span>{" "}
+          <span className="ltr-numbers font-bold text-primary-900">
+            {checklistItemCount}
+          </span>{" "}
           بند است و همه‌ی آن در همین صفحه قابل مطالعه است.
         </p>
       </div>
@@ -172,10 +174,7 @@ export default function ExpertFlatbedPage() {
       </Section>
 
       {/* اعتماد */}
-      <Section
-        title="چرا می‌توانید به این گزارش تکیه کنید؟"
-        tone="soft"
-      >
+      <Section title="چرا می‌توانید به این گزارش تکیه کنید؟" tone="soft">
         <ExpertTrustGrid />
       </Section>
 
@@ -269,7 +268,10 @@ export default function ExpertFlatbedPage() {
           <ul className="mt-3 grid gap-2 text-sm text-primary-500">
             {legalNotes.map((note) => (
               <li key={note.slice(0, 24)} className="flex items-start gap-2">
-                <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-400" />
+                <span
+                  aria-hidden="true"
+                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-400"
+                />
                 <span>{note}</span>
               </li>
             ))}
@@ -289,7 +291,10 @@ export default function ExpertFlatbedPage() {
                 href={landingHref(landing.slug)}
                 className="flex h-full items-start gap-2 rounded-xl border border-primary-900/10 bg-white p-4 text-sm shadow-ambient transition hover:shadow-raised"
               >
-                <ArrowLeft className="mt-1 h-4 w-4 shrink-0 text-accent-600" aria-hidden="true" />
+                <ArrowLeft
+                  className="mt-1 h-4 w-4 shrink-0 text-accent-600"
+                  aria-hidden="true"
+                />
                 <span>
                   <span className="font-bold">{landing.title}</span>
                   <span className="mt-1 block text-primary-500">{landing.excerpt}</span>

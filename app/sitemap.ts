@@ -37,19 +37,69 @@ type Row = {
 
 const staticRows: Row[] = [
   { path: "/", priority: 1, changeFrequency: "weekly", lastModified: SEO_SPRINT_DATE },
-  { path: "/khodrobar/", priority: 1, changeFrequency: "weekly", lastModified: SEO_SPRINT_DATE },
-  { path: "/estimate/", priority: 0.9, changeFrequency: "monthly", lastModified: SEO_SPRINT_DATE },
-  { path: "/services/", priority: 0.8, changeFrequency: "monthly", lastModified: SEO_SPRINT_DATE },
-  { path: "/routes/", priority: 0.8, changeFrequency: "monthly", lastModified: SEO_SPRINT_DATE },
-  { path: "/expert/", priority: 0.8, changeFrequency: "monthly", lastModified: SEO_SPRINT_DATE },
-  { path: "/coverage/", priority: 0.7, changeFrequency: "monthly", lastModified: SEO_SPRINT_DATE },
-  { path: "/blog/", priority: 0.7, changeFrequency: "weekly", lastModified: SEO_SPRINT_DATE },
-  { path: "/pricing/", priority: 0.7, changeFrequency: "monthly", lastModified: SEO_SPRINT_DATE },
-  { path: "/compare/", priority: 0.6, changeFrequency: "monthly", lastModified: SEO_SPRINT_DATE },
+  {
+    path: "/khodrobar/",
+    priority: 1,
+    changeFrequency: "weekly",
+    lastModified: SEO_SPRINT_DATE,
+  },
+  {
+    path: "/estimate/",
+    priority: 0.9,
+    changeFrequency: "monthly",
+    lastModified: SEO_SPRINT_DATE,
+  },
+  {
+    path: "/services/",
+    priority: 0.8,
+    changeFrequency: "monthly",
+    lastModified: SEO_SPRINT_DATE,
+  },
+  {
+    path: "/routes/",
+    priority: 0.8,
+    changeFrequency: "monthly",
+    lastModified: SEO_SPRINT_DATE,
+  },
+  {
+    path: "/expert/",
+    priority: 0.8,
+    changeFrequency: "monthly",
+    lastModified: SEO_SPRINT_DATE,
+  },
+  {
+    path: "/coverage/",
+    priority: 0.7,
+    changeFrequency: "monthly",
+    lastModified: SEO_SPRINT_DATE,
+  },
+  {
+    path: "/blog/",
+    priority: 0.7,
+    changeFrequency: "weekly",
+    lastModified: SEO_SPRINT_DATE,
+  },
+  {
+    path: "/pricing/",
+    priority: 0.7,
+    changeFrequency: "monthly",
+    lastModified: SEO_SPRINT_DATE,
+  },
+  {
+    path: "/compare/",
+    priority: 0.6,
+    changeFrequency: "monthly",
+    lastModified: SEO_SPRINT_DATE,
+  },
   { path: "/faq/", priority: 0.6, changeFrequency: "monthly" },
   { path: "/contact/", priority: 0.6, changeFrequency: "yearly" },
   { path: "/about/", priority: 0.5, changeFrequency: "yearly" },
-  { path: "/gallery/", priority: 0.7, changeFrequency: "monthly", lastModified: PHOTO_SPRINT_DATE },
+  {
+    path: "/gallery/",
+    priority: 0.7,
+    changeFrequency: "monthly",
+    lastModified: PHOTO_SPRINT_DATE,
+  },
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -57,22 +107,46 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // serviceHref رعایت می‌شود تا مسیر ریدایرکت‌شونده (مثل /services/khodrobar/) وارد نقشه نشود
   for (const s of services)
-    rows.push({ path: serviceHref(s), priority: 0.8, changeFrequency: "monthly", lastModified: SEO_SPRINT_DATE })
+    rows.push({
+      path: serviceHref(s),
+      priority: 0.8,
+      changeFrequency: "monthly",
+      lastModified: SEO_SPRINT_DATE,
+    })
 
   for (const s of segments)
-    rows.push({ path: `/khodrobar/${s.slug}/`, priority: 0.9, changeFrequency: "monthly" })
+    rows.push({
+      path: `/khodrobar/${s.slug}/`,
+      priority: 0.9,
+      changeFrequency: "monthly",
+    })
 
   for (const l of expertLandings)
-    rows.push({ path: landingHref(l.slug), priority: 0.8, changeFrequency: "monthly", lastModified: SEO_SPRINT_DATE })
+    rows.push({
+      path: landingHref(l.slug),
+      priority: 0.8,
+      changeFrequency: "monthly",
+      lastModified: SEO_SPRINT_DATE,
+    })
 
   for (const r of routes)
     rows.push({ path: `/routes/${r.slug}/`, priority: 0.8, changeFrequency: "monthly" })
 
   for (const c of cities)
-    rows.push({ path: `/coverage/${c.slug}/`, priority: 0.7, changeFrequency: "monthly", lastModified: SEO_SPRINT_DATE })
+    rows.push({
+      path: `/coverage/${c.slug}/`,
+      priority: 0.7,
+      changeFrequency: "monthly",
+      lastModified: SEO_SPRINT_DATE,
+    })
 
   for (const p of posts)
-    rows.push({ path: `/blog/${p.slug}/`, priority: 0.6, changeFrequency: "monthly", lastModified: p.publishDate })
+    rows.push({
+      path: `/blog/${p.slug}/`,
+      priority: 0.6,
+      changeFrequency: "monthly",
+      lastModified: p.dateModified ?? p.publishDate,
+    })
 
   const byPath = new Map<string, Row>()
   for (const row of rows) {

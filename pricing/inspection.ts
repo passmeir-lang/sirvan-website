@@ -125,11 +125,15 @@ export function findInspectionValueBracket(
   rules: InspectionRules,
   vehicleValue: number | null | undefined,
 ): InspectionValueBracket | undefined {
-  if (vehicleValue == null || !Number.isFinite(vehicleValue) || vehicleValue <= 0) return undefined
+  if (vehicleValue == null || !Number.isFinite(vehicleValue) || vehicleValue <= 0)
+    return undefined
   return rules.valueBrackets
     .filter((b) => b.enabled)
     .sort((a, b) => a.fromValue - b.fromValue)
-    .find((b) => vehicleValue >= b.fromValue && (b.toValue == null || vehicleValue < b.toValue))
+    .find(
+      (b) =>
+        vehicleValue >= b.fromValue && (b.toValue == null || vehicleValue < b.toValue),
+    )
 }
 
 /**
@@ -275,9 +279,7 @@ export function calculateInspection(
 
   /* ─── توضیح خط‌به‌خط ─────────────────────────────────── */
 
-  const summary: string[] = [
-    `کارمزد کارشناسی خودرو: ${money(total)} — نرخ ثابت و مقطوع.`,
-  ]
+  const summary: string[] = [`کارمزد کارشناسی خودرو: ${money(total)} — نرخ ثابت و مقطوع.`]
 
   if (type) {
     summary.push(
@@ -296,7 +298,9 @@ export function calculateInspection(
   summary.push("گزارش تصویری و گزارش کتبی مهر و امضاشده: داخل همین مبلغ، رایگان.")
 
   if (bracket) {
-    summary.push(`ارزش اعلامی خودرو در بازه «${bracket.label}» است — بی‌اثر بر کارمزد کارشناسی.`)
+    summary.push(
+      `ارزش اعلامی خودرو در بازه «${bracket.label}» است — بی‌اثر بر کارمزد کارشناسی.`,
+    )
   }
 
   if (request.sellerType === "dealer") {
@@ -311,7 +315,9 @@ export function calculateInspection(
   if (request.holiday) timing.push("تعطیل رسمی")
   if (request.night) timing.push("ساعات شبانه")
   if (timing.length > 0) {
-    summary.push(`${timing.join("، ")}: بدون افزایش قیمت — کارمزد کارشناسی همان ${money(total)} است.`)
+    summary.push(
+      `${timing.join("، ")}: بدون افزایش قیمت — کارمزد کارشناسی همان ${money(total)} است.`,
+    )
   }
 
   summary.push(`جمع کارشناسی: ${money(total)}`)
@@ -343,7 +349,12 @@ export type BundleDiscountResult = {
   capped: boolean
 }
 
-const NO_BUNDLE_DISCOUNT: BundleDiscountResult = { amount: 0, explain: "", base: 0, capped: false }
+const NO_BUNDLE_DISCOUNT: BundleDiscountResult = {
+  amount: 0,
+  explain: "",
+  base: 0,
+  capped: false,
+}
 
 /**
  * تخفیف بسته «حمل + کارشناسی» — همیشه صفر.
@@ -369,7 +380,9 @@ export function checkInspection(rules: InspectionRules): string[] {
   const issues: string[] = []
 
   if (!rules.enabled) {
-    issues.push("سرویس کارشناسی خاموش است؛ سرویس «همراه با کارشناس» فقط هزینه حمل را نشان می‌دهد.")
+    issues.push(
+      "سرویس کارشناسی خاموش است؛ سرویس «همراه با کارشناس» فقط هزینه حمل را نشان می‌دهد.",
+    )
     return issues
   }
 
@@ -413,7 +426,9 @@ export function checkInspection(rules: InspectionRules): string[] {
     ["ضریب شب", rules.nightCoefficient],
   ] as const) {
     if (value !== 1) {
-      issues.push(`${label} در کارشناسی برابر ${value} است، ولی روی نرخ ثابت اعمال نمی‌شود (۱ یعنی بی‌اثر).`)
+      issues.push(
+        `${label} در کارشناسی برابر ${value} است، ولی روی نرخ ثابت اعمال نمی‌شود (۱ یعنی بی‌اثر).`,
+      )
     }
   }
 
@@ -432,16 +447,22 @@ export function checkInspection(rules: InspectionRules): string[] {
     if (!t.description.trim()) issues.push(`نوع کارشناسی «${t.label}» توضیح ندارد.`)
     if (t.durationMinutes <= 0) issues.push(`مدت کارشناسی «${t.label}» صفر است.`)
     if (t.surcharge !== 0) {
-      issues.push(`مبلغ اضافه نوع کارشناسی «${t.label}» صفر نیست، ولی در نرخ ثابت اعمال نمی‌شود.`)
+      issues.push(
+        `مبلغ اضافه نوع کارشناسی «${t.label}» صفر نیست، ولی در نرخ ثابت اعمال نمی‌شود.`,
+      )
     }
     if (t.coefficient !== 1) {
-      issues.push(`ضریب نوع کارشناسی «${t.label}» یک نیست، ولی در نرخ ثابت اعمال نمی‌شود.`)
+      issues.push(
+        `ضریب نوع کارشناسی «${t.label}» یک نیست، ولی در نرخ ثابت اعمال نمی‌شود.`,
+      )
     }
   }
 
   /* ── پله‌های ارزش: فقط نمایشی، ولی نباید مبلغ داشته باشند ── */
 
-  const brackets = rules.valueBrackets.filter((b) => b.enabled).sort((a, b) => a.fromValue - b.fromValue)
+  const brackets = rules.valueBrackets
+    .filter((b) => b.enabled)
+    .sort((a, b) => a.fromValue - b.fromValue)
   for (let i = 0; i < brackets.length - 1; i++) {
     const cur = brackets[i]
     const next = brackets[i + 1]
@@ -450,7 +471,9 @@ export function checkInspection(rules: InspectionRules): string[] {
     } else if (cur.toValue > next.fromValue) {
       issues.push(`پله‌های ارزش «${cur.label}» و «${next.label}» روی هم افتاده‌اند.`)
     } else if (cur.toValue < next.fromValue) {
-      issues.push(`بین پله‌های ارزش «${cur.label}» و «${next.label}» فاصله خالی وجود دارد.`)
+      issues.push(
+        `بین پله‌های ارزش «${cur.label}» و «${next.label}» فاصله خالی وجود دارد.`,
+      )
     }
   }
 

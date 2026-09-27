@@ -153,7 +153,9 @@ export function Advisor({ onRecommend }: AdvisorProps) {
           <Sparkles className="h-4 w-4" aria-hidden="true" />
           سرویس پیشنهادی برای شرایط شما
         </p>
-        <h3 className="mt-2 text-lg font-black text-surface">{model?.title ?? "سرویس پیشنهادی"}</h3>
+        <h3 className="mt-2 text-lg font-black text-surface">
+          {model?.title ?? "سرویس پیشنهادی"}
+        </h3>
         <p className="mt-2 text-sm leading-7 text-primary-500">{result.reason}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button

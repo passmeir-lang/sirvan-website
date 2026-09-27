@@ -115,9 +115,7 @@ export function GeneralSection({ config, update, query }: SectionProps) {
   return (
     <div>
       <SectionHeader title="تنظیمات عمومی" intro={sectionIntros.general} />
-      {groups.length === 0 ? (
-        <EmptyState text="تنظیمی با این جستجو پیدا نشد." />
-      ) : null}
+      {groups.length === 0 ? <EmptyState text="تنظیمی با این جستجو پیدا نشد." /> : null}
       {groups.map(({ group, fields }) => (
         <Card key={group} className="mb-5">
           <GroupTitle>{group}</GroupTitle>
@@ -253,8 +251,8 @@ export function DistanceSection({ config, update }: SectionProps) {
       </Card>
 
       <p className="mt-3 text-xs leading-6 text-slate-500 dark:text-slate-400">
-        نکته: پله‌ها باید پشت سر هم باشند و بین آن‌ها فاصله نیفتد. آخرین پله را روی «بدون سقف» بگذارید
-        تا مسیرهای خیلی دور هم قیمت بگیرند.
+        نکته: پله‌ها باید پشت سر هم باشند و بین آن‌ها فاصله نیفتد. آخرین پله را روی «بدون
+        سقف» بگذارید تا مسیرهای خیلی دور هم قیمت بگیرند.
       </p>
     </div>
   )
@@ -392,8 +390,8 @@ export function InsuranceSection({ config, update }: SectionProps) {
       </Card>
 
       <p className="mt-3 text-xs leading-6 text-slate-500 dark:text-slate-400">
-        مثال: خودروی ۵۰۰ میلیونی با درصد ۰٫۱۵ می‌شود {formatMoney(750_000)} — اگر از «حداقل حق بیمه»
-        کمتر شود، همان حداقل گرفته می‌شود.
+        مثال: خودروی ۵۰۰ میلیونی با درصد ۰٫۱۵ می‌شود {formatMoney(750_000)} — اگر از
+        «حداقل حق بیمه» کمتر شود، همان حداقل گرفته می‌شود.
       </p>
     </div>
   )
@@ -428,8 +426,8 @@ export function WaybillSection({ config, update }: SectionProps) {
         </div>
       </Card>
       <p className="mt-3 text-xs leading-6 text-slate-500 dark:text-slate-400">
-        «روش محاسبه» تعیین می‌کند کدام فیلدها اثر دارند: مبلغ ثابت، درصدی از کرایه، یا به‌ازای هر کیلومتر.
-        حداقل و سقف در هر سه حالت اعمال می‌شوند.
+        «روش محاسبه» تعیین می‌کند کدام فیلدها اثر دارند: مبلغ ثابت، درصدی از کرایه، یا
+        به‌ازای هر کیلومتر. حداقل و سقف در هر سه حالت اعمال می‌شوند.
       </p>
     </div>
   )
@@ -474,7 +472,8 @@ export function DocumentFeesSection({ config, update }: SectionProps) {
           پیش‌نمایش زنده
         </div>
         <div className="mb-2">
-          قاعده فعلی: هر {formatMoney(rules.valueStep)} ارزش خودرو ← {formatMoney(rules.feePerStep)}
+          قاعده فعلی: هر {formatMoney(rules.valueStep)} ارزش خودرو ←{" "}
+          {formatMoney(rules.feePerStep)}
           {rules.enabled ? "" : " — این بخش الان خاموش است و مبلغی گرفته نمی‌شود."}
         </div>
         <ul className="space-y-1">
@@ -486,7 +485,8 @@ export function DocumentFeesSection({ config, update }: SectionProps) {
           ))}
         </ul>
         <p className="mt-2">
-          این ردیف فقط روی سرویس‌هایی حساب می‌شود که در بخش «سرویس‌ها» تیک بیمه یا بارنامه دارند.
+          این ردیف فقط روی سرویس‌هایی حساب می‌شود که در بخش «سرویس‌ها» تیک بیمه یا بارنامه
+          دارند.
         </p>
       </div>
     </div>
@@ -529,7 +529,8 @@ export function CoefficientsSection({ config, update, query }: SectionProps) {
       {coefficientTables.map((table) => {
         const rows: CoefficientEntry[] = config.coefficients[table.key]
         const filtered = rows.filter(
-          (r) => !q || r.label.toLowerCase().includes(q) || r.id.toLowerCase().includes(q),
+          (r) =>
+            !q || r.label.toLowerCase().includes(q) || r.id.toLowerCase().includes(q),
         )
         if (filtered.length === 0 && q) return null
 
@@ -538,7 +539,9 @@ export function CoefficientsSection({ config, update, query }: SectionProps) {
             <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-3">
               <div>
                 <GroupTitle>{table.title}</GroupTitle>
-                <p className="text-xs leading-6 text-slate-500 dark:text-slate-400">{table.help}</p>
+                <p className="text-xs leading-6 text-slate-500 dark:text-slate-400">
+                  {table.help}
+                </p>
               </div>
               <Button
                 onClick={() =>
@@ -609,7 +612,11 @@ export function CoefficientsSection({ config, update, query }: SectionProps) {
                         />
                       </Td>
                       <Td>
-                        <Badge tone={row.value > 1 ? "warn" : row.value < 1 ? "good" : "neutral"}>
+                        <Badge
+                          tone={
+                            row.value > 1 ? "warn" : row.value < 1 ? "good" : "neutral"
+                          }
+                        >
                           {formatMultiplierAsPercent(row.value)}
                         </Badge>
                       </Td>
@@ -706,7 +713,9 @@ export function FallbackSection({ config, update }: SectionProps) {
                 {i + 1}
               </span>
               <div className="flex-1">
-                <div className="font-semibold text-primary-900 dark:text-white">{step.label}</div>
+                <div className="font-semibold text-primary-900 dark:text-white">
+                  {step.label}
+                </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400">
                   {pricingSourceLabels[step.source]}
                 </div>
@@ -739,8 +748,8 @@ export function FallbackSection({ config, update }: SectionProps) {
           ))}
         </ol>
         <p className="mt-4 text-xs leading-6 text-slate-500 dark:text-slate-400">
-          سیستم از بالا شروع می‌کند؛ هر کدام که جواب داد همان ملاک است. اگر همه غیرفعال باشند،
-          محاسبه کیلومتری به‌عنوان آخرین راه‌حل استفاده می‌شود.
+          سیستم از بالا شروع می‌کند؛ هر کدام که جواب داد همان ملاک است. اگر همه غیرفعال
+          باشند، محاسبه کیلومتری به‌عنوان آخرین راه‌حل استفاده می‌شود.
         </p>
       </Card>
 
@@ -749,7 +758,8 @@ export function FallbackSection({ config, update }: SectionProps) {
           <div>
             <GroupTitle>تخمین استانی</GroupTitle>
             <p className="text-xs leading-6 text-slate-500 dark:text-slate-400">
-              وقتی شهری نه در جدول تعرفه هست و نه مسافتش معلوم است، از روی استان تخمین زده می‌شود.
+              وقتی شهری نه در جدول تعرفه هست و نه مسافتش معلوم است، از روی استان تخمین زده
+              می‌شود.
             </p>
           </div>
           <Button

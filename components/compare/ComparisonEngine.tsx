@@ -43,7 +43,6 @@ const VEHICLE_OPTIONS: Array<{
   { id: "suv", label: "شاسی‌بلند", hint: "تیگوان، سانتافه، ایکس تریل و..." },
   { id: "pickup", label: "وانت / پیکاپ", hint: "وانت پراید، کارا، ریچ و..." },
   { id: "van", label: "ون / مینی‌بوس", hint: "ون غزال، دلیکا، هایس و..." },
-  { id: "motorcycle", label: "موتورسیکلت", hint: "انواع موتور سبک و سنگین" },
 ]
 
 const RUNNING_OPTIONS: Array<{ id: "yes" | "no"; label: string; hint: string }> = [
@@ -205,14 +204,12 @@ export function ComparisonEngine() {
   })
   const [trip, setTrip] = useState<ComparisonTrip | null>(null)
 
-  const moto = vehicleClass === "motorcycle"
-
   const steps = useMemo<StepId[]>(() => {
     const s: StepId[] = ["vehicle", "running"]
-    if (!moto) s.push("transmission")
+    s.push("transmission")
     s.push("flags", "trip")
     return s
-  }, [moto])
+  }, [])
 
   const step: StepId | null = steps[stepIndex] ?? null
   const showResult = stepIndex >= steps.length
@@ -222,7 +219,7 @@ export function ComparisonEngine() {
     return {
       vehicleClass,
       running,
-      transmission: moto ? "manual" : (transmission ?? "manual"),
+      transmission: transmission ?? "manual",
       luxury: flags.luxury,
       electric: flags.electric,
       lowClearance: flags.lowClearance,
@@ -232,7 +229,7 @@ export function ComparisonEngine() {
       newPurchase: flags.newPurchase,
       trip,
     }
-  }, [showResult, vehicleClass, running, transmission, moto, flags, trip])
+  }, [showResult, vehicleClass, running, transmission, flags, trip])
 
   const config = usePricingConfig()
   const result = useMemo(
@@ -542,9 +539,7 @@ export function ComparisonEngine() {
 
       {step === "running" ? (
         <div className="animate-step-in space-y-3">
-          <p className="text-sm font-bold text-surface">
-            {moto ? "موتور روشن می‌شود و حرکت می‌کند؟" : "خودرو روشن می‌شود؟"}
-          </p>
+          <p className="text-sm font-bold text-surface">خودرو روشن می‌شود؟</p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {RUNNING_OPTIONS.map((o) => (
               <OptionCard
@@ -591,9 +586,7 @@ export function ComparisonEngine() {
             </span>
           </p>
           <div className="grid grid-cols-2 gap-2.5">
-            {FLAG_OPTIONS.filter((o) =>
-              moto ? o.id !== "lowClearance" && o.id !== "luxury" : true,
-            ).map((o) => (
+            {FLAG_OPTIONS.map((o) => (
               <OptionCard
                 key={o.id}
                 selected={flags[o.id]}
@@ -615,9 +608,7 @@ export function ComparisonEngine() {
 
       {step === "trip" ? (
         <div className="animate-step-in space-y-3">
-          <p className="text-sm font-bold text-surface">
-            {moto ? "موتور باید کجا برود؟" : "خودرو باید کجا برود؟"}
-          </p>
+          <p className="text-sm font-bold text-surface">خودرو باید کجا برود؟</p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {TRIP_OPTIONS.map((o) => (
               <OptionCard

@@ -16,8 +16,20 @@
 
 import { createDefaultConfig } from "../pricing/defaults"
 import { diffConfigs, summarizeDiff } from "../pricing/diff"
-import { ENVELOPE_VERSION, KV_KEYS, MAX_CONFIG_BYTES, MAX_VERSIONS, versionKey } from "../pricing/kv-schema"
-import type { ConfigEnvelope, ConfigMeta, DiffEntry, VersionMeta, VersionRecord } from "../pricing/kv-schema"
+import {
+  ENVELOPE_VERSION,
+  KV_KEYS,
+  MAX_CONFIG_BYTES,
+  MAX_VERSIONS,
+  versionKey,
+} from "../pricing/kv-schema"
+import type {
+  ConfigEnvelope,
+  ConfigMeta,
+  DiffEntry,
+  VersionMeta,
+  VersionRecord,
+} from "../pricing/kv-schema"
 import { guardPricingConfig } from "../pricing/schema-guard"
 import type { PricingConfig } from "../pricing/types"
 import type { Env, KVNamespace } from "./env"
@@ -75,10 +87,18 @@ export function defaultEnvelope(): ConfigEnvelope {
 function isEnvelope(value: unknown): value is ConfigEnvelope {
   if (!value || typeof value !== "object") return false
   const candidate = value as Partial<ConfigEnvelope>
-  return typeof candidate.revision === "number" && !!candidate.config && typeof candidate.config === "object"
+  return (
+    typeof candidate.revision === "number" &&
+    !!candidate.config &&
+    typeof candidate.config === "object"
+  )
 }
 
-async function readJson<T>(kv: KVNamespace, key: string, cacheTtl?: number): Promise<T | null> {
+async function readJson<T>(
+  kv: KVNamespace,
+  key: string,
+  cacheTtl?: number,
+): Promise<T | null> {
   try {
     const raw = await kv.get(key, cacheTtl ? { cacheTtl } : undefined)
     if (!raw) return null
@@ -105,9 +125,13 @@ export async function readEnvelope(env: Env, cacheTtl?: number): Promise<Envelop
 
   return {
     envelope: {
-      envelopeVersion: typeof stored.envelopeVersion === "number" ? stored.envelopeVersion : ENVELOPE_VERSION,
+      envelopeVersion:
+        typeof stored.envelopeVersion === "number"
+          ? stored.envelopeVersion
+          : ENVELOPE_VERSION,
       revision: stored.revision,
-      updatedAt: typeof stored.updatedAt === "string" ? stored.updatedAt : guard.config.updatedAt,
+      updatedAt:
+        typeof stored.updatedAt === "string" ? stored.updatedAt : guard.config.updatedAt,
       updatedBy: typeof stored.updatedBy === "string" ? stored.updatedBy : SYSTEM_ACTOR,
       summary: typeof stored.summary === "string" ? stored.summary : "",
       section: typeof stored.section === "string" ? stored.section : WHOLE_CONFIG,
@@ -130,7 +154,10 @@ export async function readHistory(env: Env, limit?: number): Promise<VersionMeta
   return typeof limit === "number" && limit > 0 ? clean.slice(0, limit) : clean
 }
 
-export async function readVersion(env: Env, revision: number): Promise<VersionRecord | null> {
+export async function readVersion(
+  env: Env,
+  revision: number,
+): Promise<VersionRecord | null> {
   if (!env.PRICING_KV) return null
   const stored = await readJson<VersionRecord>(env.PRICING_KV, versionKey(revision))
   if (!stored || typeof stored.revision !== "number") return null
@@ -199,7 +226,10 @@ async function commit(input: CommitInput): Promise<RepoOutcome<SaveOutcome>> {
 
   const envelopeText = JSON.stringify(envelope)
   const recordText = JSON.stringify(record)
-  if (byteLength(envelopeText) > MAX_CONFIG_BYTES || byteLength(recordText) > MAX_CONFIG_BYTES) {
+  if (
+    byteLength(envelopeText) > MAX_CONFIG_BYTES ||
+    byteLength(recordText) > MAX_CONFIG_BYTES
+  ) {
     return { ok: false, code: "payload_too_large", message: TOO_LARGE }
   }
 
@@ -257,7 +287,10 @@ export type SaveInput = {
   actor: string
 }
 
-export async function saveConfig(env: Env, input: SaveInput): Promise<RepoOutcome<SaveOutcome>> {
+export async function saveConfig(
+  env: Env,
+  input: SaveInput,
+): Promise<RepoOutcome<SaveOutcome>> {
   if (!env.PRICING_KV) return { ok: false, code: "not_configured" }
 
   // دروازه‌بان سرور — هیچ پیکربندی نامعتبری از اینجا رد نمی‌شود
@@ -267,7 +300,10 @@ export async function saveConfig(env: Env, input: SaveInput): Promise<RepoOutcom
   const current = await readEnvelope(env)
 
   // تشخیص تداخل: کاربر روی نسخه‌ی قدیمی کار می‌کرده
-  if (typeof input.baseRevision === "number" && input.baseRevision !== current.envelope.revision) {
+  if (
+    typeof input.baseRevision === "number" &&
+    input.baseRevision !== current.envelope.revision
+  ) {
     return { ok: false, code: "conflict" }
   }
 
@@ -293,7 +329,10 @@ export type RestoreInput = {
  * بازگرداندن رو‌به‌جلو است: نسخه‌ی قدیمی حذف نمی‌شود، بلکه محتوای آن
  * به عنوان یک نسخه‌ی جدید ثبت می‌شود. پس خود «بازگرداندن» هم قابل بازگرداندن است.
  */
-export async function restoreVersion(env: Env, input: RestoreInput): Promise<RepoOutcome<SaveOutcome>> {
+export async function restoreVersion(
+  env: Env,
+  input: RestoreInput,
+): Promise<RepoOutcome<SaveOutcome>> {
   if (!env.PRICING_KV) return { ok: false, code: "not_configured" }
 
   let targetRevision = typeof input.revision === "number" ? input.revision : null

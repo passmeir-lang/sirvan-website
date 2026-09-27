@@ -186,6 +186,7 @@ export function articleSchema(args: {
   dateModified?: string
   /** خوشه‌ی موضوعی مقاله */
   section?: string
+  image?: string
 }): JsonLd {
   const url = `${site.url}/blog/${args.slug}/`
   return {
@@ -197,6 +198,7 @@ export function articleSchema(args: {
     datePublished: args.datePublished,
     dateModified: args.dateModified ?? args.datePublished,
     ...(args.section ? { articleSection: args.section } : {}),
+    ...(args.image ? { image: [args.image] } : {}),
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     isPartOf: { "@id": WEBSITE_ID },

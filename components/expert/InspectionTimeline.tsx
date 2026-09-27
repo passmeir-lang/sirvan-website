@@ -1,11 +1,10 @@
 import { timelineSteps, type TimelineStep } from "@/content/expert/journey"
 
-const trackStyle: Record<TimelineStep["track"], { label: string; cls: string }> =
-  {
-    inspection: { label: "کارشناسی", cls: "bg-accent-100 text-accent-600" },
-    transport: { label: "حمل", cls: "bg-sky-100 text-sky-700" },
-    both: { label: "هر دو", cls: "bg-slate-100 text-slate-600" },
-  }
+const trackStyle: Record<TimelineStep["track"], { label: string; cls: string }> = {
+  inspection: { label: "کارشناسی", cls: "bg-accent-100 text-accent-600" },
+  transport: { label: "حمل", cls: "bg-sky-100 text-sky-700" },
+  both: { label: "هر دو", cls: "bg-slate-100 text-slate-600" },
+}
 
 /**
  * خط زمانی سرویس — مشتری باید در یک نگاه بفهمد کدام مرحله
@@ -31,10 +30,7 @@ export function InspectionTimeline({
                 {index + 1}
               </span>
               {!isLast ? (
-                <span
-                  aria-hidden
-                  className="mt-1 w-px flex-1 bg-slate-200"
-                />
+                <span aria-hidden className="mt-1 w-px flex-1 bg-slate-200" />
               ) : null}
             </div>
 
@@ -52,9 +48,7 @@ export function InspectionTimeline({
                 ) : null}
                 <span className="text-2xs text-slate-500">{step.duration}</span>
               </div>
-              <p className="mt-1 text-sm leading-7 text-slate-600">
-                {step.description}
-              </p>
+              <p className="mt-1 text-sm leading-7 text-slate-600">{step.description}</p>
             </div>
           </li>
         )
@@ -80,9 +74,7 @@ export function InspectionTimelineCompact() {
             <h3 className="mt-1 font-display text-sm font-bold text-primary-950">
               {step.title}
             </h3>
-            <p className="mt-1 text-xs leading-6 text-slate-600">
-              {step.description}
-            </p>
+            <p className="mt-1 text-xs leading-6 text-slate-600">{step.description}</p>
           </li>
         ))}
     </ol>

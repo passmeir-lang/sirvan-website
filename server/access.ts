@@ -37,7 +37,14 @@ export type AccessResult =
   | { ok: true; identity: AccessIdentity }
   | { ok: false; reason: "missing_token" | "invalid_token" | "not_configured" }
 
-type Jwk = { kid?: string; kty?: string; alg?: string; n?: string; e?: string; use?: string }
+type Jwk = {
+  kid?: string
+  kty?: string
+  alg?: string
+  n?: string
+  e?: string
+  use?: string
+}
 type Jwks = { keys: Jwk[] }
 
 /** کش درون‌ایزوله — سریع‌ترین لایه‌ی کش */
@@ -79,7 +86,9 @@ function decodeSegment(segment: string): Record<string, unknown> | null {
   try {
     const text = new TextDecoder().decode(base64UrlToBytes(segment))
     const parsed: unknown = JSON.parse(text)
-    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null
+    return parsed && typeof parsed === "object"
+      ? (parsed as Record<string, unknown>)
+      : null
   } catch {
     return null
   }
@@ -93,7 +102,11 @@ function isJwks(value: unknown): value is Jwks {
 async function loadJwks(env: Env, domain: string): Promise<Jwks | null> {
   const now = Date.now()
 
-  if (memoJwks && memoJwks.domain === domain && now - memoJwks.at < JWKS_TTL_SECONDS * 1000) {
+  if (
+    memoJwks &&
+    memoJwks.domain === domain &&
+    now - memoJwks.at < JWKS_TTL_SECONDS * 1000
+  ) {
     return memoJwks.jwks
   }
 
@@ -139,7 +152,11 @@ async function loadJwks(env: Env, domain: string): Promise<Jwks | null> {
   }
 }
 
-async function verifySignature(jwk: Jwk, signed: string, signature: string): Promise<boolean> {
+async function verifySignature(
+  jwk: Jwk,
+  signed: string,
+  signature: string,
+): Promise<boolean> {
   if (jwk.kty !== "RSA" || !jwk.n || !jwk.e) return false
   try {
     const key = await crypto.subtle.importKey(
@@ -172,7 +189,10 @@ export async function verifyAccess(request: Request, env: Env): Promise<AccessRe
 
   // مسیر توسعه‌ی محلی — هر دو شرط باید همزمان برقرار باشند
   if (env.ENVIRONMENT === "development" && env.ALLOW_INSECURE_LOCAL_ADMIN === "true") {
-    return { ok: true, identity: { email: "local-dev@localhost", subject: "local", local: true } }
+    return {
+      ok: true,
+      identity: { email: "local-dev@localhost", subject: "local", local: true },
+    }
   }
 
   if (!domain || !audience) return { ok: false, reason: "not_configured" }
@@ -212,14 +232,16 @@ export async function verifyAccess(request: Request, env: Env): Promise<AccessRe
   const nowSeconds = Math.floor(Date.now() / 1000)
 
   const exp = typeof payload.exp === "number" ? payload.exp : 0
-  if (!exp || nowSeconds > exp + CLOCK_SKEW_SECONDS) return { ok: false, reason: "invalid_token" }
+  if (!exp || nowSeconds > exp + CLOCK_SKEW_SECONDS)
+    return { ok: false, reason: "invalid_token" }
 
   const nbf = typeof payload.nbf === "number" ? payload.nbf : null
   if (nbf !== null && nowSeconds < nbf - CLOCK_SKEW_SECONDS) {
     return { ok: false, reason: "invalid_token" }
   }
 
-  if (!audienceMatches(payload.aud, audience)) return { ok: false, reason: "invalid_token" }
+  if (!audienceMatches(payload.aud, audience))
+    return { ok: false, reason: "invalid_token" }
 
   const issuer = typeof payload.iss === "string" ? payload.iss : ""
   if (issuer !== SCHEME + domain) return { ok: false, reason: "invalid_token" }

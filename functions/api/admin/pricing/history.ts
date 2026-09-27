@@ -7,10 +7,18 @@
  */
 
 import { MAX_VERSIONS } from "../../../../pricing/kv-schema"
-import type { HistoryResponse, VersionDetailResponse } from "../../../../pricing/kv-schema"
+import type {
+  HistoryResponse,
+  VersionDetailResponse,
+} from "../../../../pricing/kv-schema"
 import type { PagesContext } from "../../../../server/env"
 import { requireAdmin } from "../../../../server/guard-request"
-import { guarded, jsonError, jsonResponse, methodNotAllowed } from "../../../../server/http"
+import {
+  guarded,
+  jsonError,
+  jsonResponse,
+  methodNotAllowed,
+} from "../../../../server/http"
 import { readHistory, readVersion } from "../../../../server/repository"
 
 export const onRequest = (context: PagesContext): Promise<Response> =>
@@ -51,7 +59,10 @@ export const onRequest = (context: PagesContext): Promise<Response> =>
 
     const all = await readHistory(context.env)
     const limitParam = Number(params.get("limit") ?? "0")
-    const limit = Number.isFinite(limitParam) && limitParam > 0 ? Math.min(limitParam, MAX_VERSIONS) : 0
+    const limit =
+      Number.isFinite(limitParam) && limitParam > 0
+        ? Math.min(limitParam, MAX_VERSIONS)
+        : 0
 
     const body: HistoryResponse = {
       ok: true,

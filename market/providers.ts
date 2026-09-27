@@ -174,28 +174,6 @@ export const marketProviders = [
     hasPublishedTable: false,
     note: "استعلام قیمت فقط تلفنی — جدول عمومی ندارد",
   },
-  {
-    id: "UTRAVS",
-    name: "یوتراوز (راهنمای حمل موتورسیکلت)",
-    url: "https://utravs.com/umag/Travel-Guide/transporting-a-motorcycle-by-bus",
-    category: "private",
-    scope: "حمل موتورسیکلت با اتوبوس بین‌شهری، ۱۴۰۳",
-    researchedOn: "1405/05/12",
-    verifiedOn: "1405/05/12",
-    hasPublishedTable: true,
-    note: "تنها منبع عددی منتشرشده برای حمل موتورسیکلت؛ کهنه (۱۴۰۳) و روش حمل متفاوت است",
-  },
-  {
-    id: "MOTORCLUB",
-    name: "موتورکلاب (پرسش و پاسخ کاربران)",
-    url: "https://www.motorclub.ir/?post=1068",
-    category: "private",
-    scope: "نرخ نقل‌شده کاربران برای حمل موتورسیکلت تهران–تبریز",
-    researchedOn: "1405/05/12",
-    verifiedOn: "1405/05/12",
-    hasPublishedTable: true,
-    note: "نرخ نقل‌قولی کاربر، نه تعرفه رسمی شرکت؛ اطمینان پایین",
-  },
 
   /* ───────── دسته ۳: شرکت‌های پریمیوم ───────── */
   {
@@ -219,17 +197,6 @@ export const marketProviders = [
     verifiedOn: "1405/05/12",
     hasPublishedTable: false,
     note: "فقط عوامل مؤثر بر قیمت را توضیح می‌دهد (شب، تعطیلات، جاده صعب‌العبور)؛ عددی منتشر نکرده",
-  },
-  {
-    id: "GHATARBAR",
-    name: "قطاربار",
-    url: "https://ghatarbar.ir/prices/",
-    category: "premium",
-    scope: "بسته‌بندی و حمل ریلی موتورسیکلت",
-    researchedOn: "1405/05/12",
-    verifiedOn: "1405/05/12",
-    hasPublishedTable: true,
-    note: "فقط هزینه بسته‌بندی است، نه حمل؛ برای مقایسه سقف بازار موتورسیکلت مفید است",
   },
 ] as const satisfies readonly MarketProvider[]
 

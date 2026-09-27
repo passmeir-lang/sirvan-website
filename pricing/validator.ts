@@ -14,7 +14,6 @@ import { checkBandCoverage } from "./distance"
 import { checkInspection } from "./inspection"
 import { checkDocumentFees } from "./document-fees"
 import { checkInsuranceCoverage } from "./insurance"
-import { checkMotorcycleParity } from "./motorcycle-parity"
 import { checkRoadsideTariff } from "./roadside-tariff"
 import { checkServices } from "./services"
 import { cityKey } from "./cities"
@@ -41,28 +40,48 @@ export type ValidationReport = {
 
 export function validateConfig(config: PricingConfig): ValidationReport {
   const all: ValidationIssue[] = []
-  const push = (level: IssueLevel, section: string, message: string) => all.push({ level, section, message })
+  const push = (level: IssueLevel, section: string, message: string) =>
+    all.push({ level, section, message })
 
   const g = config.general
 
   /* ── تنظیمات عمومی ────────────────────────────────── */
 
   if (!g.currency?.trim()) push("error", "تنظیمات عمومی", "واحد پول خالی است.")
-  if (g.cityPerKm <= 0) push("error", "تنظیمات عمومی", "نرخ هر کیلومتر داخل شهر باید بزرگ‌تر از صفر باشد.")
-  if (g.intercityPerKm <= 0) push("error", "تنظیمات عمومی", "نرخ هر کیلومتر بین‌شهری باید بزرگ‌تر از صفر باشد.")
-  if (g.minimumCharge < 0) push("error", "تنظیمات عمومی", "حداقل مبلغ نمی‌تواند منفی باشد.")
-  if (g.maxDistanceKm <= 0) push("warning", "تنظیمات عمومی", "بیشترین مسافت صفر است؛ هیچ هشدار مسافتی نمایش داده نمی‌شود.")
+  if (g.cityPerKm <= 0)
+    push("error", "تنظیمات عمومی", "نرخ هر کیلومتر داخل شهر باید بزرگ‌تر از صفر باشد.")
+  if (g.intercityPerKm <= 0)
+    push("error", "تنظیمات عمومی", "نرخ هر کیلومتر بین‌شهری باید بزرگ‌تر از صفر باشد.")
+  if (g.minimumCharge < 0)
+    push("error", "تنظیمات عمومی", "حداقل مبلغ نمی‌تواند منفی باشد.")
+  if (g.maxDistanceKm <= 0)
+    push(
+      "warning",
+      "تنظیمات عمومی",
+      "بیشترین مسافت صفر است؛ هیچ هشدار مسافتی نمایش داده نمی‌شود.",
+    )
 
   for (const [label, value] of [
     ["ضریب شب", g.nightCoefficient],
     ["ضریب تعطیل", g.holidayCoefficient],
     ["ضریب ترافیک", g.trafficCoefficient],
   ] as const) {
-    if (value <= 0) push("error", "تنظیمات عمومی", `${label} باید بزرگ‌تر از صفر باشد. (۱ یعنی بی‌اثر)`)
-    else if (value > 2) push("warning", "تنظیمات عمومی", `${label} برابر ${value} است — یعنی بیش از دو برابر شدن قیمت. مطمئنید؟`)
+    if (value <= 0)
+      push("error", "تنظیمات عمومی", `${label} باید بزرگ‌تر از صفر باشد. (۱ یعنی بی‌اثر)`)
+    else if (value > 2)
+      push(
+        "warning",
+        "تنظیمات عمومی",
+        `${label} برابر ${value} است — یعنی بیش از دو برابر شدن قیمت. مطمئنید؟`,
+      )
   }
 
-  if (g.nightFromHour < 0 || g.nightFromHour > 23 || g.nightToHour < 0 || g.nightToHour > 23) {
+  if (
+    g.nightFromHour < 0 ||
+    g.nightFromHour > 23 ||
+    g.nightToHour < 0 ||
+    g.nightToHour > 23
+  ) {
     push("error", "تنظیمات عمومی", "ساعت شروع یا پایان شب باید بین ۰ تا ۲۳ باشد.")
   }
   if (g.roundingEnabled && g.roundTo <= 0) {
@@ -75,10 +94,18 @@ export function validateConfig(config: PricingConfig): ValidationReport {
     push("warning", "تنظیمات عمومی", "پهنای بازه اعلامی باید بین ۰ تا ۵۰ درصد باشد.")
   }
   if (Math.abs(g.globalAdjustmentPercent) > 50) {
-    push("warning", "تنظیمات عمومی", `تعدیل کلی ${g.globalAdjustmentPercent}٪ است — تأثیر بسیار بزرگی روی همه قیمت‌ها دارد.`)
+    push(
+      "warning",
+      "تنظیمات عمومی",
+      `تعدیل کلی ${g.globalAdjustmentPercent}٪ است — تأثیر بسیار بزرگی روی همه قیمت‌ها دارد.`,
+    )
   }
   if (g.avgSpeedCityKmh <= 0 || g.avgSpeedIntercityKmh <= 0) {
-    push("warning", "تنظیمات عمومی", "سرعت متوسط صفر است؛ زمان تقریبی سفر محاسبه نمی‌شود.")
+    push(
+      "warning",
+      "تنظیمات عمومی",
+      "سرعت متوسط صفر است؛ زمان تقریبی سفر محاسبه نمی‌شود.",
+    )
   }
 
   /* ── سرویس‌ها، مسافت، بیمه، ضرایب ───────────────────── */
@@ -86,7 +113,8 @@ export function validateConfig(config: PricingConfig): ValidationReport {
   for (const m of checkSpecialVehicles(config.specialVehicles))
     push("warning", "حمل ویژه", m)
   for (const m of checkServices(config.services)) push("warning", "سرویس‌ها", m)
-  for (const m of checkBandCoverage(config.distanceBands)) push("warning", "پله‌های مسافت", m)
+  for (const m of checkBandCoverage(config.distanceBands))
+    push("warning", "پله‌های مسافت", m)
   for (const m of checkInsuranceCoverage(config.insurance)) push("warning", "بیمه", m)
   for (const m of checkCoefficients(config.coefficients)) push("warning", "ضرایب", m)
   for (const m of checkInspection(config.inspection)) push("warning", "کارشناسی", m)
@@ -95,17 +123,18 @@ export function validateConfig(config: PricingConfig): ValidationReport {
    * دو قاعده‌ای که از پنل قابل شکستن نیست. انحراف از این‌ها «خطا» است نه هشدار،
    * چون مستقیم روی عددی که به مشتری اعلام می‌شود اثر می‌گذارد:
    *   ۱) تعمیر در محل = ایاب و ذهاب ۵۰۰٬۰۰۰ تومان نرخ‌نامه (اجرت توافقی)
-   *   ۲) حمل موتورسیکلت = همان نرخ کفی خودروبر و نه ارزان‌تر
    */
   for (const m of checkRoadsideTariff(config.services)) push("error", "سرویس‌ها", m)
-  for (const m of checkMotorcycleParity(config.services, config.coefficients.vehicle))
-    push("error", "سرویس‌ها", m)
 
   /* ── یدک‌کش ──────────────────────────────── */
 
   const yadak = config.yadakKesh
   if (!yadak) {
-    push("error", "یدک‌کش", "تنطیمات یدک‌کش وجود ندارد؛ موتور به مقادیر پیش‌فرض کارخانه برمی‌گردد.")
+    push(
+      "error",
+      "یدک‌کش",
+      "تنطیمات یدک‌کش وجود ندارد؛ موتور به مقادیر پیش‌فرض کارخانه برمی‌گردد.",
+    )
   } else {
     for (const m of checkYadakKesh(yadak)) push("warning", "یدک‌کش", m)
 
@@ -125,7 +154,9 @@ export function validateConfig(config: PricingConfig): ValidationReport {
       )
     }
 
-    const overVehicle = yadak.vehicleSurcharges.filter((v) => v.enabled && v.amount > yadak.maxVehicleSurcharge)
+    const overVehicle = yadak.vehicleSurcharges.filter(
+      (v) => v.enabled && v.amount > yadak.maxVehicleSurcharge,
+    )
     if (overVehicle.length > 0) {
       push(
         "warning",
@@ -134,7 +165,9 @@ export function validateConfig(config: PricingConfig): ValidationReport {
       )
     }
 
-    const overCondition = yadak.conditionSurcharges.filter((c) => c.enabled && c.amount > yadak.maxConditionSurcharge)
+    const overCondition = yadak.conditionSurcharges.filter(
+      (c) => c.enabled && c.amount > yadak.maxConditionSurcharge,
+    )
     if (overCondition.length > 0) {
       push(
         "warning",
@@ -143,7 +176,9 @@ export function validateConfig(config: PricingConfig): ValidationReport {
       )
     }
 
-    const activePercent = yadak.modifiers.filter((m) => m.applies).reduce((sum, m) => sum + m.percent, 0)
+    const activePercent = yadak.modifiers
+      .filter((m) => m.applies)
+      .reduce((sum, m) => sum + m.percent, 0)
     if (activePercent > yadak.maxCombinedModifierPercent) {
       push(
         "info",
@@ -160,18 +195,31 @@ export function validateConfig(config: PricingConfig): ValidationReport {
     }
 
     const addOnIds = new Map<string, number>()
-    for (const addOn of yadak.addOns) addOnIds.set(addOn.id, (addOnIds.get(addOn.id) ?? 0) + 1)
+    for (const addOn of yadak.addOns)
+      addOnIds.set(addOn.id, (addOnIds.get(addOn.id) ?? 0) + 1)
     for (const [id, count] of addOnIds) {
       if (count > 1) {
-        push("error", "یدک‌کش", `افزودنی با شناسه «${id}» ${count} بار تکرار شده است؛ ممکن است دو بار به فاکتور اضافه شود.`)
+        push(
+          "error",
+          "یدک‌کش",
+          `افزودنی با شناسه «${id}» ${count} بار تکرار شده است؛ ممکن است دو بار به فاکتور اضافه شود.`,
+        )
       }
     }
 
     const yadakInspection = yadak.addOns.find((a) => a.id === "expert-inspection")
     if (!yadakInspection) {
-      push("warning", "یدک‌کش", "افزودنی «کارشناسی خودرو» تعریف نشده است؛ مشتری نمی‌تواند آن را انتخاب کند.")
+      push(
+        "warning",
+        "یدک‌کش",
+        "افزودنی «کارشناسی خودرو» تعریف نشده است؛ مشتری نمی‌تواند آن را انتخاب کند.",
+      )
     } else if (!yadakInspection.enabled) {
-      push("info", "یدک‌کش", "افزودنی «کارشناسی خودرو» خاموش است و در فرم برآورد دیده نمی‌شود.")
+      push(
+        "info",
+        "یدک‌کش",
+        "افزودنی «کارشناسی خودرو» خاموش است و در فرم برآورد دیده نمی‌شود.",
+      )
     } else if (yadakInspection.amount <= 0) {
       push("error", "یدک‌کش", "مبلغ «کارشناسی خودرو» صفر است ولی افزودنی روشن است.")
     }
@@ -184,7 +232,6 @@ export function validateConfig(config: PricingConfig): ValidationReport {
       )
     }
   }
-
 
   /* ── بارنامه ───────────────────────────────────────── */
 
@@ -216,7 +263,11 @@ export function validateConfig(config: PricingConfig): ValidationReport {
      * خطر دوباره‌شماری: اگر قاعده ارزش خودرو فعال باشد ولی جایگزین
      * دو ردیف قدیمی نشود، مشتری هم بیمه می‌دهد هم بارنامه و هم این ردیف.
      */
-    if (docs.enabled && !docs.replacesInsuranceAndWaybill && (config.insurance.enabled || w.enabled)) {
+    if (
+      docs.enabled &&
+      !docs.replacesInsuranceAndWaybill &&
+      (config.insurance.enabled || w.enabled)
+    ) {
       push(
         "warning",
         "بارنامه و بیمه‌نامه",
@@ -228,7 +279,9 @@ export function validateConfig(config: PricingConfig): ValidationReport {
   /* ── زنجیره جایگزین ───────────────────────────────── */
 
   const insp = config.inspection
-  const inspectionServiceCount = config.services.filter((s) => s.visible && s.inspectionApplies).length
+  const inspectionServiceCount = config.services.filter(
+    (s) => s.visible && s.inspectionApplies,
+  ).length
   if (insp.enabled) {
     if (inspectionServiceCount === 0) {
       push(
@@ -246,10 +299,18 @@ export function validateConfig(config: PricingConfig): ValidationReport {
   }
 
   if (config.fallbackChain.filter((s) => s.enabled).length === 0) {
-    push("error", "زنجیره جایگزین", "هر سه روش قیمت‌گذاری خاموش‌اند. حداقل یکی باید روشن باشد.")
+    push(
+      "error",
+      "زنجیره جایگزین",
+      "هر سه روش قیمت‌گذاری خاموش‌اند. حداقل یکی باید روشن باشد.",
+    )
   }
   if (!config.fallbackChain.find((s) => s.source === "distance-engine")?.enabled) {
-    push("warning", "زنجیره جایگزین", "محاسبه کیلومتری خاموش است؛ مقاصدی که در جدول نیستند قیمت درستی نمی‌گیرند.")
+    push(
+      "warning",
+      "زنجیره جایگزین",
+      "محاسبه کیلومتری خاموش است؛ مقاصدی که در جدول نیستند قیمت درستی نمی‌گیرند.",
+    )
   }
 
   /* ── شهرها ─────────────────────────────────────────── */
@@ -269,7 +330,11 @@ export function validateConfig(config: PricingConfig): ValidationReport {
   }
   for (const [key, count] of seen) {
     if (count > 1) {
-      push("warning", "شهرها", `شهر «${key.split("|")[0]}» ${count} بار تکرار شده است. یکی را حذف کنید.`)
+      push(
+        "warning",
+        "شهرها",
+        `شهر «${key.split("|")[0]}» ${count} بار تکرار شده است. یکی را حذف کنید.`,
+      )
     }
   }
   if (zeroPrice > 0) {

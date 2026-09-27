@@ -21,7 +21,6 @@ export type MarketServiceKey =
   | "battery" // باطری به باطری / تعویض باطری
   | "repair" // تعمیر در محل، پنچرگیری، تعویض زاپاس
   | "winch" // وینچ و نجات خودرو
-  | "motorcycle" // حمل موتورسیکلت
   | "intercity" // حمل بین‌شهری
   | "luxury" // خودروی لوکس / وارداتی
   | "ev" // خودروی برقی
@@ -35,7 +34,6 @@ export const marketServiceLabels: Record<MarketServiceKey, string> = {
   battery: "باطری",
   repair: "تعمیر در محل",
   winch: "وینچ و نجات",
-  motorcycle: "حمل موتورسیکلت",
   intercity: "حمل بین‌شهری",
   luxury: "خودروی لوکس",
   ev: "خودروی برقی",

@@ -5,7 +5,6 @@
  * هیچ محاسبه قیمتی اینجا انجام نمی‌شود.
  */
 
-import { normalizeMotorcycleParity } from "./motorcycle-parity"
 import { normalizeRoadsideServices } from "./roadside-tariff"
 import type { ServiceDefinition, VehicleTypeId } from "./types"
 
@@ -13,17 +12,19 @@ import type { ServiceDefinition, VehicleTypeId } from "./types"
  * فهرست سرویس‌ها پس از اعمال قفل‌های نرخ‌نامه — موتور قیمت فقط این نسخه را می‌بیند.
  *
  *   ۱) تعمیر در محل (عیب‌یابی، باتری، تعمیر) = ایاب و ذهاب ۵۰۰٬۰۰۰ تومان نرخ‌نامه
- *   ۲) حمل موتورسیکلت = آینه‌ی کامل نرخ کفی خودروبر
- *
  * این تابع خالص است و چیزی را ذخیره نمی‌کند؛ فقط تضمین می‌کند حتی اگر
  * پیکربندی دست‌کاری‌شده‌ای به موتور برسد، قیمت اعلامی از نرخ‌نامه بیرون نزند.
  */
 export function guardedServices(services: ServiceDefinition[]): ServiceDefinition[] {
-  return normalizeMotorcycleParity(normalizeRoadsideServices(services))
+  return normalizeRoadsideServices(services).filter(
+    (service) => service.id !== "motorcycle",
+  )
 }
 
 /** آیا این سرویس کارشناسی خودرو ارائه می‌دهد؟ (مقدار تعریف‌نشده = خیر) */
-export function supportsInspection(service: ServiceDefinition | null | undefined): boolean {
+export function supportsInspection(
+  service: ServiceDefinition | null | undefined,
+): boolean {
   return service?.inspectionApplies === true
 }
 
@@ -33,7 +34,10 @@ export function inspectionServices(services: ServiceDefinition[]): ServiceDefini
 }
 
 /** پیدا کردن یک سرویس با شناسه */
-export function findService(services: ServiceDefinition[], id: string | null | undefined): ServiceDefinition | undefined {
+export function findService(
+  services: ServiceDefinition[],
+  id: string | null | undefined,
+): ServiceDefinition | undefined {
   if (!id) return undefined
   return services.find((s) => s.id === id)
 }
@@ -54,7 +58,10 @@ function byPriority(a: ServiceDefinition, b: ServiceDefinition): number {
 }
 
 /** آیا این سرویس این نوع خودرو را می‌پذیرد؟ */
-export function supportsVehicle(service: ServiceDefinition, vehicle: VehicleTypeId | null | undefined): boolean {
+export function supportsVehicle(
+  service: ServiceDefinition,
+  vehicle: VehicleTypeId | null | undefined,
+): boolean {
   if (!vehicle) return true
   if (!service.supportedVehicles || service.supportedVehicles.length === 0) return true
   return service.supportedVehicles.includes(vehicle)
@@ -63,7 +70,11 @@ export function supportsVehicle(service: ServiceDefinition, vehicle: VehicleType
 /** سرویس‌های مناسب برای یک سفر مشخص */
 export function eligibleServices(
   services: ServiceDefinition[],
-  opts: { vehicle?: VehicleTypeId | null; intercity?: boolean; visibleOnly?: boolean } = {},
+  opts: {
+    vehicle?: VehicleTypeId | null
+    intercity?: boolean
+    visibleOnly?: boolean
+  } = {},
 ): ServiceDefinition[] {
   const { vehicle = null, intercity = false, visibleOnly = true } = opts
   return sortedServices(services).filter((s) => {
@@ -110,7 +121,10 @@ export function createBlankService(existing: ServiceDefinition[]): ServiceDefini
 }
 
 /** کپی گرفتن از یک سرویس موجود */
-export function duplicateService(service: ServiceDefinition, existing: ServiceDefinition[]): ServiceDefinition {
+export function duplicateService(
+  service: ServiceDefinition,
+  existing: ServiceDefinition[],
+): ServiceDefinition {
   let id = `${service.id}-copy`
   let i = 2
   while (existing.some((s) => s.id === id)) {
@@ -151,10 +165,14 @@ export function checkServices(services: ServiceDefinition[]): string[] {
       issues.push(`سرویس «${s.title}» هیچ نوع خودرویی را پشتیبانی نمی‌کند.`)
     }
     if (s.useCityTariff && !s.intercityCapable) {
-      issues.push(`سرویس «${s.title}» جدول تعرفه را روشن دارد ولی بین‌شهری نیست — جدول بی‌اثر می‌ماند.`)
+      issues.push(
+        `سرویس «${s.title}» جدول تعرفه را روشن دارد ولی بین‌شهری نیست — جدول بی‌اثر می‌ماند.`,
+      )
     }
     if (s.needsDestination && s.perKm == null && !s.useCityTariff) {
-      issues.push(`سرویس «${s.title}» مقصد می‌پرسد ولی نرخ کیلومتری مخصوص ندارد؛ پله‌های عمومی مسافت استفاده می‌شود.`)
+      issues.push(
+        `سرویس «${s.title}» مقصد می‌پرسد ولی نرخ کیلومتری مخصوص ندارد؛ پله‌های عمومی مسافت استفاده می‌شود.`,
+      )
     }
     if (supportsInspection(s) && !s.needsDestination) {
       issues.push(

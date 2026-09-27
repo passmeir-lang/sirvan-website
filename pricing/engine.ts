@@ -15,7 +15,6 @@ import { buildEstimate, type PriceBasis } from "./calculator"
 import { normalizeCityName } from "./cities"
 import { calculateDistancePrice } from "./distance"
 import { formatMoney } from "./format"
-import { normalizeMotorcycleCoefficient } from "./motorcycle-parity"
 import { isRoadsideTariffService, roadsideLaborWarning } from "./roadside-tariff"
 import { findService, guardedServices, visibleServices } from "./services"
 import { compareTariffWithDistance, lookupCityTariff } from "./tariff-table"
@@ -47,7 +46,9 @@ function findRegionalEstimate(
 ): RegionalEstimate | undefined {
   if (!destination) return undefined
   const target = normalizeCityName(destination)
-  return estimates.find((r) => r.enabled && target.includes(normalizeCityName(r.province)))
+  return estimates.find(
+    (r) => r.enabled && target.includes(normalizeCityName(r.province)),
+  )
 }
 
 /**
@@ -66,8 +67,17 @@ export function resolveBasis(
 
   /* ── ۱) جدول تعرفه دستی ──────────────────────────────── */
 
-  if (sourceEnabled(config, "city-tariff") && service.useCityTariff && request.intercity) {
-    const hit = lookupCityTariff(config.cities, request.originCity, request.destinationCity, true)
+  if (
+    sourceEnabled(config, "city-tariff") &&
+    service.useCityTariff &&
+    request.intercity
+  ) {
+    const hit = lookupCityTariff(
+      config.cities,
+      request.originCity,
+      request.destinationCity,
+      true,
+    )
     if (hit.matched && hit.city) {
       if (hit.city.confidence !== "high") {
         notes.push({
@@ -104,7 +114,10 @@ export function resolveBasis(
 
   /* ── ۲) محاسبه کیلومتری ─────────────────────────────── */
 
-  if (sourceEnabled(config, "distance-engine") && (distanceKm > 0 || !request.intercity)) {
+  if (
+    sourceEnabled(config, "distance-engine") &&
+    (distanceKm > 0 || !request.intercity)
+  ) {
     return {
       source: "distance-engine",
       sourceLabel: pricingSourceLabels["distance-engine"],
@@ -167,21 +180,11 @@ export function resolveBasis(
  * اعمال قفل‌های نرخ‌نامه پیش از محاسبه — نه بعد از آن.
  * ════════════════════════════════════════════════════
  *   • تعمیر در محل با ایاب و ذهاب ۵۰۰٬۰۰۰ تومانی سند حساب می‌شود.
- *   • حمل موتورسیکلت عیناً نرخ کفی خودروبر را می‌گیرد.
- *   • ضریب نوع خودروی موتورسیکلت از سواری معمولی کمتر نمی‌شود.
- *
- * قفل ضریب عمداً اینجا هم هست: اگر فقط اعداد سرویس قفل شود ولی ضریب
- * موتور کمتر از ۱ بماند، قیمت نهایی حمل موتور باز ارزان‌تر از حمل خودرو
- * درمی‌آید (در مسیرهای شبانه و ترافیکی این اختلاف در عمل دیده شد).
  */
 function guardedConfig(config: PricingConfig): PricingConfig {
   return {
     ...config,
     services: guardedServices(config.services),
-    coefficients: {
-      ...config.coefficients,
-      vehicle: normalizeMotorcycleCoefficient(config.coefficients.vehicle),
-    },
   }
 }
 
@@ -190,7 +193,10 @@ function guardedConfig(config: PricingConfig): PricingConfig {
  * اگر از جدول تعرفه استفاده شود، محاسبه کیلومتری هم انجام می‌شود
  * تا دو عدد مقایسه شوند و در صورت اختلاف زیاد هشدار داده شود (فاز ۱۱).
  */
-export function estimate(config: PricingConfig, request: EstimateRequest): EstimateResult | null {
+export function estimate(
+  config: PricingConfig,
+  request: EstimateRequest,
+): EstimateResult | null {
   const cfg = guardedConfig(config)
   const service = findService(cfg.services, request.serviceId)
   if (!service) return null
@@ -212,7 +218,11 @@ export function estimate(config: PricingConfig, request: EstimateRequest): Estim
     const distanceResult = buildEstimate(cfg, service, request, distanceBasis)
     result.distanceEngineTotal = distanceResult.total
 
-    const cmp = compareTariffWithDistance(result.total, distanceResult.total, config.general.tariffVsDistanceWarnPercent)
+    const cmp = compareTariffWithDistance(
+      result.total,
+      distanceResult.total,
+      config.general.tariffVsDistanceWarnPercent,
+    )
     if (cmp.warning) {
       result.warnings.push({ level: "warning", message: cmp.warning })
       result.explanation.push(
@@ -233,15 +243,23 @@ export function estimate(config: PricingConfig, request: EstimateRequest): Estim
 }
 
 /** محاسبه همه سرویس‌های ممکن — برای صفحه مقایسه */
-export function estimateAll(config: PricingConfig, request: Omit<EstimateRequest, "serviceId">): EstimateResult[] {
+export function estimateAll(
+  config: PricingConfig,
+  request: Omit<EstimateRequest, "serviceId">,
+): EstimateResult[] {
   return visibleServices(config.services)
     .map((s) => estimate(config, { ...request, serviceId: s.id }))
     .filter((r): r is EstimateResult => r !== null)
 }
 
 /** مبلغ خام محاسبه کیلومتری — برای نمایش در پنل مدیریت */
-export function distanceOnlyPrice(config: PricingConfig, distanceKm: number, perKmOverride?: number | null): number {
-  return calculateDistancePrice(config.distanceBands, distanceKm, perKmOverride ?? null).total
+export function distanceOnlyPrice(
+  config: PricingConfig,
+  distanceKm: number,
+  perKmOverride?: number | null,
+): number {
+  return calculateDistancePrice(config.distanceBands, distanceKm, perKmOverride ?? null)
+    .total
 }
 
 /* ════════════════════════════════════════════════════

@@ -126,15 +126,9 @@ export type VehicleTypeId =
   | "classic"
   | "electric"
   | "commercial"
-  | "motorcycle"
 
 export type ConditionId =
-  | "running"
-  | "not-running"
-  | "accident"
-  | "low-clearance"
-  | "locked-wheels"
-  | "no-wheels"
+  "running" | "not-running" | "accident" | "low-clearance" | "locked-wheels" | "no-wheels"
 
 export type TimingId = "immediate" | "scheduled"
 
@@ -212,7 +206,7 @@ export type ServiceDefinition = {
 
 /**
  * دسته اصلی فرم برآورد.
- *   transport = حمل خودرو (کفی، یدک‌کش، بین‌شهری، موتورسیکلت)
+ *   transport = حمل خودرو (کفی، یدک‌کش و بین‌شهری)
  *   roadside  = امداد خودرو (حمل، باتری‌به‌دست، تعمیر در محل، رهاسازی)
  */
 export type ServiceCategoryId = "transport" | "roadside"

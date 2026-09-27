@@ -17,7 +17,6 @@ import {
   vehicleLabels,
 } from "@/pricing/admin-schema"
 import { formatMoney } from "@/pricing/format"
-import { MOTORCYCLE_SERVICE_ID } from "@/pricing/motorcycle-parity"
 import { isRoadsideTariffService } from "@/pricing/roadside-tariff"
 import type { ServiceDefinition } from "@/pricing/types"
 import type { SectionProps } from "./shared"
@@ -150,7 +149,9 @@ export function ServicesSection({ config, update, query }: SectionProps) {
                       {service.title}
                     </span>
                     {service.emergency ? <Badge tone="bad">اضطراری</Badge> : null}
-                    {service.intercityCapable ? <Badge tone="info">بین‌شهری</Badge> : null}
+                    {service.intercityCapable ? (
+                      <Badge tone="info">بین‌شهری</Badge>
+                    ) : null}
                     {service.useCityTariff ? <Badge tone="warn">جدول تعرفه</Badge> : null}
                     {/*
                       قیمت این دو دسته قفل نرخ‌نامه دارد: ویرایش دستی عددها در پنل
@@ -158,9 +159,6 @@ export function ServicesSection({ config, update, query }: SectionProps) {
                     */}
                     {isRoadsideTariffService(service.id) ? (
                       <Badge tone="info">قفل نرخ‌نامه: ایاب و ذهاب ۵۰۰٬۰۰۰</Badge>
-                    ) : null}
-                    {service.id === MOTORCYCLE_SERVICE_ID ? (
-                      <Badge tone="info">هم‌نرخ با کفی خودروبر</Badge>
                     ) : null}
                     {!service.visible ? <Badge>مخفی</Badge> : null}
                   </div>

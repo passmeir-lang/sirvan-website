@@ -16,7 +16,6 @@ export type EstimatorServiceId =
   | "battery"
   | "repair"
   | "winch"
-  | "motorcycle"
   | "intercity"
 
 /**
@@ -28,7 +27,7 @@ export type EstimatorServiceId =
 
 /* ────────── پروفایل پاسخ‌ها ────────── */
 
-export type ComparisonVehicleClass = "car" | "suv" | "pickup" | "van" | "motorcycle"
+export type ComparisonVehicleClass = "car" | "suv" | "pickup" | "van"
 export type ComparisonTrip = "none" | "city" | "near" | "far"
 
 export type ComparisonProfile = {
@@ -200,16 +199,6 @@ const SERVICE_INFO: Record<EstimatorServiceId, ServiceBaseInfo> = {
     suitableFor: "خودروی خارج‌شده از جاده یا با چرخ قفل‌شده",
     arrival: "حدود ۴۰ تا ۷۰ دقیقه بسته به محل",
   },
-  motorcycle: {
-    base: 12,
-    pros: [
-      "مهار چندنقطه‌ای تخصصی برای حفظ تعادل موتور",
-      "مناسب موتورهای سنگین و دارای بدنه حساس",
-    ],
-    cons: ["فقط برای موتورسیکلت طراحی شده است"],
-    suitableFor: "انواع موتورسیکلت و وسایل دوچرخ موتوری",
-    arrival: "حدود ۳۰ تا ۶۰ دقیقه در تهران",
-  },
   intercity: {
     base: 30,
     pros: [
@@ -233,7 +222,6 @@ const COMPARED_SERVICES: EstimatorServiceId[] = [
   "emdad",
   "battery",
   "repair",
-  "motorcycle",
   "intercity",
 ]
 
@@ -280,30 +268,7 @@ function scoreService(
 ): { score: number; reasons: string[] } {
   const reasons: string[] = []
   let s = SERVICE_INFO[id].base
-  const moto = p.vehicleClass === "motorcycle"
-
-  // موتورسیکلت — مسیر تصمیم جداگانه
-  if (moto) {
-    if (id === "motorcycle") {
-      s += 80
-      reasons.push(
-        "موتورسیکلت هنگام حمل باید با مهار چندنقطه‌ای ثابت شود؛ این سرویس دقیقاً برای همین تجهیز شده است",
-      )
-    } else if (id === "kafi") {
-      s -= 25
-      reasons.push("کفی عمومی فقط با تجهیز مهار مخصوص موتور قابل استفاده است")
-    } else if (id === "emdad" || id === "battery" || id === "repair") {
-      s -= 15
-    } else {
-      s -= 50
-      reasons.push("این سرویس برای موتورسیکلت طراحی نشده است")
-    }
-  } else if (id === "motorcycle") {
-    s -= 10
-    reasons.push("این سرویس مخصوص موتورسیکلت است")
-  }
-
-  const auto = p.transmission === "automatic" && !moto
+  const auto = p.transmission === "automatic"
 
   switch (id) {
     case "kafi": {
@@ -525,12 +490,7 @@ function levelsFor(
   p: ComparisonProfile,
   score: number,
 ): { safety: LevelId; damageRisk: LevelId } {
-  if (
-    id === "kafi" ||
-    id === "expert-flatbed" ||
-    id === "intercity" ||
-    id === "motorcycle"
-  ) {
+  if (id === "kafi" || id === "expert-flatbed" || id === "intercity") {
     return { safety: "high", damageRisk: "low" }
   }
   if (id === "yadak") {
@@ -644,12 +604,7 @@ function estimateFor(
 
 function buildExplanation(p: ComparisonProfile, best: ServiceComparison): string {
   const facts: string[] = []
-  if (p.vehicleClass === "motorcycle") {
-    facts.push(
-      "وسیله شما موتورسیکلت است و تعادل آن هنگام حمل فقط با مهار چندنقطه‌ای حفظ می‌شود",
-    )
-  }
-  if (p.transmission === "automatic" && p.vehicleClass !== "motorcycle") {
+  if (p.transmission === "automatic") {
     facts.push(
       "خودروی شما گیربکس اتومات دارد و هنگام بکسل با چرخ‌های روی زمین، قطعات گیربکس بدون روغن‌کاری می‌چرخند و در معرض آسیب جدی هستند",
     )

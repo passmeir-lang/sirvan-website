@@ -171,7 +171,9 @@ function keyOf(item: unknown, index: number): string {
   if (isPlainObject(item)) {
     if (typeof item.id === "string" && item.id) return item.id
     if (typeof item.city === "string" && item.city) {
-      return typeof item.province === "string" ? item.city + "|" + item.province : item.city
+      return typeof item.province === "string"
+        ? item.city + "|" + item.province
+        : item.city
     }
     if (typeof item.source === "string" && item.source) return item.source
     if (typeof item.province === "string" && item.province) return item.province
@@ -196,7 +198,13 @@ function labelFor(path: string): string {
   return out.length ? out.join(" › ") : "پیکربندی"
 }
 
-function walk(path: string, before: unknown, after: unknown, out: DiffEntry[], limit: number): void {
+function walk(
+  path: string,
+  before: unknown,
+  after: unknown,
+  out: DiffEntry[],
+  limit: number,
+): void {
   if (out.length >= limit) return
   if (Object.is(before, after)) return
 
@@ -232,7 +240,12 @@ function walk(path: string, before: unknown, after: unknown, out: DiffEntry[], l
     for (const [key, value] of beforeRows) {
       const rowPath = path + "[" + key + "]"
       if (!afterRows.has(key)) {
-        out.push({ path: rowPath, label: labelFor(rowPath), before: "موجود بود", after: "حذف شد" })
+        out.push({
+          path: rowPath,
+          label: labelFor(rowPath),
+          before: "موجود بود",
+          after: "حذف شد",
+        })
       } else {
         walk(rowPath, value, afterRows.get(key), out, limit)
       }
@@ -241,7 +254,12 @@ function walk(path: string, before: unknown, after: unknown, out: DiffEntry[], l
     for (const key of afterRows.keys()) {
       if (beforeRows.has(key)) continue
       const rowPath = path + "[" + key + "]"
-      out.push({ path: rowPath, label: labelFor(rowPath), before: "—", after: "اضافه شد" })
+      out.push({
+        path: rowPath,
+        label: labelFor(rowPath),
+        before: "—",
+        after: "اضافه شد",
+      })
       if (out.length >= limit) return
     }
     return
@@ -278,7 +296,10 @@ export function diffConfigs(
 }
 
 /** خلاصه یک‌خطی برای فهرست تاریخچه */
-export function summarizeDiff(entries: DiffEntry[], fallback = "ذخیره بدون تغییر محتوا"): string {
+export function summarizeDiff(
+  entries: DiffEntry[],
+  fallback = "ذخیره بدون تغییر محتوا",
+): string {
   if (entries.length === 0) return fallback
   const head = entries
     .slice(0, 2)

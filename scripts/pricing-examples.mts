@@ -115,7 +115,9 @@ for (const scenario of scenarios) {
     `- بازه اعلامی: ${money(result.minEstimatedPrice)} تا ${money(result.maxEstimatedPrice)} ` +
       `(±${result.rangeBasis.effectivePercent}٪ — فقط روی بخش متغیر ${money(result.rangeBasis.variableAmount)})`,
   )
-  out.push(`- سهم حمل: ${money(result.transportTotal)} · سهم افزودنی‌ها: ${money(result.addOnTotal)}`)
+  out.push(
+    `- سهم حمل: ${money(result.transportTotal)} · سهم افزودنی‌ها: ${money(result.addOnTotal)}`,
+  )
   out.push(`- فرمول نمایش‌داده‌شده: ${result.formula}`)
   out.push(`- همان فرمول با اعداد: ${result.formulaWithNumbers}`)
 

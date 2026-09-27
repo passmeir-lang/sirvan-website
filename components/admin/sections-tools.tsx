@@ -26,7 +26,11 @@ import type {
   TimingId,
   VehicleTypeId,
 } from "@/pricing/types"
-import { applyRecommendations, buildMarketReport, reportToMarkdown } from "@/market/updater"
+import {
+  applyRecommendations,
+  buildMarketReport,
+  reportToMarkdown,
+} from "@/market/updater"
 import type { SectionProps } from "./shared"
 import {
   Badge,
@@ -312,7 +316,11 @@ export function PlaygroundSection({ config }: SectionProps) {
                 <Stat
                   label="منبع قیمت"
                   value={result.pricingSourceLabel}
-                  hint={result.matchedCity ? `ردیف جدول: ${result.matchedCity.city}` : undefined}
+                  hint={
+                    result.matchedCity
+                      ? `ردیف جدول: ${result.matchedCity.city}`
+                      : undefined
+                  }
                 />
                 <Stat
                   label="زمان سفر / رسیدن"
@@ -328,12 +336,22 @@ export function PlaygroundSection({ config }: SectionProps) {
                       <li key={i} className="flex items-start gap-2 text-sm leading-7">
                         <Badge
                           tone={
-                            w.level === "error" ? "bad" : w.level === "warning" ? "warn" : "info"
+                            w.level === "error"
+                              ? "bad"
+                              : w.level === "warning"
+                                ? "warn"
+                                : "info"
                           }
                         >
-                          {w.level === "error" ? "خطا" : w.level === "warning" ? "هشدار" : "نکته"}
+                          {w.level === "error"
+                            ? "خطا"
+                            : w.level === "warning"
+                              ? "هشدار"
+                              : "نکته"}
                         </Badge>
-                        <span className="text-slate-700 dark:text-slate-200">{w.message}</span>
+                        <span className="text-slate-700 dark:text-slate-200">
+                          {w.message}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -349,8 +367,12 @@ export function PlaygroundSection({ config }: SectionProps) {
                   {result.formulaWithNumbers}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {result.minChargeApplied ? <Badge tone="warn">کف قیمت اعمال شد</Badge> : null}
-                  {result.maxPriceApplied ? <Badge tone="warn">سقف قیمت اعمال شد</Badge> : null}
+                  {result.minChargeApplied ? (
+                    <Badge tone="warn">کف قیمت اعمال شد</Badge>
+                  ) : null}
+                  {result.maxPriceApplied ? (
+                    <Badge tone="warn">سقف قیمت اعمال شد</Badge>
+                  ) : null}
                   {result.distanceEngineTotal ? (
                     <Badge tone="info">
                       معادل کیلومتری: {formatMoney(result.distanceEngineTotal)}
@@ -507,7 +529,9 @@ export function MarketSection({ config, update }: SectionProps) {
       </div>
 
       <Card className="mb-4">
-        <p className="text-sm leading-8 text-slate-700 dark:text-slate-200">{report.headline}</p>
+        <p className="text-sm leading-8 text-slate-700 dark:text-slate-200">
+          {report.headline}
+        </p>
         <p className="mt-2 text-xs leading-6 text-slate-500 dark:text-slate-400">
           هیچ عددی خودکار تغییر نمی‌کند. فقط مواردی که تیک بزنید و دکمه‌ی اعمال را بزنید
           اعمال می‌شوند — و همان لحظه در تاریخچه ثبت می‌شوند تا بتوانید برگردانید.
@@ -584,7 +608,10 @@ export function MarketSection({ config, update }: SectionProps) {
               {approved.size} مورد انتخاب شده
             </span>
             <div className="flex gap-2">
-              <Button onClick={() => setApproved(new Set())} disabled={approved.size === 0}>
+              <Button
+                onClick={() => setApproved(new Set())}
+                disabled={approved.size === 0}
+              >
                 پاک کردن انتخاب
               </Button>
               <Button
@@ -708,8 +735,8 @@ export function ChangelogSection({
         <div className="p-5 pb-3">
           <GroupTitle>نسخه‌های ذخیره‌شده روی سرور</GroupTitle>
           <p className="text-xs leading-6 text-slate-500 dark:text-slate-400">
-            هر بار که ذخیره می‌کنید یک نسخه‌ی کامل نگه داشته می‌شود (تا ۱۰۰ نسخه‌ی آخر). روی «جزئیات»
-            بزنید تا دقیقاً ببینید چه چیزی عوض شده است.
+            هر بار که ذخیره می‌کنید یک نسخه‌ی کامل نگه داشته می‌شود (تا ۱۰۰ نسخه‌ی آخر).
+            روی «جزئیات» بزنید تا دقیقاً ببینید چه چیزی عوض شده است.
           </p>
         </div>
 
@@ -759,7 +786,9 @@ export function ChangelogSection({
                     <Td>
                       <Badge tone="info">{v.section}</Badge>
                     </Td>
-                    <Td className="text-sm text-primary-900 dark:text-white">{v.summary}</Td>
+                    <Td className="text-sm text-primary-900 dark:text-white">
+                      {v.summary}
+                    </Td>
                     <Td className="whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
                       {v.diffCount} مورد
                     </Td>
@@ -796,7 +825,9 @@ export function ChangelogSection({
                                   </span>
                                   <span className="text-slate-400">{entry.before}</span>
                                   <span aria-hidden>←</span>
-                                  <span className="font-semibold text-success-700">{entry.after}</span>
+                                  <span className="font-semibold text-success-700">
+                                    {entry.after}
+                                  </span>
                                 </li>
                               ))}
                             </ul>

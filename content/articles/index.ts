@@ -12,12 +12,20 @@ import { khodroRaGhablAzHamlKarshenasiKonim } from "./khodro-ra-ghabl-az-haml-ka
 import { rahnamaKharidKhodroAzShahrDigar } from "./rahnama-kharid-khodro-az-shahr-digar"
 import { rahnamaKharidKhodroAzNamayeshgah } from "./rahnama-kharid-khodro-az-namayeshgah"
 import { eshtebahatRayejTahvilKhodro } from "./eshtebahat-rayej-tahvil-khodro"
+import { hamlKhodroTasadofiBaKafi } from "./haml-khodro-tasadofi-ba-kafi"
+import { khodrobarShabaneRooziTehran } from "./khodrobar-shabane-roozi-tehran"
+import { hamlKhodroBarghiHybrid } from "./haml-khodro-barghi-hybrid"
+import { barnameBimeHamlKhodro } from "./barname-bime-haml-khodro"
 
 /**
  * مقالات کامل مجله — هر مقاله در یک فایل جداگانه.
  * برای افزودن مقاله جدید: فایل جدید بسازید، ایمپورت کنید و به آرایه زیر اضافه کنید.
  */
 export const articles: BlogPost[] = [
+  hamlKhodroTasadofiBaKafi,
+  khodrobarShabaneRooziTehran,
+  hamlKhodroBarghiHybrid,
+  barnameBimeHamlKhodro,
   kafiKhodrobarChist,
   hamlKhodroBaKafiDarTehran,
   hazineKafiKhodrobar,

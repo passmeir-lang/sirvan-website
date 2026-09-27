@@ -58,7 +58,15 @@ export function calculateDistancePrice(
     const amount = Math.round(km * overridePerKm)
     return {
       total: amount,
-      segments: [{ bandId: "service-rate", label: "نرخ مخصوص سرویس", km, perKm: overridePerKm, amount }],
+      segments: [
+        {
+          bandId: "service-rate",
+          label: "نرخ مخصوص سرویس",
+          km,
+          perKm: overridePerKm,
+          amount,
+        },
+      ],
       breakdownText: `${round1(km)} کیلومتر × ${fmt(overridePerKm)}`,
       effectivePerKm: overridePerKm,
     }
@@ -66,7 +74,12 @@ export function calculateDistancePrice(
 
   const active = sortBands(bands)
   if (active.length === 0) {
-    return { total: 0, segments: [], breakdownText: "هیچ پله مسافتی فعال نیست", effectivePerKm: 0 }
+    return {
+      total: 0,
+      segments: [],
+      breakdownText: "هیچ پله مسافتی فعال نیست",
+      effectivePerKm: 0,
+    }
   }
 
   const segments: DistanceSegment[] = []
@@ -83,7 +96,13 @@ export function calculateDistancePrice(
     if (span <= 0) continue
 
     const amount = Math.round(span * band.perKm)
-    segments.push({ bandId: band.id, label: band.label, km: span, perKm: band.perKm, amount })
+    segments.push({
+      bandId: band.id,
+      label: band.label,
+      km: span,
+      perKm: band.perKm,
+      amount,
+    })
     remaining -= span
     cursor = bandStart + span
   }
@@ -105,13 +124,20 @@ export function calculateDistancePrice(
   return {
     total,
     segments,
-    breakdownText: segments.map((s) => `${round1(s.km)} کیلومتر × ${fmt(s.perKm)}`).join(" + "),
+    breakdownText: segments
+      .map((s) => `${round1(s.km)} کیلومتر × ${fmt(s.perKm)}`)
+      .join(" + "),
     effectivePerKm: km > 0 ? Math.round(total / km) : 0,
   }
 }
 
 /** زمان تقریبی سفر بر حسب دقیقه */
-export function estimateTravelMinutes(distanceKm: number, intercity: boolean, citySpeed: number, intercitySpeed: number): number {
+export function estimateTravelMinutes(
+  distanceKm: number,
+  intercity: boolean,
+  citySpeed: number,
+  intercitySpeed: number,
+): number {
   const speed = intercity ? intercitySpeed : citySpeed
   if (!speed || speed <= 0) return 0
   return Math.round((distanceKm / speed) * 60)
@@ -126,13 +152,17 @@ export function checkBandCoverage(bands: DistanceBand[]): string[] {
     return issues
   }
   if (active[0].fromKm > 0) {
-    issues.push(`پله اول از ${active[0].fromKm} کیلومتر شروع می‌شود؛ مسافت‌های کوتاه‌تر بدون نرخ می‌مانند. بهتر است از ۰ شروع شود.`)
+    issues.push(
+      `پله اول از ${active[0].fromKm} کیلومتر شروع می‌شود؛ مسافت‌های کوتاه‌تر بدون نرخ می‌مانند. بهتر است از ۰ شروع شود.`,
+    )
   }
   for (let i = 0; i < active.length - 1; i++) {
     const cur = active[i]
     const next = active[i + 1]
     if (cur.toKm == null) {
-      issues.push(`پله «${cur.label}» باز (به بالا) است ولی بعد از آن پله دیگری هم وجود دارد. پله «به بالا» باید آخرین باشد.`)
+      issues.push(
+        `پله «${cur.label}» باز (به بالا) است ولی بعد از آن پله دیگری هم وجود دارد. پله «به بالا» باید آخرین باشد.`,
+      )
       continue
     }
     if (cur.toKm > next.fromKm) {
@@ -142,7 +172,9 @@ export function checkBandCoverage(bands: DistanceBand[]): string[] {
     }
   }
   if (active[active.length - 1].toKm != null) {
-    issues.push("آخرین پله سقف دارد. بهتر است آخرین پله «به بالا» باشد تا مسیرهای خیلی دور هم پوشش داده شوند.")
+    issues.push(
+      "آخرین پله سقف دارد. بهتر است آخرین پله «به بالا» باشد تا مسیرهای خیلی دور هم پوشش داده شوند.",
+    )
   }
   return issues
 }

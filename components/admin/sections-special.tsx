@@ -164,9 +164,7 @@ export function SpecialVehiclesSection({ config, update, query }: SectionProps) 
                   (draft) => {
                     draft.specialVehicles.enabled = v
                   },
-                  v
-                    ? "روشن کردن بخش حمل ویژه"
-                    : "خاموش کردن بخش حمل ویژه",
+                  v ? "روشن کردن بخش حمل ویژه" : "خاموش کردن بخش حمل ویژه",
                   SECTION,
                 )
               }
@@ -271,11 +269,11 @@ export function SpecialVehiclesSection({ config, update, query }: SectionProps) 
                     </span>
                     <Badge tone="info">توافقی</Badge>
                     <Badge tone={category.enabled ? "good" : "neutral"}>
-                      {category.enabled
-                        ? "فعال"
-                        : "غیرفعال"}
+                      {category.enabled ? "فعال" : "غیرفعال"}
                     </Badge>
-                    <span className="ltr-numbers text-xs text-slate-400">{category.code}</span>
+                    <span className="ltr-numbers text-xs text-slate-400">
+                      {category.code}
+                    </span>
                   </span>
                   <span className={cx("text-slate-400 transition", open && "rotate-180")}>
                     ▾
@@ -418,15 +416,13 @@ export function SpecialVehiclesSection({ config, update, query }: SectionProps) 
 
                     <div className="rounded-xl border border-dashed border-slate-300 p-4 dark:border-primary-600">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge tone="warn">
-                          محاسبهٔ خودکار: غیرفعال
-                        </Badge>
+                        <Badge tone="warn">محاسبهٔ خودکار: غیرفعال</Badge>
                         <Badge tone="info">نوع قیمت: توافقی</Badge>
                       </div>
                       <HelpText>
-                        این دسته عمداً هیچ فیلد قیمتی ندارد. اگر روزی خواستید برای یکی از این
-                        دسته‌ها نرخ ثابت تعریف کنید، باید در بخش «سرویس‌ها» یک سرویس واقعی
-                        بسازید — نه اینجا. این جدایی جلوی اعلام قیمت غلط را می‌گیرد.
+                        این دسته عمداً هیچ فیلد قیمتی ندارد. اگر روزی خواستید برای یکی از
+                        این دسته‌ها نرخ ثابت تعریف کنید، باید در بخش «سرویس‌ها» یک سرویس
+                        واقعی بسازید — نه اینجا. این جدایی جلوی اعلام قیمت غلط را می‌گیرد.
                       </HelpText>
                     </div>
 

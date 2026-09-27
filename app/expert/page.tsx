@@ -45,9 +45,9 @@ export default function ExpertIndexPage() {
           حمل خودرو همراه با کارشناس — برای هر وضعیت خرید
         </h1>
         <p className="mt-6 max-w-content text-primary-500">
-          خرید خودرو از نمایندگی با خرید از مزایده فرق دارد؛ خودروی صفر با خودروی
-          کارکرده هم. برای هر کدام، چک‌لیست و ترتیب کار متفاوتی لازم است. حالتی را
-          انتخاب کنید که به وضعیت شما نزدیک‌تر است.
+          خرید خودرو از نمایندگی با خرید از مزایده فرق دارد؛ خودروی صفر با خودروی کارکرده
+          هم. برای هر کدام، چک‌لیست و ترتیب کار متفاوتی لازم است. حالتی را انتخاب کنید که
+          به وضعیت شما نزدیک‌تر است.
         </p>
       </div>
       <Section title="حالت‌های کاربرد" tone="soft">
@@ -86,7 +86,9 @@ export default function ExpertIndexPage() {
             <span className="text-sm text-white/70">
               مراحل کار، چک‌لیست کارشناسی، نمونه‌ی گزارش و توضیح دقیق قیمت.
             </span>
-            <span className="mt-auto font-bold text-accent-500">مطالعه‌ی صفحه‌ی سرویس ←</span>
+            <span className="mt-auto font-bold text-accent-500">
+              مطالعه‌ی صفحه‌ی سرویس ←
+            </span>
           </Link>
           <Link
             href="/estimate/"

@@ -48,7 +48,11 @@ export const PRIVATE_HEADERS: Record<string, string> = {
   vary: "Cookie, Cf-Access-Jwt-Assertion",
 }
 
-export function jsonResponse(body: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
+export function jsonResponse(
+  body: unknown,
+  status = 200,
+  extraHeaders?: Record<string, string>,
+): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
@@ -76,7 +80,9 @@ export function jsonError(
 }
 
 export function methodNotAllowed(allowed: string[]): Response {
-  return jsonError("method_not_allowed", undefined, undefined, { allow: allowed.join(", ") })
+  return jsonError("method_not_allowed", undefined, undefined, {
+    allow: allowed.join(", "),
+  })
 }
 
 /**

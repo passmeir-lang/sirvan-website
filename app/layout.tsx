@@ -5,7 +5,7 @@ import { Footer } from "@/components/shared/Footer"
 import { StickyActionBar } from "@/components/shared/StickyActionBar"
 import { SourceTracker } from "@/components/shared/SourceTracker"
 import { JsonLd } from "@/components/seo/JsonLd"
-import { localBusinessSchema, organizationSchema } from "@/lib/schema"
+import { localBusinessSchema, organizationSchema, webSiteSchema } from "@/lib/schema"
 import { site } from "@/config/site"
 import "./globals.css"
 import { OG_IMAGE_HEIGHT, OG_IMAGE_PATH, OG_IMAGE_WIDTH } from "@/content/gallery"
@@ -57,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-white font-sans text-primary-900 antialiased">
         <JsonLd data={organizationSchema()} />
         <JsonLd data={localBusinessSchema()} />
+        <JsonLd data={webSiteSchema()} />
         <EmergencyBanner />
         <Header />
         <main>{children}</main>

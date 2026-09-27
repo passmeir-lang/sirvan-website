@@ -16,20 +16,19 @@
 
 ```ts
 type SpecialVehicleId =
-  | "van" | "minibus" | "kamyonet" | "ambulance"
-  | "bobcat" | "mini-excavator" | "forklift"
+  "van" | "minibus" | "kamyonet" | "ambulance" | "bobcat" | "mini-excavator" | "forklift"
 
 type SpecialVehicleCategory = {
   id: SpecialVehicleId
-  code: string          // کد داخلی، مثل SPV-FORKLIFT
+  code: string // کد داخلی، مثل SPV-FORKLIFT
   title: string
   description: string
-  quoteOnly: boolean    // همیشه true — با normalize تحمیل می‌شود
+  quoteOnly: boolean // همیشه true — با normalize تحمیل می‌شود
   enabled: boolean
   order: number
   requiredInfo: string[]
   equipmentNote: string
-  notes?: string        // یادداشت داخلی — هرگز به کاربر نشان داده نمی‌شود
+  notes?: string // یادداشت داخلی — هرگز به کاربر نشان داده نمی‌شود
 }
 ```
 
@@ -37,15 +36,15 @@ type SpecialVehicleCategory = {
 
 ## ۳) دفاع چندلایه در برابر قیمت خودکار
 
-| لایه | مکانیزم |
-|---|---|
-| تایپ | هیچ فیلد قیمتی در مدل نیست |
-| مهاجرت | `normalizeSpecialVehicles` همیشه `quoteOnly: true` را تحمیل می‌کند — حتی اگر کسی مستقیماً KV را ویرایش کند |
-| منطق | `isQuoteOnlySelection()` نگهبان اصلی |
-| رابط کاربری | `QuoteRequest.tsx` هیچ عددی محاسبه یا نمایش نمی‌دهد |
-| مقایسه | `SPECIAL_VEHICLE_ADVISORY` صریحاً می‌گوید محاسبهٔ خودکار غیرفعال است |
-| اعتبارسنجی | `checkSpecialVehicles()` در `pricing/validator.ts` وصل شده |
-| پنل | دو برچسب دائمی «محاسبهٔ خودکار: غیرفعال» و «نوع قیمت: توافقی» |
+| لایه        | مکانیزم                                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------------------- |
+| تایپ        | هیچ فیلد قیمتی در مدل نیست                                                                                 |
+| مهاجرت      | `normalizeSpecialVehicles` همیشه `quoteOnly: true` را تحمیل می‌کند — حتی اگر کسی مستقیماً KV را ویرایش کند |
+| منطق        | `isQuoteOnlySelection()` نگهبان اصلی                                                                       |
+| رابط کاربری | `QuoteRequest.tsx` هیچ عددی محاسبه یا نمایش نمی‌دهد                                                        |
+| مقایسه      | `SPECIAL_VEHICLE_ADVISORY` صریحاً می‌گوید محاسبهٔ خودکار غیرفعال است                                       |
+| اعتبارسنجی  | `checkSpecialVehicles()` در `pricing/validator.ts` وصل شده                                                 |
+| پنل         | دو برچسب دائمی «محاسبهٔ خودکار: غیرفعال» و «نوع قیمت: توافقی»                                              |
 
 بیمه و بارنامه هم **خودبه‌خود اعمال نمی‌شوند**، چون مسیر استعلام اصلاً وارد موتور محاسبه نمی‌شود.
 
@@ -123,15 +122,15 @@ type SpecialVehicleCategory = {
 
 ## ۸) کدهای داخلی و ترتیب
 
-| دسته | کد | ترتیب |
-|---|---|---|
-| ون | `SPV-VAN` | ۱۰ |
-| مینی‌بوس | `SPV-MBUS` | ۲۰ |
-| کامیونت | `SPV-TRUCKLET` | ۳۰ |
-| آمبولانس | `SPV-AMB` | ۴۰ |
-| بابکت | `SPV-BOBCAT` | ۵۰ |
-| مینی‌بیل | `SPV-MINIEX` | ۶۰ |
-| لیفتراک | `SPV-FORKLIFT` | ۷۰ |
+| دسته     | کد             | ترتیب |
+| -------- | -------------- | ----- |
+| ون       | `SPV-VAN`      | ۱۰    |
+| مینی‌بوس | `SPV-MBUS`     | ۲۰    |
+| کامیونت  | `SPV-TRUCKLET` | ۳۰    |
+| آمبولانس | `SPV-AMB`      | ۴۰    |
+| بابکت    | `SPV-BOBCAT`   | ۵۰    |
+| مینی‌بیل | `SPV-MINIEX`   | ۶۰    |
+| لیفتراک  | `SPV-FORKLIFT` | ۷۰    |
 
 ترتیب‌ها ده‌ده هستند تا بتوان بدون بازشماری، دستهٔ جدید را بین دو تا جا داد.
 

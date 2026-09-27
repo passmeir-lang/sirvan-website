@@ -34,9 +34,7 @@ export function GalleryGrid() {
 
   const step = useCallback(
     (delta: number) => {
-      setOpenIndex((i) =>
-        i === null ? i : (i + delta + items.length) % items.length,
-      )
+      setOpenIndex((i) => (i === null ? i : (i + delta + items.length) % items.length))
     },
     [items.length],
   )

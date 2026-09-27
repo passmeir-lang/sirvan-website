@@ -42,7 +42,11 @@ const NETWORK_MESSAGE = "ارتباط با سرور برقرار نشد. اتص�
 const SHAPE_MESSAGE = "پاسخ سرور قابل خواندن نبود."
 const SESSION_MESSAGE = "نشست شما منقضی شده است. صفحه را تازه کنید."
 
-function fail(code: RemoteErrorCode, message: string, issues?: string[]): RemoteResult<never> {
+function fail(
+  code: RemoteErrorCode,
+  message: string,
+  issues?: string[],
+): RemoteResult<never> {
   return { ok: false, error: { code, message, issues } }
 }
 
@@ -60,7 +64,8 @@ async function request<T>(
     response = await fetch(url, {
       method: init?.method ?? "GET",
       credentials: "same-origin",
-      headers: init?.body === undefined ? undefined : { "content-type": "application/json" },
+      headers:
+        init?.body === undefined ? undefined : { "content-type": "application/json" },
       body: init?.body === undefined ? undefined : JSON.stringify(init.body),
       signal: init?.signal,
     })
@@ -81,7 +86,9 @@ async function request<T>(
   try {
     payload = await response.json()
   } catch {
-    return response.ok ? fail("internal", SHAPE_MESSAGE) : fail("network", NETWORK_MESSAGE)
+    return response.ok
+      ? fail("internal", SHAPE_MESSAGE)
+      : fail("network", NETWORK_MESSAGE)
   }
 
   if (!payload || typeof payload !== "object") return fail("internal", SHAPE_MESSAGE)
@@ -99,7 +106,9 @@ async function request<T>(
 /* ═════ عمومی (بدون احراز هویت) ═════════════════════════════ */
 
 /** قیمت زنده برای کل سایت */
-export function fetchPublicConfig(signal?: AbortSignal): Promise<RemoteResult<PublicConfigResponse>> {
+export function fetchPublicConfig(
+  signal?: AbortSignal,
+): Promise<RemoteResult<PublicConfigResponse>> {
   return request<PublicConfigResponse>(PRICING_API.public, { signal })
 }
 
@@ -127,7 +136,9 @@ export function fetchHistory(limit?: number): Promise<RemoteResult<HistoryRespon
   return request<HistoryResponse>(url)
 }
 
-export function fetchVersionDetail(revision: number): Promise<RemoteResult<VersionDetailResponse>> {
+export function fetchVersionDetail(
+  revision: number,
+): Promise<RemoteResult<VersionDetailResponse>> {
   return request<VersionDetailResponse>(`${PRICING_API.history}?revision=${revision}`)
 }
 

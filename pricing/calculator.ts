@@ -22,7 +22,11 @@
  *    با جمع چاپ‌شده یکی نبود.
  */
 
-import { conditionCoefficient, timingCoefficient, vehicleCoefficient } from "./coefficients"
+import {
+  conditionCoefficient,
+  timingCoefficient,
+  vehicleCoefficient,
+} from "./coefficients"
 import { calculateDistancePrice, estimateTravelMinutes } from "./distance"
 import { calculateDocumentFees, documentFeesReplaceLegacy } from "./document-fees"
 import { formatMoney, joinFormulaParts, roundMoney } from "./format"
@@ -238,14 +242,20 @@ export function computeAnnouncedRange(input: {
   const fmt = (n: number) => formatMoney(n, input.currency)
 
   const total = Math.max(0, Math.round(input.total || 0))
-  const variableAmount = Math.min(total, Math.max(0, Math.round(input.variableAmount || 0)))
+  const variableAmount = Math.min(
+    total,
+    Math.max(0, Math.round(input.variableAmount || 0)),
+  )
   const fixedAmount = Math.max(0, total - variableAmount)
 
   const spreadPercent = Math.min(100, Math.max(0, input.spreadPercent || 0))
   let delta = Math.round((variableAmount * spreadPercent) / 100)
 
   const maxSpreadPercent = Math.max(0, input.maxSpreadPercent || 0)
-  const hardCap = maxSpreadPercent > 0 ? Math.round((total * maxSpreadPercent) / 100) : Number.POSITIVE_INFINITY
+  const hardCap =
+    maxSpreadPercent > 0
+      ? Math.round((total * maxSpreadPercent) / 100)
+      : Number.POSITIVE_INFINITY
   let capped = false
   if (delta > hardCap) {
     delta = hardCap
@@ -253,14 +263,17 @@ export function computeAnnouncedRange(input: {
   }
 
   const step = input.step > 0 ? input.step : 1
-  let minEstimatedPrice = delta > 0 ? roundMoney(Math.max(0, total - delta), step, "down") : total
+  let minEstimatedPrice =
+    delta > 0 ? roundMoney(Math.max(0, total - delta), step, "down") : total
   const maxEstimatedPrice = delta > 0 ? roundMoney(total + delta, step, "up") : total
 
   // روی کف حداقل هزینه، پایین‌تر رفتن معنا ندارد
   if (input.floorApplied && minEstimatedPrice < total) minEstimatedPrice = total
 
   const effectivePercent =
-    total > 0 ? Math.round(((maxEstimatedPrice - minEstimatedPrice) / 2 / total) * 1000) / 10 : 0
+    total > 0
+      ? Math.round(((maxEstimatedPrice - minEstimatedPrice) / 2 / total) * 1000) / 10
+      : 0
 
   const explain =
     variableAmount <= 0
@@ -271,7 +284,9 @@ export function computeAnnouncedRange(input: {
         `پهنای بازه فقط روی بخش متغیر حساب شد: ${spreadPercent}٪ × ${fmt(variableAmount)} = ± ${fmt(delta)}` +
         ` که ${effectivePercent}٪ قیمت مورد انتظار است.` +
         (capped ? ` این مقدار به سقف ${maxSpreadPercent}٪ محدود شد.` : "") +
-        (input.floorApplied ? ` چون مبلغ به حداقل هزینه رسیده، کف بازه پایین‌تر نمی‌رود.` : "")
+        (input.floorApplied
+          ? ` چون مبلغ به حداقل هزینه رسیده، کف بازه پایین‌تر نمی‌رود.`
+          : "")
 
   return {
     expectedPrice: total,
@@ -469,13 +484,31 @@ export function buildEstimate(
   )
 
   const veh = vehicleCoefficient(config.coefficients, request.vehicle)
-  applyFactor("coef-vehicle", `نوع خودرو (${veh.label})`, veh.value, veh.entry?.help ?? "", "ضرایب ← نوع خودرو")
+  applyFactor(
+    "coef-vehicle",
+    `نوع خودرو (${veh.label})`,
+    veh.value,
+    veh.entry?.help ?? "",
+    "ضرایب ← نوع خودرو",
+  )
 
   const cond = conditionCoefficient(config.coefficients, request.condition)
-  applyFactor("coef-condition", `وضعیت خودرو (${cond.label})`, cond.value, cond.entry?.help ?? "", "ضرایب ← وضعیت خودرو")
+  applyFactor(
+    "coef-condition",
+    `وضعیت خودرو (${cond.label})`,
+    cond.value,
+    cond.entry?.help ?? "",
+    "ضرایب ← وضعیت خودرو",
+  )
 
   const tim = timingCoefficient(config.coefficients, request.timing)
-  applyFactor("coef-timing", `زمان‌بندی (${tim.label})`, tim.value, tim.entry?.help ?? "", "ضرایب ← زمان‌بندی")
+  applyFactor(
+    "coef-timing",
+    `زمان‌بندی (${tim.label})`,
+    tim.value,
+    tim.entry?.help ?? "",
+    "ضرایب ← زمان‌بندی",
+  )
 
   if (request.night) {
     applyFactor(
@@ -591,7 +624,12 @@ export function buildEstimate(
   const transportTotal = stack.total
 
   const serviceHasInspection = supportsInspection(service)
-  const inspection = calculateInspection(config.inspection, request, cur, serviceHasInspection)
+  const inspection = calculateInspection(
+    config.inspection,
+    request,
+    cur,
+    serviceHasInspection,
+  )
 
   if (request.needsInspection && !serviceHasInspection) {
     warnings.push({
@@ -615,8 +653,12 @@ export function buildEstimate(
     numberParts.push(money(inspectionTotal))
     explanation.push(
       `کارشناسی خودرو: ${money(inspectionTotal)}` +
-        (inspection.type ? ` — ${inspection.type.label}، ${inspection.type.checkpoints} بند بررسی` : "") +
-        (inspection.durationMinutes > 0 ? `، حدود ${inspection.durationMinutes} دقیقه در محل.` : "."),
+        (inspection.type
+          ? ` — ${inspection.type.label}، ${inspection.type.checkpoints} بند بررسی`
+          : "") +
+        (inspection.durationMinutes > 0
+          ? `، حدود ${inspection.durationMinutes} دقیقه در محل.`
+          : "."),
     )
     if (inspection.minApplied) {
       explanation.push(`کارمزد کارشناسی به حداقل تعیین‌شده رسانده شد.`)
@@ -624,14 +666,20 @@ export function buildEstimate(
     if (inspection.maxApplied) {
       warnings.push({
         level: "info",
-        message: "کارمزد کارشناسی به سقف تعیین‌شده رسید. اگر درست نیست، سقف را در بخش کارشناسی تغییر دهید.",
+        message:
+          "کارمزد کارشناسی به سقف تعیین‌شده رسید. اگر درست نیست، سقف را در بخش کارشناسی تغییر دهید.",
       })
     }
   }
 
   let bundleDiscount = 0
   if (inspectionTotal > 0) {
-    const bundle = calculateBundleDiscount(config.inspection, transportTotal, inspectionTotal, cur)
+    const bundle = calculateBundleDiscount(
+      config.inspection,
+      transportTotal,
+      inspectionTotal,
+      cur,
+    )
     if (bundle.amount > 0) {
       bundleDiscount = bundle.amount
       stack.add(
@@ -691,7 +739,10 @@ export function buildEstimate(
   const floor = Math.max(service.minPrice || 0, g.minimumCharge || 0)
   let minChargeApplied = false
   if (floor > 0 && stack.total < floor) {
-    const which = service.minPrice >= g.minimumCharge ? `حداقل سرویس «${service.title}»` : "حداقل عمومی فاکتور"
+    const which =
+      service.minPrice >= g.minimumCharge
+        ? `حداقل سرویس «${service.title}»`
+        : "حداقل عمومی فاکتور"
     stack.setTo(
       "min-charge",
       "اعمال حداقل مبلغ",
@@ -699,7 +750,9 @@ export function buildEstimate(
       floor,
       `مبلغ محاسبه‌شده کمتر از ${which} بود، پس به ${money(floor)} رسانده شد.`,
       money(floor),
-      service.minPrice >= g.minimumCharge ? `سرویس‌ها ← ${service.title} ← حداقل` : "تنظیمات عمومی ← حداقل مبلغ",
+      service.minPrice >= g.minimumCharge
+        ? `سرویس‌ها ← ${service.title} ← حداقل`
+        : "تنظیمات عمومی ← حداقل مبلغ",
     )
     minChargeApplied = true
     explanation.push(`حداقل مبلغ: برآورد به ${money(floor)} افزایش یافت (${which}).`)
@@ -785,14 +838,23 @@ export function buildEstimate(
       message: `سرویس «${service.title}» برای سفر بین‌شهری تعریف نشده است.`,
     })
   }
-  if (request.vehicle && service.supportedVehicles.length > 0 && !service.supportedVehicles.includes(request.vehicle)) {
+  if (
+    request.vehicle &&
+    service.supportedVehicles.length > 0 &&
+    !service.supportedVehicles.includes(request.vehicle)
+  ) {
     warnings.push({
       level: "warning",
       message: `سرویس «${service.title}» برای این نوع خودرو تعریف نشده است.`,
     })
   }
 
-  const travelMinutes = estimateTravelMinutes(distanceKm, request.intercity, g.avgSpeedCityKmh, g.avgSpeedIntercityKmh)
+  const travelMinutes = estimateTravelMinutes(
+    distanceKm,
+    request.intercity,
+    g.avgSpeedCityKmh,
+    g.avgSpeedIntercityKmh,
+  )
 
   const formula = joinFormulaParts(formulaParts) + " = برآورد نهایی"
   const formulaWithNumbers = joinFormulaParts(numberParts) + ` = ${money(total)}`
@@ -801,7 +863,9 @@ export function buildEstimate(
   if (totalCoefficient !== 1) {
     explanation.push(`حاصل‌ضرب همه ضرایب: ${Math.round(totalCoefficient * 1000) / 1000}`)
   }
-  explanation.push(`مبلغ نهایی: ${money(total)} (بازه اعلامی به مشتری: ${money(priceLow)} تا ${money(priceHigh)})`)
+  explanation.push(
+    `مبلغ نهایی: ${money(total)} (بازه اعلامی به مشتری: ${money(priceLow)} تا ${money(priceHigh)})`,
+  )
 
   explanation.push(range.rangeBasis.explain)
 
@@ -879,7 +943,12 @@ function buildYadakEstimate(
         ? ["expert-inspection"]
         : undefined
 
-  const y = calculateYadakKesh(rules, { ...request, selectedAddOns }, cur, g.globalAdjustmentPercent)
+  const y = calculateYadakKesh(
+    rules,
+    { ...request, selectedAddOns },
+    cur,
+    g.globalAdjustmentPercent,
+  )
 
   /* ─── مسیر استعلام — گروه پنجم، مدل ناشناس، یا بار/اضافه‌وزن ───
    *
@@ -1059,7 +1128,11 @@ function buildYadakEstimate(
       message: `سرویس «${service.title}» برای سفر بین‌شهری تعریف نشده است. برای مقصد خارج از استان، «حمل خودرو بین‌شهری» را انتخاب کنید.`,
     })
   }
-  if (request.vehicle && service.supportedVehicles.length > 0 && !service.supportedVehicles.includes(request.vehicle)) {
+  if (
+    request.vehicle &&
+    service.supportedVehicles.length > 0 &&
+    !service.supportedVehicles.includes(request.vehicle)
+  ) {
     warnings.push({
       level: "warning",
       message: `سرویس «${service.title}» برای این نوع خودرو تعریف نشده است.`,
@@ -1068,7 +1141,9 @@ function buildYadakEstimate(
 
   /* ─── کارشناسی خودرو — فقط به‌عنوان افزودنی مستقل ─── */
 
-  const inspectionAddOn = y.selectedAddOns.find((addOn) => addOn.id === "expert-inspection")
+  const inspectionAddOn = y.selectedAddOns.find(
+    (addOn) => addOn.id === "expert-inspection",
+  )
   const inspectionTotal = inspectionAddOn?.amount ?? 0
   const inspectionSummary = inspectionAddOn
     ? [
@@ -1111,7 +1186,12 @@ function buildYadakEstimate(
     pricingSource: "distance-engine",
     pricingSourceLabel: `مدل اختصاصی یدک‌کش — ${rules.tariffSource}`,
     matchedCity: undefined,
-    travelMinutes: estimateTravelMinutes(distanceKm, request.intercity, g.avgSpeedCityKmh, g.avgSpeedIntercityKmh),
+    travelMinutes: estimateTravelMinutes(
+      distanceKm,
+      request.intercity,
+      g.avgSpeedCityKmh,
+      g.avgSpeedIntercityKmh,
+    ),
     etaMinutes: service.etaMinutes,
     warnings,
     minChargeApplied: y.minChargeApplied,

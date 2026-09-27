@@ -88,8 +88,8 @@ export function ExpertServiceCard() {
       </span>
       <h3 className="mt-4 text-lg font-black">حمل خودرو همراه با کارشناس</h3>
       <p className="mt-2 grow text-sm leading-7 text-primary-500">
-        کارشناس خودرو و کفی با هم به محل خرید می‌آیند؛ گزارش عکس‌دار می‌گیرید و بعد
-        تصمیم می‌گیرید.
+        کارشناس خودرو و کفی با هم به محل خرید می‌آیند؛ گزارش عکس‌دار می‌گیرید و بعد تصمیم
+        می‌گیرید.
       </p>
       <span className="mt-4 inline-flex items-center gap-2 text-sm font-black text-accent-600">
         مطالعه‌ی سرویس

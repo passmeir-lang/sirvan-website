@@ -71,10 +71,10 @@ export default function GalleryPage() {
             <span className="text-accent-500">کفی خودروبر سیروان</span>
           </h1>
           <p className="max-w-content text-base text-white/70 md:text-lg">
-            {faDigits(String(galleryPhotos.length))} تصویر زیر مربوط به خودروهایی است که واقعاً
-            توسط ما جابه‌جا شده‌اند: شاسی‌بلند لوکس، خودروی برقی و وارداتی، خودروی کلاسیک،
-            وانت چهارچرخ‌محرک و خودروی نوی تحویل‌گرفته از نمایندگی. هیچ تصویر استوک،
-            رندر یا عکس آرشیوی در این صفحه وجود ندارد.
+            {faDigits(String(galleryPhotos.length))} تصویر زیر مربوط به خودروهایی است که
+            واقعاً توسط ما جابه‌جا شده‌اند: شاسی‌بلند لوکس، خودروی برقی و وارداتی، خودروی
+            کلاسیک، وانت چهارچرخ‌محرک و خودروی نوی تحویل‌گرفته از نمایندگی. هیچ تصویر
+            استوک، رندر یا عکس آرشیوی در این صفحه وجود ندارد.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <CallButton size="lg" showNumber />
@@ -104,9 +104,9 @@ export default function GalleryPage() {
           <div className="rounded-2xl bg-white p-6 shadow-ambient">
             <h3 className="text-lg">تنوع واقعی خودروها</h3>
             <p className="mt-3 text-sm leading-relaxed text-primary-500">
-              شاسی‌بلند سنگین، خودروی برقی، خودروی کلاسیک و وانت چهارچرخ‌محرک هرکدام
-              روش مهار و نقطه‌ی بستن متفاوتی دارند. تجربه‌ی کار با هر چهار دسته چیزی است
-              که در لحظه‌ی بارگیری خودش را نشان می‌دهد.
+              شاسی‌بلند سنگین، خودروی برقی، خودروی کلاسیک و وانت چهارچرخ‌محرک هرکدام روش
+              مهار و نقطه‌ی بستن متفاوتی دارند. تجربه‌ی کار با هر چهار دسته چیزی است که در
+              لحظه‌ی بارگیری خودش را نشان می‌دهد.
             </p>
             <Link
               href="/khodrobar/"
@@ -119,9 +119,9 @@ export default function GalleryPage() {
           <div className="rounded-2xl bg-white p-6 shadow-ambient">
             <h3 className="text-lg">خودروی نو و تحویل از نمایندگی</h3>
             <p className="mt-3 text-sm leading-relaxed text-primary-500">
-              در تصاویر خودروی نو، روکش محافظ کارخانه و محوطه‌ی نمایندگی دیده می‌شود.
-              این دقیقاً همان لحظه‌ای است که حمل با کفی مهم‌ترین اثر را دارد: خودرو بدون
-              یک کیلومتر کارکرد به مقصد می‌رسد.
+              در تصاویر خودروی نو، روکش محافظ کارخانه و محوطه‌ی نمایندگی دیده می‌شود. این
+              دقیقاً همان لحظه‌ای است که حمل با کفی مهم‌ترین اثر را دارد: خودرو بدون یک
+              کیلومتر کارکرد به مقصد می‌رسد.
             </p>
             <Link
               href="/khodrobar/tahvil-khodro-sefr-nemayandegi/"
@@ -134,8 +134,8 @@ export default function GalleryPage() {
           <div className="rounded-2xl bg-white p-6 shadow-ambient">
             <h3 className="text-lg">همراهی کارشناس در تحویل</h3>
             <p className="mt-3 text-sm leading-relaxed text-primary-500">
-              عکس‌های این صفحه خودِ حمل را نشان می‌دهند، نه مرحله‌ی کارشناسی را. اگر پیش از
-              تحویل خودرو به بررسی فنی نیاز دارید، سرویس جداگانه‌ی حمل همراه با کارشناس
+              عکس‌های این صفحه خودِ حمل را نشان می‌دهند، نه مرحله‌ی کارشناسی را. اگر پیش
+              از تحویل خودرو به بررسی فنی نیاز دارید، سرویس جداگانه‌ی حمل همراه با کارشناس
               برای همین کار طراحی شده است.
             </p>
             <Link

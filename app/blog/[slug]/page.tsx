@@ -16,6 +16,7 @@ import { articleLinkBundle } from "@/lib/internal-links"
 import { PhotoFigure } from "@/components/media/PhotoFigure"
 import { photoFallbackSrc, photoForPost } from "@/content/gallery"
 import { site } from "@/config/site"
+import { pageMetadata } from "@/lib/seo"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -27,12 +28,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const post = getPost(slug)
   if (!post) return {}
-  return {
-    title: { absolute: post.metaTitle ?? post.title },
+  const leadPhoto = photoForPost(post.slug)
+  return pageMetadata({
+    title: post.metaTitle ?? post.title,
     description: post.metaDescription,
-    alternates: { canonical: `/blog/${post.slug}/` },
-    openGraph: { type: "article", publishedTime: post.publishDate },
-  }
+    path: `/blog/${post.slug}/`,
+    type: "article",
+    publishedTime: post.publishDate,
+    modifiedTime: post.dateModified ?? post.publishDate,
+    ...(leadPhoto
+      ? {
+          image: {
+            url: photoFallbackSrc(leadPhoto),
+            alt: leadPhoto.alt,
+            width: leadPhoto.width,
+            height: leadPhoto.height,
+          },
+        }
+      : {}),
+  })
 }
 
 export default async function BlogPostPage({ params }: Props) {
@@ -56,10 +70,10 @@ export default async function BlogPostPage({ params }: Props) {
             description: post.metaDescription,
             slug: post.slug,
             datePublished: post.publishDate,
+            dateModified: post.dateModified,
+            section: post.cluster,
+            image: leadPhoto ? `${site.url}${photoFallbackSrc(leadPhoto)}` : undefined,
           }),
-          ...(leadPhoto
-            ? { image: [`${site.url}${photoFallbackSrc(leadPhoto)}`] }
-            : {}),
         }}
       />
       <Breadcrumbs
@@ -74,7 +88,15 @@ export default async function BlogPostPage({ params }: Props) {
           {post.h1 ?? post.title}
         </h1>
         <p className="mt-3 text-xs text-primary-500">
-          زمان مطالعه: {faDigits(String(post.readingMinutes))} دقیقه
+          <time dateTime={post.publishDate}>
+            انتشار:{" "}
+            {new Intl.DateTimeFormat("fa-IR", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            }).format(new Date(`${post.publishDate}T12:00:00Z`))}
+          </time>
+          {" · "}زمان مطالعه: {faDigits(String(post.readingMinutes))} دقیقه
         </p>
         <p className="mt-6 text-lg text-primary-500">{post.excerpt}</p>
 

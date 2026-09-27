@@ -38,7 +38,9 @@ export const onRequest = async (context: PagesContext): Promise<Response> => {
   const path = new URL(context.request.url).pathname
 
   const isAdminApi = matchesPrefix(path, ADMIN_API_PREFIX)
-  const isAdminPage = PROTECTED_PAGE_PREFIXES.some((prefix) => matchesPrefix(path, prefix))
+  const isAdminPage = PROTECTED_PAGE_PREFIXES.some((prefix) =>
+    matchesPrefix(path, prefix),
+  )
 
   // مسیرهای عمومی دست‌نخورده رد می‌شوند
   if (!isAdminApi && !isAdminPage) return context.next()

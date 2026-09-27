@@ -3,7 +3,7 @@
  * ═══════════════════════════════════════════════════════════
  * مشتری در فرم برآورد اول یکی از دو دسته اصلی را می‌بیند:
  *
- *   حمل خودرو  →  کفی خودروبر ، یدک‌کش ، همراه با کارشناس ، بین‌شهری ، موتورسیکلت
+ *   حمل خودرو  →  کفی خودروبر ، یدک‌کش ، همراه با کارشناس ، بین‌شهری
  *   امداد خودرو →  حمل خودرو (زیرمجموعه: کفی ، یدک‌کش) ، باتری‌به‌دست ،
  *                  تعمیر اضطراری در محل ، رهاسازی و وینچ ، امداد سیار
  *
@@ -87,7 +87,6 @@ export const DEFAULT_SERVICE_PLACEMENT: Record<string, ServicePlacement> = {
   yadak: { categories: ["transport", "roadside"], subgroupId: "haml" },
   "expert-flatbed": { categories: ["transport"], subgroupId: null },
   intercity: { categories: ["transport"], subgroupId: null },
-  motorcycle: { categories: ["transport"], subgroupId: null },
   emdad: { categories: ["roadside"], subgroupId: null },
   battery: { categories: ["roadside"], subgroupId: null },
   repair: { categories: ["roadside"], subgroupId: null },

@@ -53,7 +53,8 @@ export function lookupCityTariff(
   destination: string | null | undefined,
   requireTehran = true,
 ): TariffLookup {
-  if (!destination) return NO_MATCH("مقصد مشخص نشده است، پس جدول تعرفه قابل استفاده نیست.")
+  if (!destination)
+    return NO_MATCH("مقصد مشخص نشده است، پس جدول تعرفه قابل استفاده نیست.")
 
   if (requireTehran && !isTehran(originCity)) {
     return NO_MATCH(
@@ -110,7 +111,9 @@ export function compareTariffWithDistance(
 ): { differPercent: number; warning: string | null } {
   if (tariffTotal <= 0 || distanceTotal <= 0) return { differPercent: 0, warning: null }
 
-  const differPercent = Math.round((Math.abs(tariffTotal - distanceTotal) / distanceTotal) * 100)
+  const differPercent = Math.round(
+    (Math.abs(tariffTotal - distanceTotal) / distanceTotal) * 100,
+  )
   if (differPercent <= warnPercent) return { differPercent, warning: null }
 
   const cheaper = tariffTotal < distanceTotal

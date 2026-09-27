@@ -26,9 +26,7 @@ export function ExpertProfileCard({ profile }: { profile: ExpertProfile }) {
       </div>
 
       <p className="mt-3 text-xs text-slate-600">
-        <span className="font-bold text-primary-950 ltr-numbers">
-          {profile.years}
-        </span>{" "}
+        <span className="font-bold text-primary-950 ltr-numbers">{profile.years}</span>{" "}
         سال سابقه‌ی کاری
       </p>
 
@@ -84,9 +82,7 @@ export function ExpertTrustGrid({ limit }: { limit?: number }) {
             </span>
             {item.title}
           </h3>
-          <p className="mt-1.5 text-xs leading-6 text-slate-600">
-            {item.description}
-          </p>
+          <p className="mt-1.5 text-xs leading-6 text-slate-600">{item.description}</p>
         </div>
       ))}
     </div>
@@ -125,9 +121,7 @@ export function InspectionReportPreview() {
               <span className="block text-sm font-semibold text-primary-950">
                 {finding.section}
               </span>
-              <span className="mt-0.5 block text-xs text-slate-600">
-                {finding.note}
-              </span>
+              <span className="mt-0.5 block text-xs text-slate-600">{finding.note}</span>
             </span>
             <FindingBadge status={finding.status} />
           </li>
@@ -135,8 +129,8 @@ export function InspectionReportPreview() {
       </ul>
 
       <p className="border-t border-slate-100 bg-slate-100/40 px-4 py-3 text-2xs leading-6 text-slate-500">
-        این یک نمونه‌ی ساختاری است. گزارش واقعی شما همراه با عکس هر ایراد
-        و امضای کارشناس صادر می‌شود.
+        این یک نمونه‌ی ساختاری است. گزارش واقعی شما همراه با عکس هر ایراد و امضای کارشناس
+        صادر می‌شود.
       </p>
     </div>
   )

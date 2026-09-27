@@ -119,10 +119,9 @@ export function InspectionSection({ config, update, query }: SectionProps) {
       {insp.enabled && inspectionServices.length === 0 ? (
         <Card className="mb-5 border-danger-600/40 bg-danger-100/40">
           <p className="text-sm leading-8 text-danger-600">
-            کارشناسی روشن است، ولی هیچ سرویس قابل‌نمایشی تیک «شامل کارشناسی
-            خودرو» را ندارد. یعنی مشتری هرگز این گزینه را در فرم برآورد
-            نمی‌بیند. به بخش «سرویس‌ها» بروید و این تیک را دست‌کم برای سرویس
-            «همراه با کارشناس» روشن کنید.
+            کارشناسی روشن است، ولی هیچ سرویس قابل‌نمایشی تیک «شامل کارشناسی خودرو» را
+            ندارد. یعنی مشتری هرگز این گزینه را در فرم برآورد نمی‌بیند. به بخش «سرویس‌ها»
+            بروید و این تیک را دست‌کم برای سرویس «همراه با کارشناس» روشن کنید.
           </p>
         </Card>
       ) : null}
@@ -130,10 +129,9 @@ export function InspectionSection({ config, update, query }: SectionProps) {
       {!insp.enabled && inspectionServices.length > 0 ? (
         <Card className="mb-5 border-accent-500/40 bg-accent-100/40">
           <p className="text-sm leading-8 text-accent-600">
-            سرویس کارشناسی خاموش است، ولی{" "}
-            {toFaDigits(String(inspectionServices.length))} سرویس هنوز آن را به
-            مشتری تبلیغ می‌کند. تا وقتی این کلید روشن نشود، هیچ کارمزدی برای
-            کارشناس به فاکتور اضافه نمی‌شود.
+            سرویس کارشناسی خاموش است، ولی {toFaDigits(String(inspectionServices.length))}{" "}
+            سرویس هنوز آن را به مشتری تبلیغ می‌کند. تا وقتی این کلید روشن نشود، هیچ
+            کارمزدی برای کارشناس به فاکتور اضافه نمی‌شود.
           </p>
         </Card>
       ) : null}
@@ -145,15 +143,16 @@ export function InspectionSection({ config, update, query }: SectionProps) {
           {formatMoney(flatFee)}
         </p>
         <p className="text-sm leading-8 text-slate-600 dark:text-slate-300">
-          کارمزد کارشناسی خودرو در هر مسافت و هر شرایطی همین عدد است و هرگز بیشتر
-          محاسبه نمی‌شود: نوع کارشناسی، ارزش خودرو، کلاس خودرو، محل تحویل، گزارش کتبی و
-          تصویری، فاصله‌ی اعزام کارشناس، رزرو فوری، آخر هفته، تعطیل رسمی و ساعات شبانه —
-          هیچ‌کدام مبلغی اضافه نمی‌کنند.
+          کارمزد کارشناسی خودرو در هر مسافت و هر شرایطی همین عدد است و هرگز بیشتر محاسبه
+          نمی‌شود: نوع کارشناسی، ارزش خودرو، کلاس خودرو، محل تحویل، گزارش کتبی و تصویری،
+          فاصله‌ی اعزام کارشناس، رزرو فوری، آخر هفته، تعطیل رسمی و ساعات شبانه — هیچ‌کدام
+          مبلغی اضافه نمی‌کنند.
         </p>
         <p className="mt-3 text-xs leading-7 text-slate-500 dark:text-slate-400">
           به همین دلیل فیلدهای عددی قیمت از این بخش برداشته شده‌اند؛ دکمه‌ای که کاری
           نمی‌کند فقط اشتباه می‌سازد. برای تغییر نرخ، ثابت INSPECTION_FLAT_FEE در فایل
-          pricing/inspection.ts عوض می‌شود و همه‌ی سایت، فرم برآورد و فاکتورها با آن هم‌گام می‌شوند.
+          pricing/inspection.ts عوض می‌شود و همه‌ی سایت، فرم برآورد و فاکتورها با آن
+          هم‌گام می‌شوند.
         </p>
       </Card>
 
@@ -161,7 +160,9 @@ export function InspectionSection({ config, update, query }: SectionProps) {
       <div className="mb-6">
         <GroupTitle>انواع کارشناسی</GroupTitle>
         <p className="mb-3 text-sm leading-8 text-slate-600 dark:text-slate-300">
-          مشتری در فرم برآورد یکی از این‌ها را انتخاب می‌کند. نوع کارشناسی فقط دامنه‌ی کار و مدت حضور کارشناس را توضیح می‌دهد؛ روی مبلغ اثری ندارد و هر چهار نوع، همین نرخ ثابت را دارند.
+          مشتری در فرم برآورد یکی از این‌ها را انتخاب می‌کند. نوع کارشناسی فقط دامنه‌ی کار
+          و مدت حضور کارشناس را توضیح می‌دهد؛ روی مبلغ اثری ندارد و هر چهار نوع، همین نرخ
+          ثابت را دارند.
         </p>
 
         {insp.types.length === 0 ? (
@@ -240,8 +241,8 @@ export function InspectionSection({ config, update, query }: SectionProps) {
                           ))}
                       </div>
                       <p className="mt-4 text-xs text-slate-400">
-                        شناسه فنی: {type.id} — این شناسه در کد استفاده می‌شود و
-                        قابل تغییر نیست.
+                        شناسه فنی: {type.id} — این شناسه در کد استفاده می‌شود و قابل تغییر
+                        نیست.
                       </p>
                     </div>
                   ) : null}
@@ -284,7 +285,9 @@ export function InspectionSection({ config, update, query }: SectionProps) {
         </div>
 
         <p className="mb-3 text-sm leading-8 text-slate-600 dark:text-slate-300">
-          این پله‌ها فقط توضیحی‌اند: در ریز فاکتور می‌نویسیم خودرو در کدام بازه‌ی ارزشی است، ولی ارزش خودرو هیچ مبلغی به کارمزد ثابت کارشناسی اضافه نمی‌کند. اگر «ارزش خودرو تا» را صفر بگذارید یعنی «به بالا».
+          این پله‌ها فقط توضیحی‌اند: در ریز فاکتور می‌نویسیم خودرو در کدام بازه‌ی ارزشی
+          است، ولی ارزش خودرو هیچ مبلغی به کارمزد ثابت کارشناسی اضافه نمی‌کند. اگر «ارزش
+          خودرو تا» را صفر بگذارید یعنی «به بالا».
         </p>
 
         {insp.valueBrackets.length === 0 ? (
@@ -301,10 +304,7 @@ export function InspectionSection({ config, update, query }: SectionProps) {
             </thead>
             <tbody>
               {insp.valueBrackets.map((bracket, index) => (
-                <tr
-                  key={bracket.id}
-                  className={cx(!bracket.enabled && "opacity-50")}
-                >
+                <tr key={bracket.id} className={cx(!bracket.enabled && "opacity-50")}>
                   {inspectionValueColumns.map((f) => (
                     <Td key={f.key}>
                       <SmartCell

@@ -25,7 +25,8 @@ export type PricingSource = "kv" | "defaults" | "none"
 
 export const PRICING_MESSAGES = {
   fallback: "قیمت‌های زنده در دسترس نیست؛ نمایش بر اساس نسخه‌ی پیش‌فرض سیستم است.",
-  fatal: "سامانه‌ی قیمت‌گذاری در دسترس نیست. لطفاً چند دقیقه بعد دوباره تلاش کنید یا تماس بگیرید.",
+  fatal:
+    "سامانه‌ی قیمت‌گذاری در دسترس نیست. لطفاً چند دقیقه بعد دوباره تلاش کنید یا تماس بگیرید.",
 } as const
 
 export type PricingSnapshot = {

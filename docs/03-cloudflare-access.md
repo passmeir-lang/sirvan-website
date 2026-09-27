@@ -7,12 +7,12 @@
 1. به `one.dash.cloudflare.com` بروید (Zero Trust)
 2. **Access ← Applications ← Add an application ← Self-hosted**
 
-| فیلد | مقدار |
-|---|---|
-| Application name | `Sirvan Pricing Admin` |
-| Session duration | `24 hours` |
-| Subdomain / Domain | دامنه‌ی سایت شما |
-| Path | `admin` |
+| فیلد               | مقدار                  |
+| ------------------ | ---------------------- |
+| Application name   | `Sirvan Pricing Admin` |
+| Session duration   | `24 hours`             |
+| Subdomain / Domain | دامنه‌ی سایت شما       |
+| Path               | `admin`                |
 
 ## ۲) مسیرهایی که باید محافظت شوند
 
@@ -32,10 +32,10 @@
 
 **Policies ← Add a policy**
 
-| فیلد | مقدار |
-|---|---|
-| Policy name | `Owner only` |
-| Action | `Allow` |
+| فیلد             | مقدار        |
+| ---------------- | ------------ |
+| Policy name      | `Owner only` |
+| Action           | `Allow`      |
 | Include ← Emails | ایمیل خودتان |
 
 برای چند نفر از **Emails** یا **Email domain** استفاده کنید.
@@ -63,11 +63,11 @@ sirvan.cloudflareaccess.com
 
 **Workers & Pages ← پروژه ← Settings ← Variables and Secrets**
 
-| نام | مقدار |
-|---|---|
+| نام                  | مقدار                         |
+| -------------------- | ----------------------------- |
 | `ACCESS_TEAM_DOMAIN` | `sirvan.cloudflareaccess.com` |
-| `ACCESS_AUD` | برچسب AUD |
-| `ENVIRONMENT` | `production` |
+| `ACCESS_AUD`         | برچسب AUD                     |
+| `ENVIRONMENT`        | `production`                  |
 
 سپس یک بار دیگر منتشر کنید تا متغیرها اعمال شوند.
 

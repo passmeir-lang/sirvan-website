@@ -10,7 +10,13 @@
 import type { RestoreRequest, SaveResponse } from "../../../../pricing/kv-schema"
 import type { PagesContext } from "../../../../server/env"
 import { requireAdmin } from "../../../../server/guard-request"
-import { guarded, jsonError, jsonResponse, methodNotAllowed, readJsonBody } from "../../../../server/http"
+import {
+  guarded,
+  jsonError,
+  jsonResponse,
+  methodNotAllowed,
+  readJsonBody,
+} from "../../../../server/http"
 import { restoreVersion } from "../../../../server/repository"
 
 const MAX_RESTORE_BODY = 4_096
@@ -27,13 +33,18 @@ export const onRequest = (context: PagesContext): Promise<Response> =>
 
     const payload = parsed.value
     const revision = typeof payload?.revision === "number" ? payload.revision : undefined
-    const versionId = typeof payload?.versionId === "string" ? payload.versionId : undefined
+    const versionId =
+      typeof payload?.versionId === "string" ? payload.versionId : undefined
 
     if (revision === undefined && versionId === undefined) {
       return jsonError("invalid_json", "نسخه‌ی مقصد مشخص نشده است.")
     }
 
-    const outcome = await restoreVersion(context.env, { revision, versionId, actor: guard.identity.email })
+    const outcome = await restoreVersion(context.env, {
+      revision,
+      versionId,
+      actor: guard.identity.email,
+    })
     if (!outcome.ok) return jsonError(outcome.code, outcome.message, outcome.issues)
 
     const body: SaveResponse = {

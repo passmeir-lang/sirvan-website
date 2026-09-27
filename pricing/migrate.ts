@@ -13,9 +13,12 @@ import { SCHEMA_VERSION, createDefaultConfig } from "./defaults"
 import { normalizeSpecialVehicles } from "./special-vehicles"
 import type { PricingConfig } from "./types"
 import { cloneVehicleCatalog } from "./vehicle-catalog"
-import { YADAK_TARIFF_DOCUMENT, cloneSpecialConditions, cloneTariffGroups } from "./yadak-tariff"
+import {
+  YADAK_TARIFF_DOCUMENT,
+  cloneSpecialConditions,
+  cloneTariffGroups,
+} from "./yadak-tariff"
 import { normalizeInspectionRules } from "./inspection"
-import { normalizeMotorcycleCoefficient } from "./motorcycle-parity"
 import { guardedServices } from "./services"
 
 export function migrateConfig(raw: unknown): PricingConfig {
@@ -32,7 +35,9 @@ export function migrateConfig(raw: unknown): PricingConfig {
     insurance: {
       ...base.insurance,
       ...(stored.insurance ?? {}),
-      brackets: stored.insurance?.brackets?.length ? stored.insurance.brackets : base.insurance.brackets,
+      brackets: stored.insurance?.brackets?.length
+        ? stored.insurance.brackets
+        : base.insurance.brackets,
     },
     waybill: { ...base.waybill, ...(stored.waybill ?? {}) },
     documentFees: { ...base.documentFees, ...(stored.documentFees ?? {}) },
@@ -45,7 +50,9 @@ export function migrateConfig(raw: unknown): PricingConfig {
     inspection: normalizeInspectionRules({
       ...base.inspection,
       ...(stored.inspection ?? {}),
-      types: stored.inspection?.types?.length ? stored.inspection.types : base.inspection.types,
+      types: stored.inspection?.types?.length
+        ? stored.inspection.types
+        : base.inspection.types,
       valueBrackets: stored.inspection?.valueBrackets?.length
         ? stored.inspection.valueBrackets
         : base.inspection.valueBrackets,
@@ -57,15 +64,17 @@ export function migrateConfig(raw: unknown): PricingConfig {
     // ولی جدول‌های خالی باید از پیش‌فرض پر شوند وگرنه موتور یدک‌کش بی‌اثر می‌شود.
     yadakKesh: migrateYadakKesh(base, stored),
     coefficients: {
-      /*
-       * ضریب موتورسیکلت هرگز کمتر از ضریب سواری معمولی نمی‌ماند؛ وگرنه
-       * با اعداد کاملاً یکسان هم قیمت نهایی حمل موتور کمتر از حمل خودرو درمی‌آمد.
-       */
-      vehicle: normalizeMotorcycleCoefficient(
-        stored.coefficients?.vehicle?.length ? stored.coefficients.vehicle : base.coefficients.vehicle,
-      ),
-      condition: stored.coefficients?.condition?.length ? stored.coefficients.condition : base.coefficients.condition,
-      timing: stored.coefficients?.timing?.length ? stored.coefficients.timing : base.coefficients.timing,
+      // پاک‌سازی گزینه‌ی بازنشسته از پیکربندی‌های قدیمی ذخیره‌شده در KV.
+      vehicle: (stored.coefficients?.vehicle?.length
+        ? stored.coefficients.vehicle
+        : base.coefficients.vehicle
+      ).filter((item) => item.id !== "motorcycle"),
+      condition: stored.coefficients?.condition?.length
+        ? stored.coefficients.condition
+        : base.coefficients.condition,
+      timing: stored.coefficients?.timing?.length
+        ? stored.coefficients.timing
+        : base.coefficients.timing,
     },
     // پیکربندی‌های ذخیره‌شده پیش از سرویس «همراه با کارشناس»، این سرویس را ندارند.
     // به جای کنار گذاشتن ویرایش‌های مدیر، فقط سرویس‌های تازه را اضافه می‌کنیم.
@@ -81,15 +90,20 @@ export function migrateConfig(raw: unknown): PricingConfig {
      * قفل نرخ‌نامه پس از ادغام ویرایش‌های مدیر:
      *   ۱) تعمیر در محل (عیب‌یابی، باتری، تعمیر) = ایاب و ذهاب ۵۰۰٬۰۰۰ تومان سند
      *      با اجرت «توافقی» که خودکار به فاکتور اضافه نمی‌شود.
-     *   ۲) حمل موتورسیکلت = عیناً نرخ کفی خودروبر و هرگز ارزان‌تر.
-     * ویرایش مدیر روی بقیه میدان‌ها محترم است، ولی این دو قاعده از پنل
+     * ویرایش مدیر روی بقیه میدان‌ها محترم است، ولی این قاعده از پنل
      * قابل شکستن نیست؛ هر بلوب قدیمی KV هم همین‌جا اصلاح می‌شود.
      */
     services: guardedServices(mergeServices(base, stored)),
     cities: stored.cities?.length ? stored.cities.map((c) => ({ ...c })) : base.cities,
-    distanceBands: stored.distanceBands?.length ? stored.distanceBands : base.distanceBands,
-    fallbackChain: stored.fallbackChain?.length ? stored.fallbackChain : base.fallbackChain,
-    regionalEstimates: stored.regionalEstimates?.length ? stored.regionalEstimates : base.regionalEstimates,
+    distanceBands: stored.distanceBands?.length
+      ? stored.distanceBands
+      : base.distanceBands,
+    fallbackChain: stored.fallbackChain?.length
+      ? stored.fallbackChain
+      : base.fallbackChain,
+    regionalEstimates: stored.regionalEstimates?.length
+      ? stored.regionalEstimates
+      : base.regionalEstimates,
   }
 }
 
@@ -106,7 +120,10 @@ export function migrateConfig(raw: unknown): PricingConfig {
  *   ۲) ریشه‌های بازنشسته صفر می‌شوند — اضافه‌بهای نوع خودرو و نرخ کیلومتری
  *      عمومی در مدل تازه وظیفه‌ای ندارند و اگر زنده بمانند دو بار پول می‌گیرند.
  */
-function migrateYadakKesh(base: PricingConfig, stored: Partial<PricingConfig>): PricingConfig["yadakKesh"] {
+function migrateYadakKesh(
+  base: PricingConfig,
+  stored: Partial<PricingConfig>,
+): PricingConfig["yadakKesh"] {
   const old = stored.yadakKesh
   const merged: PricingConfig["yadakKesh"] = {
     ...base.yadakKesh,
@@ -115,17 +132,24 @@ function migrateYadakKesh(base: PricingConfig, stored: Partial<PricingConfig>): 
     /* ── ساختار نرخ‌نامه — اگر نبود، از سند مرجع پر می‌شود ── */
     groups: old?.groups?.length ? old.groups : cloneTariffGroups(),
     vehicles: old?.vehicles?.length ? old.vehicles : cloneVehicleCatalog(),
-    specialConditions: old?.specialConditions?.length ? old.specialConditions : cloneSpecialConditions(),
+    specialConditions: old?.specialConditions?.length
+      ? old.specialConditions
+      : cloneSpecialConditions(),
     document: old?.document ?? YADAK_TARIFF_DOCUMENT,
     distanceRounding: old?.distanceRounding ?? base.yadakKesh.distanceRounding,
     priceRoundTo:
-      typeof old?.priceRoundTo === "number" ? old.priceRoundTo : base.yadakKesh.priceRoundTo,
+      typeof old?.priceRoundTo === "number"
+        ? old.priceRoundTo
+        : base.yadakKesh.priceRoundTo,
     modifierStacking: old?.modifierStacking ?? base.yadakKesh.modifierStacking,
     modifierBase: old?.modifierBase ?? base.yadakKesh.modifierBase,
-    maxRangeSpreadPercent: old?.maxRangeSpreadPercent ?? base.yadakKesh.maxRangeSpreadPercent,
+    maxRangeSpreadPercent:
+      old?.maxRangeSpreadPercent ?? base.yadakKesh.maxRangeSpreadPercent,
 
     /* ── جدول‌های قدیمی ── */
-    vehicleSurcharges: old?.vehicleSurcharges?.length ? old.vehicleSurcharges : base.yadakKesh.vehicleSurcharges,
+    vehicleSurcharges: old?.vehicleSurcharges?.length
+      ? old.vehicleSurcharges
+      : base.yadakKesh.vehicleSurcharges,
     conditionSurcharges: old?.conditionSurcharges?.length
       ? old.conditionSurcharges
       : base.yadakKesh.conditionSurcharges,
@@ -141,7 +165,11 @@ function migrateYadakKesh(base: PricingConfig, stored: Partial<PricingConfig>): 
    * قبلاً در گروه دیده شده است. اگر اضافه‌بهای نوع خودروی قدیمی را زنده
    * نگه داریم، مشتری دو بار بابت یک چیز پول می‌دهد (قانون ۱۰ کارفرما).
    */
-  merged.vehicleSurcharges = merged.vehicleSurcharges.map((row) => ({ ...row, amount: 0, enabled: false }))
+  merged.vehicleSurcharges = merged.vehicleSurcharges.map((row) => ({
+    ...row,
+    amount: 0,
+    enabled: false,
+  }))
   merged.maxVehicleSurcharge = 0
   merged.perKm = 0
   merged.baseFee = 0
@@ -171,7 +199,10 @@ function migrateYadakKesh(base: PricingConfig, stored: Partial<PricingConfig>): 
  * اضافه شده و مدیر هرگز آن را ندیده، باید اضافه شود — وگرنه سرویس
  * تازه هرگز در سایت ظاهر نمی‌شود.
  */
-function mergeServices(base: PricingConfig, stored: Partial<PricingConfig>): PricingConfig["services"] {
+function mergeServices(
+  base: PricingConfig,
+  stored: Partial<PricingConfig>,
+): PricingConfig["services"] {
   if (!stored.services?.length) return base.services
 
   const merged = stored.services.map((s) => ({ ...s }))

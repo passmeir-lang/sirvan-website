@@ -24,12 +24,9 @@ export function InspectionChecklist({
   return (
     <div className="space-y-3">
       <p className="text-sm text-slate-600">
-        <span className="font-bold text-primary-950 ltr-numbers">{total}</span>{" "}
-        بند در{" "}
-        <span className="font-bold text-primary-950 ltr-numbers">
-          {data.length}
-        </span>{" "}
-        گروه — هر بند با دلیل اهمیتش.
+        <span className="font-bold text-primary-950 ltr-numbers">{total}</span> بند در{" "}
+        <span className="font-bold text-primary-950 ltr-numbers">{data.length}</span> گروه
+        — هر بند با دلیل اهمیتش.
       </p>
 
       {data.map((group, groupIndex) => (
@@ -43,9 +40,7 @@ export function InspectionChecklist({
               <span className="block font-display text-sm font-bold text-primary-950">
                 {group.title}
               </span>
-              <span className="mt-0.5 block text-xs text-slate-500">
-                {group.summary}
-              </span>
+              <span className="mt-0.5 block text-xs text-slate-500">{group.summary}</span>
             </span>
             <span className="flex shrink-0 items-center gap-2">
               <span className="rounded-full bg-slate-100 px-2 py-0.5 text-2xs font-semibold text-slate-600 ltr-numbers">
@@ -98,9 +93,7 @@ export function ChecklistSummary({
           key={group.id}
           className="flex items-center justify-between gap-2 rounded-lg bg-slate-100/70 px-3 py-2"
         >
-          <span className="text-sm font-semibold text-primary-950">
-            {group.title}
-          </span>
+          <span className="text-sm font-semibold text-primary-950">{group.title}</span>
           <span className="shrink-0 text-2xs font-bold text-slate-500 ltr-numbers">
             {group.items.length}
           </span>

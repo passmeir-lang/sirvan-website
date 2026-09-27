@@ -52,7 +52,10 @@ export const rahnamaKharidKhodroAzShahrDigar: BlogPost = {
         "روش سوم — کفی همراه کارشناس: کارشناس در محل بازرسی می‌کند، گزارش را می‌بینید، تصمیم می‌گیرید و فقط پس از تأیید شما بارگیری انجام می‌شود.",
       ],
       links: [
-        { label: "دریافت خودرو از شهر دیگر تا درب خانه", href: "/expert/dealer-to-home/" },
+        {
+          label: "دریافت خودرو از شهر دیگر تا درب خانه",
+          href: "/expert/dealer-to-home/",
+        },
         {
           label: "هزینه‌ی حمل خودرو بین‌شهری",
           href: "/blog/hazine-haml-khodro-beynshahri/",

@@ -8,10 +8,20 @@
  */
 
 import { MAX_CONFIG_BYTES } from "../../../../pricing/kv-schema"
-import type { AdminConfigResponse, SaveRequest, SaveResponse } from "../../../../pricing/kv-schema"
+import type {
+  AdminConfigResponse,
+  SaveRequest,
+  SaveResponse,
+} from "../../../../pricing/kv-schema"
 import type { PagesContext } from "../../../../server/env"
 import { requireAdmin } from "../../../../server/guard-request"
-import { guarded, jsonError, jsonResponse, methodNotAllowed, readJsonBody } from "../../../../server/http"
+import {
+  guarded,
+  jsonError,
+  jsonResponse,
+  methodNotAllowed,
+  readJsonBody,
+} from "../../../../server/http"
 import { readEnvelope, readHistory, saveConfig } from "../../../../server/repository"
 
 export const onRequest = (context: PagesContext): Promise<Response> =>
@@ -51,7 +61,8 @@ export const onRequest = (context: PagesContext): Promise<Response> =>
       config: payload.config,
       summary: typeof payload.summary === "string" ? payload.summary : undefined,
       section: typeof payload.section === "string" ? payload.section : undefined,
-      baseRevision: typeof payload.baseRevision === "number" ? payload.baseRevision : undefined,
+      baseRevision:
+        typeof payload.baseRevision === "number" ? payload.baseRevision : undefined,
       actor: guard.identity.email,
     })
 

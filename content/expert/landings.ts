@@ -46,8 +46,7 @@ export const expertLandings: ExpertLanding[] = [
     metaTitle: "خودروبر کفی همراه کارشناس | کارشناسی پیش از حمل — سیروان",
     metaDescription:
       "کفی و کارشناس خودرو با هم اعزام می‌شوند. خودرو پیش از بارگیری کارشناسی و عکس‌برداری می‌شود و گزارش پیش از حرکت به دست شما می‌رسد.",
-    excerpt:
-      "یک بار هماهنگی، دو کار: خودرو را کارشناس می‌بیند و همان کفی آن را می‌برد.",
+    excerpt: "یک بار هماهنگی، دو کار: خودرو را کارشناس می‌بیند و همان کفی آن را می‌برد.",
     audience: "کسی که خودرو خریده و می‌خواهد پیش از حمل، خیالش از وضعیت فنی راحت شود.",
     heroPoints: [
       "کارشناس و کفی، همزمان در محل",
@@ -100,11 +99,7 @@ export const expertLandings: ExpertLanding[] = [
       "mazaya-haml-khodro-hamrah-karshenas",
       "khodro-ra-ghabl-az-haml-karshenasi-konim",
     ],
-    keywords: [
-      "خودروبر با کارشناس",
-      "کفی و کارشناس خودرو",
-      "حمل خودرو پس از کارشناسی",
-    ],
+    keywords: ["خودروبر با کارشناس", "کفی و کارشناس خودرو", "حمل خودرو پس از کارشناسی"],
   },
   {
     slug: "zero-km-inspection",
@@ -112,8 +107,7 @@ export const expertLandings: ExpertLanding[] = [
     metaTitle: "کارشناسی خودروی صفر کیلومتر هنگام تحویل | سیروان",
     metaDescription:
       "پیش از امضای فرم تحویل نمایندگی، کارشناس ما خودروی صفر را کامل بررسی می‌کند و بعد با کفی بدون یک کیلومتر کارکرد به خانه می‌رسانیم.",
-    excerpt:
-      "صفر کیلومتر وقتی معنا دارد که واقعاً صفر بماند.",
+    excerpt: "صفر کیلومتر وقتی معنا دارد که واقعاً صفر بماند.",
     audience: "خریدار خودروی صفر که نوبت تحویلش رسیده است.",
     heroPoints: [
       "کنترل پیش از امضای فرم تحویل",
@@ -276,11 +270,7 @@ expertLandings.push(
       "eshtebahat-rayej-tahvil-khodro",
       "cheklist-tahvil-khodro",
     ],
-    keywords: [
-      "تحویل خودرو از نمایندگی",
-      "کارشناس تحویل خودرو",
-      "تحویل خودرو بدون حضور",
-    ],
+    keywords: ["تحویل خودرو از نمایندگی", "کارشناس تحویل خودرو", "تحویل خودرو بدون حضور"],
   },
   {
     slug: "showroom-pickup",
@@ -372,7 +362,11 @@ expertLandings.push(
     checklistKind: "used",
     inspectionType: "used",
     sellerType: "dealer",
-    relatedSlugs: ["flatbed-with-expert", "zero-km-inspection", "used-vehicle-inspection"],
+    relatedSlugs: [
+      "flatbed-with-expert",
+      "zero-km-inspection",
+      "used-vehicle-inspection",
+    ],
     relatedArticles: [
       "rahnama-kharid-khodro-az-shahr-digar",
       "mazaya-haml-khodro-hamrah-karshenas",
@@ -434,16 +428,16 @@ expertLandings.push(
     checklistKind: "luxury",
     inspectionType: "luxury",
     sellerType: "private",
-    relatedSlugs: ["imported-vehicle-inspection", "flatbed-with-expert", "auction-pickup"],
+    relatedSlugs: [
+      "imported-vehicle-inspection",
+      "flatbed-with-expert",
+      "auction-pickup",
+    ],
     relatedArticles: [
       "mazaya-haml-khodro-hamrah-karshenas",
       "khodro-ra-ghabl-az-haml-karshenasi-konim",
     ],
-    keywords: [
-      "حمل خودروی لوکس",
-      "حمل خودروی گران‌قیمت",
-      "حمل خودروی برقی",
-    ],
+    keywords: ["حمل خودروی لوکس", "حمل خودروی گران‌قیمت", "حمل خودروی برقی"],
   },
   {
     slug: "imported-vehicle-inspection",
@@ -477,16 +471,16 @@ expertLandings.push(
     checklistKind: "imported",
     inspectionType: "imported",
     sellerType: "private",
-    relatedSlugs: ["luxury-vehicle-transport", "used-vehicle-inspection", "auction-pickup"],
+    relatedSlugs: [
+      "luxury-vehicle-transport",
+      "used-vehicle-inspection",
+      "auction-pickup",
+    ],
     relatedArticles: [
       "tafavot-karshenasi-sefr-va-karkarde",
       "chera-ghabl-az-tahvil-karshenasi",
     ],
-    keywords: [
-      "کارشناسی خودروی وارداتی",
-      "استعلام VIN خودرو",
-      "اصالت سنجی قطعات خودرو",
-    ],
+    keywords: ["کارشناسی خودروی وارداتی", "استعلام VIN خودرو", "اصالت سنجی قطعات خودرو"],
   },
   {
     slug: "auction-pickup",

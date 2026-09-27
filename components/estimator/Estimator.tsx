@@ -965,7 +965,8 @@ export function Estimator() {
               className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
               aria-hidden="true"
             />
-            ارزش تقریبی خودرو را انتخاب کنید؛ مبلغ بارنامه و بیمه‌نامه از همین ارزش حساب می‌شود.
+            ارزش تقریبی خودرو را انتخاب کنید؛ مبلغ بارنامه و بیمه‌نامه از همین ارزش حساب
+            می‌شود.
           </p>
           <div className="grid grid-cols-2 gap-2.5">
             {VALUE_OPTIONS.map((o) => (
@@ -1003,9 +1004,9 @@ export function Estimator() {
           {needsInspection === true ? (
             <p className="flex items-start gap-2 rounded-2xl border border-success-600/30 bg-success-600/10 p-3 text-xs leading-6 text-success-100/90">
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              کارمزد کارشناسی خودرو {faNum(INSPECTION_FLAT_FEE)} {config.general.currency} است — نرخ
-              ثابت در هر مسافت و هر شرایطی. اعزام کارشناس، گزارش تصویری و گزارش کتبی
-              داخل همین مبلغ است.
+              کارمزد کارشناسی خودرو {faNum(INSPECTION_FLAT_FEE)} {config.general.currency}{" "}
+              است — نرخ ثابت در هر مسافت و هر شرایطی. اعزام کارشناس، گزارش تصویری و گزارش
+              کتبی داخل همین مبلغ است.
             </p>
           ) : null}
         </div>

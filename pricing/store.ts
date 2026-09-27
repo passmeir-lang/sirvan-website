@@ -32,7 +32,8 @@ export function exportConfigJson(config: PricingConfig): string {
   return JSON.stringify(config, null, 2)
 }
 
-export type ImportResult = { ok: true; config: PricingConfig } | { ok: false; error: string }
+export type ImportResult =
+  { ok: true; config: PricingConfig } | { ok: false; error: string }
 
 /**
  * خواندن فایل پشتیبان.

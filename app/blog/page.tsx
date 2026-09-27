@@ -1,18 +1,18 @@
-import type { Metadata } from "next"
 import Link from "next/link"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { CtaBand } from "@/components/shared/CtaBand"
 import { posts } from "@/content/blog"
 import { faDigits } from "@/lib/utils"
 import { JsonLd } from "@/components/seo/JsonLd"
-import { webPageSchema } from "@/lib/schema"
+import { itemListSchema, webPageSchema } from "@/lib/schema"
+import { pageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "مجله سیروان — راهنمای امداد و حمل خودرو",
+export const metadata = pageMetadata({
+  title: "مجله حمل خودرو و امداد جاده‌ای | خودروبر سیروان",
   description:
-    "راهنماهای کاربردی برای رانندگان: خرابی خودرو در جاده، باتری‌به‌دست امن، حمل خودروی اتوماتیک و لوکس، هزینه‌های حمل و نکات سفر.",
-  alternates: { canonical: "/blog/" },
-}
+    "راهنماهای تخصصی و کاربردی حمل خودرو با کفی، امداد جاده‌ای، هزینه خودروبر، بیمه و بارنامه، خودروهای اتوماتیک، برقی، لوکس و تصادفی.",
+  path: "/blog/",
+})
 
 export default function BlogPage() {
   return (
@@ -24,6 +24,15 @@ export default function BlogPage() {
             "راهنماهای کاربردی درباره‌ی حمل خودرو با کفی، هزینه‌ها، کارشناسی پیش از تحویل و امداد خودروی اضطراری.",
           path: "/blog/",
           type: "CollectionPage",
+        })}
+      />
+      <JsonLd
+        data={itemListSchema({
+          name: "مقاله‌های مجله خودروبر سیروان",
+          items: posts.map((post) => ({
+            name: post.title,
+            href: `/blog/${post.slug}/`,
+          })),
         })}
       />
       <Breadcrumbs items={[{ name: "مجله", href: "/blog/" }]} />
@@ -44,7 +53,15 @@ export default function BlogPage() {
                 <h2 className="text-xl">{p.title}</h2>
                 <p className="text-sm text-primary-500">{p.excerpt}</p>
                 <span className="mt-auto pt-2 text-xs text-primary-500">
-                  زمان مطالعه: {faDigits(String(p.readingMinutes))} دقیقه
+                  <time dateTime={p.publishDate}>
+                    {new Intl.DateTimeFormat("fa-IR", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    }).format(new Date(`${p.publishDate}T12:00:00Z`))}
+                  </time>
+                  {" · "}
+                  {faDigits(String(p.readingMinutes))} دقیقه مطالعه
                 </span>
               </Link>
             </li>

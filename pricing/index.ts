@@ -50,4 +50,9 @@ export * from "./validator"
 export * from "./admin-schema"
 export * from "./store"
 export * from "./public-config"
-export { defaultCityTariffs, TARIFF_SHEET_DATE, TARIFF_REVIEW_DATE, TEHRAN_ENTRY_FEE_DEFAULT } from "./data/city-tariffs"
+export {
+  defaultCityTariffs,
+  TARIFF_SHEET_DATE,
+  TARIFF_REVIEW_DATE,
+  TEHRAN_ENTRY_FEE_DEFAULT,
+} from "./data/city-tariffs"

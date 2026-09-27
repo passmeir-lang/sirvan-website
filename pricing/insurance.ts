@@ -35,11 +35,17 @@ const OFF: InsuranceResult = {
 }
 
 /** پله مربوط به یک ارزش خودرو را پیدا می‌کند */
-export function findInsuranceBracket(rules: InsuranceRules, vehicleValue: number): InsuranceBracket | undefined {
+export function findInsuranceBracket(
+  rules: InsuranceRules,
+  vehicleValue: number,
+): InsuranceBracket | undefined {
   return rules.brackets
     .filter((b) => b.enabled)
     .sort((a, b) => a.fromValue - b.fromValue)
-    .find((b) => vehicleValue >= b.fromValue && (b.toValue == null || vehicleValue < b.toValue))
+    .find(
+      (b) =>
+        vehicleValue >= b.fromValue && (b.toValue == null || vehicleValue < b.toValue),
+    )
 }
 
 /**
@@ -100,16 +106,27 @@ export function calculateInsurance(
     `پله «${bracket.label}» با نرخ ${bracket.percent}٪`,
     `${fmt(vehicleValue)} × ${bracket.percent}٪ = ${fmt(rawAmount)} تومان`,
   ]
-  if (minApplied) parts.push(`کمتر از حداقل بود، به ${fmt(bracket.minFee)} تومان افزایش یافت`)
-  if (maxApplied) parts.push(`بیشتر از سقف بود، به ${fmt(bracket.maxFee)} تومان کاهش یافت`)
+  if (minApplied)
+    parts.push(`کمتر از حداقل بود، به ${fmt(bracket.minFee)} تومان افزایش یافت`)
+  if (maxApplied)
+    parts.push(`بیشتر از سقف بود، به ${fmt(bracket.maxFee)} تومان کاهش یافت`)
 
-  return { amount, bracket, explain: parts.join(" ← "), rawAmount, minApplied, maxApplied }
+  return {
+    amount,
+    bracket,
+    explain: parts.join(" ← "),
+    rawAmount,
+    minApplied,
+    maxApplied,
+  }
 }
 
 /** بررسی سلامت پله‌های بیمه */
 export function checkInsuranceCoverage(rules: InsuranceRules): string[] {
   const issues: string[] = []
-  const active = rules.brackets.filter((b) => b.enabled).sort((a, b) => a.fromValue - b.fromValue)
+  const active = rules.brackets
+    .filter((b) => b.enabled)
+    .sort((a, b) => a.fromValue - b.fromValue)
   if (rules.enabled && active.length === 0) {
     issues.push("بیمه فعال است ولی هیچ پله‌ای تعریف نشده است.")
     return issues

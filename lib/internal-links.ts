@@ -63,7 +63,6 @@ export function clusterFromSlug(slug: string, relatedService?: string): ClusterI
       "barghi",
       "classic",
       "kharab",
-      "motorcycle",
     ])
   )
     return "flatbed"
@@ -115,8 +114,6 @@ function serviceAnchors(slug: string, title: string): string[] {
     return ["تعمیر خودرو در محل", "مکانیک سیار تهران", "رفع خرابی خودرو در محل"]
   if (slug === "rahasazi-va-winch")
     return ["وینچ خودرو", "رهاسازی خودرو از گل و برف", "خارج کردن خودرو از پارکینگ"]
-  if (slug === "haml-motorsiklet")
-    return ["حمل موتورسیکلت با کفی", "حمل موتور سنگین", "خودروبر موتورسیکلت"]
   return [title]
 }
 

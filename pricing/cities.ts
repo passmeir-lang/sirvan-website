@@ -28,7 +28,10 @@ export function isTehran(name: string | null | undefined): boolean {
 }
 
 /** پیدا کردن دقیق یک شهر در جدول (با در نظر گرفتن نام‌های دیگر) */
-export function findCity(cities: CityTariff[], name: string | null | undefined): CityTariff | undefined {
+export function findCity(
+  cities: CityTariff[],
+  name: string | null | undefined,
+): CityTariff | undefined {
   if (!name) return undefined
   const target = normalizeCityName(name)
   if (!target) return undefined
@@ -63,7 +66,9 @@ export function searchCities(cities: CityTariff[], query: string): CityTariff[] 
 
 /** فهرست استان‌های موجود به ترتیب الفبا */
 export function listProvinces(cities: CityTariff[]): string[] {
-  return [...new Set(cities.map((c) => c.province))].sort((a, b) => a.localeCompare(b, "fa"))
+  return [...new Set(cities.map((c) => c.province))].sort((a, b) =>
+    a.localeCompare(b, "fa"),
+  )
 }
 
 export type CityStats = {
@@ -115,19 +120,34 @@ export type BulkCityEdit = {
   setConfidence?: Confidence
 }
 
-export function applyBulkEdit(cities: CityTariff[], selectedKeys: Set<string>, edit: BulkCityEdit): CityTariff[] {
+export function applyBulkEdit(
+  cities: CityTariff[],
+  selectedKeys: Set<string>,
+  edit: BulkCityEdit,
+): CityTariff[] {
   return cities.map((c) => {
     if (!selectedKeys.has(cityKey(c))) return c
     const next: CityTariff = { ...c }
-    if (edit.setBasePrice != null) next.basePrice = Math.max(0, Math.round(edit.setBasePrice))
+    if (edit.setBasePrice != null)
+      next.basePrice = Math.max(0, Math.round(edit.setBasePrice))
     if (edit.adjustPercent != null) {
-      next.basePrice = Math.max(0, Math.round(next.basePrice * (1 + edit.adjustPercent / 100)))
-      if (next.priceMax != null) next.priceMax = Math.max(0, Math.round(next.priceMax * (1 + edit.adjustPercent / 100)))
+      next.basePrice = Math.max(
+        0,
+        Math.round(next.basePrice * (1 + edit.adjustPercent / 100)),
+      )
+      if (next.priceMax != null)
+        next.priceMax = Math.max(
+          0,
+          Math.round(next.priceMax * (1 + edit.adjustPercent / 100)),
+        )
     }
     if (edit.setCoefficient != null) next.coefficient = edit.setCoefficient
-    if (edit.setRemoteCoefficient != null) next.remoteCoefficient = edit.setRemoteCoefficient
-    if (edit.setMountainCoefficient != null) next.mountainCoefficient = edit.setMountainCoefficient
-    if (edit.setIslandCoefficient != null) next.islandCoefficient = edit.setIslandCoefficient
+    if (edit.setRemoteCoefficient != null)
+      next.remoteCoefficient = edit.setRemoteCoefficient
+    if (edit.setMountainCoefficient != null)
+      next.mountainCoefficient = edit.setMountainCoefficient
+    if (edit.setIslandCoefficient != null)
+      next.islandCoefficient = edit.setIslandCoefficient
     if (edit.setEnabled != null) next.enabled = edit.setEnabled
     if (edit.setProvince) next.province = edit.setProvince
     if (edit.setNotes != null) next.notes = edit.setNotes
@@ -234,7 +254,13 @@ export function citiesFromCsv(csv: string, existing: CityTariff[]): CsvImportRes
   const text = csv.replace(/^\uFEFF/, "").trim()
   const lines = text.split(/\r?\n/).filter((l) => l.trim())
   if (lines.length < 2) {
-    return { cities: existing, added: 0, updated: 0, skipped: 0, errors: ["فایل خالی است یا فقط سرستون دارد."] }
+    return {
+      cities: existing,
+      added: 0,
+      updated: 0,
+      skipped: 0,
+      errors: ["فایل خالی است یا فقط سرستون دارد."],
+    }
   }
 
   const map = new Map(existing.map((c) => [cityKey(c), { ...c }]))
@@ -271,7 +297,10 @@ export function citiesFromCsv(csv: string, existing: CityTariff[]): CsvImportRes
       city,
       province,
       basePrice: Math.round(basePrice),
-      priceMax: Number.isFinite(priceMaxRaw) && priceMaxRaw > 0 ? Math.round(priceMaxRaw) : undefined,
+      priceMax:
+        Number.isFinite(priceMaxRaw) && priceMaxRaw > 0
+          ? Math.round(priceMaxRaw)
+          : undefined,
       zone: (cells[4] ?? "").includes("تهران") ? "tehran-province" : "intercity",
       coefficient: num(5, 1),
       remoteCoefficient: num(6, 1),
@@ -282,7 +311,8 @@ export function citiesFromCsv(csv: string, existing: CityTariff[]): CsvImportRes
         .split("|")
         .map((s) => s.trim())
         .filter(Boolean),
-      confidence: ((cells[11] ?? "").trim() as Confidence) || prev?.confidence || "medium",
+      confidence:
+        ((cells[11] ?? "").trim() as Confidence) || prev?.confidence || "medium",
       sourceImage: (cells[12] ?? "").trim() || prev?.sourceImage || "ورود دستی CSV",
       lastUpdated: (cells[13] ?? "").trim() || prev?.lastUpdated || "",
       notes: (cells[14] ?? "").trim() || undefined,

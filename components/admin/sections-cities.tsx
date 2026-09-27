@@ -170,7 +170,11 @@ export function CitiesSection({ config, update, query }: SectionProps) {
       {/* آمار */}
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="کل شهرها" value={String(stats.total)} />
-        <Stat label="فعال" value={String(stats.enabled)} hint={`${stats.provinces} استان`} />
+        <Stat
+          label="فعال"
+          value={String(stats.enabled)}
+          hint={`${stats.provinces} استان`}
+        />
         <Stat
           label="استان تهران / بین‌شهری"
           value={`${stats.tehranProvince} / ${stats.intercity}`}
@@ -311,7 +315,9 @@ export function CitiesSection({ config, update, query }: SectionProps) {
                         ) : (
                           <SmartCell
                             field={c}
-                            value={asRecord(city)[c.key] ?? (c.type === "multiplier" ? 1 : "")}
+                            value={
+                              asRecord(city)[c.key] ?? (c.type === "multiplier" ? 1 : "")
+                            }
                             onChange={(v) =>
                               update(
                                 (d) => {
@@ -368,10 +374,14 @@ export function CitiesSection({ config, update, query }: SectionProps) {
           {/* صفحه‌بندی */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-4">
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              نمایش {pageRows.length} ردیف از {filtered.length} — صفحه {safePage + 1} از {maxPage + 1}
+              نمایش {pageRows.length} ردیف از {filtered.length} — صفحه {safePage + 1} از{" "}
+              {maxPage + 1}
             </span>
             <div className="flex gap-2">
-              <Button onClick={() => setPage(Math.max(0, safePage - 1))} disabled={safePage === 0}>
+              <Button
+                onClick={() => setPage(Math.max(0, safePage - 1))}
+                disabled={safePage === 0}
+              >
                 صفحه قبل
               </Button>
               <Button
@@ -423,8 +433,9 @@ export function CitiesSection({ config, update, query }: SectionProps) {
         }
       >
         <p className="mb-3 text-sm leading-7 text-slate-600 dark:text-slate-300">
-          محتوای کپی‌شده از اکسل را اینجا بچسبانید. سطر اول باید عنوان ستون‌ها باشد — همان‌طور که
-          در خروجی CSV می‌بینید. شهرهای موجود به‌روز می‌شوند و شهرهای تازه اضافه می‌شوند. هیچ شهری حذف نمی‌شود.
+          محتوای کپی‌شده از اکسل را اینجا بچسبانید. سطر اول باید عنوان ستون‌ها باشد —
+          همان‌طور که در خروجی CSV می‌بینید. شهرهای موجود به‌روز می‌شوند و شهرهای تازه
+          اضافه می‌شوند. هیچ شهری حذف نمی‌شود.
         </p>
         <TextArea value={pasteText} onChange={setPasteText} rows={10} />
       </Modal>
@@ -489,7 +500,8 @@ function BulkEditModal({
           </span>
           <NumberInput value={adjustPercent} step={1} onChange={setAdjustPercent} />
           <span className="mt-1.5 block text-xs leading-6 text-slate-500 dark:text-slate-400">
-            مثلاً ۱۰ یعنی ۱۰ درصد گران‌تر، و ۱۰- یعنی ۱۰ درصد ارزان‌تر. صفر یعنی بدون تغییر.
+            مثلاً ۱۰ یعنی ۱۰ درصد گران‌تر، و ۱۰- یعنی ۱۰ درصد ارزان‌تر. صفر یعنی بدون
+            تغییر.
           </span>
         </label>
 

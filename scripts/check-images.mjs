@@ -49,7 +49,10 @@ for (const b of blocks) {
   }
   const widthsM = b.match(/widths:\s*\[([0-9,\s]+)\]/)
   const widths = widthsM
-    ? widthsM[1].split(",").map((s) => Number(s.trim())).filter(Boolean)
+    ? widthsM[1]
+        .split(",")
+        .map((s) => Number(s.trim()))
+        .filter(Boolean)
     : []
   const hrefs = [...b.matchAll(/href:\s*"([^"]+)"/g)].map((m) => m[1])
   photos.push({
@@ -81,9 +84,12 @@ expected.add(ogFile)
 if (!existsSync(PUBLIC_DIR)) {
   err("public-missing", PUBLIC_DIR + " وجود ندارد — npm run images را اجرا کنید")
 } else {
-  const onDisk = new Set(readdirSync(PUBLIC_DIR).filter((f) => /\.(avif|webp|jpg|jpeg|png)$/i.test(f)))
+  const onDisk = new Set(
+    readdirSync(PUBLIC_DIR).filter((f) => /\.(avif|webp|jpg|jpeg|png)$/i.test(f)),
+  )
   for (const f of expected)
-    if (!onDisk.has(f)) err("asset-missing", "رجیستری وعده داده ولی روی دیسک نیست: /images/" + f)
+    if (!onDisk.has(f))
+      err("asset-missing", "رجیستری وعده داده ولی روی دیسک نیست: /images/" + f)
   for (const f of onDisk)
     if (!expected.has(f)) warn("asset-unused", "فایل بدون استفاده در خروجی: /images/" + f)
   for (const f of onDisk) {
@@ -98,7 +104,11 @@ if (existsSync(SRC_DIR)) {
   if (originals.length !== photos.length)
     warn(
       "source-count",
-      "تعداد عکس اصلی (" + originals.length + ") با تعداد رکورد رجیستری (" + photos.length + ") یکی نیست",
+      "تعداد عکس اصلی (" +
+        originals.length +
+        ") با تعداد رکورد رجیستری (" +
+        photos.length +
+        ") یکی نیست",
     )
 } else warn("source-missing", SRC_DIR + " وجود ندارد")
 
@@ -106,17 +116,21 @@ if (existsSync(SRC_DIR)) {
 const seenAlt = new Map()
 for (const p of photos) {
   if (!p.alt.trim()) err("alt-empty", p.id + ": alt خالی است")
-  if (p.alt.length > ALT_MAX) warn("alt-long", p.id + ": alt بیش از " + ALT_MAX + " کاراکتر")
-  if (seenAlt.has(p.alt)) err("alt-duplicate", p.id + " و " + seenAlt.get(p.alt) + ": alt یکسان")
+  if (p.alt.length > ALT_MAX)
+    warn("alt-long", p.id + ": alt بیش از " + ALT_MAX + " کاراکتر")
+  if (seenAlt.has(p.alt))
+    err("alt-duplicate", p.id + " و " + seenAlt.get(p.alt) + ": alt یکسان")
   else seenAlt.set(p.alt, p.id)
   const counts = new Map()
   for (const t of p.alt.split(/\s+/).filter((t) => t.length > 2))
     counts.set(t, (counts.get(t) || 0) + 1)
   for (const [t, c] of counts)
-    if (c > 2) err("alt-stuffing", p.id + ': کلمه‌ی "' + t + '" ' + c + " بار در alt تکرار شده")
+    if (c > 2)
+      err("alt-stuffing", p.id + ': کلمه‌ی "' + t + '" ' + c + " بار در alt تکرار شده")
   if (!p.title.trim()) warn("title-empty", p.id + ": title خالی است")
   if (!p.caption.trim()) warn("caption-empty", p.id + ": caption خالی است")
-  if (!p.width || !p.height) err("dimension-missing", p.id + ": width/height ثبت نشده (خطر CLS)")
+  if (!p.width || !p.height)
+    err("dimension-missing", p.id + ": width/height ثبت نشده (خطر CLS)")
 }
 
 // ---- ۵) لینک‌های داخلی ----
@@ -185,7 +199,10 @@ for (const f of [...walkCode("app", []), ...walkCode("components", [])]) {
   const code = readFileSync(f, "utf8")
   for (const m of code.matchAll(/getPhoto\("([^"]+)"\)/g))
     if (!photoIds.includes(m[1]))
-      err("photo-id-broken", f + ': getPhoto("' + m[1] + '") — چنین شناسه‌ای در رجیستری نیست')
+      err(
+        "photo-id-broken",
+        f + ': getPhoto("' + m[1] + '") — چنین شناسه‌ای در رجیستری نیست',
+      )
 }
 
 // ---- ۹) slug های نگاشت در رجیستری باید واقعی باشند ----
@@ -212,7 +229,10 @@ for (const f of [...walkCode("app", []), ...walkCode("components", [])]) {
       if (!am) continue
       for (const sm of am[1].matchAll(/"([^"]+)"/g))
         if (!contentSlugs.has(sm[1]))
-          err("map-slug-broken", idm[1] + " → " + key + ': "' + sm[1] + '" در محتوا وجود ندارد')
+          err(
+            "map-slug-broken",
+            idm[1] + " → " + key + ': "' + sm[1] + '" در محتوا وجود ندارد',
+          )
     }
   }
 }
@@ -220,7 +240,9 @@ for (const f of [...walkCode("app", []), ...walkCode("components", [])]) {
 // ---- گزارش ----
 console.log("")
 console.log("بررسی تصاویر سیروان")
-console.log("رکوردهای رجیستری: " + photos.length + "   فایل‌های مورد انتظار: " + expected.size)
+console.log(
+  "رکوردهای رجیستری: " + photos.length + "   فایل‌های مورد انتظار: " + expected.size,
+)
 console.log("")
 for (const l of errors) console.log(l)
 for (const l of warns) console.log(l)

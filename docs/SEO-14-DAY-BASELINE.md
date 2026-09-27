@@ -10,15 +10,15 @@
 
 **۷۴ مسیر** (۱۵ ایستا + ۵۹ داده‌محور)، همه با اسلش پایانی (`next.config.mjs → trailingSlash: true`).
 
-| الگو | تعداد | منبع داده | قالب |
-|---|---|---|---|
-| صفحات ایستا | 15 | — | `app/*/page.tsx` |
-| `/services/[slug]/` | 5 | `content/services.ts` | `app/services/[slug]/page.tsx` |
-| `/khodrobar/[segment]/` | 9 | `content/segments.ts` | `app/khodrobar/[segment]/page.tsx` |
-| `/coverage/[slug]/` | 8 | `content/cities.ts` | `app/coverage/[slug]/page.tsx` |
-| `/routes/[slug]/` | 11 | `content/routes.ts` | `app/routes/[slug]/page.tsx` |
-| `/expert/[slug]/` | 9 | `content/expert/landings.ts` | `app/expert/[slug]/page.tsx` |
-| `/blog/[slug]/` | 19 | `content/articles/*` + `content/blog.ts` | `app/blog/[slug]/page.tsx` |
+| الگو                    | تعداد | منبع داده                                | قالب                               |
+| ----------------------- | ----- | ---------------------------------------- | ---------------------------------- |
+| صفحات ایستا             | 15    | —                                        | `app/*/page.tsx`                   |
+| `/services/[slug]/`     | 5     | `content/services.ts`                    | `app/services/[slug]/page.tsx`     |
+| `/khodrobar/[segment]/` | 9     | `content/segments.ts`                    | `app/khodrobar/[segment]/page.tsx` |
+| `/coverage/[slug]/`     | 8     | `content/cities.ts`                      | `app/coverage/[slug]/page.tsx`     |
+| `/routes/[slug]/`       | 11    | `content/routes.ts`                      | `app/routes/[slug]/page.tsx`       |
+| `/expert/[slug]/`       | 9     | `content/expert/landings.ts`             | `app/expert/[slug]/page.tsx`       |
+| `/blog/[slug]/`         | 19    | `content/articles/*` + `content/blog.ts` | `app/blog/[slug]/page.tsx`         |
 
 دو مسیر از الگوی پیش‌فرض خارج می‌شوند و فیلد `href` در `content/services.ts` آن را بازنویسی می‌کند:
 `khodrobar → /khodrobar/` و `expert-flatbed → /services/expert-flatbed/`. مسیر قدیمی `/services/khodrobar/` در `public/_redirects` با ۳۰۱ می‌رود.
@@ -37,15 +37,15 @@
 
 ## ۳. فهرست محتوا
 
-| لایه | حجم | محل |
-|---|---|---|
-| خدمات | 5 | `content/services.ts` |
-| زیرشاخه‌ی خودرو | 9 | `content/segments.ts` |
-| مناطق | 8 | `content/cities.ts` |
-| مسیرها | 11 | `content/routes.ts` |
-| لندینگ کارشناسی | 9 | `content/expert/landings.ts` |
-| مقاله | 19 (≈۱۴٬۶۵۰ واژه) | `content/articles/*.ts` + ۶ سید در `content/blog.ts` |
-| نظر مشتری | **0** | `content/testimonials.ts` — آرایه‌ی خالی، عمدی |
+| لایه            | حجم               | محل                                                  |
+| --------------- | ----------------- | ---------------------------------------------------- |
+| خدمات           | 5                 | `content/services.ts`                                |
+| زیرشاخه‌ی خودرو | 9                 | `content/segments.ts`                                |
+| مناطق           | 8                 | `content/cities.ts`                                  |
+| مسیرها          | 11                | `content/routes.ts`                                  |
+| لندینگ کارشناسی | 9                 | `content/expert/landings.ts`                         |
+| مقاله           | 19 (≈۱۴٬۶۵۰ واژه) | `content/articles/*.ts` + ۶ سید در `content/blog.ts` |
+| نظر مشتری       | **0**             | `content/testimonials.ts` — آرایه‌ی خالی، عمدی       |
 
 آرایه‌ی خالی نظرات تصمیم درستی است: تا وقتی نظر واقعی وجود ندارد، نباید `AggregateRating` یا `Review` منتشر شود.
 
@@ -55,13 +55,13 @@
 
 **شکاف‌های واقعی:**
 
-| شکاف | شاهد در مخزن |
-|---|---|
-| بیمه‌ی حمل خودرو | `pricing/defaults.ts` نرخ ۰٫۱۵٪ دارد ولی هیچ صفحه‌ای آن را توضیح نمی‌دهد |
-| بارنامه | `pricing/waybill.ts` وجود دارد؛ محتوای قابل خزش ندارد |
-| نحوه‌ی بارگیری روی کفی | هیچ مقاله‌ای نیست — پرسش پرتکرار پیش از خرید |
-| حمل خودروی تصادفی با کفی | فقط صفحه‌ی سگمنت دارد، مقاله‌ی پشتیبان ندارد |
-| محتوای قیمت روی `/estimate/` | صفحه تقریباً خالی از متن قابل خزش است — فقط ابزار کلاینتی |
+| شکاف                         | شاهد در مخزن                                                             |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| بیمه‌ی حمل خودرو             | `pricing/defaults.ts` نرخ ۰٫۱۵٪ دارد ولی هیچ صفحه‌ای آن را توضیح نمی‌دهد |
+| بارنامه                      | `pricing/waybill.ts` وجود دارد؛ محتوای قابل خزش ندارد                    |
+| نحوه‌ی بارگیری روی کفی       | هیچ مقاله‌ای نیست — پرسش پرتکرار پیش از خرید                             |
+| حمل خودروی تصادفی با کفی     | فقط صفحه‌ی سگمنت دارد، مقاله‌ی پشتیبان ندارد                             |
+| محتوای قیمت روی `/estimate/` | صفحه تقریباً خالی از متن قابل خزش است — فقط ابزار کلاینتی                |
 
 ## ۹. گراف لینک داخلی — مشکل اصلی
 
@@ -88,12 +88,12 @@
 
 ## ۱۲. مشکلات فنی
 
-| مشکل | محل | شدت |
-|---|---|---|
-| متن نامرئی (`text-white` روی `bg-white`) | کامپوننت مشترک | بالا — می‌تواند متن پنهان تفسیر شود |
-| زنجیره‌ی ریدایرکت | `public/_redirects` | متوسط |
-| `<main>` تودرتو | `app/layout.tsx` + صفحات | متوسط — HTML نامعتبر |
-| صفر تصویر رستری در `public/` | کل سایت | پایین برای CWV، بالا برای OG |
+| مشکل                                     | محل                      | شدت                                 |
+| ---------------------------------------- | ------------------------ | ----------------------------------- |
+| متن نامرئی (`text-white` روی `bg-white`) | کامپوننت مشترک           | بالا — می‌تواند متن پنهان تفسیر شود |
+| زنجیره‌ی ریدایرکت                        | `public/_redirects`      | متوسط                               |
+| `<main>` تودرتو                          | `app/layout.tsx` + صفحات | متوسط — HTML نامعتبر                |
+| صفر تصویر رستری در `public/`             | کل سایت                  | پایین برای CWV، بالا برای OG        |
 
 نکته‌ی مثبت: `Hero.tsx` هیچ تصویری ندارد و LCP یک تیتر متنی است؛ فونت‌ها self-host با `font-display: swap` هستند. این وضعیت از نظر Core Web Vitals عالی است و نباید خراب شود.
 

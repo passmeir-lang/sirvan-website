@@ -51,6 +51,8 @@ type PageMetadataArgs = {
   type?: "website" | "article"
   publishedTime?: string
   modifiedTime?: string
+  /** تصویر اختصاصی صفحه برای Open Graph و Twitter */
+  image?: { url: string; alt: string; width?: number; height?: number }
   /** صفحات کم‌ارزش برای جستجو (مثل حریم خصوصی) */
   noindex?: boolean
 }
@@ -77,11 +79,13 @@ export function pageMetadata(args: PageMetadataArgs): Metadata {
       url: path,
       ...(args.publishedTime ? { publishedTime: args.publishedTime } : {}),
       ...(args.modifiedTime ? { modifiedTime: args.modifiedTime } : {}),
+      ...(args.image ? { images: [args.image] } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: args.title,
       description: args.description,
+      ...(args.image ? { images: [args.image.url] } : {}),
     },
     ...(args.noindex
       ? { robots: { index: false, follow: true } }
@@ -94,7 +98,5 @@ export function pageMetadata(args: PageMetadataArgs): Metadata {
  * فقط زمانی استفاده شود که هر سه بخش واقعاً محتوای صفحه را توصیف کنند.
  */
 export function commercialTitle(topic: string, qualifier?: string): string {
-  return qualifier
-    ? `${topic} | ${qualifier} | ${site.name}`
-    : `${topic} | ${site.name}`
+  return qualifier ? `${topic} | ${qualifier} | ${site.name}` : `${topic} | ${site.name}`
 }

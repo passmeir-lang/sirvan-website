@@ -30,9 +30,7 @@ export type MarketStats = {
 
 function median(sorted: number[]): number {
   const mid = Math.floor(sorted.length / 2)
-  return sorted.length % 2 === 0
-    ? (sorted[mid - 1] + sorted[mid]) / 2
-    : sorted[mid]
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid]
 }
 
 /** آمار یک مجموعه مشاهده */
@@ -45,8 +43,7 @@ export function summarize(observations: MarketObservation[]): MarketStats | null
 
   let stdev: number | null = null
   if (values.length >= 3) {
-    const variance =
-      values.reduce((s, v) => s + (v - mean) ** 2, 0) / (values.length - 1)
+    const variance = values.reduce((s, v) => s + (v - mean) ** 2, 0) / (values.length - 1)
     stdev = Math.sqrt(variance)
   }
 
@@ -74,9 +71,7 @@ export type ObservationFilter = {
 }
 
 /** فیلتر مشاهدات خام */
-export function selectObservations(
-  filter: ObservationFilter,
-): MarketObservation[] {
+export function selectObservations(filter: ObservationFilter): MarketObservation[] {
   return marketObservations.filter((o) => {
     if (filter.services && !filter.services.includes(o.service)) return false
     if (filter.metrics && !filter.metrics.includes(o.metric)) return false

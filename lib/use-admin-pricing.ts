@@ -69,7 +69,11 @@ export type AdminPricingApi = {
   undo: () => void
   redo: () => void
 
-  update: (mutate: (draft: PricingConfig) => void, summary: string, section: string) => void
+  update: (
+    mutate: (draft: PricingConfig) => void,
+    summary: string,
+    section: string,
+  ) => void
   replaceAll: (next: PricingConfig, summary: string, section: string) => void
   save: () => Promise<boolean>
   reload: () => Promise<void>

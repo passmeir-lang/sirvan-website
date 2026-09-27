@@ -36,7 +36,8 @@ export const ROADSIDE_TARIFF_SOURCE =
   "برگه تعرفه انجمن امداد خودرو (جرثقیل‌داران و امدادگران) استان تهران و البرز — " +
   "ستون‌های «اجرت خدمات ← تعمیرات فوری» و «تعمیر»"
 
-export const ROADSIDE_TARIFF_EFFECTIVE_DATE = "سال ۱۴۰۴ — طبق تیتر چاپ‌شده در بالای صفحه ۱"
+export const ROADSIDE_TARIFF_EFFECTIVE_DATE =
+  "سال ۱۴۰۴ — طبق تیتر چاپ‌شده در بالای صفحه ۱"
 
 /** «ایاب و ذهاب ۵۰۰ تومان» در سند = ۵۰۰٬۰۰۰ تومان (اعداد سند به هزار تومان چاپ شده‌اند) */
 export const ROADSIDE_DISPATCH_FEE: Money = 500_000
@@ -111,7 +112,9 @@ export const ROADSIDE_TARIFF_CELLS: RoadsideTariffCell[] = [
   },
 ]
 
-export const ROADSIDE_TARIFF_SERVICE_IDS: string[] = ROADSIDE_TARIFF_CELLS.map((c) => c.serviceId)
+export const ROADSIDE_TARIFF_SERVICE_IDS: string[] = ROADSIDE_TARIFF_CELLS.map(
+  (c) => c.serviceId,
+)
 
 /**
  * سرویس‌هایی که در این نرخ‌نامه هیچ ستونی ندارند و قیمتشان «سیاست شرکت» است.
@@ -149,7 +152,9 @@ export function roadsideLaborWarning(): EstimateWarning {
  * فاکتور یا یک ضریب عمومی مبلغ را بالا ببرد، مشتری عددی می‌بیند که در
  * نرخ‌نامه وجود ندارد.
  */
-export function normalizeRoadsideServices(services: ServiceDefinition[]): ServiceDefinition[] {
+export function normalizeRoadsideServices(
+  services: ServiceDefinition[],
+): ServiceDefinition[] {
   return services.map((service) => {
     if (!isRoadsideTariffService(service.id)) return service
     return {
@@ -181,7 +186,10 @@ export function checkRoadsideTariff(services: ServiceDefinition[]): string[] {
         `قیمت پایه «${label}» باید دقیقاً ۵۰۰٬۰۰۰ تومان (ایاب و ذهاب نرخ‌نامه) باشد، ولی ${service.basePrice} است.`,
       )
     }
-    if (service.minPrice !== ROADSIDE_DISPATCH_FEE || service.maxPrice !== ROADSIDE_DISPATCH_FEE) {
+    if (
+      service.minPrice !== ROADSIDE_DISPATCH_FEE ||
+      service.maxPrice !== ROADSIDE_DISPATCH_FEE
+    ) {
       issues.push(
         `حداقل و سقف «${label}» باید هر دو ۵۰۰٬۰۰۰ تومان باشد تا مبلغ اعلامی از نرخ‌نامه بیشتر نشود.`,
       )
@@ -192,7 +200,9 @@ export function checkRoadsideTariff(services: ServiceDefinition[]): string[] {
       )
     }
     if (service.coefficient !== 1) {
-      issues.push(`ضریب «${label}» باید ۱ باشد؛ نرخ‌نامه برای تعمیر در محل هیچ ضریبی ندارد.`)
+      issues.push(
+        `ضریب «${label}» باید ۱ باشد؛ نرخ‌نامه برای تعمیر در محل هیچ ضریبی ندارد.`,
+      )
     }
   }
   return issues

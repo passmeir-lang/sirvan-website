@@ -104,10 +104,19 @@ export function calculateWaybill(
   }
 
   const parts = [basis]
-  if (minApplied) parts.push(`کمتر از حداقل بود، به ${fmt(rules.minAmount)} تومان افزایش یافت`)
-  if (maxApplied) parts.push(`بیشتر از سقف بود، به ${fmt(rules.maxAmount)} تومان کاهش یافت`)
+  if (minApplied)
+    parts.push(`کمتر از حداقل بود، به ${fmt(rules.minAmount)} تومان افزایش یافت`)
+  if (maxApplied)
+    parts.push(`بیشتر از سقف بود، به ${fmt(rules.maxAmount)} تومان کاهش یافت`)
 
-  return { amount, explain: parts.join(" ← "), rawAmount, minApplied, maxApplied, overridden: false }
+  return {
+    amount,
+    explain: parts.join(" ← "),
+    rawAmount,
+    minApplied,
+    maxApplied,
+    overridden: false,
+  }
 }
 
 function fmt(n: number): string {

@@ -25,10 +25,7 @@ export function ProofStrip() {
                 href={target.href}
                 className="group block h-full overflow-hidden rounded-2xl bg-white shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
               >
-                <span
-                  className="block overflow-hidden"
-                  style={{ aspectRatio: "4 / 3" }}
-                >
+                <span className="block overflow-hidden" style={{ aspectRatio: "4 / 3" }}>
                   <SirvanImage
                     photo={photo}
                     sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"

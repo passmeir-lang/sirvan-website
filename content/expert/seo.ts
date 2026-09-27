@@ -216,7 +216,11 @@ export type ReportFinding = {
 
 export const sampleReportFindings: ReportFinding[] = [
   { section: "مدارک و شماره‌ها", status: "ok", note: "شاسی و موتور با سند مطابقت دارد." },
-  { section: "رنگ بدنه", status: "warn", note: "درب جلو سمت راست: رنگ شده — ضخامت غیراستاندارد." },
+  {
+    section: "رنگ بدنه",
+    status: "warn",
+    note: "درب جلو سمت راست: رنگ شده — ضخامت غیراستاندارد.",
+  },
   { section: "شاسی و ستون‌ها", status: "ok", note: "بدون جوش غیرکارخانه‌ای و بدون پرس." },
   { section: "موتور", status: "warn", note: "نشتی جزئی روغن از واشر درپوش سوپاپ." },
   { section: "گیربکس", status: "ok", note: "تعویض دنده نرم، بدون ضربه." },

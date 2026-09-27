@@ -13,24 +13,24 @@
 
 ## تنظیمات بیلد در Cloudflare Pages
 
-| فیلد | مقدار |
-|---|---|
-| Framework preset | `Next.js (Static HTML Export)` |
-| Build command | `npm run build` |
-| Build output directory | `out` |
-| Node version | `20` یا بالاتر |
+| فیلد                   | مقدار                          |
+| ---------------------- | ------------------------------ |
+| Framework preset       | `Next.js (Static HTML Export)` |
+| Build command          | `npm run build`                |
+| Build output directory | `out`                          |
+| Node version           | `20` یا بالاتر                 |
 
 پوشه‌ی `functions/` به صورت خودکار توسط Pages کشف و مستقر می‌شود.
 هیچ تنظیم اضافه‌ای لازم نیست.
 
 ## متغیرهای محیطی
 
-| نام | لازم؟ | مقدار نمونه | توضیح |
-|---|---|---|---|
-| `ACCESS_TEAM_DOMAIN` | بله | `sirvan.cloudflareaccess.com` | بدون `https://` |
-| `ACCESS_AUD` | بله | `8f2a...` | برچسب AUD اپلیکیشن |
-| `ENVIRONMENT` | بله | `production` | روی سرور واقعی حتماً `production` |
-| `ALLOW_INSECURE_LOCAL_ADMIN` | خیر | — | فقط محلی. روی سرور حذف کنید |
+| نام                          | لازم؟ | مقدار نمونه                   | توضیح                             |
+| ---------------------------- | ----- | ----------------------------- | --------------------------------- |
+| `ACCESS_TEAM_DOMAIN`         | بله   | `sirvan.cloudflareaccess.com` | بدون `https://`                   |
+| `ACCESS_AUD`                 | بله   | `8f2a...`                     | برچسب AUD اپلیکیشن                |
+| `ENVIRONMENT`                | بله   | `production`                  | روی سرور واقعی حتماً `production` |
+| `ALLOW_INSECURE_LOCAL_ADMIN` | خیر   | —                             | فقط محلی. روی سرور حذف کنید       |
 
 هیچ‌کدام رمز نیستند. توکن API یا کلید KV در پروژه وجود ندارد — دسترسی به KV
 از طریق binding انجام می‌شود، نه توکن.

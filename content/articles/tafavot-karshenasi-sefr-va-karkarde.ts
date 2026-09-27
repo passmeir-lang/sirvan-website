@@ -25,8 +25,7 @@ export const tafavotKarshenasiSefrVaKarkarde: BlogPost = {
   ],
   images: [
     {
-      suggestion:
-        "دو خودرو کنار هم در محوطه: یکی نو با پوشش محافظ و یکی کارکرده",
+      suggestion: "دو خودرو کنار هم در محوطه: یکی نو با پوشش محافظ و یکی کارکرده",
       alt: "مقایسه‌ی کارشناسی خودروی صفر و کارکرده",
     },
     {
