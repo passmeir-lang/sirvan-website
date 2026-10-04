@@ -16,12 +16,18 @@ import { hamlKhodroTasadofiBaKafi } from "./haml-khodro-tasadofi-ba-kafi"
 import { khodrobarShabaneRooziTehran } from "./khodrobar-shabane-roozi-tehran"
 import { hamlKhodroBarghiHybrid } from "./haml-khodro-barghi-hybrid"
 import { barnameBimeHamlKhodro } from "./barname-bime-haml-khodro"
+import { rahnamaEntekhabKhodrobarMotabar } from "./rahnama-entekhab-khodrobar-motabar"
+import { hamlShasiBolandPickupBaKafi } from "./haml-shasi-boland-pickup-ba-kafi"
+import { khodrobarParkingZirzaminiFazayeMahdood } from "./khodrobar-parking-zirzamini-fazaye-mahdood"
 
 /**
  * مقالات کامل مجله — هر مقاله در یک فایل جداگانه.
  * برای افزودن مقاله جدید: فایل جدید بسازید، ایمپورت کنید و به آرایه زیر اضافه کنید.
  */
 export const articles: BlogPost[] = [
+  rahnamaEntekhabKhodrobarMotabar,
+  hamlShasiBolandPickupBaKafi,
+  khodrobarParkingZirzaminiFazayeMahdood,
   hamlKhodroTasadofiBaKafi,
   khodrobarShabaneRooziTehran,
   hamlKhodroBarghiHybrid,

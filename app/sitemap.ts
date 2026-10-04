@@ -26,7 +26,9 @@ export const dynamic = "force-static"
  */
 const SEO_SPRINT_DATE = "2026-08-12"
 /** اسپرینت عکاسی واقعی — صفحاتی که در این تاریخ محتوای بصری گرفتند */
-const PHOTO_SPRINT_DATE = "2026-08-13"
+const PHOTO_SPRINT_DATE = "2026-10-02"
+/** تصاویر واقعی تازه و سه راهنمای عمیق منتشرشده در این اسپرینت */
+const CONTENT_SPRINT_DATE = "2026-10-02"
 
 type Row = {
   path: string
@@ -36,12 +38,17 @@ type Row = {
 }
 
 const staticRows: Row[] = [
-  { path: "/", priority: 1, changeFrequency: "weekly", lastModified: SEO_SPRINT_DATE },
+  {
+    path: "/",
+    priority: 1,
+    changeFrequency: "weekly",
+    lastModified: CONTENT_SPRINT_DATE,
+  },
   {
     path: "/khodrobar/",
     priority: 1,
     changeFrequency: "weekly",
-    lastModified: SEO_SPRINT_DATE,
+    lastModified: CONTENT_SPRINT_DATE,
   },
   {
     path: "/estimate/",
@@ -77,7 +84,7 @@ const staticRows: Row[] = [
     path: "/blog/",
     priority: 0.7,
     changeFrequency: "weekly",
-    lastModified: SEO_SPRINT_DATE,
+    lastModified: CONTENT_SPRINT_DATE,
   },
   {
     path: "/pricing/",

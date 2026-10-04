@@ -18,7 +18,7 @@ const OUT = "public/images"
 const WIDTHS = [400, 640, 960, 1280]
 
 /** عکسی که به‌عنوان تصویر پیش‌فرض اشتراک‌گذاری اجتماعی (Open Graph) استفاده می‌شود. */
-const OG_SOURCE = "sirvan-khodrobar-haml-khodro-lux-land-cruiser"
+const OG_SOURCE = "sirvan-khodrobar-shasi-boland-jac-hero"
 const OG_OUT = "og-default.jpg"
 
 if (!existsSync(SRC)) {

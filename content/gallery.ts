@@ -100,7 +100,7 @@ export type SirvanPhoto = {
 
 export const IMAGE_BASE = "/images"
 
-/** تصویر پیش‌فرض اشتراک‌گذاری اجتماعی — از عکس واقعی لندکروزر برش خورده است */
+/** تصویر پیش‌فرض اشتراک‌گذاری اجتماعی — از عکس واقعی ناوگان جدید برش خورده است */
 export const OG_IMAGE_PATH = `${IMAGE_BASE}/og-default.jpg`
 export const OG_IMAGE_WIDTH = 1200
 export const OG_IMAGE_HEIGHT = 630
@@ -108,6 +108,276 @@ export const OG_IMAGE_HEIGHT = 630
 const CREDIT = "عکس دست‌اول از عملیات خودروبر سیروان"
 
 const photos: SirvanPhoto[] = [
+  {
+    id: "jac-suv-hero-2026",
+    file: "sirvan-khodrobar-shasi-boland-jac-hero",
+    width: 960,
+    height: 720,
+    widths: [400, 640, 960],
+    aspectRatio: "960 / 720",
+    alt: "شاسی‌بلند مشکی روی کفی کامیونت سفید خودروبر در خیابانی در تهران",
+    title: "حمل شاسی‌بلند با کفی خودروبر سیروان",
+    caption:
+      "سطح بارگیری یکپارچه و فاصله کامل چرخ‌ها از جاده، انتقال شاسی‌بلند سنگین را بدون درگیرشدن سیستم انتقال قدرت ممکن می‌کند.",
+    captions: {
+      hero: "نمونه واقعی ناوگان فعال سیروان در تهران؛ ابعاد کفی برای حمل شاسی‌بلندهای سنگین و خودروهای ارزشمند مناسب است.",
+      proof:
+        "کفی بلند و یکپارچه برای خودروی سنگین؛ وزن خودرو روی سطح بار توزیع می‌شود و چرخ‌ها با جاده تماس ندارند.",
+      gallery:
+        "حمل شاسی‌بلند شهری با کفی مجهز؛ انتخابی مناسب وقتی وزن، ابعاد یا سامانه چهارچرخ‌محرک اجازه بکسل معمولی نمی‌دهد.",
+      "blog:rahnama-entekhab-khodrobar-motabar":
+        "تناسب ابعاد خودرو و کفی یکی از نشانه‌های انتخاب درست است؛ خودرو باید کامل و پایدار روی سطح بار قرار بگیرد.",
+    },
+    context:
+      "برای شاسی‌بلندهای سنگین، ظرفیت بار، طول مفید کفی و روش مهار اهمیت بیشتری از ظاهر خودروبر دارد؛ هر سه مورد باید پیش از اعزام بررسی شوند.",
+    category: "lux",
+    vehicleType: "شاسی‌بلند سنگین",
+    brandingVisible: false,
+    services: ["khodrobar"],
+    segments: ["haml-khodro-lux"],
+    expertLandings: ["luxury-vehicle-transport"],
+    posts: ["rahnama-entekhab-khodrobar-motabar"],
+    usage: ["hero", "og", "gallery", "service", "segment", "trust", "blog"],
+    priority: 0,
+    seoKeywords: ["خودروبر تهران", "حمل شاسی‌بلند", "کفی خودروبر"],
+    focalPoint: "52% 52%",
+    relatedPages: [
+      { href: "/khodrobar/", label: "کفی خودروبر تهران" },
+      {
+        href: "/blog/rahnama-entekhab-khodrobar-motabar/",
+        label: "راهنمای انتخاب خودروبر معتبر",
+      },
+    ],
+    credit: CREDIT,
+  },
+  {
+    id: "land-cruiser-black-2026",
+    file: "sirvan-khodrobar-haml-toyota-land-cruiser-tehran",
+    width: 1224,
+    height: 1224,
+    widths: [400, 640, 960, 1224],
+    aspectRatio: "1 / 1",
+    alt: "تویوتا لندکروزر مشکی روی کفی خودروبر سفید در خیابانی در تهران",
+    title: "حمل تویوتا لندکروزر با کفی",
+    caption:
+      "شاسی‌بلندهای بزرگ به طول مفید و ظرفیت بار بالاتر نیاز دارند؛ انتخاب کفی متناسب، پایه یک حمل پایدار و قابل‌کنترل است.",
+    captions: {
+      gallery:
+        "انتقال شاسی‌بلند سنگین با کفی متناسب؛ پیش از اعزام باید وزن تقریبی و ابعاد خودرو به اپراتور اعلام شود.",
+      "blog:haml-shasi-boland-pickup-ba-kafi":
+        "برای شاسی‌بلند بزرگ، ظرفیت مجاز و طول سطح بار باید پیش از بارگیری کنترل شود؛ کفی نامتناسب انتخاب قابل‌قبولی نیست.",
+    },
+    context:
+      "وزن و فاصله محوری شاسی‌بلندهای بزرگ بیشتر از سواری است؛ به همین دلیل ظرفیت مجاز، محل توقف چرخ‌ها و توزیع وزن باید کنترل شود.",
+    category: "lux",
+    vehicleType: "شاسی‌بلند لوکس",
+    brandingVisible: false,
+    services: ["khodrobar", "haml-beynshahri"],
+    segments: ["haml-khodro-lux"],
+    expertLandings: ["luxury-vehicle-transport"],
+    posts: ["haml-shasi-boland-pickup-ba-kafi"],
+    usage: ["gallery", "service", "segment", "blog", "trust"],
+    priority: 8,
+    seoKeywords: ["حمل لندکروزر", "حمل شاسی‌بلند", "کفی سنگین"],
+    focalPoint: "52% 55%",
+    relatedPages: [
+      { href: "/khodrobar/haml-khodro-lux/", label: "حمل شاسی‌بلند لوکس" },
+      {
+        href: "/blog/haml-shasi-boland-pickup-ba-kafi/",
+        label: "راهنمای حمل شاسی‌بلند و پیکاپ",
+      },
+    ],
+    credit: CREDIT,
+  },
+  {
+    id: "duster-urban-2026",
+    file: "sirvan-khodrobar-haml-dacia-duster-tehran",
+    width: 960,
+    height: 1280,
+    widths: [400, 640, 960],
+    aspectRatio: "3 / 4",
+    alt: "داچیا داستر سفید روی کفی خودروبر در خیابانی شهری",
+    title: "حمل شاسی‌بلند شهری با کفی",
+    caption:
+      "حتی در مسیر کوتاه شهری، کفی خودرو را بدون روشن‌کردن و بدون تحمیل فشار به گیربکس یا سامانه چهارچرخ‌محرک منتقل می‌کند.",
+    captions: {
+      gallery:
+        "یک حمل درون‌شهری با کفی؛ راهکار مناسب برای خودروی خاموش، اتوماتیک یا خودرویی که نباید روی چرخ جابه‌جا شود.",
+      "blog:khodrobar-parking-zirzamini-fazaye-mahdood":
+        "پس از خروج خودرو از فضای محدود، بارگیری روی سطح صاف انجام می‌شود؛ برنامه خروج و برنامه حمل باید از هم جدا باشند.",
+    },
+    context:
+      "در حمل شهری، دسترسی محل بارگیری و فضای توقف خودروبر به‌اندازه مسافت مهم است؛ ارسال عکس و لوکیشن از اعزام تجهیز نامناسب جلوگیری می‌کند.",
+    category: "lux",
+    vehicleType: "شاسی‌بلند شهری",
+    brandingVisible: false,
+    services: ["khodrobar"],
+    segments: ["haml-khodro-kharab"],
+    expertLandings: [],
+    posts: ["khodrobar-parking-zirzamini-fazaye-mahdood"],
+    usage: ["gallery", "service", "segment", "blog"],
+    priority: 9,
+    seoKeywords: ["حمل خودرو شهری", "خودروبر پارکینگ", "کفی تهران"],
+    focalPoint: "57% 45%",
+    relatedPages: [
+      { href: "/coverage/", label: "پوشش خودروبر در تهران" },
+      {
+        href: "/blog/khodrobar-parking-zirzamini-fazaye-mahdood/",
+        label: "خروج خودرو از پارکینگ محدود",
+      },
+    ],
+    credit: CREDIT,
+  },
+  {
+    id: "bmw-cabrio-loading-2026",
+    file: "sirvan-khodrobar-bargiri-bmw-cabrio-kafi",
+    width: 1224,
+    height: 1224,
+    widths: [400, 640, 960, 1224],
+    aspectRatio: "1 / 1",
+    alt: "بی‌ام‌و کروک سفید هنگام بارگیری روی کفی شیب‌دار خودروبر",
+    title: "بارگیری خودروی کف‌پایین روی کفی",
+    caption:
+      "شیب رمپ و زاویه ورود برای خودروهای کم‌ارتفاع تعیین‌کننده است؛ بارگیری باید آرام و با کنترل فاصله سپر و کف انجام شود.",
+    captions: {
+      gallery:
+        "نمونه مرحله بارگیری خودروی کم‌ارتفاع؛ زاویه رمپ پیش از حرکت بررسی می‌شود تا تماس سپر یا زیر خودرو رخ ندهد.",
+      "segment:haml-khodro-sport":
+        "برای خودروی اسپرت و کروک، رمپ کم‌شیب و کنترل لحظه‌به‌لحظه فاصله کف خودرو از سطح بار ضروری است.",
+    },
+    context:
+      "خودروهای اسپرت و کروک معمولاً فاصله کمتری از زمین دارند؛ رمپ کم‌شیب، تخته کمکی و وینچ کنترل‌شده از تماس کف جلوگیری می‌کند.",
+    category: "lux",
+    vehicleType: "خودروی کروک کم‌ارتفاع",
+    brandingVisible: false,
+    services: ["khodrobar"],
+    segments: ["haml-khodro-sport", "haml-khodro-lux"],
+    expertLandings: ["luxury-vehicle-transport"],
+    posts: [],
+    usage: ["gallery", "segment", "service"],
+    priority: 10,
+    seoKeywords: ["حمل خودرو کف پایین", "حمل بی ام و", "رمپ کم شیب"],
+    focalPoint: "50% 52%",
+    relatedPages: [
+      { href: "/khodrobar/haml-khodro-sport/", label: "حمل خودروی اسپرت و کف‌پایین" },
+      { href: "/khodrobar/", label: "خودروبر کفی تهران" },
+    ],
+    credit: CREDIT,
+  },
+  {
+    id: "id4-new-operation-2026",
+    file: "sirvan-khodrobar-haml-volkswagen-id4-tehran-new",
+    width: 960,
+    height: 719,
+    widths: [400, 640, 960],
+    aspectRatio: "960 / 719",
+    alt: "فولکس‌واگن ID.4 سرمه‌ای روی کفی خودروبر در خیابانی درخت‌کاری‌شده",
+    title: "حمل فولکس‌واگن برقی با کفی",
+    caption:
+      "برای خودروی برقی، حمل کامل روی سطح بار مانع چرخش ناخواسته چرخ‌ها و درگیرشدن سامانه بازیابی انرژی می‌شود.",
+    captions: {
+      gallery:
+        "انتقال خودروی برقی بدون مصرف شارژ و بدون افزایش کیلومتر؛ خودرو در تمام مسیر روی سطح بار باقی می‌ماند.",
+      "blog:haml-khodro-barghi-hybrid":
+        "توصیه دفترچه خودرو درباره حالت حمل و آزادسازی پارک باید پیش از بارگیری بررسی شود؛ یک دستور ثابت برای همه مدل‌ها وجود ندارد.",
+    },
+    context:
+      "روش ایمن‌سازی خودروی برقی به سازنده و مدل بستگی دارد؛ پیش از بارگیری باید حالت حمل، قفل پارک و نقاط مجاز مهار بررسی شود.",
+    category: "barghi",
+    vehicleType: "شاسی‌بلند برقی وارداتی",
+    brandingVisible: true,
+    services: ["khodrobar"],
+    segments: ["haml-khodro-barghi"],
+    expertLandings: ["imported-vehicle-inspection"],
+    posts: ["haml-khodro-barghi-hybrid"],
+    usage: ["gallery", "segment", "expert", "blog", "service"],
+    priority: 11,
+    seoKeywords: ["حمل فولکس واگن برقی", "خودروبر خودروی برقی", "کفی خودروبر"],
+    focalPoint: "48% 50%",
+    relatedPages: [
+      { href: "/khodrobar/haml-khodro-barghi/", label: "حمل خودروی برقی" },
+      {
+        href: "/blog/haml-khodro-barghi-hybrid/",
+        label: "راهنمای حمل خودروی برقی و هیبریدی",
+      },
+    ],
+    credit: CREDIT,
+  },
+  {
+    id: "pickup-4x4-new-2026",
+    file: "sirvan-khodrobar-haml-pickup-4x4-tehran-new",
+    width: 1160,
+    height: 868,
+    widths: [400, 640, 960, 1160],
+    aspectRatio: "1160 / 868",
+    alt: "پیکاپ دوکابین سفید روی کفی خودروبر در خیابانی در تهران",
+    title: "حمل پیکاپ دوکابین با کفی",
+    caption:
+      "فاصله محوری و وزن پیکاپ بیشتر از سواری است؛ کفی باید ظرفیت، طول مفید و نقاط مهار مناسب همان خودرو را داشته باشد.",
+    captions: {
+      gallery:
+        "برای پیکاپ دوکابین، اعلام مدل و تجهیزات نصب‌شده پیش از اعزام ضروری است تا ظرفیت و طول کفی درست انتخاب شود.",
+      "blog:haml-shasi-boland-pickup-ba-kafi":
+        "پیکاپ فقط یک سواری بزرگ‌تر نیست؛ فاصله محوری، وزن و توزیع بار آن انتخاب کفی و محل مهار را تغییر می‌دهد.",
+    },
+    context:
+      "در پیکاپ‌ها، رول‌بار، بار داخل اتاق یا تجهیزات آفرود می‌تواند وزن و ارتفاع نهایی را تغییر دهد؛ مشخصات واقعی باید هنگام سفارش اعلام شود.",
+    category: "vanet",
+    vehicleType: "پیکاپ دوکابین چهارچرخ‌محرک",
+    brandingVisible: true,
+    services: ["khodrobar", "haml-beynshahri"],
+    segments: [],
+    expertLandings: [],
+    posts: ["haml-shasi-boland-pickup-ba-kafi"],
+    usage: ["gallery", "service", "blog", "trust"],
+    priority: 12,
+    seoKeywords: ["حمل پیکاپ", "خودروبر شاسی بلند", "کفی سنگین"],
+    focalPoint: "58% 52%",
+    relatedPages: [
+      { href: "/services/haml-beynshahri/", label: "حمل بین‌شهری خودرو" },
+      {
+        href: "/blog/haml-shasi-boland-pickup-ba-kafi/",
+        label: "راهنمای حمل پیکاپ و شاسی‌بلند",
+      },
+    ],
+    credit: CREDIT,
+  },
+  {
+    id: "audi-electric-new-2026",
+    file: "sirvan-khodrobar-haml-audi-electric-tehran",
+    width: 1160,
+    height: 868,
+    widths: [400, 640, 960, 1160],
+    aspectRatio: "1160 / 868",
+    alt: "شاسی‌بلند برقی آئودی سفید روی کفی خودروبر در مسیر شهری",
+    title: "حمل شاسی‌بلند برقی آئودی با کفی",
+    caption:
+      "خودروی برقی سنگین به حمل کامل و مهار از نقاط مجاز نیاز دارد؛ وزن باتری در انتخاب ظرفیت کفی اثر مستقیم دارد.",
+    captions: {
+      gallery:
+        "ترکیب ارزش بالا و وزن باتری، انتخاب تجهیز مناسب را مهم‌تر می‌کند؛ ظرفیت کفی باید پیش از اعزام با مدل خودرو تطبیق داده شود.",
+      "segment:haml-khodro-barghi":
+        "در شاسی‌بلند برقی، وزن باتری و دستور سازنده برای حمل باید هم‌زمان بررسی شود؛ صرف برقی‌بودن، همه جزئیات را مشخص نمی‌کند.",
+    },
+    context:
+      "وزن خودروی برقی معمولاً از نمونه بنزینی هم‌اندازه بیشتر است؛ ظرفیت مجاز کفی و نقاط مهار توصیه‌شده سازنده باید کنترل شود.",
+    category: "barghi",
+    vehicleType: "شاسی‌بلند برقی لوکس",
+    brandingVisible: false,
+    services: ["khodrobar"],
+    segments: ["haml-khodro-barghi", "haml-khodro-lux"],
+    expertLandings: ["imported-vehicle-inspection", "luxury-vehicle-transport"],
+    posts: [],
+    usage: ["gallery", "segment", "expert", "service"],
+    priority: 13,
+    seoKeywords: ["حمل آئودی برقی", "حمل خودروی برقی", "کفی خودروبر"],
+    focalPoint: "45% 52%",
+    relatedPages: [
+      { href: "/khodrobar/haml-khodro-barghi/", label: "حمل خودروهای برقی" },
+      { href: "/khodrobar/haml-khodro-lux/", label: "حمل خودروهای لوکس" },
+    ],
+    credit: CREDIT,
+  },
   {
     id: "land-cruiser-lux",
     file: "sirvan-khodrobar-haml-khodro-lux-land-cruiser",

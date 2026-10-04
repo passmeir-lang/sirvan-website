@@ -73,7 +73,7 @@ const slugsOf = (file) =>
   [...read(file).matchAll(/\bslug:\s*"([^"]+)"/g)].map((m) => m[1])
 
 // خدمات: href اختیاری مسیر پیش‌فرض /services/<slug>/ را بازنویسی می‌کند
-const servicesSrc = read("content/services.ts")
+const servicesSrc = read("content/services.ts") + "\n" + read("content/services-extra.ts")
 const serviceRoutes = []
 for (const m of servicesSrc.matchAll(/\bslug:\s*"([^"]+)"/g)) {
   const tail = servicesSrc.slice(m.index, m.index + 220)
