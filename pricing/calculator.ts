@@ -32,6 +32,7 @@ import { calculateDocumentFees, documentFeesReplaceLegacy } from "./document-fee
 import { formatMoney, joinFormulaParts, roundMoney } from "./format"
 import { calculateBundleDiscount, calculateInspection } from "./inspection"
 import { calculateInsurance } from "./insurance"
+import { LOCAL_SURCHARGE_MODE } from "./local-rules"
 import { supportsInspection } from "./services"
 import type {
   CityTariff,
@@ -116,6 +117,36 @@ class LayerStack {
     const after = before * factor
     const delta = Math.round(after - before)
     this.total = Math.round(after)
+    this.layers.push({
+      id,
+      label,
+      kind: "coefficient",
+      amount: delta,
+      factor,
+      runningTotal: Math.round(this.total),
+      explain,
+      sourceValue,
+      editableField,
+    })
+  }
+
+  /**
+   * اعمال یک ضریب به‌صورت «جمع‌شدنی»: سهم ضریب روی یک مبنای ثابت حساب می‌شود
+   * (مبنا × (ضریب − ۱)) نه روی جمع تا اینجا. پس ضرایب در هم ضرب نمی‌شوند.
+   */
+  addFactor(
+    id: string,
+    label: string,
+    factor: Multiplier,
+    base: Money,
+    explain: string,
+    sourceValue: string,
+    editableField: string,
+  ): void {
+    if (!Number.isFinite(factor) || factor === 1) return
+    const delta = Math.round(base * (factor - 1))
+    if (delta === 0) return
+    this.total = Math.round(this.total + delta)
     this.layers.push({
       id,
       label,
@@ -457,18 +488,47 @@ export function buildEstimate(
 
   /* ─── ب) ضرایب ───────────────────────────────────────────── */
 
+  /*
+   * ضرایب شرایط (نوع خودرو، وضعیت، زمان‌بندی، شب، تعطیل، ترافیک)
+   * ─────────────────────────────────────────────────────────────
+   * سفر بین‌شهری: مثل قبل ضربی (تعرفه بین‌شهری عوض نشده است).
+   * سفر داخل شهر (فاز ممیزی ۱۴۰۵): «جمع‌شدنی» — هر ضریب فقط سهم خودش را
+   * روی مبنای «جمع پایه × ضریب سرویس» اضافه می‌کند. دلیل: در حالت ضربی
+   * لوکس×تصادفی×شب = ۱٫۹×۱٫۲×۱٫۰ … تا ×۲٫۲۸ روی کل فاکتور می‌شد و یک
+   * جابه‌جایی ۴۵ کیلومتری داخل تهران به ۱۴ میلیون می‌رسید.
+   */
+  const additive = !request.intercity && LOCAL_SURCHARGE_MODE === "additive"
   let totalCoefficient = 1
+  let surchargeBase = 0
   const applyFactor = (
     id: string,
     label: string,
     factor: number,
     explain: string,
     editableField: string,
+    forceMultiply = false,
   ) => {
     if (!Number.isFinite(factor) || factor === 1 || factor <= 0) return
-    totalCoefficient *= factor
     const pct = Math.round(Math.abs(factor - 1) * 100)
     const dir = factor > 1 ? `${pct}٪ افزایش` : `${pct}٪ کاهش`
+    if (additive && !forceMultiply) {
+      stack.addFactor(
+        id,
+        label,
+        factor,
+        surchargeBase,
+        explain,
+        `${factor > 1 ? "+" : "−"} ${pct}٪ × ${money(surchargeBase)} (${dir})`,
+        editableField,
+      )
+      formulaParts.push(`${factor > 1 ? "+" : "−"} ${label}`)
+      numberParts.push(`${factor > 1 ? "+" : "−"} ${pct}٪`)
+      explanation.push(
+        `${label}: ${dir} روی مبنای ${money(surchargeBase)} (جمع‌شدنی، نه ضربی) — ${explain}`,
+      )
+      return
+    }
+    totalCoefficient *= factor
     stack.multiply(id, label, factor, explain, `× ${factor} (${dir})`, editableField)
     formulaParts.push(`× ${label}`)
     numberParts.push(`× ${factor}`)
@@ -481,7 +541,9 @@ export function buildEstimate(
     service.coefficient,
     `ضریب کلی سرویس «${service.title}».`,
     `سرویس‌ها ← ${service.title} ← ضریب`,
+    true,
   )
+  surchargeBase = stack.total
 
   const veh = vehicleCoefficient(config.coefficients, request.vehicle)
   applyFactor(
@@ -538,6 +600,11 @@ export function buildEstimate(
     )
   }
 
+  if (additive && surchargeBase > 0) {
+    totalCoefficient =
+      (stack.total / surchargeBase) * (service.coefficient > 0 ? service.coefficient : 1)
+  }
+
   /* ─── ج) بیمه و بارنامه — پس از ضرایب ─────────────────────── */
 
   const haulSubtotal = stack.total
@@ -547,13 +614,14 @@ export function buildEstimate(
   const documentFees = calculateDocumentFees(
     config.documentFees,
     request.vehicleValue,
-    service.insuranceApplies || service.waybillApplies,
+    // فقط سفر واقعاً بین‌شهری — داخل تهران و داخل یک شهر هرگز بارنامه/بیمه‌نامه ندارد
+    request.intercity && (service.insuranceApplies || service.waybillApplies),
   )
 
   const insurance = calculateInsurance(
     config.insurance,
     request.vehicleValue,
-    service.insuranceApplies && !docFeesReplaceLegacy,
+    request.intercity && service.insuranceApplies && !docFeesReplaceLegacy,
   )
   if (insurance.amount > 0) {
     stack.add(
@@ -575,7 +643,7 @@ export function buildEstimate(
     haulSubtotal,
     distanceKm,
     request.intercity,
-    service.waybillApplies && !docFeesReplaceLegacy,
+    request.intercity && service.waybillApplies && !docFeesReplaceLegacy,
     null,
   )
   if (waybill.amount > 0) {
@@ -736,7 +804,10 @@ export function buildEstimate(
 
   /* ─── ه‌) کف و سقف ────────────────────────────────────── */
 
-  const floor = Math.max(service.minPrice || 0, g.minimumCharge || 0)
+  // کف هرگز از سقف خود سرویس بالاتر نمی‌رود (مثلاً امداد: حداقل عمومی
+  // ۶۰۰ هزار ولی سقف سرویس ۵۰۰ هزار) — وگرنه دو لایهٔ متناقض «کف» و «سقف» ساخته می‌شد.
+  const rawFloor = Math.max(service.minPrice || 0, g.minimumCharge || 0)
+  const floor = service.maxPrice > 0 ? Math.min(rawFloor, service.maxPrice) : rawFloor
   let minChargeApplied = false
   if (floor > 0 && stack.total < floor) {
     const which =

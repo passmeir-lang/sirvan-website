@@ -801,8 +801,14 @@ export type EstimateRequest = {
   serviceId: string
   /** مسافت حمل (کیلومتر) */
   distanceKm: number
-  /** سفر بین‌شهری است؟ */
+  /** سفر بین‌شهری است؟ (اگر tripScope داده شود، از آن مشتق و بازنویسی می‌شود) */
   intercity: boolean
+  /**
+   * دامنه سفر از مختصات واقعی مبدأ و مقصد (pricing/trip-scope.ts).
+   * «tehran-local» سقف برآورد داخل تهران را فعال می‌کند؛ فقط «intercity»
+   * اجازه بارنامه و بیمه‌نامه می‌دهد. نبودِ آن یعنی از intercity استنتاج شود.
+   */
+  tripScope?: "tehran-local" | "local" | "intercity"
 
   /** نام شهر مبدأ — برای فعال شدن تعرفه شهری باید تهران باشد */
   originCity?: string | null
@@ -1008,6 +1014,23 @@ export type EstimateResult = {
   appliedAddOns: Array<{ id: string; title: string; amount: Money }>
   /** آیا این محاسبه با موتور اختصاصی یدک‌کش انجام شد؟ */
   usedYadakEngine: boolean
+
+  /** دامنه سفری که موتور با آن حساب کرد */
+  tripScope?: "tehran-local" | "local" | "intercity"
+
+  /** وضعیت سقف برآورد داخل تهران (pricing/local-rules.ts) */
+  tehranCap?: {
+    /** سرویس و مسیر مشمول سقف هستند */
+    eligible: boolean
+    /** سقف واقعاً عدد را پایین آورد */
+    applied: boolean
+    /** مقدار سقف (تومان) */
+    cap: Money
+    /** هزینه حمل پیش از سقف — فقط برای شفافیت و آزمون */
+    uncappedTransport: Money
+    /** سقف بازه پیش از اعمال سقف */
+    uncappedMax: Money
+  }
 
   /* ── مسیر قیمت توافقی / استعلام ── */
 

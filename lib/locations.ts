@@ -26,6 +26,8 @@ export type LocationPoint = {
   lon: number
   cityId: string
   source: "place" | "gps" | "pin"
+  /** جزئیات دستی آدرس که مشتری اضافه می‌کند (کوچه، پلاک، واحد، نشانی پارکینگ) */
+  detail?: string
 }
 
 /* ────────── دیتاست محله‌ها و نقاط شاخص ────────── */
@@ -441,8 +443,12 @@ export const places: Place[] = [...cityPlaces, ...districts]
 /** نرمال‌سازی متن فارسی برای جست‌وجوی مقاوم در برابر تفاوت حروف عربی/فارسی و نیم‌فاصله */
 export function normalizeFa(s: string): string {
   return s
-    .replace(/\u064a/g, "\u06cc") // ي → ی
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))) // ارقام فارسی → لاتین
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))) // ارقام عربی → لاتین
+    .replace(/[\u064a\u0649]/g, "\u06cc") // ي / ى → ی
     .replace(/\u0643/g, "\u06a9") // ك → ک
+    .replace(/\u0629/g, "\u0647") // ة → ه
+    .replace(/[\u0623\u0625\u0671]/g, "\u0627") // أ / إ → ا
     .replace(/[\u200c\u200f\u200e]/g, " ") // نیم‌فاصله و نویسه‌های جهت → فاصله
     .replace(/[\u064b-\u065f]/g, "") // اعراب
     .replace(/\s+/g, " ")

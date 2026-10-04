@@ -49,11 +49,20 @@ export function serviceTakesDocuments(service: ServiceDefinition): boolean {
   return service.waybillApplies === true || service.insuranceApplies === true
 }
 
-/** آیا این قاعده برای این سرویس فعال است؟ (برای قدم «ارزش خودرو» فرم) */
+/**
+ * آیا این قاعده برای این سفر فعال است؟ (برای قدم «ارزش خودرو» فرم)
+ *
+ * قانون کسب‌وکار: بارنامه و بیمه‌نامه فقط برای سفر واقعاً بین‌شهری صادر
+ * می‌شود. «بین‌شهری» را مختصات مبدأ و مقصد تعیین می‌کند
+ * (pricing/trip-scope.ts)، نه نام سرویس انتخاب‌شده. پارامتر intercity
+ * اجباری است تا هیچ فراخوانی آن را فراموش نکند.
+ */
 export function documentFeesApply(
   rules: DocumentFeeRules,
   service: ServiceDefinition | null | undefined,
+  intercity: boolean,
 ): boolean {
+  if (!intercity) return false
   if (!rules?.enabled) return false
   if (!service) return false
   return serviceTakesDocuments(service)

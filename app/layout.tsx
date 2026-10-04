@@ -58,9 +58,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={organizationSchema()} />
         <JsonLd data={localBusinessSchema()} />
         <JsonLd data={webSiteSchema()} />
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:right-3 focus:top-3 focus:z-[70] focus:rounded-full focus:bg-accent-500 focus:px-5 focus:py-3 focus:font-black focus:text-primary-900"
+        >
+          پرش به محتوای اصلی
+        </a>
         <EmergencyBanner />
         <Header />
-        <main>{children}</main>
+        <main id="main-content" tabIndex={-1} className="focus:outline-none">
+          {children}
+        </main>
         <Footer />
         <StickyActionBar />
         {/* رهگیری منبع مشتری و کلیک تماس — درون‌دامنه، بدون ابزار خارجی */}

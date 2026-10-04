@@ -177,7 +177,7 @@ function OptionCard({
         {label}
       </span>
       {hint ? (
-        <span className="mt-1 block text-xs leading-5 text-primary-500">{hint}</span>
+        <span className="mt-1 block text-xs leading-5 text-primary-300">{hint}</span>
       ) : null}
     </button>
   )
@@ -276,7 +276,7 @@ export function ComparisonEngine() {
           <button
             type="button"
             onClick={reset}
-            className="flex min-h-11 items-center gap-1.5 rounded-full border border-primary-600 px-4 text-xs font-bold text-primary-500 transition hover:text-surface"
+            className="flex min-h-11 items-center gap-1.5 rounded-full border border-primary-600 px-4 text-xs font-bold text-primary-300 transition hover:text-surface"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             شروع دوباره
@@ -357,18 +357,18 @@ export function ComparisonEngine() {
 
               {/* شاخص‌ها */}
               <div className="mt-3 flex flex-wrap gap-2 text-2xs font-bold">
-                <span className="rounded-full bg-primary-900/70 px-2.5 py-1 text-primary-500">
+                <span className="rounded-full bg-primary-900/70 px-2.5 py-1 text-primary-300">
                   ایمنی برای خودروی شما:{" "}
                   <b className="text-surface">{LEVEL_LABEL[s.safety]}</b>
                 </span>
-                <span className="rounded-full bg-primary-900/70 px-2.5 py-1 text-primary-500">
+                <span className="rounded-full bg-primary-900/70 px-2.5 py-1 text-primary-300">
                   ریسک آسیب: <b className="text-surface">{LEVEL_LABEL[s.damageRisk]}</b>
                 </span>
-                <span className="flex items-center gap-1 rounded-full bg-primary-900/70 px-2.5 py-1 text-primary-500">
+                <span className="flex items-center gap-1 rounded-full bg-primary-900/70 px-2.5 py-1 text-primary-300">
                   <Timer className="h-3.5 w-3.5 text-accent-500" aria-hidden="true" />
                   {s.arrival}
                 </span>
-                <span className="flex items-center gap-1 rounded-full bg-primary-900/70 px-2.5 py-1 text-primary-500">
+                <span className="flex items-center gap-1 rounded-full bg-primary-900/70 px-2.5 py-1 text-primary-300">
                   <HandCoins className="h-3.5 w-3.5 text-accent-500" aria-hidden="true" />
                   {s.priceLow !== null && s.priceHigh !== null ? (
                     <span className="text-surface">
@@ -395,7 +395,7 @@ export function ComparisonEngine() {
                   {s.reasons.map((reason, i) => (
                     <li
                       key={i}
-                      className="flex items-start gap-2 text-xs leading-6 text-primary-500"
+                      className="flex items-start gap-2 text-xs leading-6 text-primary-300"
                     >
                       <Info
                         className="mt-1 h-3.5 w-3.5 shrink-0 text-accent-500"
@@ -413,7 +413,7 @@ export function ComparisonEngine() {
                   {s.pros.map((pro, i) => (
                     <li
                       key={i}
-                      className="flex items-start gap-2 text-xs leading-6 text-primary-500"
+                      className="flex items-start gap-2 text-xs leading-6 text-primary-300"
                     >
                       <Check
                         className="mt-1 h-3.5 w-3.5 shrink-0 text-success-600"
@@ -427,7 +427,7 @@ export function ComparisonEngine() {
                   {s.cons.map((con, i) => (
                     <li
                       key={i}
-                      className="flex items-start gap-2 text-xs leading-6 text-primary-500"
+                      className="flex items-start gap-2 text-xs leading-6 text-primary-300"
                     >
                       <Minus
                         className="mt-1 h-3.5 w-3.5 shrink-0 text-danger-600"
@@ -440,7 +440,7 @@ export function ComparisonEngine() {
               </div>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-primary-700 pt-3">
-                <p className="text-2xs font-medium text-primary-500">
+                <p className="text-2xs font-medium text-primary-300">
                   مناسب برای: {s.suitableFor}
                 </p>
                 <Link
@@ -454,7 +454,7 @@ export function ComparisonEngine() {
           ))}
         </div>
 
-        <p className="flex items-start gap-2 rounded-2xl border border-primary-700 bg-primary-900/50 p-3.5 text-xs leading-6 text-primary-500">
+        <p className="flex items-start gap-2 rounded-2xl border border-primary-700 bg-primary-900/50 p-3.5 text-xs leading-6 text-primary-300">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" aria-hidden="true" />
           این مقایسه بر اساس پاسخ‌های شما و تعرفه‌های جاری ماست. قیمت‌ها بازه برآوردی
           هستند و انتخاب نهایی سرویس و مبلغ دقیق، پیش از اعزام توسط کارشناس سیروان تأیید
@@ -474,13 +474,13 @@ export function ComparisonEngine() {
         <div className="flex flex-wrap gap-2 pt-1">
           <Link
             href="/estimate/"
-            className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-500 transition hover:border-accent-500/50 hover:text-surface"
+            className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-300 transition hover:border-accent-500/50 hover:text-surface"
           >
             برآورد دقیق قیمت با مسیر واقعی روی نقشه
           </Link>
           <Link
             href="/services/"
-            className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-500 transition hover:border-accent-500/50 hover:text-surface"
+            className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-300 transition hover:border-accent-500/50 hover:text-surface"
           >
             همه خدمات سیروان
           </Link>
@@ -508,7 +508,7 @@ export function ComparisonEngine() {
             />
             <span
               className={`mt-1.5 block text-center text-2xs font-bold ${
-                i === stepIndex ? "text-accent-100" : "text-primary-500"
+                i === stepIndex ? "text-accent-100" : "text-primary-300"
               }`}
             >
               {STEP_LABELS[s]}
@@ -581,7 +581,7 @@ export function ComparisonEngine() {
         <div className="animate-step-in space-y-3">
           <p className="text-sm font-bold text-surface">
             کدام مورد درباره خودروی شما صدق می‌کند؟{" "}
-            <span className="font-medium text-primary-500">
+            <span className="font-medium text-primary-300">
               (چند مورد قابل انتخاب است — اگر هیچ‌کدام، فقط ادامه دهید)
             </span>
           </p>
@@ -631,7 +631,7 @@ export function ComparisonEngine() {
         <button
           type="button"
           onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-          className="flex min-h-12 items-center gap-1.5 rounded-full px-4 text-sm font-bold text-primary-500 transition hover:text-surface"
+          className="flex min-h-12 items-center gap-1.5 rounded-full px-4 text-sm font-bold text-primary-300 transition hover:text-surface"
         >
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
           بازگشت

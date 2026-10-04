@@ -23,10 +23,14 @@ const config: Config = {
           700: "#1E212A",
           600: "#2A2E3A",
           500: "#3A3F4E",
+          /* ممیزی ۱۴۰۵: دو رنگ «متن کم‌رنگ» که در کد استفاده می‌شد ولی تعریف نشده بود */
+          400: "#5C6273", // متن کم‌رنگ روی زمینه روشن — ۶٫۱:۱ روی سفید
+          300: "#A7ADBD", // متن کم‌رنگ روی زمینه تیره — ۸:۱ روی #16181D
         },
         accent: {
           600: "#DD9110", // hover/pressed
           500: "#F5A623", // CTA — exclusive to call actions
+          300: "#F8C366", // حاشیه هشدار پنل مدیریت
           100: "#FDF0D9",
         },
         success: {
@@ -39,6 +43,10 @@ const config: Config = {
           600: "#D93025", // emergency banner only
           100: "#FBE9E7",
         },
+      },
+      fontSize: {
+        /* ۱۱px — برچسب‌های کوچک؛ قبلاً در ۴۹ جا استفاده شده بود ولی تعریف نشده بود */
+        "2xs": ["0.6875rem", { lineHeight: "1.125rem" }],
       },
       fontFamily: {
         sans: ["Vazirmatn", "Noto Sans Arabic", "Tahoma", "sans-serif"],

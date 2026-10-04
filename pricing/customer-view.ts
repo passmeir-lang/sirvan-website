@@ -103,6 +103,7 @@ export const CUSTOMER_LAYER_LABELS: Record<string, string> = {
   insurance: "بیمه‌نامه حمل",
   waybill: "بارنامه",
   "document-fees": "بارنامه و بیمه‌نامه",
+  "tehran-cap": "سقف برآورد داخل تهران",
 }
 
 export function isInternalLayer(layer: PriceLayer): boolean {
@@ -140,6 +141,14 @@ export function customerLayers(layers: PriceLayer[]): PriceLayer[] {
   if (hidden !== 0 && visible.length > 0) {
     const last = visible.length - 1
     visible[last] = { ...visible[last], amount: visible[last].amount + hidden }
+  } else if (hidden !== 0 && layers.length > 0) {
+    // همه ردیف‌ها داخلی بودند (مثلاً یدک‌کش بدون مسافت): یک ردیف عمومی تا جمع صفر نشود
+    visible.push({
+      ...layers[0],
+      id: "service-total",
+      label: "هزینه سرویس",
+      amount: hidden,
+    })
   }
 
   let running = 0

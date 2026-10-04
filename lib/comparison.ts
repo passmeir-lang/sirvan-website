@@ -567,6 +567,12 @@ function estimateFor(
       serviceId: id,
       distanceKm: model.needsDestination ? distanceKm : 0,
       intercity: model.needsDestination ? intercity : false,
+      /*
+       * جدول مقایسه مخصوص مشتری تهرانی است: سفر «داخل شهر» و «بدون جابه‌جایی»
+       * داخل تهران فرض می‌شود تا سقف برآورد داخل تهران همان‌طور که در فرم
+       * برآورد اعمال می‌شود، این‌جا هم اعمال شود.
+       */
+      tripScope: model.needsDestination && intercity ? "intercity" : "tehran-local",
       vehicle: model.supportedVehicles.length > 1 ? vehicleTypeFor(p) : null,
       vehicleModelId: modelId,
       distanceIsMeasured: true,

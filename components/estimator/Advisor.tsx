@@ -156,7 +156,7 @@ export function Advisor({ onRecommend }: AdvisorProps) {
         <h3 className="mt-2 text-lg font-black text-surface">
           {model?.title ?? "سرویس پیشنهادی"}
         </h3>
-        <p className="mt-2 text-sm leading-7 text-primary-500">{result.reason}</p>
+        <p className="mt-2 text-sm leading-7 text-primary-300">{result.reason}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -169,7 +169,7 @@ export function Advisor({ onRecommend }: AdvisorProps) {
           <button
             type="button"
             onClick={reset}
-            className="flex min-h-12 items-center gap-1.5 rounded-full px-4 text-xs font-bold text-primary-500 transition hover:text-surface"
+            className="flex min-h-12 items-center gap-1.5 rounded-full px-4 text-xs font-bold text-primary-300 transition hover:text-surface"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             شروع دوباره
@@ -184,7 +184,7 @@ export function Advisor({ onRecommend }: AdvisorProps) {
     <div className="animate-step-in rounded-3xl border border-primary-700 bg-primary-800 p-5">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-bold text-accent-100/80">راهنمای انتخاب سرویس</p>
-        <p className="ltr-numbers text-xs font-bold text-primary-500">
+        <p className="ltr-numbers text-xs font-bold text-primary-300">
           {index + 1} / {QUESTIONS.length}
         </p>
       </div>
@@ -199,7 +199,7 @@ export function Advisor({ onRecommend }: AdvisorProps) {
         />
       </div>
       <h3 className="mt-4 text-base font-black leading-8 text-surface">{q.text}</h3>
-      {q.hint ? <p className="mt-1 text-xs text-primary-500">{q.hint}</p> : null}
+      {q.hint ? <p className="mt-1 text-xs text-primary-300">{q.hint}</p> : null}
       <div className="mt-4 grid grid-cols-2 gap-2">
         <button
           type="button"

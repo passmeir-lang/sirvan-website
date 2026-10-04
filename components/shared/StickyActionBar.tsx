@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { MessageCircle, Phone } from "lucide-react"
 import { site, telLink, waLink } from "@/config/site"
+import { NAV_TOGGLE_EVENT } from "./nav-items"
 
 /**
  * نوار اقدام شناور موبایل — مهم‌ترین عنصر تبدیل سایت.
@@ -16,19 +17,32 @@ import { site, telLink, waLink } from "@/config/site"
  * - فقط در موبایل/تبلت نمایش داده می‌شود
  */
 export function StickyActionBar() {
-  const [visible, setVisible] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [navOpen, setNavOpen] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 240)
+    const onScroll = () => setScrolled(window.scrollY > 240)
     onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
+  // وقتی منوی کشویی باز است، نوار شناور پنهان می‌شود (خود منو دکمه تماس دارد)
+  useEffect(() => {
+    const onToggle = (e: Event) =>
+      setNavOpen(Boolean((e as CustomEvent<{ open: boolean }>).detail?.open))
+    window.addEventListener(NAV_TOGGLE_EVENT, onToggle)
+    return () => window.removeEventListener(NAV_TOGGLE_EVENT, onToggle)
+  }, [])
+
+  const visible = scrolled && !navOpen
+
   return (
     <nav
       aria-label="تماس سریع"
       aria-hidden={!visible}
+      /* inert: وقتی نوار پنهان است، دکمه‌هایش با Tab هم قابل دسترسی نباشند (WCAG 2.4.7/4.1.2) */
+      inert={!visible}
       className={`fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] transition-all duration-300 ease-out motion-reduce:transition-none lg:hidden ${
         visible
           ? "translate-y-0 opacity-100"

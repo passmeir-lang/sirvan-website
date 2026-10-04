@@ -46,7 +46,7 @@ function Field({
     <label className="block">
       <span className="block text-xs font-bold text-surface">{label}</span>
       {hint ? (
-        <span className="mt-0.5 block text-2xs text-primary-500">{hint}</span>
+        <span className="mt-0.5 block text-2xs text-primary-300">{hint}</span>
       ) : null}
       <span className="mt-1.5 block">{children}</span>
     </label>
@@ -114,13 +114,13 @@ export function QuoteRequest({
       {/* سربرگ */}
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold text-primary-500">{"حمل ویژه"}</p>
+          <p className="text-xs font-bold text-primary-300">{"حمل ویژه"}</p>
           <h3 className="text-base font-black text-surface">{category.title}</h3>
         </div>
         <button
           type="button"
           onClick={onBack}
-          className="flex min-h-11 items-center gap-1.5 rounded-full border border-primary-600 px-4 text-xs font-bold text-primary-500 transition hover:text-surface"
+          className="flex min-h-11 items-center gap-1.5 rounded-full border border-primary-600 px-4 text-xs font-bold text-primary-300 transition hover:text-surface"
         >
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
           {"بازگشت"}
@@ -146,7 +146,7 @@ export function QuoteRequest({
 
       {/* فرم کوتاه */}
       <div className="space-y-3.5 rounded-3xl border border-primary-700 bg-primary-800 p-4">
-        <p className="text-xs leading-6 text-primary-500">
+        <p className="text-xs leading-6 text-primary-300">
           {
             "هر چه را می‌دانید پر کنید — هیچ‌کدام اجباری نیست. هر فیلدی که پر شود، یک سوال کمتر پشت تلفن."
           }
@@ -201,7 +201,7 @@ export function QuoteRequest({
                 className={
                   condition === c.id
                     ? "rounded-full border border-accent-500/60 bg-accent-500/15 px-3.5 py-2 text-xs font-bold text-accent-100"
-                    : "rounded-full border border-primary-700 px-3.5 py-2 text-xs font-bold text-primary-500 transition hover:text-surface"
+                    : "rounded-full border border-primary-700 px-3.5 py-2 text-xs font-bold text-primary-300 transition hover:text-surface"
                 }
               >
                 {c.label}
@@ -239,7 +239,7 @@ export function QuoteRequest({
             className={
               needsLoadingHelp
                 ? "rounded-full border border-accent-500/60 bg-accent-500/15 px-3.5 py-2 text-xs font-bold text-accent-100"
-                : "rounded-full border border-primary-700 px-3.5 py-2 text-xs font-bold text-primary-500 transition hover:text-surface"
+                : "rounded-full border border-primary-700 px-3.5 py-2 text-xs font-bold text-primary-300 transition hover:text-surface"
             }
           >
             {"برای بارگیری کمک لازم دارم"}
@@ -250,7 +250,7 @@ export function QuoteRequest({
             className={
               needsSpecialEquipment
                 ? "rounded-full border border-accent-500/60 bg-accent-500/15 px-3.5 py-2 text-xs font-bold text-accent-100"
-                : "rounded-full border border-primary-700 px-3.5 py-2 text-xs font-bold text-primary-500 transition hover:text-surface"
+                : "rounded-full border border-primary-700 px-3.5 py-2 text-xs font-bold text-primary-300 transition hover:text-surface"
             }
           >
             {"تجهیزات ویژه لازم است"}
@@ -272,12 +272,12 @@ export function QuoteRequest({
       {category.requiredInfo.length > 0 ? (
         <div className="rounded-3xl border border-primary-700 bg-primary-800/60 p-4">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-primary-500" aria-hidden="true" />
+            <ShieldCheck className="h-4 w-4 text-primary-300" aria-hidden="true" />
             <span className="text-xs font-black text-surface">
               {"کارشناس این موارد را خواهد پرسید"}
             </span>
           </div>
-          <ul className="mt-2 space-y-1 text-2xs leading-6 text-primary-500">
+          <ul className="mt-2 space-y-1 text-2xs leading-6 text-primary-300">
             {category.requiredInfo.map((item) => (
               <li key={item}>• {item}</li>
             ))}
@@ -308,7 +308,7 @@ export function QuoteRequest({
         </a>
       </div>
 
-      <p className="text-center text-2xs leading-6 text-primary-500">
+      <p className="text-center text-2xs leading-6 text-primary-300">
         {"پیام واتساپ با همین مشخصات آماده می‌شود — فقط دکمهٔ ارسال را بزنید."}
       </p>
     </div>

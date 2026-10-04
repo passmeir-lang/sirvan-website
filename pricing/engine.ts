@@ -17,7 +17,13 @@ import { calculateDistancePrice } from "./distance"
 import { formatMoney } from "./format"
 import { isRoadsideTariffService, roadsideLaborWarning } from "./roadside-tariff"
 import { findService, guardedServices, visibleServices } from "./services"
+import {
+  CAP_INCLUDES_SEPARATE_SERVICES,
+  TEHRAN_LOCAL_PRICE_CAP,
+  tehranCapApplies,
+} from "./local-rules"
 import { compareTariffWithDistance, lookupCityTariff } from "./tariff-table"
+import type { TripScope } from "./trip-scope"
 import type {
   EstimateRequest,
   EstimateResult,
@@ -201,6 +207,15 @@ export function estimate(
   const service = findService(cfg.services, request.serviceId)
   if (!service) return null
 
+  /*
+   * یکسان‌سازی دامنه سفر: اگر tripScope (از مختصات) آمده باشد، پرچم intercity
+   * از روی آن بازنویسی می‌شود. بنابراین انتخاب سرویس «بین‌شهری» برای یک
+   * مسیر داخل تهران دیگر بارنامه/بیمه‌نامه یا تعرفه بین‌شهری فعال نمی‌کند.
+   */
+  const tripScope: TripScope =
+    request.tripScope ?? (request.intercity ? "intercity" : "local")
+  request = { ...request, tripScope, intercity: tripScope === "intercity" }
+
   const basis = resolveBasis(cfg, service, request)
   const result = buildEstimate(cfg, service, request, basis)
 
@@ -239,7 +254,109 @@ export function estimate(
     result.warnings.push(roadsideLaborWarning())
   }
 
+  result.tripScope = tripScope
+  applyTehranCap(result, service.id, tripScope, config.general.currency)
+
   return result
+}
+
+/**
+ * سقف برآورد داخل تهران (۵٬۰۰۰٬۰۰۰ تومان)
+ * ════════════════════════════════════════
+ * ترتیب درست: اول برآورد واقعی کامل ساخته می‌شود (پایه، مسافت، اضافه‌بها،
+ * کف، مالیات، گرد کردن و بازه)، بعد فقط بخش «حمل» بازهٔ نهایی به سقف
+ * محدود می‌شود. کارشناسی خودرو و افزودنی‌های جداگانه یدک‌کش طبق
+ * CAP_INCLUDES_SEPARATE_SERVICES جداگانه نمایش داده می‌شوند.
+ * سفر بین‌شهری و سفر داخل شهرهای دیگر هرگز سقف نمی‌خورند.
+ */
+export function applyTehranCap(
+  result: EstimateResult,
+  serviceId: string,
+  scope: TripScope,
+  currency: string,
+): void {
+  const cap = TEHRAN_LOCAL_PRICE_CAP
+  const eligible = tehranCapApplies(serviceId, scope)
+  const base = {
+    eligible,
+    applied: false,
+    cap,
+    uncappedTransport: 0,
+    uncappedMax: result.priceHigh,
+  }
+  if (!eligible || result.quote) {
+    result.tehranCap = base
+    return
+  }
+
+  const separate = CAP_INCLUDES_SEPARATE_SERVICES
+    ? 0
+    : result.usedYadakEngine
+      ? Math.max(0, result.addOnTotal || 0)
+      : Math.max(0, (result.inspectionTotal || 0) - (result.bundleDiscount || 0))
+
+  const tExp = Math.max(0, result.expectedPrice - separate)
+  const tLow = Math.max(0, result.priceLow - separate)
+  const tHigh = Math.max(0, result.priceHigh - separate)
+  base.uncappedTransport = tExp
+
+  if (tHigh <= cap) {
+    result.tehranCap = base
+    return
+  }
+
+  const newExp = Math.min(tExp, cap)
+  const newLow = Math.min(tLow, newExp)
+  const newHigh = cap
+  const delta = newExp - tExp
+  const money = (n: number) => formatMoney(n, currency)
+
+  if (delta !== 0) {
+    const newTotal = result.total + delta
+    result.layers.push({
+      id: "tehran-cap",
+      label: "سقف برآورد داخل تهران",
+      kind: "cap",
+      amount: delta,
+      factor: 1,
+      runningTotal: newTotal,
+      explain:
+        `برآورد واقعی حمل ${money(tExp)} بود؛ برای سفر داخل شهر تهران ` +
+        `مبلغ حمل حداکثر ${money(cap)} اعلام می‌شود.`,
+      sourceValue: money(cap),
+      editableField: "pricing/local-rules.ts ← TEHRAN_LOCAL_PRICE_CAP",
+    })
+    result.formula = result.formula.replace(
+      " = برآورد نهایی",
+      " − سقف داخل تهران = برآورد نهایی",
+    )
+    result.formulaWithNumbers = result.formulaWithNumbers.replace(
+      / = [^=]+$/,
+      ` − ${money(-delta)} = ${money(newTotal)}`,
+    )
+    result.total = newTotal
+    result.expectedPrice = newTotal
+  }
+  if (result.transportTotal > cap) result.transportTotal = cap
+
+  result.priceLow = newLow + separate
+  result.priceHigh = newHigh + separate
+  result.minEstimatedPrice = result.priceLow
+  result.maxEstimatedPrice = result.priceHigh
+
+  result.tehranCap = { ...base, applied: true }
+  result.warnings.push({
+    level: "info",
+    message:
+      `سقف برآورد داخل تهران اعمال شد: هزینه حمل داخل شهر تهران بیش از ${money(cap)} اعلام نمی‌شود ` +
+      `(برآورد پیش از سقف: ${money(tLow)} تا ${money(tHigh)}).`,
+  })
+  result.explanation.push(
+    `سقف داخل تهران: بازه حمل از ${money(tLow)}–${money(tHigh)} به ${money(newLow)}–${money(newHigh)} محدود شد.` +
+      (separate > 0
+        ? ` ${money(separate)} خدمات جداگانه (کارشناسی/افزودنی) جدا از سقف است.`
+        : ""),
+  )
 }
 
 /** محاسبه همه سرویس‌های ممکن — برای صفحه مقایسه */

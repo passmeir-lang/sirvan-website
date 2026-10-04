@@ -500,13 +500,25 @@ const HIDE = "\u0645\u062a\u0646 \u0641\u0646\u06cc"
 }
 
 {
+  // قانون ممیزی ۱۴۰۵: بارنامه و بیمه‌نامه فقط برای سفر واقعاً بین‌شهری
   const r = run({
     serviceId: "kafi",
-    distanceKm: 25,
+    distanceKm: 250,
+    intercity: true,
+    tripScope: "intercity",
     vehicle: "sedan",
     vehicleValue: 1_200_000_000,
   })
-  eq(layer(r, "document-fees"), 1_000_000, `${DOC}: kafi 1.2B`)
+  eq(layer(r, "document-fees"), 1_000_000, `${DOC}: kafi intercity 1.2B`)
+  const local = run({
+    serviceId: "kafi",
+    distanceKm: 25,
+    intercity: false,
+    tripScope: "tehran-local",
+    vehicle: "sedan",
+    vehicleValue: 1_200_000_000,
+  })
+  eq(layerCount(local, "document-fees"), 0, `${DOC}: kafi Tehran-local never charged`)
   eq(layerCount(r, "insurance"), 0, `${DOC}: legacy insurance off`)
   eq(layerCount(r, "waybill"), 0, `${DOC}: legacy waybill off`)
 }

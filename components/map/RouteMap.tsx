@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import maplibregl from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
 
@@ -11,7 +11,8 @@ import {
   MAP_STYLE_URL,
   RTL_TEXT_PLUGIN_URL,
 } from "@/lib/map-config"
-import type { LocationPoint } from "@/lib/locations"
+import { reverseGeocodeName } from "@/lib/geocoding"
+import { describePoint, type LocationPoint } from "@/lib/locations"
 import type { RouteGeometry } from "@/lib/routing"
 import { cn } from "@/lib/utils"
 
@@ -19,7 +20,7 @@ export type RouteMapProps = {
   origin?: LocationPoint | null
   destination?: LocationPoint | null
   geometry?: RouteGeometry | null
-  /** حالت پین — کلیک/لمس روی نقشه این نقطه را ثبت می‌کند */
+  /** حالت انتخاب نقطه — سنجاق وسط نقشه + دکمه تأیید */
   pinMode?: "origin" | "destination" | null
   onDropPin?: (lat: number, lon: number) => void
   /** جابه‌جایی مارکر با درگ — محاسبه لحظه‌ای مجدد */
@@ -39,26 +40,40 @@ function ensureRtlPlugin() {
   }
 }
 
-function markerElement(kind: "origin" | "destination"): HTMLElement {
+const MARKER_TEXT = { origin: "مبدأ", destination: "مقصد" } as const
+
+/**
+ * مارکر با برچسب متنی — مبدأ و مقصد فقط با رنگ از هم جدا نمی‌شوند
+ * (WCAG 1.4.1). مبدأ: دایره سبز + «مبدأ»؛ مقصد: سنجاق نارنجی + «مقصد».
+ */
+function markerElement(kind: "origin" | "destination", draggable: boolean): HTMLElement {
   const el = document.createElement("div")
   el.className = "sirvan-marker"
-  el.innerHTML =
-    kind === "origin"
-      ? `<span class="relative flex h-6 w-6">
-           <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-600 opacity-40"></span>
-           <span class="relative inline-flex h-6 w-6 items-center justify-center rounded-full border-[3px] border-white bg-success-600 shadow-raised"></span>
-         </span>`
-      : `<span class="relative flex h-6 w-6">
-           <span class="relative inline-flex h-6 w-6 items-center justify-center rounded-full border-[3px] border-white bg-accent-500 shadow-raised"></span>
-         </span>`
-  el.style.cursor = "grab"
+  el.setAttribute("role", "img")
+  el.setAttribute(
+    "aria-label",
+    `${MARKER_TEXT[kind]}${draggable ? " — برای جابه‌جایی بکشید" : ""}`,
+  )
+  const bg = kind === "origin" ? "bg-success-600" : "bg-accent-500"
+  const fg = kind === "origin" ? "text-white" : "text-primary-950"
+  el.innerHTML = `<span class="flex flex-col items-center" style="transform:translateY(-14px)">
+      <span class="rounded-full ${bg} ${fg} px-2 py-0.5 text-[11px] font-black leading-4 shadow-raised ring-2 ring-white">${MARKER_TEXT[kind]}</span>
+      <span class="mt-0.5 block h-4 w-4 ${kind === "origin" ? "rounded-full" : "rotate-45 rounded-sm"} border-[3px] border-white ${bg} shadow-raised"></span>
+    </span>`
+  el.style.cursor = draggable ? "grab" : "default"
   return el
 }
 
 /**
- * نقشه تعاملی واقعی — MapLibre GL + تایل‌های وکتور OSM.
- * تمام خیابان‌ها، کوچه‌ها و محله‌ها قابل مشاهده است؛ زوم/پن/چرخش آزاد،
- * مارکرهای قابل درگ، ثبت پین با لمس/کلیک و لمس طولانی، و رسم مسیر واقعی رانندگی.
+ * نقشه تعاملی — MapLibre GL + تایل‌های وکتور OSM (OpenFreeMap / MapTiler).
+ * خیابان‌ها و کوچه‌ها در زوم بالا دیده می‌شوند؛ زوم/پن آزاد، مارکرهای قابل درگ و
+ * رسم مسیر رانندگی.
+ *
+ * انتخاب نقطه (pinMode) به سبک اپلیکیشن‌های تاکسی اینترنتی: یک سنجاق ثابت وسط
+ * نقشه، کاربر نقشه را زیر آن جابه‌جا می‌کند (یا روی نقطه‌ای می‌زند تا نقشه همان‌جا
+ * متمرکز شود) و با دکمه «تأیید» ثبت می‌کند. این روش با صفحه‌کلید هم کار می‌کند
+ * (فلش‌ها برای پن، +/− برای زوم، Tab تا دکمه تأیید) و برخلاف «لمس طولانی» با
+ * اسکرول صفحه تداخل ندارد.
  */
 export function RouteMap({
   origin,
@@ -77,7 +92,8 @@ export function RouteMap({
   const pinModeRef = useRef(pinMode)
   const onDropPinRef = useRef(onDropPin)
   const onMoveMarkerRef = useRef(onMoveMarker)
-  const longPressRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [centerLabel, setCenterLabel] = useState<string | null>(null)
+  const [mapError, setMapError] = useState(false)
 
   pinModeRef.current = pinMode
   onDropPinRef.current = onDropPin
@@ -88,15 +104,26 @@ export function RouteMap({
     if (!containerRef.current || mapRef.current) return
     ensureRtlPlugin()
 
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: MAP_STYLE_URL,
-      center: MAP_DEFAULT_CENTER,
-      zoom: MAP_DEFAULT_ZOOM,
-      maxBounds: MAP_MAX_BOUNDS,
-      attributionControl: { compact: true },
-    })
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-left")
+    let map: maplibregl.Map
+    try {
+      map = new maplibregl.Map({
+        container: containerRef.current,
+        style: MAP_STYLE_URL,
+        center: MAP_DEFAULT_CENTER,
+        zoom: MAP_DEFAULT_ZOOM,
+        maxBounds: MAP_MAX_BOUNDS,
+        attributionControl: { compact: true },
+        cooperativeGestures: false,
+      })
+    } catch {
+      // WebGL در دسترس نیست — فرم بدون نقشه هم کار می‌کند
+      setMapError(true)
+      return
+    }
+    map.addControl(
+      new maplibregl.NavigationControl({ visualizePitch: false }),
+      "top-left",
+    )
     map.addControl(
       new maplibregl.GeolocateControl({
         positionOptions: { enableHighAccuracy: true },
@@ -104,10 +131,12 @@ export function RouteMap({
       }),
       "top-left",
     )
+    map.on("error", () => {
+      /* خطای تایل منفرد را نادیده می‌گیریم؛ نقشه به کار ادامه می‌دهد */
+    })
 
     map.on("load", () => {
       loadedRef.current = true
-      // منبع و لایه مسیر — یک بار ساخته می‌شود، بعداً فقط داده عوض می‌شود
       map.addSource("route", {
         type: "geojson",
         data: { type: "FeatureCollection", features: [] },
@@ -143,27 +172,15 @@ export function RouteMap({
       fitToContent(false)
     })
 
-    // ثبت پین با کلیک/لمس کوتاه در حالت پین
+    // در حالت انتخاب نقطه، لمس/کلیک نقشه را روی همان نقطه متمرکز می‌کند (ثبت با دکمه تأیید)
     map.on("click", (e) => {
-      if (pinModeRef.current && onDropPinRef.current) {
-        onDropPinRef.current(e.lngLat.lat, e.lngLat.lng)
-      }
+      if (!pinModeRef.current) return
+      map.easeTo({
+        center: e.lngLat,
+        zoom: Math.max(map.getZoom(), 15),
+        duration: 400,
+      })
     })
-    // لمس طولانی روی موبایل — مانند اپلیکیشن‌های تاکسی اینترنتی
-    map.on("touchstart", (e) => {
-      if (!pinModeRef.current || !onDropPinRef.current) return
-      const { lat, lng } = e.lngLat
-      longPressRef.current = setTimeout(() => onDropPinRef.current?.(lat, lng), 550)
-    })
-    const cancelLongPress = () => {
-      if (longPressRef.current) {
-        clearTimeout(longPressRef.current)
-        longPressRef.current = null
-      }
-    }
-    map.on("touchend", cancelLongPress)
-    map.on("touchmove", cancelLongPress)
-    map.on("move", cancelLongPress)
 
     mapRef.current = map
     return () => {
@@ -190,9 +207,11 @@ export function RouteMap({
       return
     }
     if (!ref.current) {
+      const draggable = Boolean(onMoveMarkerRef.current)
       const marker = new maplibregl.Marker({
-        element: markerElement(kind),
-        draggable: Boolean(onMoveMarkerRef.current),
+        element: markerElement(kind, draggable),
+        draggable,
+        anchor: "bottom",
       })
         .setLngLat([point.lon, point.lat])
         .addTo(map)
@@ -207,10 +226,18 @@ export function RouteMap({
   }
 
   function syncMarkers() {
-    upsertMarker(originMarkerRef, "origin", origin)
-    upsertMarker(destMarkerRef, "destination", destination)
+    // مارکر نقطه‌ای که در حال انتخاب است پنهان می‌شود تا با سنجاق وسط اشتباه نشود
+    upsertMarker(
+      originMarkerRef,
+      "origin",
+      pinModeRef.current === "origin" ? null : origin,
+    )
+    upsertMarker(
+      destMarkerRef,
+      "destination",
+      pinModeRef.current === "destination" ? null : destination,
+    )
   }
-
   /* ────────── مسیر ────────── */
   function syncRoute() {
     const map = mapRef.current
@@ -274,36 +301,133 @@ export function RouteMap({
     )
   }
 
-  /* ────────── همگام‌سازی با propha ────────── */
+  /* ────────── همگام‌سازی با propها ────────── */
   useEffect(() => {
     syncMarkers()
     syncRoute()
-    fitToContent(true)
+    if (!pinModeRef.current) fitToContent(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [origin, destination, geometry])
 
-  // نشانگر ماوس در حالت پین
+  /* ورود به حالت انتخاب نقطه: نقشه روی نقطه فعلی (یا مبدأ) و در زوم خیابان */
   useEffect(() => {
     const map = mapRef.current
+    syncMarkers()
     if (!map) return
-    map.getCanvas().style.cursor = pinMode ? "crosshair" : ""
+    if (!pinMode) {
+      setCenterLabel(null)
+      return
+    }
+    const current = pinMode === "origin" ? origin : destination
+    const anchor = current ?? origin ?? null
+    if (anchor) {
+      map.easeTo({
+        center: [anchor.lon, anchor.lat],
+        zoom: Math.max(map.getZoom(), 15),
+        duration: 500,
+      })
+    } else if (map.getZoom() < 12) {
+      map.easeTo({ zoom: 12, duration: 500 })
+    }
+
+    // نام تقریبی نقطه زیر سنجاق — با تأخیر پس از توقف حرکت نقشه
+    let timer: ReturnType<typeof setTimeout> | null = null
+    let alive = true
+    const onMoveEnd = () => {
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => {
+        const c = map.getCenter()
+        setCenterLabel(describePoint(c.lat, c.lng).name)
+        void reverseGeocodeName(c.lat, c.lng).then((name) => {
+          if (!alive || !name) return
+          const now = map.getCenter()
+          if (Math.abs(now.lat - c.lat) < 1e-5 && Math.abs(now.lng - c.lng) < 1e-5) {
+            setCenterLabel(name)
+          }
+        })
+      }, 500)
+    }
+    map.on("moveend", onMoveEnd)
+    onMoveEnd()
+    return () => {
+      alive = false
+      if (timer) clearTimeout(timer)
+      map.off("moveend", onMoveEnd)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pinMode])
+
+  function confirmCenter() {
+    const map = mapRef.current
+    if (!map || !onDropPinRef.current) return
+    const c = map.getCenter()
+    onDropPinRef.current(c.lat, c.lng)
+  }
+
+  const pinText = pinMode ? MARKER_TEXT[pinMode] : ""
 
   return (
     <div className={cn("relative", className)}>
       <div
         ref={containerRef}
-        className="h-80 w-full overflow-hidden rounded-3xl border border-primary-700 sm:h-96"
-        aria-label="نقشه تعاملی انتخاب مسیر"
+        className="h-80 w-full overflow-hidden rounded-3xl border border-primary-700 bg-primary-800 sm:h-96"
+        role="region"
+        aria-label={
+          pinMode
+            ? `نقشه انتخاب ${pinText}. نقشه را با کشیدن یا کلیدهای جهت جابه‌جا کنید و سپس دکمه تأیید را بزنید.`
+            : "نقشه مسیر مبدأ و مقصد"
+        }
       />
-      {pinMode ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-          <span className="rounded-full bg-primary-900/90 px-4 py-2 text-xs font-bold text-accent-100 shadow-overlay backdrop-blur">
-            {pinMode === "origin"
-              ? "روی نقشه بزنید (یا لمس طولانی) تا مبدأ ثبت شود"
-              : "روی نقشه بزنید (یا لمس طولانی) تا مقصد ثبت شود"}
-          </span>
+      {mapError ? (
+        <div className="absolute inset-0 flex items-center justify-center rounded-3xl bg-primary-800 p-6 text-center text-xs font-bold leading-6 text-primary-300">
+          نمایش نقشه روی این مرورگر ممکن نشد. از جست‌وجوی نشانی یا «موقعیت من» استفاده
+          کنید.
         </div>
+      ) : null}
+
+      {pinMode && !mapError ? (
+        <>
+          {/* سنجاق ثابت وسط نقشه — نوک سنجاق دقیقاً روی مرکز است */}
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-full flex-col items-center"
+            aria-hidden="true"
+          >
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-black shadow-raised ring-2 ring-white ${
+                pinMode === "origin"
+                  ? "bg-success-600 text-white"
+                  : "bg-accent-500 text-primary-950"
+              }`}
+            >
+              {pinText}
+            </span>
+            <svg width="28" height="36" viewBox="0 0 28 36" className="drop-shadow">
+              <path
+                d="M14 35C14 35 26 21.5 26 13A12 12 0 0 0 2 13C2 21.5 14 35 14 35Z"
+                fill={pinMode === "origin" ? "#1B8A5A" : "#F5A623"}
+                stroke="#fff"
+                strokeWidth="2.5"
+              />
+              <circle cx="14" cy="13" r="4.5" fill="#fff" />
+            </svg>
+          </div>
+
+          <div className="absolute inset-x-3 bottom-3 flex flex-col items-stretch gap-2 sm:inset-x-auto sm:left-1/2 sm:w-96 sm:-translate-x-1/2">
+            <p
+              className="rounded-2xl bg-primary-900/90 px-4 py-2 text-center text-xs font-bold leading-5 text-surface shadow-overlay backdrop-blur"
+              aria-live="polite"
+            >
+              {centerLabel ?? "نقشه را جابه‌جا کنید تا سنجاق روی محل دقیق قرار گیرد"}
+            </p>
+            <button
+              type="button"
+              onClick={confirmCenter}
+              className="min-h-12 rounded-2xl bg-accent-500 px-5 text-sm font-black text-primary-950 shadow-raised transition hover:bg-accent-600 active:scale-[0.98]"
+            >
+              تأیید این نقطه به‌عنوان {pinText}
+            </button>
+          </div>
+        </>
       ) : null}
     </div>
   )

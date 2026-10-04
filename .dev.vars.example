@@ -17,3 +17,8 @@ ALLOW_INSECURE_LOCAL_ADMIN=true
 # روی سرور واقعی این دو اجباری هستند (در توسعه‌ی محلی می‌توانند خالی بمانند)
 ACCESS_TEAM_DOMAIN=
 ACCESS_AUD=
+
+# کلید وب‌سرویس نشان (اختیاری ولی توصیه‌شده) — جست‌وجوی آدرس، آدرس‌دهی معکوس و مسیریابی
+# از https://platform.neshan.org/panel بسازید؛ دسترسی Search, Reverse, Direction (no-traffic).
+# این کلید فقط سمت سرور (Pages Functions) خوانده می‌شود و هرگز به مرورگر نمی‌رسد.
+NESHAN_API_KEY=

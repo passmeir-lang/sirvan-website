@@ -22,7 +22,6 @@ import { downloadTextFile } from "@/pricing/store"
 import type {
   ConditionId,
   EstimateRequest,
-  PricingConfig,
   TimingId,
   VehicleTypeId,
 } from "@/pricing/types"
@@ -70,6 +69,7 @@ export function PlaygroundSection({ config }: SectionProps) {
     serviceId: "kafi",
     distanceKm: 120,
     intercity: true,
+    tripScope: "intercity",
     originCity: "تهران",
     destinationCity: "قم",
     vehicle: "sedan",
@@ -201,9 +201,12 @@ export function PlaygroundSection({ config }: SectionProps) {
             <div className="grid grid-cols-2 gap-2">
               <Switch
                 checked={req.intercity}
-                onChange={(v) => set({ intercity: v })}
+                /* «داخل شهر» در شبیه‌ساز = داخل تهران تا سقف ۵ میلیونی هم دیده شود */
+                onChange={(v) =>
+                  set({ intercity: v, tripScope: v ? "intercity" : "tehran-local" })
+                }
                 labelOn="بین‌شهری"
-                labelOff="داخل شهر"
+                labelOff="داخل تهران"
               />
               <Switch
                 checked={Boolean(req.night)}

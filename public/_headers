@@ -2,7 +2,7 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self)
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
@@ -35,3 +35,7 @@
 # قیمت زنده — کش کوتاه تا تغییرات سریع دیده شوند
 /api/pricing
   Cache-Control: public, max-age=0, s-maxage=60, stale-while-revalidate=300
+
+# پراکسی نقشه — هرگز فهرست نشود
+/api/geo/*
+  X-Robots-Tag: noindex

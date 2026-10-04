@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import {
   ArrowRight,
@@ -38,7 +39,9 @@ import type {
 import { formatDurationFa } from "@/lib/geo"
 import { reverseGeocodeName } from "@/lib/geocoding"
 import { describePoint, type LocationPoint } from "@/lib/locations"
-import { getDrivingRoute, isSameUrbanArea, type RouteResult } from "@/lib/routing"
+import { getDrivingRoute, routeSourceLabel, type RouteResult } from "@/lib/routing"
+import { classifyTrip, TRIP_SCOPE_LABELS, type TripScope } from "@/pricing/trip-scope"
+import { TEHRAN_LOCAL_PRICE_CAP } from "@/pricing/local-rules"
 import { routes as transportRoutes } from "@/content/routes"
 import { waLink } from "@/config/site"
 import { findSpecialVehicle, visibleSpecialVehicles } from "@/pricing/special-vehicles"
@@ -48,7 +51,22 @@ import { Advisor } from "./Advisor"
 import { QuoteRequest } from "./QuoteRequest"
 import { LocationPicker } from "./LocationPicker"
 import { VehiclePicker } from "./VehiclePicker"
-import RouteMap from "@/components/map/RouteMap"
+
+/*
+ * نقشه (MapLibre، حدود ۲۰۰ کیلوبایت) فقط سمت مرورگر و فقط وقتی لازم است بارگذاری
+ * می‌شود؛ پیش از آن یک جای‌نگهدار هم‌اندازه نشان داده می‌شود تا صفحه جابه‌جا نشود.
+ */
+const RouteMap = dynamic(() => import("@/components/map/RouteMap"), {
+  ssr: false,
+  loading: () => (
+    <div
+      className="flex h-80 items-center justify-center rounded-3xl border border-primary-700 bg-primary-800 text-xs font-bold text-primary-300 sm:h-96"
+      role="status"
+    >
+      در حال بارگذاری نقشه…
+    </div>
+  ),
+})
 
 const faNum = (n: number) => n.toLocaleString("fa-IR")
 
@@ -74,7 +92,7 @@ function ServiceCard({
           </span>
         ) : null}
       </span>
-      <span className="mt-1.5 block text-xs leading-6 text-primary-500">
+      <span className="mt-1.5 block text-xs leading-6 text-primary-300">
         {service.description}
       </span>
     </button>
@@ -220,7 +238,7 @@ function OptionCard({
         {label}
       </span>
       {hint ? (
-        <span className="mt-1 block text-xs leading-5 text-primary-500">{hint}</span>
+        <span className="mt-1 block text-xs leading-5 text-primary-300">{hint}</span>
       ) : null}
     </button>
   )
@@ -303,6 +321,36 @@ export function Estimator() {
     )
   }
 
+  /*
+   * دامنه سفر فقط از مختصات واقعی مبدأ و مقصد — نه از نام سرویس.
+   * (قبلاً انتخاب سرویس «بین‌شهری» حتی برای دو نقطه داخل تهران، سفر را
+   * بین‌شهری فرض می‌کرد و بارنامه و بیمه‌نامه به فاکتور اضافه می‌شد.)
+   */
+  /* فقط مختصات — تایپ «جزئیات نشانی» نباید مسیر یا دامنه سفر را دوباره محاسبه کند */
+  const oLat = origin?.lat
+  const oLon = origin?.lon
+  const dLat = destination?.lat
+  const dLon = destination?.lon
+
+  const tripScope: TripScope | null = useMemo(() => {
+    if (!model || oLat == null || oLon == null) return null
+    if (model.needsDestination && (dLat == null || dLon == null)) return null
+    return classifyTrip(
+      { lat: oLat, lon: oLon },
+      dLat != null && dLon != null ? { lat: dLat, lon: dLon } : null,
+      model.needsDestination,
+    )
+  }, [model, oLat, oLon, dLat, dLon])
+  const intercity = tripScope === "intercity"
+
+  /** تنها منبع تصمیم «بارنامه و بیمه‌نامه» در فرم */
+  const docsEligible = documentFeesApply(config.documentFees, model, intercity)
+
+  /* ارزش خودرو را وقتی سفر دیگر بین‌شهری نیست پاک می‌کنیم تا عدد کهنه‌ای نماند */
+  useEffect(() => {
+    if (!docsEligible) setVehicleValue(null)
+  }, [docsEligible])
+
   const steps = useMemo<StepId[]>(() => {
     if (!model) return []
     const s: StepId[] = ["location"]
@@ -315,12 +363,15 @@ export function Estimator() {
     else if (model.supportedVehicles.length > 1) s.push("vehicle")
     if (model.needsCondition) s.push("condition")
     if (usesYadak) s.push("conditions")
+    /*
+     * ارزش خودرو فقط مبنای بارنامه و بیمه‌نامه است و این دو فقط برای سفر
+     * واقعاً بین‌شهری صادر می‌شوند. پس سفر داخل تهران یا درون‌شهری اصلاً
+     * این سؤال را نمی‌بیند. (ارزش خودرو روی کارمزد کارشناسی اثری ندارد.)
+     */
+    if (docsEligible) s.push("value")
     if (supportsInspection(model) && config.inspection.enabled) {
-      s.push("value", "inspection")
+      s.push("inspection")
       if (needsInspection) s.push("inspection-detail")
-    } else if (documentFeesApply(config.documentFees, model)) {
-      /* بارنامه و بیمه‌نامه از ارزش خودرو حساب می‌شود */
-      s.push("value")
     }
     if (yadakAddOns.length > 0) s.push("addons")
     s.push("timing", "result")
@@ -328,7 +379,7 @@ export function Estimator() {
   }, [
     model,
     config.inspection.enabled,
-    config.documentFees,
+    docsEligible,
     needsInspection,
     yadakAddOns,
     usesYadak,
@@ -343,36 +394,38 @@ export function Estimator() {
     }
   }, [steps, stepIndex])
 
-  // محاسبه مسیر واقعی — بلافاصله پس از انتخاب/جابه‌جایی مبدأ و مقصد
+  /*
+   * محاسبه مسیر — بلافاصله پس از انتخاب/جابه‌جایی مبدأ و مقصد.
+   * شمارنده درخواست تضمین می‌کند پاسخ دیر رسیدهٔ یک جابه‌جایی قبلی، مسیر
+   * تازه را بازنویسی نکند؛ catch تضمین می‌کند «در حال محاسبه» هرگز گیر نکند
+   * (getDrivingRoute خودش همیشه به برآورد آفلاین برمی‌گردد، این لایه دوم است).
+   */
+  const routeSeq = useRef(0)
   useEffect(() => {
-    if (!model?.needsDestination || !origin || !destination) {
+    if (
+      !model?.needsDestination ||
+      oLat == null ||
+      oLon == null ||
+      dLat == null ||
+      dLon == null
+    ) {
       setRoute(null)
+      setRouteLoading(false)
       return
     }
-    let cancelled = false
+    const seq = ++routeSeq.current
     setRouteLoading(true)
-    getDrivingRoute(
-      { lat: origin.lat, lon: origin.lon },
-      { lat: destination.lat, lon: destination.lon },
-    ).then((r) => {
-      if (!cancelled) {
-        setRoute(r)
-        setRouteLoading(false)
-      }
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [model?.needsDestination, origin, destination])
-
-  const intercity = useMemo(() => {
-    if (!model?.needsDestination || !origin || !destination) return false
-    if (serviceId === "intercity") return true
-    return !isSameUrbanArea(
-      { lat: origin.lat, lon: origin.lon },
-      { lat: destination.lat, lon: destination.lon },
-    )
-  }, [model?.needsDestination, serviceId, origin, destination])
+    getDrivingRoute({ lat: oLat, lon: oLon }, { lat: dLat, lon: dLon })
+      .then((r) => {
+        if (seq === routeSeq.current) setRoute(r)
+      })
+      .catch(() => {
+        if (seq === routeSeq.current) setRoute(null)
+      })
+      .finally(() => {
+        if (seq === routeSeq.current) setRouteLoading(false)
+      })
+  }, [model?.needsDestination, oLat, oLon, dLat, dLon])
 
   /*
    * بازه شبانه یدک‌کش با بازه عمومی سایت یکی نیست: برگه تعرفه انجمن شب را
@@ -412,7 +465,10 @@ export function Estimator() {
   }
 
   /** آیا این ردیف نرخ‌نامه الان فعال است؟ */
-  const cond = (id: string) => usesYadak && yadakConditions.includes(id)
+  const cond = useCallback(
+    (id: string) => usesYadak && yadakConditions.includes(id),
+    [usesYadak, yadakConditions],
+  )
 
   const estimate = useMemo(() => {
     if (!serviceId || !model) return null
@@ -420,6 +476,7 @@ export function Estimator() {
       serviceId,
       distanceKm: model.needsDestination ? (route?.distanceKm ?? 0) : 0,
       intercity,
+      tripScope: tripScope ?? undefined,
       originCity: origin?.name ?? null,
       destinationCity: destination?.name ?? null,
       vehicle,
@@ -437,7 +494,7 @@ export function Estimator() {
       cargoLoad: cond("cargo"),
       distanceIsMeasured: route?.source === "online",
       weekend,
-      vehicleValue,
+      vehicleValue: docsEligible ? vehicleValue : null,
       needsInspection: needsInspection === true,
       selectedAddOns: usesYadak ? activeAddOns : undefined,
       inspectionType,
@@ -451,16 +508,18 @@ export function Estimator() {
     model,
     route,
     intercity,
+    tripScope,
+    docsEligible,
     vehicle,
     vehicleModelId,
     condition,
     timing,
     night,
-    yadakConditions,
     weekend,
     origin,
     destination,
     vehicleValue,
+    cond,
     usesYadak,
     activeAddOns,
     needsInspection,
@@ -481,7 +540,12 @@ export function Estimator() {
 
   function placeAt(kind: "origin" | "destination", lat: number, lon: number) {
     const setter = kind === "origin" ? setOrigin : setDestination
-    setter(describePoint(lat, lon))
+    // جزئیات دستی نشانی با جابه‌جایی جزئی پین حفظ می‌شود
+    setter((prev) => ({
+      ...describePoint(lat, lon),
+      source: "pin",
+      detail: prev?.detail,
+    }))
     // نام دقیق‌تر نقطه از سرویس آدرس‌دهی معکوس — در صورت موفقیت جایگزین می‌شود
     void reverseGeocodeName(lat, lon).then((name) => {
       if (!name) return
@@ -508,8 +572,11 @@ export function Estimator() {
     setCondition(null)
     setTiming("immediate")
     setRoute(null)
+    setRouteLoading(false)
     setVehicleValue(null)
     setNeedsInspection(null)
+    setSelectedAddOns(null)
+    setQuoteCategoryId(null)
     setInspectionType("used")
     setSellerType("dealer")
     setWrittenReport(true)
@@ -556,11 +623,32 @@ export function Estimator() {
     )
   }, [origin, destination])
 
+  /*
+   * پیام واتساپ — همان داده‌ای که مشتری روی صفحه می‌بیند، نه عدد دیگری.
+   * بارنامه و بیمه‌نامه فقط وقتی ذکر می‌شود که سفر واقعاً بین‌شهری باشد.
+   */
   const whatsappHref = useMemo(() => {
+    const cur = config.general.currency
     const lines = ["سلام، برای درخواست سرویس پیام می‌دهم:"]
     if (model) lines.push(`سرویس: ${model.title}`)
-    if (origin) lines.push(`مبدأ: ${origin.name}`)
-    if (destination) lines.push(`مقصد: ${destination.name}`)
+    if (origin) {
+      lines.push(`${model?.needsDestination ? "مبدأ" : "محل خودرو"}: ${origin.name}`)
+      if (origin.detail) lines.push(`نشانی دقیق مبدأ: ${origin.detail}`)
+      lines.push(`مختصات مبدأ: ${origin.lat.toFixed(5)},${origin.lon.toFixed(5)}`)
+    }
+    if (destination && model?.needsDestination) {
+      lines.push(`مقصد: ${destination.name}`)
+      if (destination.detail) lines.push(`نشانی دقیق مقصد: ${destination.detail}`)
+      lines.push(
+        `مختصات مقصد: ${destination.lat.toFixed(5)},${destination.lon.toFixed(5)}`,
+      )
+    }
+    if (tripScope) lines.push(`نوع سفر: ${TRIP_SCOPE_LABELS[tripScope]}`)
+    if (route && model?.needsDestination) {
+      lines.push(
+        `مسافت: حدود ${faNum(route.distanceKm)} کیلومتر (${route.approximate ? "تقریبی" : "مسیر واقعی"})`,
+      )
+    }
     if (estimate?.vehicleModel) {
       lines.push(`خودرو: ${estimate.vehicleModel.brand} ${estimate.vehicleModel.model}`)
     }
@@ -568,9 +656,13 @@ export function Estimator() {
       lines.push(`وضعیت قیمت: توافقی — ${estimate.quote.title}`)
     }
     const v = VEHICLE_OPTIONS.find((o) => o.id === vehicle)
-    if (v) lines.push(`خودرو: ${v.label}`)
+    if (v) lines.push(`نوع خودرو: ${v.label}`)
     const c = CONDITION_OPTIONS.find((o) => o.id === condition)
     if (c) lines.push(`وضعیت: ${c.label}`)
+    if (docsEligible && vehicleValue) {
+      const val = VALUE_OPTIONS.find((o) => o.value === vehicleValue)
+      if (val) lines.push(`ارزش تقریبی خودرو (برای بارنامه و بیمه‌نامه): ${val.label}`)
+    }
     if (needsInspection) {
       const it = config.inspection.types.find((t) => t.id === inspectionType)
       lines.push(`کارشناسی در محل: ${it?.label ?? "دارد"}`)
@@ -581,20 +673,32 @@ export function Estimator() {
     }
     if (estimate && !estimate.quote && step === "result") {
       for (const addOn of estimate.appliedAddOns) {
-        lines.push(`${addOn.title}: ${faNum(addOn.amount)} ${config.general.currency}`)
+        lines.push(`${addOn.title}: ${faNum(addOn.amount)} ${cur}`)
+      }
+      const docs = estimate.layers.find((l) => l.id === "document-fees")
+      if (docs && docs.amount > 0) {
+        lines.push(`بارنامه و بیمه‌نامه: ${faNum(docs.amount)} ${cur}`)
       }
       lines.push(
-        `قیمت مورد انتظار: ${faNum(estimate.expectedPrice)} ${config.general.currency}`,
-        `بازه احتمالی: ${faNum(estimate.minEstimatedPrice)} تا ${faNum(estimate.maxEstimatedPrice)} ${config.general.currency}`,
+        `قیمت مورد انتظار: ${faNum(estimate.expectedPrice)} ${cur}`,
+        `بازه احتمالی: ${faNum(estimate.minEstimatedPrice)} تا ${faNum(estimate.maxEstimatedPrice)} ${cur}`,
       )
+      if (estimate.tehranCap?.applied) {
+        lines.push(`(سقف برآورد داخل تهران: ${faNum(estimate.tehranCap.cap)} ${cur})`)
+      }
+      lines.push("این مبلغ برآورد آنلاین است؛ لطفاً قیمت نهایی را تأیید کنید.")
     }
     return waLink(lines.join("\n"))
   }, [
     model,
     origin,
     destination,
+    tripScope,
+    route,
     vehicle,
     condition,
+    docsEligible,
+    vehicleValue,
     estimate,
     step,
     config,
@@ -669,7 +773,7 @@ export function Estimator() {
                 className="rounded-3xl border border-primary-700 bg-primary-800 p-4 text-start transition hover:border-accent-500/50 hover:shadow-raised active:scale-[0.99]"
               >
                 <span className="text-sm font-black text-surface">{c.title}</span>
-                <span className="mt-1.5 block text-xs leading-6 text-primary-500">
+                <span className="mt-1.5 block text-xs leading-6 text-primary-300">
                   {c.description}
                 </span>
               </button>
@@ -683,12 +787,12 @@ export function Estimator() {
                 onClick={() =>
                   activeSubgroup ? setSubgroupId(null) : setCategoryId(null)
                 }
-                className="flex min-h-11 items-center gap-1.5 rounded-2xl border border-primary-700 bg-primary-900 px-3 py-2 text-xs font-bold text-primary-400 transition hover:text-surface"
+                className="flex min-h-11 items-center gap-1.5 rounded-2xl border border-primary-700 bg-primary-900 px-3 py-2 text-xs font-bold text-primary-300 transition hover:text-surface"
               >
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 بازگشت
               </button>
-              <span className="text-xs font-bold text-primary-500">
+              <span className="text-xs font-bold text-primary-300">
                 {activeSubgroup ? activeSubgroup.title : activeCategory.title}
               </span>
             </div>
@@ -719,7 +823,7 @@ export function Estimator() {
                         <span className="text-sm font-black text-surface">
                           {node.subgroup.title}
                         </span>
-                        <span className="mt-1.5 block text-xs leading-6 text-primary-500">
+                        <span className="mt-1.5 block text-xs leading-6 text-primary-300">
                           {node.services.map((s) => s.title).join(" • ")}
                         </span>
                       </button>
@@ -739,7 +843,7 @@ export function Estimator() {
                 {"قیمت توافقی"}
               </span>
             </div>
-            <p className="mt-1.5 text-xs leading-6 text-primary-500">
+            <p className="mt-1.5 text-xs leading-6 text-primary-300">
               {
                 "این دسته‌ها نرخ ثابت ندارند؛ پس از دیدن شرایط، قیمت را دقیق اعلام می‌کنیم."
               }
@@ -768,13 +872,13 @@ export function Estimator() {
       {/* سربرگ: سرویس + مراحل */}
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold text-primary-500">برآورد قیمت</p>
+          <p className="text-xs font-bold text-primary-300">برآورد قیمت</p>
           <h3 className="text-base font-black text-surface">{model?.title}</h3>
         </div>
         <button
           type="button"
           onClick={reset}
-          className="flex min-h-11 items-center gap-1.5 rounded-full border border-primary-600 px-4 text-xs font-bold text-primary-500 transition hover:text-surface"
+          className="flex min-h-11 items-center gap-1.5 rounded-full border border-primary-600 px-4 text-xs font-bold text-primary-300 transition hover:text-surface"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           تغییر سرویس
@@ -797,7 +901,7 @@ export function Estimator() {
             />
             <span
               className={`mt-1.5 block text-center text-2xs font-bold ${
-                i === stepIndex ? "text-accent-100" : "text-primary-500"
+                i === stepIndex ? "text-accent-100" : "text-primary-300"
               }`}
             >
               {STEP_LABELS[s]}
@@ -821,8 +925,9 @@ export function Estimator() {
             value={origin}
             onChange={(p) => {
               setOrigin(p)
-              setPinMode(null)
+              if (p.lat !== origin?.lat || p.lon !== origin?.lon) setPinMode(null)
             }}
+            onClear={() => setOrigin(null)}
             onPinRequest={() => setPinMode(pinMode === "origin" ? null : "origin")}
             pinActive={pinMode === "origin"}
           />
@@ -832,8 +937,12 @@ export function Estimator() {
               value={destination}
               onChange={(p) => {
                 setDestination(p)
-                setPinMode(null)
+                if (p.lat !== destination?.lat || p.lon !== destination?.lon) {
+                  setPinMode(null)
+                }
               }}
+              onClear={() => setDestination(null)}
+              near={origin ? { lat: origin.lat, lon: origin.lon } : null}
               onPinRequest={() =>
                 setPinMode(pinMode === "destination" ? null : "destination")
               }
@@ -854,7 +963,7 @@ export function Estimator() {
           />
 
           {routeLoading ? (
-            <p className="flex items-center gap-2 text-xs font-bold text-primary-500">
+            <p className="flex items-center gap-2 text-xs font-bold text-primary-300">
               <LoaderCircle
                 className="h-4 w-4 animate-spin text-accent-500"
                 aria-hidden="true"
@@ -862,10 +971,35 @@ export function Estimator() {
               در حال محاسبه مسیر واقعی رانندگی…
             </p>
           ) : route && model.needsDestination ? (
-            <p className="flex items-center gap-2 text-xs font-bold text-primary-500">
-              <Ruler className="h-4 w-4 text-accent-500" aria-hidden="true" />
-              مسافت جاده‌ای: {faNum(route.distanceKm)} کیلومتر
-              {route.source === "online" ? " (مسیر واقعی)" : " (برآورد مسیر)"}
+            <div className="space-y-1.5" aria-live="polite">
+              <p className="flex flex-wrap items-center gap-2 text-xs font-bold text-primary-300">
+                <Ruler className="h-4 w-4 text-accent-500" aria-hidden="true" />
+                {route.approximate ? "مسافت تقریبی" : "مسافت جاده‌ای"}: حدود{" "}
+                {faNum(route.distanceKm)} کیلومتر
+                <span
+                  className={`rounded-full px-2 py-0.5 text-2xs ${
+                    route.approximate
+                      ? "bg-accent-500/15 text-accent-100"
+                      : "bg-success-600/15 text-success-100"
+                  }`}
+                >
+                  {routeSourceLabel(route)}
+                </span>
+              </p>
+              {tripScope ? (
+                <p className="text-xs font-bold text-primary-300">
+                  نوع سفر:{" "}
+                  <span className="text-surface">{TRIP_SCOPE_LABELS[tripScope]}</span>
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {serviceId === "intercity" && tripScope && tripScope !== "intercity" ? (
+            <p className="flex items-start gap-2 rounded-2xl border border-accent-500/30 bg-accent-500/10 p-3 text-xs leading-6 text-accent-100">
+              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              مبدأ و مقصد انتخابی در یک شهر هستند؛ برآورد به‌صورت سفر{" "}
+              {TRIP_SCOPE_LABELS[tripScope]} محاسبه می‌شود و بارنامه و بیمه‌نامه بین‌شهری
+              ندارد.
             </p>
           ) : null}
         </div>
@@ -911,7 +1045,7 @@ export function Estimator() {
 
       {step === "conditions" ? (
         <div className="animate-step-in space-y-2.5">
-          <p className="flex items-start gap-2 text-xs leading-6 text-primary-500">
+          <p className="flex items-start gap-2 text-xs leading-6 text-primary-300">
             <Info
               className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
               aria-hidden="true"
@@ -939,7 +1073,7 @@ export function Estimator() {
                   >
                     {row.mode === "quote" ? `${row.label} — نیازمند استعلام` : row.label}
                   </span>
-                  <span className="mt-0.5 block text-[11px] leading-5 text-primary-500">
+                  <span className="mt-0.5 block text-[11px] leading-5 text-primary-300">
                     {row.printedText}
                   </span>
                 </span>
@@ -947,7 +1081,7 @@ export function Estimator() {
                   className={`shrink-0 rounded-full px-2.5 py-1 text-2xs font-black ${
                     on
                       ? "bg-accent-500 text-primary-950"
-                      : "bg-primary-700 text-primary-400"
+                      : "bg-primary-700 text-primary-300"
                   }`}
                 >
                   {row.mode === "quote" ? "توافقی" : `${faNum(row.percent)}٪`}
@@ -960,13 +1094,18 @@ export function Estimator() {
 
       {step === "value" ? (
         <div className="animate-step-in space-y-3">
-          <p className="flex items-start gap-2 text-xs leading-6 text-primary-500">
+          <p className="flex items-start gap-2 text-xs leading-6 text-primary-300">
             <Info
               className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
               aria-hidden="true"
             />
-            ارزش تقریبی خودرو را انتخاب کنید؛ مبلغ بارنامه و بیمه‌نامه از همین ارزش حساب
-            می‌شود.
+            <span>
+              این سفر بین‌شهری است. برای حمل جاده‌ای بین‌شهری، <b>بارنامه</b> (سند رسمی
+              حمل که مسیر و محموله را ثبت می‌کند) و <b>بیمه‌نامه حمل</b> (پوشش خسارت
+              احتمالی در طول مسیر، طبق شرایط بیمه‌نامه صادرشده) برای هر سفر صادر می‌شود؛
+              این ردیف الزامی است و گزینه انتخابی نیست. مبلغ آن از ارزش تقریبی خودرو حساب
+              می‌شود. سفرهای داخل شهر این هزینه را ندارند.
+            </span>
           </p>
           <div className="grid grid-cols-2 gap-2.5">
             {VALUE_OPTIONS.map((o) => (
@@ -1071,7 +1210,7 @@ export function Estimator() {
       {step === "addons" ? (
         <div className="animate-step-in space-y-3">
           <p className="text-sm font-black text-surface">خدمات اختیاری کنار یدک‌کش</p>
-          <p className="flex items-start gap-2 text-xs leading-6 text-primary-500">
+          <p className="flex items-start gap-2 text-xs leading-6 text-primary-300">
             <Info
               className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
               aria-hidden="true"
@@ -1090,7 +1229,7 @@ export function Estimator() {
             ))}
           </div>
           {activeAddOns.length === 0 ? (
-            <p className="text-xs leading-6 text-primary-500">
+            <p className="text-xs leading-6 text-primary-300">
               هیچ خدمت اختیاری انتخاب نشده است؛ فقط هزینه یدک‌کش حساب می‌شود.
             </p>
           ) : null}
@@ -1111,7 +1250,7 @@ export function Estimator() {
             ))}
           </div>
           {night && timing === "immediate" ? (
-            <p className="flex items-start gap-2 text-xs leading-6 text-primary-500">
+            <p className="flex items-start gap-2 text-xs leading-6 text-primary-300">
               <Info
                 className="mt-1 h-4 w-4 shrink-0 text-accent-500"
                 aria-hidden="true"
@@ -1140,18 +1279,21 @@ export function Estimator() {
             {model.needsDestination && route ? (
               <div className="rounded-2xl border border-primary-700 bg-primary-800 p-3.5">
                 <Ruler className="h-4 w-4 text-accent-500" aria-hidden="true" />
-                <p className="mt-1.5 text-2xs font-bold text-primary-500">
-                  مسافت جاده‌ای
+                <p className="mt-1.5 text-2xs font-bold text-primary-300">
+                  {route.approximate ? "مسافت تقریبی" : "مسافت جاده‌ای"}
                 </p>
                 <p className="text-sm font-black text-surface">
                   {faNum(route.distanceKm)} کیلومتر
+                </p>
+                <p className="mt-0.5 text-2xs leading-4 text-primary-300">
+                  {route.approximate ? "مسیریاب در دسترس نبود" : "مسیر واقعی"}
                 </p>
               </div>
             ) : null}
             {model.needsDestination ? (
               <div className="rounded-2xl border border-primary-700 bg-primary-800 p-3.5">
                 <Clock className="h-4 w-4 text-accent-500" aria-hidden="true" />
-                <p className="mt-1.5 text-2xs font-bold text-primary-500">مدت حمل</p>
+                <p className="mt-1.5 text-2xs font-bold text-primary-300">مدت حمل</p>
                 <p className="text-sm font-black text-surface">
                   {formatDurationFa(route?.drivingMinutes ?? estimate.travelMinutes)}
                 </p>
@@ -1160,7 +1302,7 @@ export function Estimator() {
             {origin ? (
               <div className="rounded-2xl border border-primary-700 bg-primary-800 p-3.5">
                 <Timer className="h-4 w-4 text-accent-500" aria-hidden="true" />
-                <p className="mt-1.5 text-2xs font-bold text-primary-500">
+                <p className="mt-1.5 text-2xs font-bold text-primary-300">
                   رسیدن امدادگر
                 </p>
                 <p className="text-sm font-black text-surface">
@@ -1170,8 +1312,13 @@ export function Estimator() {
             ) : null}
             <div className="rounded-2xl border border-primary-700 bg-primary-800 p-3.5">
               <MapPin className="h-4 w-4 text-accent-500" aria-hidden="true" />
-              <p className="mt-1.5 text-2xs font-bold text-primary-500">سرویس</p>
+              <p className="mt-1.5 text-2xs font-bold text-primary-300">سرویس</p>
               <p className="text-sm font-black text-surface">{model.title}</p>
+              {tripScope ? (
+                <p className="mt-0.5 text-2xs leading-4 text-primary-300">
+                  {TRIP_SCOPE_LABELS[tripScope]}
+                </p>
+              ) : null}
             </div>
           </div>
 
@@ -1210,7 +1357,7 @@ export function Estimator() {
             <div className="overflow-hidden rounded-3xl border border-accent-500/25 bg-accent-500/5">
               <div className="space-y-2 p-4 text-xs">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-medium text-primary-500">نوع خودرو</span>
+                  <span className="font-medium text-primary-300">نوع خودرو</span>
                   <span className="font-black text-surface">
                     {estimate.vehicleModel
                       ? `${estimate.vehicleModel.brand} ${estimate.vehicleModel.model}`
@@ -1218,19 +1365,19 @@ export function Estimator() {
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-medium text-primary-500">مسافت واقعی</span>
+                  <span className="font-medium text-primary-300">مسافت واقعی</span>
                   <span className="ltr-numbers font-black text-surface">
                     {faNum(estimate.billedDistanceKm ?? 0)} کیلومتر
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-medium text-primary-500">هزینه اعزام</span>
+                  <span className="font-medium text-primary-300">هزینه اعزام</span>
                   <span className="ltr-numbers font-black text-surface">
                     {faNum(estimate.tariffGroup.entryFee)} {config.general.currency}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-medium text-primary-500">
+                  <span className="font-medium text-primary-300">
                     هزینه مسافت ({faNum(estimate.billedDistanceKm ?? 0)} ×{" "}
                     {faNum(estimate.tariffGroup.perKm)})
                   </span>
@@ -1240,7 +1387,7 @@ export function Estimator() {
                 </div>
                 {layerAmount("yadak-conditions") > 0 ? (
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-medium text-primary-500">
+                    <span className="font-medium text-primary-300">
                       اضافه‌بهای شرایط خاص
                     </span>
                     <span className="ltr-numbers font-black text-surface">
@@ -1249,14 +1396,14 @@ export function Estimator() {
                   </div>
                 ) : null}
                 <div className="flex items-center justify-between gap-3 border-t border-primary-700/60 pt-2">
-                  <span className="font-bold text-primary-400">هزینه حمل</span>
+                  <span className="font-bold text-primary-300">هزینه حمل</span>
                   <span className="ltr-numbers font-black text-surface">
                     {faNum(estimate.transportTotal)} {config.general.currency}
                   </span>
                 </div>
                 {estimate.addOnTotal > 0 ? (
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-medium text-primary-500">کارشناسی خودرو</span>
+                    <span className="font-medium text-primary-300">کارشناسی خودرو</span>
                     <span className="ltr-numbers font-black text-surface">
                       {faNum(estimate.addOnTotal)} {config.general.currency}
                     </span>
@@ -1269,7 +1416,7 @@ export function Estimator() {
                   </span>
                 </div>
               </div>
-              <p className="border-t border-primary-700/60 bg-primary-900/40 px-4 py-2.5 text-[11px] leading-5 text-primary-500">
+              <p className="border-t border-primary-700/60 bg-primary-900/40 px-4 py-2.5 text-[11px] leading-5 text-primary-300">
                 این مبلغ برآورد اولیه است؛ مبلغ نهایی پس از تأیید مسیر و شرایط خودرو اعلام
                 می‌شود.
               </p>
@@ -1285,7 +1432,7 @@ export function Estimator() {
                     key={layer.id}
                     className="flex items-center justify-between gap-3 text-sm"
                   >
-                    <span className="font-medium text-primary-500">{layer.label}</span>
+                    <span className="font-medium text-primary-300">{layer.label}</span>
                     <span className="ltr-numbers font-bold text-surface">
                       {faNum(layer.amount)} {config.general.currency}
                     </span>
@@ -1295,13 +1442,13 @@ export function Estimator() {
                 (estimate.usedYadakEngine && estimate.addOnTotal > 0) ? (
                   <div className="mt-1 space-y-2 rounded-2xl border border-accent-500/25 bg-accent-500/5 p-3">
                     <div className="flex items-center justify-between gap-3 text-xs">
-                      <span className="font-bold text-primary-500">سهم حمل</span>
+                      <span className="font-bold text-primary-300">سهم حمل</span>
                       <span className="ltr-numbers font-black text-surface">
                         {faNum(estimate.transportTotal)} {config.general.currency}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-3 text-xs">
-                      <span className="font-bold text-primary-500">
+                      <span className="font-bold text-primary-300">
                         {estimate.usedYadakEngine ? "سهم خدمات افزودنی" : "سهم کارشناسی"}
                       </span>
                       <span className="ltr-numbers font-black text-surface">
@@ -1316,7 +1463,7 @@ export function Estimator() {
                     {estimate.inspectionSummary.length > 0 ? (
                       <ul className="space-y-1 border-t border-primary-700/60 pt-2">
                         {estimate.inspectionSummary.map((line) => (
-                          <li key={line} className="text-2xs leading-5 text-primary-500">
+                          <li key={line} className="text-2xs leading-5 text-primary-300">
                             {line}
                           </li>
                         ))}
@@ -1326,7 +1473,7 @@ export function Estimator() {
                 ) : null}
                 {estimate.minChargeApplied && !estimate.usedYadakEngine ? (
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="font-medium text-primary-500">
+                    <span className="font-medium text-primary-300">
                       حداقل تعرفه سرویس
                     </span>
                     <span className="ltr-numbers font-bold text-surface">
@@ -1336,20 +1483,36 @@ export function Estimator() {
                 ) : null}
               </div>
               <div className="border-t border-primary-700 bg-primary-900/60 p-4">
-                <p className="text-xs font-bold text-primary-500">قیمت مورد انتظار</p>
+                <p className="text-xs font-bold text-primary-300">قیمت مورد انتظار</p>
                 <p className="mt-1 text-2xl font-black text-accent-100">
                   {faNum(estimate.expectedPrice)}{" "}
                   <span className="text-sm font-bold">{config.general.currency}</span>
                 </p>
-                <p className="mt-2 text-xs font-bold text-primary-500">
+                <p className="mt-2 text-xs font-bold text-primary-300">
                   بازه احتمالی: {faNum(estimate.minEstimatedPrice)} تا{" "}
                   {faNum(estimate.maxEstimatedPrice)} {config.general.currency}
                 </p>
+                {estimate.tehranCap?.applied ? (
+                  <p className="mt-2 rounded-xl bg-success-600/10 px-3 py-2 text-xs leading-6 text-success-100">
+                    هزینه حمل داخل شهر تهران حداکثر {faNum(TEHRAN_LOCAL_PRICE_CAP)}{" "}
+                    {config.general.currency} اعلام می‌شود
+                    {estimate.inspectionTotal > 0 ||
+                    (estimate.usedYadakEngine && estimate.addOnTotal > 0)
+                      ? "؛ خدمات جداگانه (مثل کارشناسی) جدا از این سقف است."
+                      : "."}
+                  </p>
+                ) : null}
+                {route?.approximate && model.needsDestination ? (
+                  <p className="mt-2 text-xs leading-6 text-accent-100">
+                    مسافت این برآورد تقریبی است (مسیریاب در دسترس نبود)؛ مبلغ پس از بررسی
+                    مسیر واقعی تأیید می‌شود.
+                  </p>
+                ) : null}
               </div>
             </div>
           )}
 
-          <p className="flex items-start gap-2 rounded-2xl border border-primary-700 bg-primary-900/50 p-3.5 text-xs leading-6 text-primary-500">
+          <p className="flex items-start gap-2 rounded-2xl border border-primary-700 bg-primary-900/50 p-3.5 text-xs leading-6 text-primary-300">
             <Info
               className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
               aria-hidden="true"
@@ -1375,14 +1538,14 @@ export function Estimator() {
             {matchedRoute ? (
               <Link
                 href={`/routes/${matchedRoute.slug}/`}
-                className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-500 transition hover:border-accent-500/50 hover:text-surface"
+                className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-300 transition hover:border-accent-500/50 hover:text-surface"
               >
                 صفحه مسیر {matchedRoute.title}
               </Link>
             ) : null}
             <Link
               href={model.href}
-              className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-500 transition hover:border-accent-500/50 hover:text-surface"
+              className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-300 transition hover:border-accent-500/50 hover:text-surface"
             >
               درباره {model.title}
             </Link>
@@ -1396,19 +1559,19 @@ export function Estimator() {
             ) : null}
             <Link
               href="/pricing/"
-              className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-500 transition hover:border-accent-500/50 hover:text-surface"
+              className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-300 transition hover:border-accent-500/50 hover:text-surface"
             >
               تعرفه‌های کامل
             </Link>
             <Link
               href="/coverage/"
-              className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-500 transition hover:border-accent-500/50 hover:text-surface"
+              className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-300 transition hover:border-accent-500/50 hover:text-surface"
             >
               مناطق تحت پوشش
             </Link>
             <Link
               href="/blog/hazine-kafi-khodrobar/"
-              className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-500 transition hover:border-accent-500/50 hover:text-surface"
+              className="rounded-full border border-primary-600 px-4 py-2 text-xs font-bold text-primary-300 transition hover:border-accent-500/50 hover:text-surface"
             >
               راهنمای هزینه کفی خودروبر
             </Link>
@@ -1422,7 +1585,7 @@ export function Estimator() {
           <button
             type="button"
             onClick={() => (stepIndex === 0 ? reset() : setStepIndex(stepIndex - 1))}
-            className="flex min-h-12 items-center gap-1.5 rounded-full px-4 text-sm font-bold text-primary-500 transition hover:text-surface"
+            className="flex min-h-12 items-center gap-1.5 rounded-full px-4 text-sm font-bold text-primary-300 transition hover:text-surface"
           >
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
             بازگشت
@@ -1442,7 +1605,7 @@ export function Estimator() {
           <button
             type="button"
             onClick={reset}
-            className="flex min-h-11 items-center gap-1.5 rounded-full px-4 text-xs font-bold text-primary-500 transition hover:text-surface"
+            className="flex min-h-11 items-center gap-1.5 rounded-full px-4 text-xs font-bold text-primary-300 transition hover:text-surface"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             برآورد جدید

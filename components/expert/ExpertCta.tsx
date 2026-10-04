@@ -21,7 +21,7 @@ export function ExpertCtaBanner({
         <div className="max-w-content">
           <ExpertBadge />
           <h2 className="mt-4 text-2xl font-black md:text-3xl">{title}</h2>
-          <p className="mt-3 text-sm leading-7 text-primary-400">{subtitle}</p>
+          <p className="mt-3 text-sm leading-7 text-primary-300">{subtitle}</p>
         </div>
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col">
           <Link

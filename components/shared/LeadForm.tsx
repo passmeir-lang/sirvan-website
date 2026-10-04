@@ -55,10 +55,10 @@ export function LeadForm({
     ? "text-xs font-bold text-surface"
     : "text-xs font-bold text-primary-900"
   const inputClass = dark
-    ? "mt-1.5 w-full rounded-2xl border border-primary-700 bg-primary-900 px-3.5 py-2.5 text-sm text-surface outline-none transition placeholder:text-primary-600 focus:border-accent-500/60"
+    ? "mt-1.5 w-full rounded-2xl border border-primary-700 bg-primary-900 px-3.5 py-2.5 text-sm text-surface outline-none transition placeholder:text-primary-300/70 focus:border-accent-500/60"
     : "mt-1.5 w-full rounded-2xl border border-primary-900/15 bg-surface px-3.5 py-2.5 text-sm text-primary-900 outline-none transition placeholder:text-primary-500 focus:border-accent-500"
   const hintClass = dark
-    ? "text-2xs leading-6 text-primary-500"
+    ? "text-2xs leading-6 text-primary-300"
     : "text-2xs leading-6 text-primary-500"
 
   const waMessage =

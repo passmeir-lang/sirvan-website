@@ -66,6 +66,12 @@ export interface Env {
   TELEGRAM_BOT_TOKEN?: string
   /** شناسه‌ی گفتگو یا کانال تلگرام که اعلان لید به آن می‌رود */
   TELEGRAM_CHAT_ID?: string
+  /**
+   * کلید وب‌سرویس نشان (platform.neshan.org) — فقط سمت سرور، در پراکسی ‎/api/geo/*‎.
+   * دسترسی‌های لازم کلید: Search، Reverse Geocoding، Direction (no traffic).
+   * اگر تعریف نشود، برآوردگر بی‌خطا به Photon / OSRM / برآورد آفلاین برمی‌گردد.
+   */
+  NESHAN_API_KEY?: string
 }
 
 export interface PagesContext {

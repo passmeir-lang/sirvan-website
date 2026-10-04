@@ -53,7 +53,7 @@ function Chip({
         {label}
       </span>
       {hint ? (
-        <span className="mt-0.5 block text-[11px] leading-5 text-primary-500">
+        <span className="mt-0.5 block text-[11px] leading-5 text-primary-300">
           {hint}
         </span>
       ) : null}
@@ -109,7 +109,7 @@ export function VehiclePicker({
       {/* ─── جستجوی مستقیم — میان‌بر برای کاربری که نام مدلش را می‌داند ─── */}
       <div className="relative">
         <Search
-          className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary-500"
+          className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary-300"
           aria-hidden="true"
         />
         <input
@@ -117,7 +117,7 @@ export function VehiclePicker({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="نام خودرو را بنویسید — مانند پژو ۲۰۶ یا Peugeot 206"
-          className="w-full rounded-2xl border border-primary-600 bg-primary-800 px-4 py-3 pe-10 text-sm text-surface outline-none transition placeholder:text-primary-500 focus:border-accent-500"
+          className="w-full rounded-2xl border border-primary-600 bg-primary-800 px-4 py-3 pe-10 text-sm text-surface outline-none transition placeholder:text-primary-300 focus:border-accent-500"
           aria-label="جستجوی مدل خودرو"
         />
       </div>
@@ -152,7 +152,7 @@ export function VehiclePicker({
       {/* ─── گام ۱: برند ─── */}
       {trimmed.length < 2 ? (
         <div className="space-y-2.5">
-          <p className="text-xs font-black text-primary-400">۱) برند خودرو</p>
+          <p className="text-xs font-black text-primary-300">۱) برند خودرو</p>
           <div className="grid grid-cols-2 gap-2.5">
             {brands.map((b) => (
               <Chip
@@ -173,7 +173,7 @@ export function VehiclePicker({
       {/* ─── گام ۲: مدل دقیق ─── */}
       {trimmed.length < 2 && brandId ? (
         <div className="space-y-2.5">
-          <p className="text-xs font-black text-primary-400">۲) مدل دقیق خودرو</p>
+          <p className="text-xs font-black text-primary-300">۲) مدل دقیق خودرو</p>
           <div className="grid grid-cols-2 gap-2.5">
             {models.map((v) => (
               <Chip
@@ -209,7 +209,7 @@ function SelectedVehiclePanel({
 }) {
   if (!vehicle) {
     return (
-      <p className="flex items-start gap-2 text-xs leading-6 text-primary-500">
+      <p className="flex items-start gap-2 text-xs leading-6 text-primary-300">
         <CircleHelp
           className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
           aria-hidden="true"
@@ -260,19 +260,19 @@ function SelectedVehiclePanel({
       <p className="text-sm font-black text-surface">خودروی شما: {vehicle.model}</p>
       <dl className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
         <div className="rounded-xl bg-primary-800/70 p-2.5">
-          <dt className="text-primary-400">ورودی اعزام</dt>
+          <dt className="text-primary-300">ورودی اعزام</dt>
           <dd className="mt-0.5 font-black text-surface">
             {formatMoney(entryFee, currency)}
           </dd>
         </div>
         <div className="rounded-xl bg-primary-800/70 p-2.5">
-          <dt className="text-primary-400">نرخ هر کیلومتر</dt>
+          <dt className="text-primary-300">نرخ هر کیلومتر</dt>
           <dd className="mt-0.5 font-black text-surface">
             {formatMoney(perKm, currency)}
           </dd>
         </div>
       </dl>
-      <p className="mt-2 text-[11px] leading-5 text-primary-500">
+      <p className="mt-2 text-[11px] leading-5 text-primary-300">
         این مبلغ‌ها برای همین خودرو ثبت شده است؛ چیز دیگری لازم نیست انتخاب کنید.
       </p>
     </div>
