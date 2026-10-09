@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
 import { ArrowLeft, Check, X } from "lucide-react"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
@@ -38,11 +39,11 @@ import { getPhoto } from "@/content/gallery"
 const META_DESCRIPTION =
   "کارشناس خودرو و کفی خودروبر با هم به محل خرید می‌آیند: کارشناسی در محل، گزارش عکس‌دار و مکتوب، و سپس حمل ایمن با کفی. تهران و بین‌شهری."
 
-export const metadata: Metadata = {
-  title: { absolute: "حمل خودرو همراه با کارشناس | کارشناسی در محل + کفی خودروبر" },
+export const metadata: Metadata = pageMetadata({
+  title: "حمل خودرو همراه با کارشناس | کارشناسی در محل + کفی خودروبر",
   description: META_DESCRIPTION,
-  alternates: { canonical: EXPERT_SERVICE_PATH },
-}
+  path: EXPERT_SERVICE_PATH,
+})
 
 const affectsLabel: Record<"transport" | "inspection" | "both", string> = {
   transport: "حمل",
@@ -196,7 +197,7 @@ export default function ExpertFlatbedPage() {
                 <th scope="col" className="p-3 font-black">
                   حمل ساده با کفی
                 </th>
-                <th scope="col" className="p-3 font-black text-accent-600">
+                <th scope="col" className="p-3 font-black text-accent-700">
                   همراه با کارشناس
                 </th>
               </tr>
@@ -233,7 +234,7 @@ export default function ExpertFlatbedPage() {
         </div>
         <p className="mt-4 text-sm text-primary-500">
           مقایسه‌ی کامل با یدک‌کش، امداد سیار، باتری و وینچ را در{" "}
-          <Link href="/compare/" className="font-bold text-accent-600 hover:underline">
+          <Link href="/compare/" className="font-bold text-accent-700 hover:underline">
             مقایسه‌ی تعاملی خدمات
           </Link>{" "}
           ببینید.
@@ -292,7 +293,7 @@ export default function ExpertFlatbedPage() {
                 className="flex h-full items-start gap-2 rounded-xl border border-primary-900/10 bg-white p-4 text-sm shadow-ambient transition hover:shadow-raised"
               >
                 <ArrowLeft
-                  className="mt-1 h-4 w-4 shrink-0 text-accent-600"
+                  className="mt-1 h-4 w-4 shrink-0 text-accent-700"
                   aria-hidden="true"
                 />
                 <span>

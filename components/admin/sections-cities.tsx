@@ -248,7 +248,7 @@ export function CitiesSection({ config, update, query }: SectionProps) {
         </div>
 
         {importNote ? (
-          <p className="mt-3 rounded-xl bg-accent-100 px-3 py-2 text-xs leading-6 text-accent-600">
+          <p className="mt-3 rounded-xl bg-accent-100 px-3 py-2 text-xs leading-6 text-accent-700">
             {importNote}
           </p>
         ) : null}

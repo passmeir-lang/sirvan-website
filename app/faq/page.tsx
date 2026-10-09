@@ -1,15 +1,15 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { FaqAccordion } from "@/components/shared/FaqAccordion"
 import { CtaBand } from "@/components/shared/CtaBand"
 import { generalFaqs } from "@/content/faq"
 
-export const metadata: Metadata = {
-  title: "سوالات متداول",
-  description:
-    "پاسخ سوالات رایج درباره امداد خودرو، حمل با خودروبر کفی، هزینه‌ها، بیمه حمل و حمل خودرو بین‌شهری.",
-  alternates: { canonical: "/faq/" },
-}
+export const metadata: Metadata = pageMetadata({
+  title: "سوالات متداول | خودروبر سیروان",
+  description: "پاسخ سوالات رایج درباره امداد خودرو، حمل با خودروبر کفی، هزینه‌ها، بیمه حمل و حمل خودرو بین‌شهری.",
+  path: "/faq/",
+})
 
 export default function FaqPage() {
   return (

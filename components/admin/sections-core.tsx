@@ -709,7 +709,7 @@ export function FallbackSection({ config, update }: SectionProps) {
               key={step.source}
               className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 p-3 dark:border-primary-600"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-100 font-bold text-accent-600">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-100 font-bold text-accent-700">
                 {i + 1}
               </span>
               <div className="flex-1">

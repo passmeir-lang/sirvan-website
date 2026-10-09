@@ -136,7 +136,7 @@ export function GalleryGrid() {
               </span>
             </button>
             <div className="p-5">
-              <p className="text-2xs font-bold text-accent-600">{photo.vehicleType}</p>
+              <p className="text-2xs font-bold text-accent-700">{photo.vehicleType}</p>
               <p className="mt-2 text-sm font-bold text-primary-900">{photo.title}</p>
               <p className="mt-2 text-sm leading-relaxed text-primary-500">
                 {captionFor(photo, "gallery")}

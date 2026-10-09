@@ -49,7 +49,7 @@ const STEPS = [
   },
   {
     title: "حمل روی کفی",
-    text: "خودرو با مهار استاندارد و بیمه‌ی حمل به مقصد می‌رسد.",
+    text: "خودرو با مهار استاندارد به مقصد می‌رسد؛ در مسیر بین‌شهری با بارنامه و بیمه‌نامه حمل.",
   },
 ]
 
@@ -115,7 +115,7 @@ export function ExpertHomeSection() {
                 key={benefit.title}
                 className="flex h-full flex-col gap-3 rounded-2xl bg-white p-5 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
               >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-100 text-accent-600">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-100 text-accent-700">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="font-black leading-7">{benefit.title}</span>
@@ -145,7 +145,7 @@ export function ExpertHomeSection() {
                 <span className="text-sm leading-7 text-primary-500">
                   {landing.audience}
                 </span>
-                <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-black text-accent-600">
+                <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-black text-accent-700">
                   جزئیات این حالت
                   <ArrowLeft
                     className="h-4 w-4 transition-transform group-hover:-translate-x-1 motion-reduce:transform-none"

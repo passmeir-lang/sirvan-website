@@ -73,7 +73,7 @@ export default async function CityPage({ params }: Props) {
               key={l}
               className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-bold shadow-ambient"
             >
-              <MapPin className="h-4 w-4 text-accent-600" aria-hidden="true" />
+              <MapPin className="h-4 w-4 text-accent-700" aria-hidden="true" />
               {l}
             </li>
           ))}

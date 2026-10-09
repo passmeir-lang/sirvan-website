@@ -1,5 +1,18 @@
 import type { Metadata } from "next"
 import { site } from "@/config/site"
+import { OG_IMAGE_HEIGHT, OG_IMAGE_PATH, OG_IMAGE_WIDTH } from "@/content/gallery"
+
+/**
+ * تصویر اشتراک‌گذاری پیش‌فرض. Next.js شیء openGraph صفحه را جایگزین (نه ادغام) شیء
+ * layout می‌کند؛ پس هر صفحه‌ای که pageMetadata می‌گرفت og:image نداشت و پیش‌نمایش لینک
+ * در واتساپ و تلگرام بی‌تصویر بود. اکنون همیشه یک تصویر واقعی منتشر می‌شود.
+ */
+export const DEFAULT_SHARE_IMAGE = {
+  url: OG_IMAGE_PATH,
+  width: OG_IMAGE_WIDTH,
+  height: OG_IMAGE_HEIGHT,
+  alt: "خودروی شاسی‌بلند سفید روی کفی خودروبر سیروان",
+}
 
 /**
  * لایه‌ی مرکزی متادیتا و کنونیکال
@@ -65,6 +78,7 @@ type PageMetadataArgs = {
  */
 export function pageMetadata(args: PageMetadataArgs): Metadata {
   const path = canonicalPath(args.path)
+  const image = args.image ?? DEFAULT_SHARE_IMAGE
   return {
     title: { absolute: args.title },
     description: args.description,
@@ -79,13 +93,13 @@ export function pageMetadata(args: PageMetadataArgs): Metadata {
       url: path,
       ...(args.publishedTime ? { publishedTime: args.publishedTime } : {}),
       ...(args.modifiedTime ? { modifiedTime: args.modifiedTime } : {}),
-      ...(args.image ? { images: [args.image] } : {}),
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: args.title,
       description: args.description,
-      ...(args.image ? { images: [args.image.url] } : {}),
+      images: [image.url],
     },
     ...(args.noindex
       ? { robots: { index: false, follow: true } }

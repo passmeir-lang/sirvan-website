@@ -44,6 +44,8 @@ export function LeadForm({
   const [selected, setSelected] = useState(service ?? SERVICE_OPTIONS[0])
   const [city, setCity] = useState("")
   const [note, setNote] = useState("")
+  /** تله‌ی ربات — انسان این فیلد را نمی‌بیند و پر نمی‌کند */
+  const [company, setCompany] = useState("")
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle")
   const [message, setMessage] = useState("")
 
@@ -85,6 +87,7 @@ export function LeadForm({
           service: selected,
           city,
           note,
+          company,
           source: src?.source,
           campaign: src?.campaign,
           path: typeof window === "undefined" ? undefined : window.location.pathname,
@@ -117,13 +120,13 @@ export function LeadForm({
       <div className={cardClass}>
         <div className="flex items-center gap-2">
           <BadgeCheck className="h-5 w-5 text-success-600" aria-hidden="true" />
-          <h3
+          <h2
             className={
               dark ? "text-base font-black text-surface" : "text-base font-black"
             }
           >
             {"ثبت شد — منتطر تماس ما باشید"}
-          </h3>
+          </h2>
         </div>
         <p className={"mt-2 " + hintClass}>
           {
@@ -144,12 +147,26 @@ export function LeadForm({
   }
 
   return (
-    <form className={cardClass} onSubmit={submit} noValidate>
-      <h3 className={dark ? "text-base font-black text-surface" : "text-base font-black"}>
+    <form className={"relative " + cardClass} onSubmit={submit} noValidate>
+      <h2 className={dark ? "text-base font-black text-surface" : "text-base font-black"}>
         {title}
-      </h3>
+      </h2>
       <p className={"mt-1.5 " + hintClass}>{lead}</p>
 
+      {/* تله‌ی ربات: بیرون از دید و ترتیب Tab؛ صفحه‌خوان هم آن را نمی‌خواند */}
+      <div aria-hidden="true" className="sr-only">
+        <label>
+          Company
+          <input
+            type="text"
+            name="company"
+            tabIndex={-1}
+            autoComplete="off"
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+          />
+        </label>
+      </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className={labelClass}>{"شماره‌ی موبایل شما"}</span>

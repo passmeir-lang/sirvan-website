@@ -12,7 +12,7 @@ export default function NotFound() {
       <CallButton size="lg" showNumber />
       <Link
         href="/"
-        className="font-bold text-accent-600 underline-offset-4 hover:underline"
+        className="font-bold text-accent-700 underline-offset-4 hover:underline"
       >
         بازگشت به صفحه اصلی
       </Link>

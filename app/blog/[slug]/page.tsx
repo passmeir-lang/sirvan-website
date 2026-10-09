@@ -83,7 +83,7 @@ export default async function BlogPostPage({ params }: Props) {
         ]}
       />
       <article className="mx-auto max-w-content px-4 py-8 md:px-0">
-        <span className="text-sm font-bold text-accent-600">{post.cluster}</span>
+        <span className="text-sm font-bold text-accent-700">{post.cluster}</span>
         <h1 className="mt-2 text-3xl leading-snug md:text-4xl">
           {post.h1 ?? post.title}
         </h1>
@@ -115,14 +115,14 @@ export default async function BlogPostPage({ params }: Props) {
             <ol className="mt-3 space-y-2 text-sm">
               {post.sections.map((s, i) => (
                 <li key={s.heading}>
-                  <a href={`#section-${i + 1}`} className="font-bold text-accent-600">
+                  <a href={`#section-${i + 1}`} className="font-bold text-accent-700">
                     {s.heading}
                   </a>
                 </li>
               ))}
               {post.faqs && post.faqs.length > 0 && (
                 <li>
-                  <a href="#faq" className="font-bold text-accent-600">
+                  <a href="#faq" className="font-bold text-accent-700">
                     سوالات متداول
                   </a>
                 </li>
@@ -156,7 +156,7 @@ export default async function BlogPostPage({ params }: Props) {
                   <Link
                     key={l.href + l.label}
                     href={l.href}
-                    className="inline-flex items-center gap-1 rounded-full bg-surface px-4 py-1.5 text-sm font-bold text-accent-600"
+                    className="inline-flex items-center gap-1 rounded-full bg-surface px-4 py-1.5 text-sm font-bold text-accent-700"
                   >
                     {l.label}
                     <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -186,7 +186,7 @@ export default async function BlogPostPage({ params }: Props) {
                     href={s.href}
                     target="_blank"
                     rel="nofollow noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-bold text-accent-600"
+                    className="inline-flex items-center gap-1.5 font-bold text-accent-700"
                   >
                     {s.label}
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -214,7 +214,7 @@ export default async function BlogPostPage({ params }: Props) {
             <p className="font-bold">مرتبط با این مطلب:</p>
             <Link
               href={serviceHref(related)}
-              className="mt-2 inline-flex items-center gap-1 font-bold text-accent-600"
+              className="mt-2 inline-flex items-center gap-1 font-bold text-accent-700"
             >
               {related.title}
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -232,7 +232,7 @@ export default async function BlogPostPage({ params }: Props) {
                     href={`/blog/${p.slug}/`}
                     className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
                   >
-                    <span className="text-xs font-bold text-accent-600">{p.cluster}</span>
+                    <span className="text-xs font-bold text-accent-700">{p.cluster}</span>
                     <span className="font-bold">{p.title}</span>
                   </Link>
                 </li>

@@ -33,7 +33,7 @@ export function ServicesGrid() {
           </span>
           <span className="mt-2 block max-w-2xl text-sm text-white/70">
             خودروی لوکس، صفر، تصادفی، اسپرت کف‌پایین یا برقی — هر خودرویی که ارزش مراقبت
-            دارد، بدون یک متر حرکت روی زمین، با مهار استاندارد و بیمه حمل جابه‌جا می‌شود.
+            دارد، بدون یک متر حرکت روی زمین و با مهار استاندارد جابه‌جا می‌شود.
           </span>
         </span>
         <span className="inline-flex items-center gap-1 font-bold text-accent-500">
@@ -53,12 +53,12 @@ export function ServicesGrid() {
                 href={serviceHref(s)}
                 className="group flex h-full flex-col gap-3 rounded-xl bg-white p-5 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
               >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-100 text-accent-600">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-100 text-accent-700">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <h3 className="text-base leading-7 md:text-lg">{s.title}</h3>
                 <p className="text-sm leading-7 text-primary-500">{s.excerpt}</p>
-                <span className="mt-auto inline-flex items-center gap-1 pt-1 text-sm font-bold text-accent-600">
+                <span className="mt-auto inline-flex items-center gap-1 pt-1 text-sm font-bold text-accent-700">
                   جزئیات خدمت
                   <ArrowLeft
                     className="h-4 w-4 transition-transform group-hover:-translate-x-1"

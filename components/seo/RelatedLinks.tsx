@@ -45,13 +45,13 @@ export function RelatedLinks({
                 className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
               >
                 {showKind ? (
-                  <span className="text-2xs font-bold text-accent-600">
+                  <span className="text-2xs font-bold text-accent-700">
                     {KIND_LABEL[t.kind]}
                   </span>
                 ) : null}
                 <span className="font-bold leading-7">{anchorFor(t, sourceKey)}</span>
                 <span className="text-sm leading-6 text-primary-500">{t.blurb}</span>
-                <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold text-accent-600">
+                <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold text-accent-700">
                   مشاهده
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -83,7 +83,7 @@ export function InlineLinkRow({
           <li key={`${t.kind}-${t.slug}`}>
             <Link
               href={t.href}
-              className="inline-flex rounded-full border border-primary-900/10 bg-white px-4 py-1.5 text-sm text-primary-900 transition duration-300 hover:border-accent-600/40 hover:text-accent-600"
+              className="inline-flex rounded-full border border-primary-900/10 bg-white px-4 py-1.5 text-sm text-primary-900 transition duration-300 hover:border-accent-600/40 hover:text-accent-700"
             >
               {anchorFor(t, sourceKey)}
             </Link>

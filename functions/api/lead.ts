@@ -48,6 +48,8 @@ export const onRequest = (context: PagesContext): Promise<Response> =>
 
     const parsed = validateLead(body.value)
     if (!parsed.ok) return jsonError("validation_failed", parsed.issues[0], parsed.issues)
+    // ربات: پاسخ موفق ساختگی، بدون ذخیره و بدون اعلان
+    if (parsed.spam) return jsonResponse({ ok: true, id: "0" } satisfies LeadCreateResponse)
 
     // جلوگیری از دوباره‌فرستادن — پاسخ موفق می‌دهیم تا کاربر سرگردان نشود
     const dedupeKey = "leaddup:" + parsed.value.phone

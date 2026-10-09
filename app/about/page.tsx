@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { Section } from "@/components/shared/Section"
 import { CtaBand } from "@/components/shared/CtaBand"
@@ -8,12 +9,11 @@ import { webPageSchema } from "@/lib/schema"
 import { PhotoFigure } from "@/components/media/PhotoFigure"
 import { getPhoto } from "@/content/gallery"
 
-export const metadata: Metadata = {
-  title: "درباره ما",
-  description:
-    "خودروبر سیروان — مجموعه تخصصی امداد خودرو و حمل خودرو در تهران با پوشش سراسری حمل بین‌شهری.",
-  alternates: { canonical: "/about/" },
-}
+export const metadata: Metadata = pageMetadata({
+  title: "درباره ما | خودروبر سیروان",
+  description: "خودروبر سیروان — مجموعه تخصصی امداد خودرو و حمل خودرو در تهران با پوشش سراسری حمل بین‌شهری.",
+  path: "/about/",
+})
 
 export default function AboutPage() {
   const aboutPhoto = getPhoto("classic-tehran")
@@ -40,7 +40,7 @@ export default function AboutPage() {
           </p>
           <p>
             اساس کار ما سه اصل ساده است: پاسخگویی واقعی در تمام ساعات شبانه‌روز، اعلام
-            قیمت قطعی قبل از اعزام و حمل امن با تجهیزات استاندارد و بیمه حمل. همه خودروها
+            قیمت قطعی قبل از اعزام و حمل امن با تجهیزات استاندارد. همه خودروها
             — از خودروی کار تا خودروی لوکس — با مهار استاندارد از طوقه چرخ و صورت‌جلسه
             تحویل جابه‌جا می‌شوند.
           </p>

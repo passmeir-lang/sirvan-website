@@ -3,18 +3,23 @@
 @tailwind utilities;
 
 /*
-  فونت‌های سلف‌هاست — فایل‌های woff2 را طبق public/fonts/README.md قرار دهید.
+  فونت‌های سلف‌هاست — زیرمجموعه‌ی فارسی/لاتین؛ منبع کامل در assets/fonts-src و ساخت با
+  python3 scripts/subset-fonts.py (حجم کل ۲۳۹ ← ۱۶۶ کیلوبایت).
   در نبود فایل فونت، سیستم به Noto Sans Arabic / Tahoma برمی‌گردد و بیلد خراب نمی‌شود.
 */
 @font-face {
   font-family: "Vazirmatn";
-  src: url("/fonts/Vazirmatn[wght].woff2") format("woff2-variations");
+  src:
+    url("/fonts/Vazirmatn[wght].woff2") format("woff2-variations"),
+    url("/fonts/Vazirmatn[wght].woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: "Estedad";
-  src: url("/fonts/Estedad[wght].woff2") format("woff2-variations");
+  src:
+    url("/fonts/Estedad[wght].woff2") format("woff2-variations"),
+    url("/fonts/Estedad[wght].woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }

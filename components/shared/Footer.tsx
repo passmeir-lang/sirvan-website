@@ -14,8 +14,8 @@ export function Footer() {
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-7 text-white/60">
-              حمل و امداد خودرو با ناوگان کفی مجهز، بیمه حمل و پاسخ‌گویی شبانه‌روزی در
-              تهران و مسیرهای سراسر کشور.
+              کفی خودروبر، یدک‌کش و امداد خودرو با پاسخ‌گویی شبانه‌روزی در تهران؛ حمل
+              بین‌شهری با بارنامه و بیمه‌نامه حمل.
             </p>
           </div>
           <nav aria-label="خدمات">
@@ -25,7 +25,7 @@ export function Footer() {
                 <li key={s.slug}>
                   <Link
                     href={serviceHref(s)}
-                    className="text-white/80 transition-colors hover:text-white"
+                    className="inline-block py-0.5 text-white/80 transition-colors hover:text-white"
                   >
                     {s.title}
                   </Link>
@@ -34,7 +34,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/estimate/"
-                  className="font-bold text-accent-500 hover:text-accent-600"
+                  className="font-bold text-accent-500 hover:text-accent-100"
                 >
                   برآورد آنلاین قیمت حمل
                 </Link>
@@ -42,7 +42,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/pricing/"
-                  className="text-white/80 transition-colors hover:text-white"
+                  className="inline-block py-0.5 text-white/80 transition-colors hover:text-white"
                 >
                   تعرفه‌ها
                 </Link>
@@ -50,7 +50,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/compare/"
-                  className="text-white/80 transition-colors hover:text-white"
+                  className="inline-block py-0.5 text-white/80 transition-colors hover:text-white"
                 >
                   مقایسه خدمات
                 </Link>
@@ -58,7 +58,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/gallery/"
-                  className="text-white/80 transition-colors hover:text-white"
+                  className="inline-block py-0.5 text-white/80 transition-colors hover:text-white"
                 >
                   نمونه حمل‌های انجام‌شده
                 </Link>
@@ -72,7 +72,7 @@ export function Footer() {
                 <li key={c.slug}>
                   <Link
                     href={`/coverage/${c.slug}/`}
-                    className="text-white/80 transition-colors hover:text-white"
+                    className="inline-block py-0.5 text-white/80 transition-colors hover:text-white"
                   >
                     {c.title}
                   </Link>
@@ -81,7 +81,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/coverage/"
-                  className="font-bold text-accent-500 hover:text-accent-600"
+                  className="font-bold text-accent-500 hover:text-accent-100"
                 >
                   همه مناطق ←
                 </Link>
@@ -96,7 +96,7 @@ export function Footer() {
                 <li key={r.slug}>
                   <Link
                     href={`/routes/${r.slug}/`}
-                    className="text-white/80 transition-colors hover:text-white"
+                    className="inline-block py-0.5 text-white/80 transition-colors hover:text-white"
                   >
                     {r.title}
                   </Link>
@@ -105,7 +105,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/routes/"
-                  className="font-bold text-accent-500 hover:text-accent-600"
+                  className="font-bold text-accent-500 hover:text-accent-100"
                 >
                   همه مسیرها ←
                 </Link>

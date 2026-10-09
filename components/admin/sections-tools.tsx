@@ -455,7 +455,7 @@ export function PlaygroundSection({ config }: SectionProps) {
                         <Td className="text-slate-600 dark:text-slate-300">
                           {formatMoney(layer.runningTotal)}
                         </Td>
-                        <Td className="text-xs text-accent-600">{layer.editableField}</Td>
+                        <Td className="text-xs text-accent-700">{layer.editableField}</Td>
                       </tr>
                     ))}
                   </tbody>
@@ -606,7 +606,7 @@ export function MarketSection({ config, update }: SectionProps) {
                     </Badge>
                   </Td>
                   <Td>{formatMoney(rec.currentValue)}</Td>
-                  <Td className="font-semibold text-accent-600">
+                  <Td className="font-semibold text-accent-700">
                     {formatMoney(rec.suggestedValue)}
                   </Td>
                   <Td>

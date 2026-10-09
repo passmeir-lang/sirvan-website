@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
 import { ArrowLeft, ShieldCheck } from "lucide-react"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
@@ -14,12 +15,11 @@ import {
   landingHref,
 } from "@/content/expert"
 
-export const metadata: Metadata = {
-  title: { absolute: "حمل خودرو همراه با کارشناس — همه‌ی حالت‌ها | خودروبر سیروان" },
-  description:
-    "نمایندگی، نمایشگاه، مزایده، خرید از شهر دیگر، خودروی وارداتی یا لوکس — برای هر حالت، راهنمای کارشناسی در محل و حمل با کفی.",
-  alternates: { canonical: "/expert/" },
-}
+export const metadata: Metadata = pageMetadata({
+  title: "حمل خودرو همراه با کارشناس — همه حالت‌ها | خودروبر سیروان",
+  description: "نمایندگی، نمایشگاه، مزایده، خرید از شهر دیگر، خودروی وارداتی یا لوکس — برای هر حالت، راهنمای کارشناسی در محل و حمل با کفی.",
+  path: "/expert/",
+})
 
 export default function ExpertIndexPage() {
   return (
@@ -60,14 +60,14 @@ export default function ExpertIndexPage() {
               >
                 <span className="flex items-start gap-2">
                   <ShieldCheck
-                    className="mt-1 h-5 w-5 shrink-0 text-accent-600"
+                    className="mt-1 h-5 w-5 shrink-0 text-accent-700"
                     aria-hidden="true"
                   />
                   <span className="text-lg font-black leading-7">{landing.title}</span>
                 </span>
                 <span className="text-sm text-primary-500">{landing.excerpt}</span>
                 <span className="text-2xs text-primary-400">{landing.audience}</span>
-                <span className="mt-auto flex items-center gap-1 font-bold text-accent-600">
+                <span className="mt-auto flex items-center gap-1 font-bold text-accent-700">
                   جزئیات این حالت
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -99,7 +99,7 @@ export default function ExpertIndexPage() {
               نوع خودرو، مبدأ، مقصد و نوع کارشناسی را انتخاب کنید تا بازه‌ی قیمت را با
               تفکیک حمل و کارشناسی ببینید.
             </span>
-            <span className="mt-auto font-bold text-accent-600">شروع برآورد ←</span>
+            <span className="mt-auto font-bold text-accent-700">شروع برآورد ←</span>
           </Link>
         </div>
       </Section>

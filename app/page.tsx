@@ -26,9 +26,9 @@ import { ProofStrip } from "@/components/media/ProofStrip"
  * عنوان عمداً با کلمه‌ی کلیدی اصلی شروع می‌شود تا اگر گوگل برید، «کفی خودروبر تهران» بماند.
  */
 export const metadata = pageMetadata({
-  title: "کفی خودروبر تهران | حمل خودرو با کفی | خودروبر سیروان",
+  title: "خودروبر تهران شبانه‌روزی | کفی خودروبر و امداد خودرو | سیروان",
   description:
-    "کفی خودروبر شبانه‌روزی در تهران و حمل خودرو بین‌شهری با بیمه حمل و بارنامه رسمی. قیمت قطعی پیش از اعزام، برآورد آنلاین روی نقشه و امکان حمل همراه با کارشناس فنی.",
+    "خودروبر سیروان: کفی خودروبر، یدک‌کش و امداد خودرو شبانه‌روزی در تهران و حمل بین‌شهری با بارنامه و بیمه‌نامه. برآورد آنلاین قیمت روی نقشه و تأیید قیمت پیش از اعزام.",
   path: "/",
 })
 
@@ -70,7 +70,7 @@ export default function HomePage() {
         <div className="mt-6">
           <Link
             href="/khodrobar/"
-            className="inline-flex items-center gap-1 font-bold text-accent-600"
+            className="inline-flex items-center gap-1 font-bold text-accent-700"
           >
             همه‌چیز درباره کفی خودروبر
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -83,7 +83,7 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-page gap-10 px-4 py-14 md:grid-cols-2 md:px-8 md:py-20">
           <div>
             <h2 className="text-2xl font-black md:text-3xl">
-              چرا حمل با کفی تنها روش استاندارد است؟
+              چرا حمل با کفی امن‌ترین روش است؟
             </h2>
             <ul className="mt-6 space-y-4 text-white/75">
               <li className="flex items-start gap-3">
@@ -93,7 +93,7 @@ export default function HomePage() {
                 />
                 <span>
                   هر چهار چرخ از زمین جدا می‌شود — هیچ فشاری به گیربکس، تعلیق یا بدنه وارد
-                  نمی‌شود. برای خودروهای اتوماتیک و برقی، کفی تنها روش مجاز است.
+                  نمی‌شود. برای خودروهای اتوماتیک و برقی، حمل با کفی توصیه‌شده‌ترین روش است.
                 </span>
               </li>
               <li className="flex items-start gap-3">
@@ -112,8 +112,8 @@ export default function HomePage() {
                   aria-hidden="true"
                 />
                 <span>
-                  بیمه حمل از لحظه بارگیری تا تحویل — مسئولیت سلامت خودرو با ماست و برای
-                  مسیرهای بین‌شهری بارنامه رسمی صادر می‌شود.
+                  صورت‌جلسه وضعیت خودرو هنگام بارگیری و تحویل؛ برای مسیرهای بین‌شهری
+                  بارنامه و بیمه‌نامه حمل صادر می‌شود.
                 </span>
               </li>
             </ul>
@@ -182,7 +182,7 @@ export default function HomePage() {
         <div className="mt-6">
           <Link
             href="/routes/"
-            className="inline-flex items-center gap-1 font-bold text-accent-600"
+            className="inline-flex items-center gap-1 font-bold text-accent-700"
           >
             همه مسیرها و شرایط حمل
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -195,7 +195,7 @@ export default function HomePage() {
           <div className="mt-6">
             <Link
               href="/faq/"
-              className="inline-flex items-center gap-1 font-bold text-accent-600"
+              className="inline-flex items-center gap-1 font-bold text-accent-700"
             >
               همه سوالات متداول
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -214,7 +214,7 @@ export default function HomePage() {
                 href={`/blog/${p.slug}/`}
                 className="flex h-full flex-col gap-3 rounded-xl border border-primary-900/10 p-6 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
               >
-                <span className="text-xs font-bold text-accent-600">{p.cluster}</span>
+                <span className="text-xs font-bold text-accent-700">{p.cluster}</span>
                 <h3 className="text-lg">{p.title}</h3>
                 <p className="text-sm text-primary-500">{p.excerpt}</p>
               </Link>

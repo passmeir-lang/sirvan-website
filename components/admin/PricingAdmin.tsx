@@ -185,13 +185,13 @@ export function PricingAdmin() {
 
   const statusChip =
     admin.saveState === "saving"
-      ? { text: "در حال ذخیره…", cls: "bg-accent-100 text-accent-600" }
+      ? { text: "در حال ذخیره…", cls: "bg-accent-100 text-accent-700" }
       : admin.saveState === "conflict"
         ? { text: "تداخل نسخه", cls: "bg-danger-100 text-danger-600" }
         : admin.saveState === "failed"
           ? { text: "ذخیره نشد", cls: "bg-danger-100 text-danger-600" }
           : dirty
-            ? { text: "تغییر ذخیره‌نشده", cls: "bg-accent-100 text-accent-600" }
+            ? { text: "تغییر ذخیره‌نشده", cls: "bg-accent-100 text-accent-700" }
             : {
                 text: admin.savedAt ? "ذخیره شد" : "هماهنگ با سرور",
                 cls: "bg-success-100 text-success-700",
@@ -381,7 +381,7 @@ export function PricingAdmin() {
               "border-t px-4 py-2 text-xs leading-6",
               validation.errors.length > 0
                 ? "border-danger-600/30 bg-danger-100 text-danger-600"
-                : "border-accent-500/30 bg-accent-100 text-accent-600",
+                : "border-accent-500/30 bg-accent-100 text-accent-700",
             )}
           >
             <div className="mx-auto flex max-w-[100rem] flex-wrap items-center gap-2">
@@ -416,7 +416,7 @@ export function PricingAdmin() {
 
         {/* نوار حالت پیش‌فرض */}
         {admin.source === "defaults" ? (
-          <div className="border-t border-accent-500/30 bg-accent-100 px-4 py-2 text-xs leading-6 text-accent-600">
+          <div className="border-t border-accent-500/30 bg-accent-100 px-4 py-2 text-xs leading-6 text-accent-700">
             <div className="mx-auto max-w-[100rem]">
               هنوز هیچ قیمتی روی سرور ذخیره نشده است. آنچه می‌بینید مقادیر کارخانه است؛ با
               اولین ذخیره، این مقادیر رسمی و زنده می‌شوند.

@@ -103,10 +103,17 @@ export function normalizePhone(raw: unknown): string | null {
 
 export function validateLead(
   raw: unknown,
-): { ok: true; value: LeadPayload } | { ok: false; issues: string[] } {
+): { ok: true; value: LeadPayload; spam?: boolean } | { ok: false; issues: string[] } {
   if (!raw || typeof raw !== "object")
     return { ok: false, issues: ["داده‌ی فرم خوانا نبود."] }
   const input = raw as Record<string, unknown>
+  /*
+   * تله‌ی ربات (honeypot): فیلد «company» در فرم برای انسان نامرئی است و از ترتیب
+   * Tab بیرون است. ربات‌های فرم‌پرکن معمولاً همه‌ی فیلدها را پر می‌کنند. چنین درخواستی
+   * پاسخ موفق می‌گیرد (تا ربات چیزی یاد نگیرد) ولی هیچ نوشتنی در KV انجام نمی‌شود —
+   * سهمیه‌ی رایگان نوشتن KV (۱۰۰۰ در روز) با سیلاب ربات تمام نمی‌شود.
+   */
+  const spam = typeof input.company === "string" && input.company.trim().length > 0
 
   const phone = normalizePhone(input.phone)
   if (!phone) {
@@ -118,6 +125,7 @@ export function validateLead(
 
   return {
     ok: true,
+    ...(spam ? { spam: true } : {}),
     value: {
       phone,
       name: text(input.name, 60),
