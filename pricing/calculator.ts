@@ -354,7 +354,10 @@ export function buildEstimate(
   // برگه تعرفه انجمن برای یدک‌کش چنین چیزی نمی‌گوید:
   // ورودی ثابت + نرخ کیلومتری + چند درصد شرایط ویژه.
   // پس مدل یدک‌کش کاملاً جمع‌شدنی و سقف‌دار است.
-  if (usesYadakEngine(service.id, config.yadakKesh)) {
+  //
+  // از ویرایش ۲ نرخ‌نامه، کفی و «همراه با کارشناس» هم برای سفرهای داخل تهران و
+  // البرز از همین موتور (ستون «کفی خودروبر») قیمت می‌گیرند.
+  if (usesYadakEngine(service.id, config.yadakKesh, request.tripScope)) {
     return buildYadakEstimate(config, service, request, basis)
   }
 
@@ -1007,12 +1010,23 @@ function buildYadakEstimate(
    * را می‌فرستادند و از لیست افزودنی‌ها خبر نداشتند. پس اگر لیست
    * نیامده ولی مشتری کارشناسی خواسته، خودمان آن را انتخاب می‌کنیم.
    */
-  const selectedAddOns =
+  const baseAddOns =
     request.selectedAddOns != null
       ? request.selectedAddOns
       : request.needsInspection
         ? ["expert-inspection"]
         : undefined
+  /*
+   * «همراه با کارشناس» (کفی + کارشناسی): کارشناسی در قدم «کارشناسی» فرم انتخاب
+   * می‌شود، نه در قدم افزودنی‌ها. پس اگر مشتری کارشناسی خواسته، همان افزودنی
+   * ثابت ۳٬۵۰۰٬۰۰۰ تومانی دقیقاً یک بار اضافه می‌شود.
+   */
+  const selectedAddOns =
+    request.needsInspection &&
+    supportsInspection(service) &&
+    !(baseAddOns ?? []).includes("expert-inspection")
+      ? [...(baseAddOns ?? []), "expert-inspection"]
+      : baseAddOns
 
   const y = calculateYadakKesh(
     rules,

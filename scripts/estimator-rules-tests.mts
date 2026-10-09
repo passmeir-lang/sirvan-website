@@ -62,12 +62,33 @@ const section = (t: string) => console.log(`\n${t}`)
 
 const config = createDefaultConfig()
 
+/*
+ * از ویرایش ۲ نرخ‌نامه، کفی داخل تهران و البرز هم از مدل دقیق خودرو قیمت می‌گیرد
+ * (ستون «کفی خودروبر»). فرم برآورد مدل را می‌پرسد؛ این‌جا برای هر نوع خودرو یک
+ * مدل نماینده می‌گذاریم تا همه ترکیب‌ها عدد واقعی بسازند.
+ */
+const MODEL_FOR: Partial<Record<string, string>> = {
+  sedan: "samand",
+  suv: "sportage",
+  pickup: "nissan-vanet-fridge",
+  van: "van-generic",
+  lux: "benz-sedan",
+  sport: "genesis-coupe",
+  classic: "paykan",
+  electric: "mg-sedan",
+  commercial: "nissan-vanet-plain",
+}
+
 function run(req: Partial<EstimateRequest>): EstimateResult {
   const r = estimate(config, {
     serviceId: "kafi",
     distanceKm: 0,
     intercity: false,
     distanceIsMeasured: true,
+    vehicleModelId:
+      req.vehicleModelId === undefined && req.vehicle
+        ? (MODEL_FOR[req.vehicle] ?? null)
+        : req.vehicleModelId,
     ...req,
   } as EstimateRequest)
   if (!r) throw new Error(`no estimate for ${req.serviceId}`)
@@ -454,9 +475,13 @@ section("۴) بارنامه و بیمه‌نامه")
 
 /* ══════════ ۵) اضافه‌بهای جمع‌شدنی ══════════ */
 section("۵) اضافه‌بهای جمع‌شدنی در سفر محلی")
+/*
+ * کفی محلی از ویرایش ۲ از ستون کفی نرخ‌نامه قیمت می‌گیرد؛ قاعده جمع‌شدنی موتور
+ * عمومی را با سرویس «بین‌شهری» روی یک سفر محلی می‌سنجیم که هنوز موتور عمومی دارد.
+ */
 {
   const r = run({
-    serviceId: "kafi",
+    serviceId: "intercity",
     distanceKm: 20,
     vehicle: "lux",
     condition: "accident",
@@ -474,7 +499,7 @@ section("۵) اضافه‌بهای جمع‌شدنی در سفر محلی")
     `مجموع اضافه‌بها = مبنا × Σ(ضریب−۱): ${fmt(actual)} ≈ ${fmt(expected)}`,
   )
   const inter = run({
-    serviceId: "kafi",
+    serviceId: "intercity",
     distanceKm: 20,
     vehicle: "lux",
     condition: "accident",

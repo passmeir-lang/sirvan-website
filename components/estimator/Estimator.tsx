@@ -294,34 +294,6 @@ export function Estimator() {
   const model = findService(config.services, serviceId) ?? null
 
   /*
-   * خدمات افزودنی یدک‌کش از پیکربندی خوانده می‌شود، نه از کد.
-   * هر افزودنی را که مالک در پنل روشن کند همان‌جا در فرم ظاهر می‌شود و
-   * هیچ مبلغی در این کامپوننت هاردکد نشده است.
-   */
-  const usesYadak = serviceId ? usesYadakEngine(serviceId, config.yadakKesh) : false
-
-  const yadakAddOns = useMemo(
-    () => (usesYadak ? config.yadakKesh.addOns.filter((addOn) => addOn.enabled) : []),
-    [usesYadak, config.yadakKesh],
-  )
-
-  /** انتخاب مؤثر: تا وقتی کاربر دست نزده، پیش‌فرض‌های پیکربندی حاکم است */
-  const activeAddOns = useMemo(
-    () =>
-      selectedAddOns ??
-      yadakAddOns.filter((addOn) => addOn.defaultSelected).map((addOn) => addOn.id),
-    [selectedAddOns, yadakAddOns],
-  )
-
-  const toggleAddOn = (id: string) => {
-    setSelectedAddOns(
-      activeAddOns.includes(id)
-        ? activeAddOns.filter((addOnId) => addOnId !== id)
-        : [...activeAddOns, id],
-    )
-  }
-
-  /*
    * دامنه سفر فقط از مختصات واقعی مبدأ و مقصد — نه از نام سرویس.
    * (قبلاً انتخاب سرویس «بین‌شهری» حتی برای دو نقطه داخل تهران، سفر را
    * بین‌شهری فرض می‌کرد و بارنامه و بیمه‌نامه به فاکتور اضافه می‌شد.)
@@ -342,6 +314,51 @@ export function Estimator() {
     )
   }, [model, oLat, oLon, dLat, dLon])
   const intercity = tripScope === "intercity"
+
+  /*
+   * خدمات افزودنی یدک‌کش از پیکربندی خوانده می‌شود، نه از کد.
+   * هر افزودنی را که مالک در پنل روشن کند همان‌جا در فرم ظاهر می‌شود و
+   * هیچ مبلغی در این کامپوننت هاردکد نشده است.
+   */
+  /*
+   * کفی و «همراه با کارشناس» فقط برای سفر داخل تهران و البرز از نرخ‌نامه
+   * گروه‌بندی‌شده (ستون کفی) قیمت می‌گیرند؛ پس دامنه سفر هم پاس داده می‌شود.
+   */
+  const usesYadak = serviceId
+    ? usesYadakEngine(serviceId, config.yadakKesh, tripScope)
+    : false
+
+  /*
+   * سرویسی که قدم «کارشناسی» دارد (همراه با کارشناس)، کارشناسی را همان‌جا
+   * می‌پرسد؛ پس افزودنی کارشناسی دوباره در قدم افزودنی‌ها نشان داده نمی‌شود.
+   */
+  const inspectionStep = supportsInspection(model) && config.inspection.enabled
+  const yadakAddOns = useMemo(
+    () =>
+      usesYadak
+        ? config.yadakKesh.addOns.filter(
+            (addOn) =>
+              addOn.enabled && !(inspectionStep && addOn.id === "expert-inspection"),
+          )
+        : [],
+    [usesYadak, config.yadakKesh, inspectionStep],
+  )
+
+  /** انتخاب مؤثر: تا وقتی کاربر دست نزده، پیش‌فرض‌های پیکربندی حاکم است */
+  const activeAddOns = useMemo(
+    () =>
+      selectedAddOns ??
+      yadakAddOns.filter((addOn) => addOn.defaultSelected).map((addOn) => addOn.id),
+    [selectedAddOns, yadakAddOns],
+  )
+
+  const toggleAddOn = (id: string) => {
+    setSelectedAddOns(
+      activeAddOns.includes(id)
+        ? activeAddOns.filter((addOnId) => addOnId !== id)
+        : [...activeAddOns, id],
+    )
+  }
 
   /** تنها منبع تصمیم «بارنامه و بیمه‌نامه» در فرم */
   const docsEligible = documentFeesApply(config.documentFees, model, intercity)
@@ -1209,7 +1226,9 @@ export function Estimator() {
 
       {step === "addons" ? (
         <div className="animate-step-in space-y-3">
-          <p className="text-sm font-black text-surface">خدمات اختیاری کنار یدک‌کش</p>
+          <p className="text-sm font-black text-surface">
+            خدمات اختیاری کنار {model?.title ?? "یدک‌کش"}
+          </p>
           <p className="flex items-start gap-2 text-xs leading-6 text-primary-300">
             <Info
               className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
@@ -1230,7 +1249,8 @@ export function Estimator() {
           </div>
           {activeAddOns.length === 0 ? (
             <p className="text-xs leading-6 text-primary-300">
-              هیچ خدمت اختیاری انتخاب نشده است؛ فقط هزینه یدک‌کش حساب می‌شود.
+              هیچ خدمت اختیاری انتخاب نشده است؛ فقط هزینه {model?.title ?? "حمل"} حساب
+              می‌شود.
             </p>
           ) : null}
         </div>

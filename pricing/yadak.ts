@@ -26,14 +26,17 @@
 
 import { formatMoney } from "./format"
 import { INSPECTION_FLAT_FEE } from "./inspection"
+import type { TripScope } from "./trip-scope"
 import { matchVehicle, type VehicleMatch, type YadakVehicle } from "./vehicle-catalog"
 import {
   findTariffGroup,
   findTariffVariant,
+  tariffRate,
   YADAK_SPECIAL_CONDITIONS,
   YADAK_TARIFF_GROUPS,
   type YadakConditionId,
   type YadakSpecialCondition,
+  type YadakTariffColumn,
   type YadakTariffGroup,
   type YadakTariffGroupId,
 } from "./yadak-tariff"
@@ -93,6 +96,8 @@ export type YadakResolvedGroup = {
   perKm: Money
   variantLabel: string | null
   source: string
+  /** ستون نرخ‌نامه: یدک‌کش (نیسان جرثقیل) یا کفی خودروبر */
+  column: YadakTariffColumn
 }
 
 export type YadakEstimate = {
@@ -363,17 +368,19 @@ export function resolveYadakAddOns(
     .filter((addOn) => addOn.amount > 0)
 }
 
-/** پایین‌ترین قیمت ممکن یدک‌کش — برای نمایش «از … تومان» در صفحات سئو */
-export function yadakStartingPrice(rules: YadakKeshRules): Money {
+/** پایین‌ترین قیمت ممکن یدک‌کش (یا کفی) — برای نمایش «از … تومان» در صفحات سئو */
+export function yadakStartingPrice(
+  rules: YadakKeshRules,
+  column: YadakTariffColumn = "nissan",
+): Money {
   if (!rules?.enabled) return 0
-  const formulaGroups = (rules.groups ?? []).filter(
-    (group) => group.enabled && group.pricingMode === "formula",
-  )
-  if (formulaGroups.length === 0) return Math.max(0, safeNumber(rules.baseFee))
-  return formulaGroups.reduce(
-    (lowest, group) => Math.min(lowest, Math.max(0, safeNumber(group.entryFee))),
-    Number.POSITIVE_INFINITY,
-  )
+  const fees = (rules.groups ?? [])
+    .filter((group) => group.enabled && group.pricingMode === "formula")
+    .map((group) => Math.max(0, safeNumber(tariffRate(group, null, column)?.entryFee)))
+    .filter((fee) => fee > 0)
+  if (fees.length === 0)
+    return column === "nissan" ? Math.max(0, safeNumber(rules.baseFee)) : 0
+  return Math.min(...fees)
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -432,6 +439,7 @@ export function resolveYadakTariff(
 ): YadakTariffResolution {
   const match = matchVehicle(rules.vehicles ?? [], request.vehicleModelId)
   const groups = rules.groups ?? []
+  const column = tariffColumnFor(request.serviceId, rules)
 
   const quoteOf = (reason: YadakQuoteReason, source: string): YadakQuote => ({
     required: true,
@@ -527,15 +535,45 @@ export function resolveYadakTariff(
   // ردیف فرعی گروه — مثلاً «نیسان وانت بدون یخچال» که نرخ جدا دارد
   const variant = vehicle.variantId ? findTariffVariant(group, vehicle.variantId) : null
 
+  const rate = tariffRate(group, variant, column)
+  if (!rate) {
+    return {
+      match,
+      vehicle,
+      group,
+      resolved: null,
+      quote: quoteOf(
+        "needs-review",
+        `ستون «کفی خودروبر» برای ${group.label} در پیکربندی فعلی ثبت نشده است`,
+      ),
+    }
+  }
+
+  /*
+   * کفی: خانه کفی «نیسان وانت بدون یخچال» در نرخ‌نامه خالی است، پس نرخ کفی
+   * خود گروه اعمال می‌شود و برچسب ردیف فرعی هم نمایش داده نمی‌شود.
+   */
+  const variantApplies =
+    variant != null && (column === "nissan" || variant.flatbed != null)
+
   const resolved: YadakResolvedGroup = {
     id: group.id,
     label: group.label,
-    entryFee: Math.max(0, safeNumber(variant ? variant.entryFee : group.entryFee)),
-    perKm: Math.max(0, safeNumber(variant ? variant.perKm : group.perKm)),
-    variantLabel: variant ? variant.label : null,
-    source: variant
-      ? `نرخ‌نامه — صفحه ${variant.provenance.page}، ${group.label} ← ردیف «${variant.label}»`
-      : `نرخ‌نامه — صفحه ${group.provenance.page}، ستون ${group.provenance.column}، ${group.label}`,
+    entryFee: Math.max(0, safeNumber(rate.entryFee)),
+    perKm: Math.max(0, safeNumber(rate.perKm)),
+    variantLabel: variantApplies ? variant!.label : null,
+    column,
+    source:
+      column === "flatbed"
+        ? `نرخ‌نامه — ستون «کفی خودروبر»، ${group.label}` +
+          (variant && !variantApplies
+            ? ` (خانه کفی ردیف «${variant.label}» خالی است؛ نرخ کفی همین گروه اعمال شد)`
+            : variantApplies
+              ? ` ← ردیف «${variant!.label}»`
+              : "")
+        : variant
+          ? `نرخ‌نامه — ستون ${group.provenance.column}، ${group.label} ← ردیف «${variant.label}»`
+          : `نرخ‌نامه — ستون ${group.provenance.column}، ${group.label}`,
   }
 
   return { match, vehicle, group, resolved, quote: null }
@@ -683,16 +721,18 @@ export function calculateYadakKesh(
   /* ─── ۲) ورودی گروه ─── */
 
   const entryFee = group.entryFee
+  const columnLabel = group.column === "flatbed" ? "کفی خودروبر" : "یدک‌کش"
   stack.add({
     id: "yadak-base",
-    label: `ورودی ${group.label}`,
+    label:
+      group.column === "flatbed" ? `ورودی کفی — ${group.label}` : `ورودی ${group.label}`,
     kind: "base",
     amount: entryFee,
     explain:
       `حق اعزام ثابت ${group.label} طبق نرخ‌نامه. این مبلغ پوشش حرکت خودروبر تا محل، بارگیری و مهاربندی است.` +
       (group.variantLabel ? ` ردیف اختصاصی «${group.variantLabel}» اعمال شد.` : ""),
     sourceValue: group.source,
-    editableField: `یدک‌کش ← تعرفه گروه‌ها ← ${group.label} ← ورودی`,
+    editableField: `یدک‌کش ← تعرفه گروه‌ها ← ${group.label} ← ورودی ${columnLabel}`,
   })
   formulaParts.push(`ورودی ${group.label}`)
   numberParts.push(fmt(entryFee))
@@ -708,7 +748,7 @@ export function calculateYadakKesh(
       amount: distance.amount,
       explain: `${distance.breakdownText} — ${distance.roundingText}. نرخ کیلومتری از ${group.label} گرفته شد، نه از یک نرخ عمومی.`,
       sourceValue: `${groupNumber(group.perKm)} تومان بر کیلومتر — ${group.source}`,
-      editableField: `یدک‌کش ← تعرفه گروه‌ها ← ${group.label} ← نرخ کیلومتری`,
+      editableField: `یدک‌کش ← تعرفه گروه‌ها ← ${group.label} ← کیلومتری ${columnLabel}`,
     })
     formulaParts.push("هزینه مسیر")
     numberParts.push(fmt(distance.amount))
@@ -1023,7 +1063,11 @@ export function calculateYadakKesh(
     "هیچ ضریب نوع خودرویی روی این مبلغ اعمال نشد؛ تفاوت خودروها از پیش در خود گروه تعرفه دیده شده است.",
   )
 
-  if (rules.maxRecommendedKm > 0 && distance.chargeableKm > rules.maxRecommendedKm) {
+  if (
+    group.column === "nissan" &&
+    rules.maxRecommendedKm > 0 &&
+    distance.chargeableKm > rules.maxRecommendedKm
+  ) {
     warnings.push({
       level: "warning",
       message: `این مسیر از محدوده معمول یدک‌کش (${rules.maxRecommendedKm} کیلومتر) بیرون است. برای مسیرهای طولانی، کفی خودروبر ایمن‌تر و معمولاً مقرون‌به‌صرفه‌تر است.`,
@@ -1319,11 +1363,39 @@ const YADAK_SPECIAL_CONDITIONS_LOOKUP = new Map<string, { percent: Percent }>(
   ]),
 )
 
-/** آیا این سرویس باید با موتور یدک‌کش محاسبه شود؟ */
+/** آیا ستون «کفی خودروبر» در گروه‌های پیکربندی فعلی ثبت شده است؟ */
+function hasFlatbedColumn(rules: YadakKeshRules): boolean {
+  return (rules.groups ?? []).some(
+    (group) => group.pricingMode === "formula" && group.flatbed != null,
+  )
+}
+
+/** این سرویس از کدام ستون نرخ‌نامه قیمت می‌گیرد؟ */
+export function tariffColumnFor(
+  serviceId: string | null | undefined,
+  rules: YadakKeshRules | undefined,
+): YadakTariffColumn {
+  if (!rules || !serviceId) return "nissan"
+  return (rules.flatbedServiceIds ?? []).includes(serviceId) ? "flatbed" : "nissan"
+}
+
+/**
+ * آیا این سرویس باید با موتور گروه‌بندی نرخ‌نامه محاسبه شود؟
+ *
+ *   • یدک‌کش: همیشه (ستون «نیسان جرثقیل»).
+ *   • کفی و «همراه با کارشناس»: فقط سفرهای داخل استان تهران و البرز
+ *     (ستون «کفی خودروبر»). نرخ‌نامه فقط برای تهران و البرز است، پس سفر
+ *     بین‌شهری کفی همچنان از جدول تعرفه شهرها و موتور عمومی قیمت می‌گیرد.
+ *     تا وقتی مبدأ و مقصد معلوم نیست (tripScope خالی)، سفر محلی فرض می‌شود.
+ */
 export function usesYadakEngine(
   serviceId: string,
   rules: YadakKeshRules | undefined,
+  tripScope?: TripScope | null,
 ): boolean {
   if (!rules || !rules.enabled) return false
-  return serviceId === rules.serviceId
+  if (serviceId === rules.serviceId) return true
+  if (!(rules.flatbedServiceIds ?? []).includes(serviceId)) return false
+  if (tripScope === "intercity") return false
+  return hasFlatbedColumn(rules)
 }

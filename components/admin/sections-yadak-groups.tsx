@@ -187,9 +187,10 @@ export function YadakTariffGroupsCard({ config, update }: SectionProps) {
 
               {isQuote ? (
                 <p className="mb-3 rounded-lg bg-sky-50 p-3 text-xs leading-6 text-sky-800 dark:bg-primary-800 dark:text-sky-200">
-                  در سند، هر دو ستون این گروه «توافقی» چاپ شده است. سامانه برای این
-                  خودروها هیچ عددی نمی‌سازد و مشتری را مستقیم به کارشناس ارجاع می‌دهد. این
-                  رفتار عمدی است و فیلد ورودی و کیلومتری برای همین قفل شده‌اند.
+                  در سند، هر دو ستون این گروه (یدک‌کش و کفی) «توافقی» چاپ شده است. سامانه
+                  برای این خودروها هیچ عددی نمی‌سازد و مشتری را مستقیم به کارشناس ارجاع
+                  می‌دهد. این رفتار عمدی است و فیلد ورودی و کیلومتری برای همین قفل
+                  شده‌اند.
                 </p>
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -241,6 +242,51 @@ export function YadakTariffGroupsCard({ config, update }: SectionProps) {
                   </div>
                 </div>
               )}
+
+              {/* ستون «کفی خودروبر» — قیمت کفی و «همراه با کارشناس» در تهران و البرز */}
+              {!isQuote && group.flatbed ? (
+                <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50/40 p-3 dark:border-primary-600 dark:bg-primary-800/40">
+                  <div className="mb-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+                    ستون «کفی خودروبر» همین گروه
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {(
+                      [
+                        ["entryFee", "ورودی کفی", entryField],
+                        ["perKm", "کیلومتری کفی", perKmField],
+                      ] as const
+                    ).map(([key, label, field]) => (
+                      <div key={key}>
+                        <div className="mb-1 text-xs text-slate-500">{label}</div>
+                        <SmartCell
+                          field={field}
+                          value={group.flatbed?.[key] ?? 0}
+                          onChange={(v) =>
+                            update(
+                              (d) => {
+                                const g = d.yadakKesh.groups.find(
+                                  (x) => x.id === group.id,
+                                )
+                                if (g?.flatbed) g.flatbed[key] = Number(v) || 0
+                              },
+                              `تغییر ${label} ${group.label}`,
+                              SECTION,
+                            )
+                          }
+                        />
+                        {source?.flatbed ? (
+                          <SourceDelta
+                            current={group.flatbed?.[key] ?? 0}
+                            source={source.flatbed[key]}
+                            currency={currency}
+                            label={label}
+                          />
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
 
               {/* ردیف‌های فرعی همان گروه — مانند نیسان وانت بدون یخچال */}
               {group.variants.length > 0 ? (

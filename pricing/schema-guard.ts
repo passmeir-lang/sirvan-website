@@ -612,6 +612,22 @@ export function guardPricingConfig(raw: unknown): GuardResult {
         ) {
           pushError(`یدک‌کش — گروه ${id} توافقی است و نباید ورودی عددی داشته باشد.`)
         }
+        const flatbed = group?.flatbed as
+          { entryFee?: unknown; perKm?: unknown } | undefined
+        if (flatbed != null) {
+          for (const [value, label] of [
+            [flatbed.entryFee, "ورودی کفی"],
+            [flatbed.perKm, "کیلومتری کفی"],
+          ] as Array<[unknown, string]>) {
+            if (!isNum(value) || value < 0) {
+              pushError(`یدک‌کش — گروه ${id} — ${label}: مقدار عددی معتبر نیست.`)
+            } else if (mode === "formula" && group?.enabled === true && value <= 0) {
+              pushError(
+                `یدک‌کش — گروه ${id} — ${label}: گروه فعال باید عدد مثبت داشته باشد.`,
+              )
+            }
+          }
+        }
         if (mode === "formula" && group?.enabled === true) {
           if (!isNum(group?.entryFee) || (group.entryFee as number) <= 0) {
             pushError(`یدک‌کش — گروه ${id}: گروه فعال باید ورودی مثبت داشته باشد.`)

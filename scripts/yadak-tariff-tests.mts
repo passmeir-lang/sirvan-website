@@ -73,34 +73,34 @@ const GROUPS = [
   {
     id: 1,
     label: "گروه اول",
-    entry: 1_200_000,
-    perKm: 50_000,
+    entry: 1_600_000,
+    perKm: 60_000,
     model: "pride",
     alt: "peugeot-206",
   },
   {
     id: 2,
     label: "گروه دوم",
-    entry: 1_500_000,
-    perKm: 60_000,
+    entry: 2_000_000,
+    perKm: 75_000,
     model: "soren",
     alt: "l90",
   },
   {
     id: 3,
     label: "گروه سوم",
-    entry: 2_000_000,
-    perKm: 70_000,
+    entry: 2_600_000,
+    perKm: 85_000,
     model: "shahin",
-    alt: "mazda-3",
+    alt: "corolla",
   },
   {
     id: 4,
     label: "گروه چهارم",
-    entry: 2_400_000,
-    perKm: 80_000,
+    entry: 3_000_000,
+    perKm: 100_000,
     model: "sonata",
-    alt: "haima",
+    alt: "camry",
   },
 ] as const
 
@@ -129,13 +129,13 @@ console.log("\n۲) ردیف فرعی سند (نیسان وانت بدون یخچ
 {
   const plain = run({ distanceKm: 10, vehicleModelId: "nissan-vanet-plain" })
   const fridge = run({ distanceKm: 10, vehicleModelId: "nissan-vanet-fridge" })
-  eq(plain.tariffGroup?.entryFee ?? -1, 1_800_000, "ورودی ردیف بدون یخچال")
-  eq(plain.tariffGroup?.perKm ?? -1, 60_000, "کیلومتری ردیف بدون یخچال")
+  eq(plain.tariffGroup?.entryFee ?? -1, 2_500_000, "ورودی ردیف بدون یخچال")
+  eq(plain.tariffGroup?.perKm ?? -1, 75_000, "کیلومتری ردیف بدون یخچال")
   check(
     plain.tariffGroup?.variantLabel === "نیسان وانت بدون یخچال",
     `برچسب ردیف فرعی نمایش داده می‌شود (دریافت: ${plain.tariffGroup?.variantLabel ?? "—"})`,
   )
-  eq(fridge.tariffGroup?.entryFee ?? -1, 2_400_000, "ورودی یخچال‌دار = نرخ گروه چهارم")
+  eq(fridge.tariffGroup?.entryFee ?? -1, 3_000_000, "ورودی یخچال‌دار = نرخ گروه چهارم")
   check(
     plain.expectedPrice < fridge.expectedPrice,
     "ردیف فرعی، نرخ گروه چهارم را به ارث نبرده است",
@@ -166,11 +166,11 @@ for (const g of GROUPS) {
 
 /* ═════════ ۴) شرایط خاص — یک بار، فقط روی ورودی + مسافت ═════════ */
 
-console.log("\n۴) شرایط خاص (گروه دوم، ۲۵ کیلومتر — پایه‌ی درصدها ۳٬۰۰۰٬۰۰۰)")
+console.log("\n۴) شرایط خاص (گروه دوم، ۲۵ کیلومتر — پایه‌ی درصدها ۳٬۸۷۵٬۰۰۰)")
 {
   const KM = 25
   const MODEL = "soren"
-  const SUBTOTAL = 1_500_000 + KM * 60_000
+  const SUBTOTAL = 2_000_000 + KM * 75_000
 
   const plain = run({ distanceKm: KM, vehicleModelId: MODEL })
   eq(plain.transportTotal, SUBTOTAL, "بدون شرایط خاص")
@@ -180,7 +180,6 @@ console.log("\n۴) شرایط خاص (گروه دوم، ۲۵ کیلومتر — 
     [{ badWeather: true }, 20, "برف یا باران ۲۰٪"],
     [{ heavyTraffic: true }, 20, "ترافیک سنگین ۲۰٪"],
     [{ night: true }, 20, "ساعات ۰۰ تا ۰۶ ۲۰٪"],
-    [{ mountainRoad: true }, 30, "جاده کوهستانی ۳۰٪"],
   ]
   for (const [flags, percent, label] of SINGLES) {
     const r = run({ distanceKm: KM, vehicleModelId: MODEL, ...flags })
@@ -191,6 +190,17 @@ console.log("\n۴) شرایط خاص (گروه دوم، ۲۵ کیلومتر — 
       layerCount(r, "yadak-conditions") === 1,
       `${label}: درصد دقیقاً یک بار اعمال شد`,
     )
+  }
+
+  /* جاده کوهستانی در نرخ‌نامه جدید نیست — خاموش است و هیچ اثری ندارد */
+  {
+    const r = run({ distanceKm: KM, vehicleModelId: MODEL, mountainRoad: true })
+    eq(
+      layer(r, "yadak-conditions"),
+      0,
+      "جاده کوهستانی (حذف‌شده از نرخ‌نامه جدید): بدون اضافه‌بها",
+    )
+    eq(r.transportTotal, SUBTOTAL, "جاده کوهستانی: جمع حمل دست‌نخورده")
   }
 
   /* جمع شدن درصدها — قاعده‌ی مستندشده: جمع جبری، نه ضرب در هم */
@@ -210,7 +220,7 @@ console.log("\n۴) شرایط خاص (گروه دوم، ۲۵ کیلومتر — 
     "درصدها در هم ضرب نمی‌شوند (انفجار ترکیبی رخ نداده)",
   )
 
-  /* سقف ترکیبی — ۲۰+۲۰+۲۰+۳۰ = ۹۰٪ اما سقف ۵۰٪ است */
+  /* سقف ترکیبی — ۲۰+۲۰+۲۰ = ۶۰٪ اما سقف ۵۰٪ است (کوهستانی خاموش است) */
   const all = run({
     distanceKm: KM,
     vehicleModelId: MODEL,
@@ -223,7 +233,7 @@ console.log("\n۴) شرایط خاص (گروه دوم، ۲۵ کیلومتر — 
   eq(
     layer(all, "yadak-conditions"),
     Math.round((SUBTOTAL * cap) / 100),
-    `هر ۴ شرط: محدود به سقف ${cap}٪`,
+    `هر ۳ شرط (+ کوهستانی خاموش): محدود به سقف ${cap}٪`,
   )
   check(
     all.warnings.some((w) => w.message.includes("سقف")),
@@ -286,10 +296,19 @@ for (const modelId of ["mohave", "land-cruiser", "hilux-double", "benz-suv"]) {
   noFakeNumber(notSelected, "مدل انتخاب‌نشده")
   check(notSelected.quote?.reason === "model-not-selected", "مدل انتخاب‌نشده: دلیل درست")
 
-  for (const modelId of ["kia-other", "group1-unreadable-token"]) {
-    const r = run({ distanceKm: 25, vehicleModelId: modelId })
-    noFakeNumber(r, `ردیف مبهم سند (${modelId})`)
-    check(r.quote?.reason === "needs-review", `${modelId}: دلیل = نیاز به بررسی کارشناس`)
+  /* ردیفی که مالک برای بررسی علامت زده — هرگز قیمت خودکار نمی‌گیرد */
+  {
+    const reviewCfg = structuredClone(base)
+    const v = reviewCfg.yadakKesh.vehicles.find((x) => x.id === "kia-other")!
+    v.needsReview = true
+    const r = run({ distanceKm: 25, vehicleModelId: "kia-other" }, reviewCfg)
+    noFakeNumber(r, "ردیف نیازمند بررسی (kia-other)")
+    check(r.quote?.reason === "needs-review", "kia-other: دلیل = نیاز به بررسی کارشناس")
+  }
+  /* نرخ‌نامه جدید «کیا» را کلی در گروه چهارم آورده است */
+  {
+    const r = run({ distanceKm: 25, vehicleModelId: "kia-other" })
+    check(r.tariffGroup?.id === 4, "کیا (سایر مدل‌ها): گروه چهارم طبق نرخ‌نامه جدید")
   }
 
   const cargo = run({ distanceKm: 25, vehicleModelId: "pride", cargoLoad: true })
@@ -415,44 +434,44 @@ const GOLDEN: Golden[] = [
   {
     label: "گروه ۱ — پراید، ۱۰ کیلومتر",
     request: { distanceKm: 10, vehicleModelId: "pride" },
-    transport: 1_200_000 + 10 * 50_000,
-    total: 1_700_000,
+    transport: 1_600_000 + 10 * 60_000,
+    total: 2_200_000,
   },
   {
     label: "گروه ۲ — سورن، ۲۵ کیلومتر (مثال مرجع)",
     request: { distanceKm: 25, vehicleModelId: "soren" },
-    transport: 3_000_000,
-    total: 3_000_000,
+    transport: 3_875_000,
+    total: 3_875_000,
   },
   {
     label: "گروه ۳ — شاهین، ۵۰ کیلومتر",
     request: { distanceKm: 50, vehicleModelId: "shahin" },
-    transport: 2_000_000 + 50 * 70_000,
-    total: 5_500_000,
+    transport: 2_600_000 + 50 * 85_000,
+    total: 6_850_000,
   },
   {
     label: "گروه ۴ — سوناتا، ۱۰۰ کیلومتر",
     request: { distanceKm: 100, vehicleModelId: "sonata" },
-    transport: 2_400_000 + 100 * 80_000,
-    total: 10_400_000,
+    transport: 3_000_000 + 100 * 100_000,
+    total: 13_000_000,
   },
   {
     label: "ردیف فرعی — نیسان وانت بدون یخچال، ۲۵ کیلومتر",
     request: { distanceKm: 25, vehicleModelId: "nissan-vanet-plain" },
-    transport: 1_800_000 + 25 * 60_000,
-    total: 3_300_000,
+    transport: 2_500_000 + 25 * 75_000,
+    total: 4_375_000,
   },
   {
     label: "گروه ۱ — پراید، ۲۵ کیلومتر، ساعت ۰۰ تا ۰۶ (+۲۰٪)",
     request: { distanceKm: 25, vehicleModelId: "pride", night: true },
-    transport: Math.round((1_200_000 + 25 * 50_000) * 1.2),
-    total: Math.round((1_200_000 + 25 * 50_000) * 1.2),
+    transport: Math.round((1_600_000 + 25 * 60_000) * 1.2),
+    total: 3_720_000,
   },
   {
-    label: "گروه ۳ — مگان، ۲۵ کیلومتر، جاده کوهستانی (+۳۰٪)",
-    request: { distanceKm: 25, vehicleModelId: "megane", mountainRoad: true },
-    transport: Math.round((2_000_000 + 25 * 70_000) * 1.3),
-    total: Math.round((2_000_000 + 25 * 70_000) * 1.3),
+    label: "گروه ۳ — مگان، ۲۵ کیلومتر، برف و باران (+۲۰٪)",
+    request: { distanceKm: 25, vehicleModelId: "megane", badWeather: true },
+    transport: Math.round((2_600_000 + 25 * 85_000) * 1.2),
+    total: 5_670_000,
   },
   {
     label: "گروه ۲ — سورن، ۲۵ کیلومتر + کارشناسی",
@@ -461,8 +480,8 @@ const GOLDEN: Golden[] = [
       vehicleModelId: "soren",
       selectedAddOns: ["expert-inspection"],
     },
-    transport: 3_000_000,
-    total: 6_500_000,
+    transport: 3_875_000,
+    total: 7_375_000,
   },
 ]
 
@@ -553,6 +572,255 @@ const HIDE = "\u0645\u062a\u0646 \u0641\u0646\u06cc"
 }
 
 /* ═════════ جمع‌بندی ═════════ */
+
+/* ═════════ ۱۰) کفی خودروبر — ستون کفی همان نرخ‌نامه (تهران و البرز) ═════════ */
+
+console.log("\n۱۰) کفی خودروبر و «همراه با کارشناس» — ستون «کفی خودروبر»")
+{
+  const FLATBED = [
+    { model: "pride", entry: 2_000_000, perKm: 75_000 },
+    { model: "soren", entry: 2_800_000, perKm: 100_000 },
+    { model: "shahin", entry: 4_000_000, perKm: 120_000 },
+    { model: "sonata", entry: 5_000_000, perKm: 145_000 },
+    /* خانه کفی ردیف بدون یخچال خالی است ← نرخ کفی گروه چهارم */
+    { model: "nissan-vanet-plain", entry: 5_000_000, perKm: 145_000 },
+  ]
+  for (const row of FLATBED) {
+    for (const km of [1, 10, 30]) {
+      const r = run({
+        serviceId: "kafi",
+        distanceKm: km,
+        vehicleModelId: row.model,
+        tripScope: "local",
+      })
+      check(r.usedYadakEngine === true, `کفی ${row.model} @${km}km: موتور نرخ‌نامه`)
+      eq(
+        r.transportTotal,
+        row.entry + km * row.perKm,
+        `کفی ${row.model} @${km}km: ورودی + کیلومتری`,
+      )
+      eq(
+        r.expectedPrice,
+        row.entry + km * row.perKm,
+        `کفی ${row.model} @${km}km: مبلغ نهایی (بدون بیمه/بارنامه)`,
+      )
+    }
+  }
+
+  /* شرایط ویژه روی کفی هم همان ۲۰٪ ها */
+  const night = run({
+    serviceId: "kafi",
+    distanceKm: 10,
+    vehicleModelId: "pride",
+    tripScope: "local",
+    night: true,
+  })
+  eq(
+    night.transportTotal,
+    Math.round((2_000_000 + 10 * 75_000) * 1.2),
+    "کفی گروه ۱، ۱۰ کیلومتر، شب: +۲۰٪",
+  )
+
+  /* گروه پنجم — کفی هم توافقی */
+  const g5 = run({
+    serviceId: "kafi",
+    distanceKm: 10,
+    vehicleModelId: "land-cruiser",
+    tripScope: "local",
+  })
+  noFakeNumber(g5, "کفی گروه پنجم (لندکروزر)")
+
+  /* همراه با کارشناس = کفی + کارشناسی ثابت، دقیقاً یک بار */
+  const expert = run({
+    serviceId: "expert-flatbed",
+    distanceKm: 10,
+    vehicleModelId: "soren",
+    tripScope: "local",
+    needsInspection: true,
+    selectedAddOns: [],
+  })
+  eq(expert.transportTotal, 2_800_000 + 10 * 100_000, "همراه با کارشناس: حمل از ستون کفی")
+  eq(expert.addOnTotal, 3_500_000, "همراه با کارشناس: کارشناسی ثابت یک بار")
+  eq(expert.expectedPrice, 3_800_000 + 3_500_000, "همراه با کارشناس: جمع")
+
+  /* سقف داخل تهران روی حمل کفی هم اعمال می‌شود (کارشناسی جداست) */
+  const capped = run({
+    serviceId: "kafi",
+    distanceKm: 20,
+    vehicleModelId: "sonata",
+    tripScope: "tehran-local",
+  })
+  check(
+    capped.tehranCap?.applied === true,
+    "کفی گروه ۴ داخل تهران: سقف ۵ میلیون اعمال شد",
+  )
+  eq(capped.expectedPrice, 5_000_000, "کفی گروه ۴ داخل تهران: مبلغ = سقف")
+
+  /* بین‌شهری: نرخ‌نامه تهران و البرز اعمال نمی‌شود */
+  const inter = run({
+    serviceId: "kafi",
+    distanceKm: 450,
+    tripScope: "intercity",
+    vehicle: "sedan",
+    vehicleModelId: null,
+    originCity: "تهران",
+    destinationCity: "مشهد",
+  })
+  check(
+    inter.usedYadakEngine !== true,
+    "کفی بین‌شهری: موتور عمومی / جدول شهرها (نه نرخ‌نامه تهران)",
+  )
+  check(inter.expectedPrice > 0 && inter.quote == null, "کفی بین‌شهری: قیمت عددی دارد")
+
+  /* یدک‌کش از ستون نیسان، نه کفی */
+  const tow = run({ distanceKm: 10, vehicleModelId: "pride" })
+  eq(tow.transportTotal, 1_600_000 + 10 * 60_000, "یدک‌کش همچنان از ستون نیسان جرثقیل")
+}
+
+/* ═════════ ۱۱) پوشش کامل فهرست خودروهای نرخ‌نامه جدید ═════════ */
+
+console.log("\n۱۱) هر نام چاپ‌شده در نرخ‌نامه جدید به گروه درست می‌رسد")
+{
+  const SHEET: Record<number, string[]> = {
+    1: [
+      "پژو ۲۰۶",
+      "پژو ۴۰۵",
+      "پرشیا",
+      "رنو پی کی",
+      "سمند",
+      "تیبا",
+      "ساینا",
+      "آریسان",
+      "پیکان وانت",
+      "پژو ۲۰۷",
+      "پیکان",
+      "آردی",
+      "ام وی ام ۱۱۰",
+      "کوییک",
+      "پراید",
+    ],
+    2: [
+      "مزدا ۳۲۳",
+      "سورن",
+      "ساندرو",
+      "ال 90",
+      "ام وی ام سواری",
+      "ورنا",
+      "دنا",
+      "مزدا وانت",
+    ],
+    3: [
+      "مزدا ۲",
+      "مزدا ۳ نیو",
+      "آی ۳۰",
+      "مگان",
+      "اکسنت",
+      "پارس",
+      "تارا",
+      "شاهین",
+      "پیکانتو",
+      "آوانته",
+      "ام جی سواری",
+      "کرولا",
+      "اوپل",
+      "زانتیا",
+      "بسترن",
+      "لیفان ۶۲۰",
+      "رنو داستر",
+      "برلیانس",
+      "سراتو",
+      "ام وی ام ایکس ۲۲",
+      "لیفان ایکس ۵۰",
+      "آریزو ۵",
+      "آریزو ۶",
+    ],
+    4: [
+      "بنز سواری",
+      "بی ام و سواری",
+      "سوناتا",
+      "کمری",
+      "سانتافه",
+      "کیا",
+      "آزرا",
+      "اسپورتیج",
+      "سورنتو",
+      "توسان",
+      "ام جی شاسی",
+      "اکتیون",
+      "هایما",
+      "وراکروز",
+      "چانگان",
+      "فیدیلیتی",
+      "جک اس ۵",
+      "سانگ یانگ",
+      "هاوال",
+      "جنسیس کوپه",
+      "ماکسیما",
+      "اوپتیما",
+      "مورانو",
+      "کولیوس",
+      "جیلی شاسی",
+      "پرادو ۴ سیلندر",
+      "راو ۴",
+      "کاپرا",
+      "ون",
+      "هیوندای آی ۴۰",
+      "لیفان شاسی",
+      "ایکس۳۳",
+      "نیسان وانت یخچالدار",
+      "نیسان وانت بدون یخچال",
+    ],
+    5: [
+      "بنز شاسی",
+      "بی ام و شاسی",
+      "پرادو ۶ سیلندر",
+      "لکسوس",
+      "اف جی",
+      "لندکروزر",
+      "هایلوکس",
+      "موهاوی",
+      "پاژن",
+      "نیسان پیکاپ",
+      "لندروور",
+      "جیپ",
+      "بیوک",
+      "خودرو دو کابین",
+    ],
+  }
+  for (const [group, names] of Object.entries(SHEET)) {
+    for (const name of names) {
+      const r = run({ distanceKm: 10, vehicleModelId: name })
+      const got = r.tariffGroup?.id ?? (r.quote?.reason === "group-5" ? 5 : null)
+      check(
+        got === Number(group),
+        `«${name}» ← گروه ${group} (دریافت: ${got ?? r.quote?.reason ?? "—"})`,
+      )
+    }
+  }
+}
+
+/* ═════════ ۱۲) مهاجرت KV — اعداد نرخ‌نامه قبلی جایگزین می‌شوند ═════════ */
+
+console.log("\n۱۲) پیکربندی ذخیره‌شده با نرخ‌نامه قبلی، به نرخ‌نامه جدید ارتقا می‌یابد")
+{
+  const { migrateConfig } = await import("../pricing/migrate")
+  const stale = structuredClone(base) as PricingConfig
+  stale.yadakKesh.document = { ...stale.yadakKesh.document, edition: undefined }
+  stale.yadakKesh.groups = stale.yadakKesh.groups.map((g) =>
+    g.id === 1 ? { ...g, entryFee: 1_200_000, perKm: 50_000, flatbed: undefined } : g,
+  )
+  delete (stale.yadakKesh as { flatbedServiceIds?: string[] }).flatbedServiceIds
+  const migrated = migrateConfig(JSON.parse(JSON.stringify(stale)))
+  const g1 = migrated.yadakKesh.groups.find((g) => g.id === 1)!
+  eq(g1.entryFee, 1_600_000, "مهاجرت: ورودی گروه ۱ از نرخ‌نامه جدید")
+  eq(g1.flatbed?.entryFee ?? -1, 2_000_000, "مهاجرت: ستون کفی اضافه شد")
+  check(
+    (migrated.yadakKesh.flatbedServiceIds ?? []).includes("kafi"),
+    "مهاجرت: کفی به ستون کفی وصل شد",
+  )
+  const kept = migrateConfig(JSON.parse(JSON.stringify(base)))
+  eq(kept.yadakKesh.groups[0].entryFee, 1_600_000, "مهاجرت هم‌ویرایش: دست‌نخورده")
+}
 
 console.log(`\n──────────────────────────────────────`)
 console.log(`موفق: ${passes}    ناموفق: ${failures}`)

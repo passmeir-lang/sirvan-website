@@ -15,6 +15,7 @@ import type { PricingConfig } from "./types"
 import { cloneVehicleCatalog } from "./vehicle-catalog"
 import {
   YADAK_TARIFF_DOCUMENT,
+  YADAK_TARIFF_EDITION,
   cloneSpecialConditions,
   cloneTariffGroups,
 } from "./yadak-tariff"
@@ -88,7 +89,7 @@ export function migrateConfig(raw: unknown): PricingConfig {
     ),
     /*
      * قفل نرخ‌نامه پس از ادغام ویرایش‌های مدیر:
-     *   ۱) تعمیر در محل (عیب‌یابی، باتری، تعمیر) = ایاب و ذهاب ۵۰۰٬۰۰۰ تومان سند
+     *   ۱) تعمیر در محل (عیب‌یابی، باتری، تعمیر) = ایاب و ذهاب ۶۰۰٬۰۰۰ تومان سند
      *      با اجرت «توافقی» که خودکار به فاکتور اضافه نمی‌شود.
      * ویرایش مدیر روی بقیه میدان‌ها محترم است، ولی این قاعده از پنل
      * قابل شکستن نیست؛ هر بلوب قدیمی KV هم همین‌جا اصلاح می‌شود.
@@ -157,6 +158,34 @@ function migrateYadakKesh(
     addOns: old?.addOns?.length ? old.addOns : base.yadakKesh.addOns,
     // لیست پله‌ها عمداً می‌تواند خالی باشد (یعنی نرخ یکنواخت)، پس بدون شرط طول کپی می‌شود.
     distanceBands: old?.distanceBands ?? base.yadakKesh.distanceBands,
+  }
+
+  /* ─── نرخ‌نامه تازه — جایگزینی اعداد کهنه ذخیره‌شده ───
+   *
+   * اگر بلوب KV با نرخ‌نامه قدیمی‌تری ذخیره شده باشد، «ویرایش مالک مقدم است»
+   * اینجا یعنی فقط روشن/خاموش بودن گروه‌ها و شرایط و خودروهای اضافه‌شده توسط
+   * مالک حفظ می‌شود؛ خود اعداد و نگاشت خودروها از نرخ‌نامه جدید می‌آیند.
+   * بدون این گام، سایت پس از استقرار همچنان اعداد نرخ‌نامه قبلی را نشان می‌داد.
+   */
+  if (old && (old.document?.edition ?? 1) < YADAK_TARIFF_EDITION) {
+    const enabledGroup = new Map((old.groups ?? []).map((g) => [g.id, g.enabled]))
+    merged.groups = cloneTariffGroups().map((group) => ({
+      ...group,
+      enabled: enabledGroup.get(group.id) ?? group.enabled,
+    }))
+    const fresh = cloneVehicleCatalog()
+    const freshIds = new Set(fresh.map((v) => v.id))
+    const custom = (old.vehicles ?? []).filter(
+      (v) =>
+        !freshIds.has(v.id) && v.id !== "group1-unreadable-token" && Boolean(v.updatedAt),
+    )
+    merged.vehicles = [...fresh, ...custom]
+    merged.specialConditions = cloneSpecialConditions()
+    merged.modifiers = base.yadakKesh.modifiers
+    merged.document = YADAK_TARIFF_DOCUMENT
+    merged.tariffSource = base.yadakKesh.tariffSource
+    merged.tariffEffectiveDate = base.yadakKesh.tariffEffectiveDate
+    merged.flatbedServiceIds = base.yadakKesh.flatbedServiceIds
   }
 
   /* ─── بازنشسته‌کردن لایه‌های دوباره‌شمار ───

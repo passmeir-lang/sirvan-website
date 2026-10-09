@@ -1,7 +1,8 @@
 /**
  * pricing/yadak-tariff.ts — تنها منبع رسمی تعرفه یدک‌کش
  * ═══════════════════════════════════════════════════════════════════════════
- * این فایل «رونوشت وفادار» ستون «نیسان جرثقیل» برگه تعرفه است.
+ * این فایل «رونوشت وفادار» دو ستون «نیسان جرثقیل» (یدک‌کش) و «کفی خودروبر»
+ * برگه تعرفه است.
  * موتور قیمت، پنل مدیریت، اسکریپت‌های آزمون و مستندات همگی از همین یک فایل
  * تغذیه می‌شوند. هیچ‌جای دیگری در برنامه اجازه ندارد عدد تعرفه را تکرار کند.
  *
@@ -12,8 +13,10 @@
  *   ۳) گروه پنجم «توافقی» است و هیچ عددی ندارد — نه صفر، نه تخمین، نه بازه.
  *   ۴) هر ردیف «شناسنامه منبع» دارد: صفحه، ستون، متن چاپ‌شده، سطح اطمینان.
  *
- * ⚠️ سال سند: تیتر چاپ‌شده داخل PDF «سال ۱۴۰۴» است، در حالی که نام فایل
- *    ارسالی «۱۴۰۵» دارد. این تناقض عمداً حل نشده و در هر دو فیلد ثبت شده است.
+ * ویرایش ۲ (این نسخه): نرخ‌نامه جدید ارسالی مالک («هوالرزاق — لیست قیمت گذاری
+ * امداد خودرو … استان تهران و البرز»). تیتر این نسخه سال ندارد.
+ * عدد ویرایش (`YADAK_TARIFF_EDITION`) را با هر نرخ‌نامه تازه یک واحد بالا ببرید؛
+ * مهاجرت KV با دیدن ویرایش تازه، اعداد قدیمی ذخیره‌شده را با نرخ‌نامه جدید جایگزین می‌کند.
  */
 
 import type { Confidence, Money, Percent } from "./types"
@@ -22,7 +25,15 @@ import type { Confidence, Money, Percent } from "./types"
    ۱) شناسنامه سند
    ═══════════════════════════════════════════════════════════════════ */
 
+/**
+ * شماره ویرایش نرخ‌نامه. با هر نرخ‌نامه تازه یک واحد بالا برود.
+ * ۱ = نرخ‌نامه ۱۴۰۴ (PDF)، ۲ = نرخ‌نامه جدید (تصویر ارسالی مالک)
+ */
+export const YADAK_TARIFF_EDITION = 2
+
 export type YadakTariffDocument = {
+  /** شماره ویرایش نرخ‌نامه — مبنای جایگزینی خودکار اعداد قدیمی KV */
+  edition?: number
   /** عنوان چاپ‌شده در بالای صفحه ۱ */
   printedTitle: string
   /** سالی که داخل خود سند چاپ شده است */
@@ -48,31 +59,30 @@ export type YadakTariffDocument = {
 }
 
 export const YADAK_TARIFF_DOCUMENT: YadakTariffDocument = {
+  edition: YADAK_TARIFF_EDITION,
   printedTitle:
-    "لیست قیمت گذاری امداد خودرو (جرثقیل داران و امدادگران) استان تهران و البرز سال ۱۴۰۴",
-  documentYear: "۱۴۰۴",
+    "هوالرزاق — لیست قیمت گذاری امداد خودرو (جرثقیل داران و امدادگران) استان تهران و البرز",
+  documentYear: "درج نشده",
   filenameYear: "۱۴۰۵",
-  sourceFilename: "نرخنامه انجمن امداد 1405.pdf",
-  printedEffectiveDate: "سال ۱۴۰۴ — طبق تیتر چاپ‌شده در بالای صفحه ۱",
-  verificationStatus: "year-conflict",
+  sourceFilename:
+    "تصویر نرخ‌نامه جدید ارسالی مالک (جایگزین «نرخنامه انجمن امداد 1405.pdf»)",
+  printedEffectiveDate:
+    "در تیتر سند تاریخی چاپ نشده است — از تاریخ دریافت (۱۴۰۵) اعمال شد",
+  verificationStatus: "unverified",
   verificationNote:
-    "تیتر چاپ‌شده داخل سند «سال ۱۴۰۴» است ولی نام فایل ارسالی «۱۴۰۵» دارد. " +
-    "تا وقتی نسخه رسمی ۱۴۰۵ دریافت نشده، سامانه سال سند را ۱۴۰۴ اعلام می‌کند " +
-    "چون فقط همین عدد داخل خود سند چاپ شده است. لطفاً از انجمن نسخه قطعی را بگیرید.",
-  researchDate: "۱۴۰۵/۰۶/۰۸",
-  column: "حمل ← نیسان جرثقیل",
+    "تیتر نرخ‌نامه جدید سال یا تاریخ اعتبار ندارد. سامانه آن را نرخ‌نامه ۱۴۰۵ فرض کرده است، " +
+    "چون جایگزین نرخ‌نامه ۱۴۰۴ ارسال شد. لطفاً تاریخ اعتبار را از انجمن بپرسید و اینجا ثبت کنید.",
+  researchDate: "۱۴۰۵",
+  column: "حمل ← نیسان جرثقیل (یدک‌کش) و حمل ← کفی خودروبر (کفی)",
   /*
-   * دو ستون «خدمات در محل» دیگر بلااستفاده نیستند:
-   *   • «اجرت خدمات ← تعمیرات فوری» — سرویس‌های عیب‌یابی و باتری
-   *   • «تعمیر ← تعویض قطعات و پنچرگیری» — سرویس تعمیر در محل
-   * هر دو ایاب و ذهاب ۵۰۰٬۰۰۰ تومان و اجرت توافقی دارند و در
-   * `pricing/roadside-tariff.ts` پیاده شده‌اند (داکیومنت: docs/ROADSIDE-TARIFF-MATCH.md).
+   * هیچ ستونی بلااستفاده نیست:
+   *   • «نیسان جرثقیل» ← سرویس یدک‌کش
+   *   • «کفی خودروبر» ← سرویس کفی و «همراه با کارشناس» (فقط سفرهای تهران و البرز)
+   *   • «تعمیر» ← ایاب و ذهاب ۶۰۰٬۰۰۰ تومان + اجرت توافقی (`pricing/roadside-tariff.ts`)
    */
-  unusedColumns: ["حمل ← کفی خودرو بر (مربوط به سرویس کفی است، نه یدک‌کش)"],
+  unusedColumns: [],
   unitNote:
-    "اعداد ستون ورودی و کیلومتری در سند به «هزار تومان» چاپ شده‌اند " +
-    "(مثلاً «۱۲۰۰ تومان» یعنی ۱٬۲۰۰٬۰۰۰ تومان و «۲م تومان» یعنی ۲٬۰۰۰٬۰۰۰ تومان). " +
-    "در این فایل همه اعداد به تومان کامل ذخیره شده‌اند.",
+    "همه اعداد در این فایل به تومان کامل ذخیره شده‌اند (مثلاً ورودی گروه اول یدک‌کش ۱٬۶۰۰٬۰۰۰ تومان).",
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -101,6 +111,17 @@ export type YadakTariffProvenance = {
   ambiguity: string
 }
 
+/** نرخ ستون «کفی خودروبر» برای یک گروه */
+export type FlatbedRate = {
+  entryFee: Money
+  perKm: Money
+  /** متن چاپ‌شده در خانه کفی */
+  printedText: string
+}
+
+/** ستون نرخ‌نامه: یدک‌کش (نیسان جرثقیل) یا کفی خودروبر */
+export type YadakTariffColumn = "nissan" | "flatbed"
+
 /**
  * ردیف فرعی یک گروه.
  * سند برای «نیسان وانت بدون یخچال» داخل گروه چهارم یک ردیف مستقل با
@@ -112,6 +133,8 @@ export type YadakTariffVariant = {
   label: string
   entryFee: Money
   perKm: Money
+  /** نرخ کفی این ردیف — null یعنی خانه کفی خالی است و نرخ کفی خود گروه اعمال می‌شود */
+  flatbed?: FlatbedRate | null
   provenance: YadakTariffProvenance
   notes: string
 }
@@ -125,6 +148,8 @@ export type YadakTariffGroup = {
   entryFee: Money
   /** نرخ هر کیلومتر (تومان) — برای گروه توافقی صفر و بی‌معنی است */
   perKm: Money
+  /** ستون «کفی خودروبر» همین گروه (سرویس کفی) */
+  flatbed?: FlatbedRate
   /** ردیف‌های فرعی همین گروه */
   variants: YadakTariffVariant[]
   /** نمونه خودروهای چاپ‌شده در همان خانه سند — فقط برای نمایش و مستندسازی */
@@ -136,28 +161,37 @@ export type YadakTariffGroup = {
 }
 
 const NISSAN_COLUMN = "حمل ← نیسان جرثقیل"
-const UNIT = "عدد چاپ‌شده × ۱۰۰۰ = تومان"
+const UNIT = "اعداد به تومان کامل بازنویسی شده‌اند"
+
+function flatbedRate(entryFee: Money, perKm: Money): FlatbedRate {
+  return {
+    entryFee,
+    perKm,
+    printedText: `ورودی ${entryFee.toLocaleString("fa-IR")} تومان / کیلومتری ${perKm.toLocaleString("fa-IR")} تومان`,
+  }
+}
 
 export const YADAK_TARIFF_GROUPS: YadakTariffGroup[] = [
   {
     id: 1,
     label: "گروه اول",
     pricingMode: "formula",
-    entryFee: 1_200_000,
-    perKm: 50_000,
+    entryFee: 1_600_000,
+    perKm: 60_000,
+    flatbed: flatbedRate(2_000_000, 75_000),
     variants: [],
     printedVehicleExamples:
-      "پراید / پژو ۲۰۶ / پژو ۴۰۵ / پرشیا / ریو / سمند / رانا / تیبا / ساینا / " +
-      "[توکن ناخوانا] / پژو ۲۰۷ / پیکان / آردی / ام‌وی‌ام ۱۱۰ / پراید وانت / پیکان وانت / آریسان",
+      "پژو ۲۰۶ / پژو ۴۰۵ / پرشیا / رنو پی‌کی / سمند / تیبا / ساینا / آریسان / پیکان وانت / " +
+      "پژو ۲۰۷ / پیکان / آردی / ام‌وی‌ام ۱۱۰ / کوییک / پراید",
     provenance: {
       page: 1,
       column: NISSAN_COLUMN,
-      printedEntryText: "ورودی ۱۲۰۰ تومان",
-      printedPerKmText: "کیلومتری ۵۰ تومان",
+      printedEntryText: "ورودی ۱٬۶۰۰٬۰۰۰ تومان",
+      printedPerKmText: "کیلومتری ۶۰٬۰۰۰ تومان",
       unitConversion: UNIT,
       confidence: "high",
       ambiguity:
-        "در فهرست خودروهای این گروه یک توکن ناخوانا («رن و یب کی») وجود دارد که به هیچ مدل قطعی نگاشت نشد.",
+        "ریو، رانا و پراید وانت در نرخ‌نامه جدید نام برده نشده‌اند؛ از نرخ‌نامه قبلی در همین گروه مانده‌اند (منتظر تأیید مالک).",
     },
     notes: "ارزان‌ترین گروه سند؛ خودروهای اقتصادی داخلی و وانت‌های سبک.",
     enabled: true,
@@ -166,15 +200,17 @@ export const YADAK_TARIFF_GROUPS: YadakTariffGroup[] = [
     id: 2,
     label: "گروه دوم",
     pricingMode: "formula",
-    entryFee: 1_500_000,
-    perKm: 60_000,
+    entryFee: 2_000_000,
+    perKm: 75_000,
+    flatbed: flatbedRate(2_800_000, 100_000),
     variants: [],
-    printedVehicleExamples: "مزدا ۳۲۳ / سورن / ساندرو / ال۹۰ / ام‌وی‌ام سواری / دنا",
+    printedVehicleExamples:
+      "مزدا ۳۲۳ / سورن / ساندرو / ال۹۰ / ام‌وی‌ام سواری / ورنا / دنا / مزدا وانت",
     provenance: {
       page: 1,
       column: NISSAN_COLUMN,
-      printedEntryText: "ورودی ۱۵۰۰ تومان",
-      printedPerKmText: "کیلومتری ۶۰ تومان",
+      printedEntryText: "ورودی ۲٬۰۰۰٬۰۰۰ تومان",
+      printedPerKmText: "کیلومتری ۷۵٬۰۰۰ تومان",
       unitConversion: UNIT,
       confidence: "high",
       ambiguity: "«ام‌وی‌ام سواری» یک عنوان کلی است و مدل مشخصی را نام نمی‌برد.",
@@ -186,22 +222,24 @@ export const YADAK_TARIFF_GROUPS: YadakTariffGroup[] = [
     id: 3,
     label: "گروه سوم",
     pricingMode: "formula",
-    entryFee: 2_000_000,
-    perKm: 70_000,
+    entryFee: 2_600_000,
+    perKm: 85_000,
+    flatbed: flatbedRate(4_000_000, 120_000),
     variants: [],
     printedVehicleExamples:
-      "مزدا ۳ / مزدا ۳ نیو / هیوندای i10/i20/i30 / مگان / اکسنت / یاریس / تارا / شاهین / " +
-      "پیکانتو / آوانته / ام‌جی سواری / کمری / اوپل / زانتیا / ام‌وی‌ام x22 / بسترن / لیفان ۶۲۰ / " +
-      "رنو داستر / برلیانس / سراتو / آریزو ۵ و ۶ / جک J5 / لیفان x50",
+      "مزدا ۲ / مزدا ۳ نیو / آی۳۰ / مگان / اکسنت / پارس / تارا / شاهین / پیکانتو / آوانته / " +
+      "ام‌جی سواری / کرولا / اوپل / زانتیا / بسترن / لیفان ۶۲۰ / رنو داستر / برلیانس / سراتو / " +
+      "ام‌وی‌ام ایکس۲۲ / لیفان ایکس۵۰ / آریزو ۵ / آریزو ۶",
     provenance: {
       page: 1,
       column: NISSAN_COLUMN,
-      printedEntryText: "ورودی ۲م تومان",
-      printedPerKmText: "کیلومتری ۷۰ تومان",
-      unitConversion: "«۲م» یعنی دو میلیون تومان",
+      printedEntryText: "ورودی ۲٬۶۰۰٬۰۰۰ تومان",
+      printedPerKmText: "کیلومتری ۸۵٬۰۰۰ تومان",
+      unitConversion: UNIT,
       confidence: "high",
       ambiguity:
-        "مدل هیوندای در سند «10i/02/30» چاپ شده که وارونه‌شدن ارقام در متن راست‌به‌چپ است و i10/i20/i30 خوانده می‌شود.",
+        "نرخ‌نامه جدید «پرشیا» را در گروه اول و «پارس» را در گروه سوم آورده است. " +
+        "کرولا از گروه چهارم به سوم و کمری از گروه سوم به چهارم منتقل شده‌اند.",
     },
     notes: "سواری‌های وارداتی و مونتاژی رده بالاتر و کراس‌اوورهای سبک.",
     enabled: true,
@@ -210,45 +248,49 @@ export const YADAK_TARIFF_GROUPS: YadakTariffGroup[] = [
     id: 4,
     label: "گروه چهارم",
     pricingMode: "formula",
-    entryFee: 2_400_000,
-    perKm: 80_000,
+    entryFee: 3_000_000,
+    perKm: 100_000,
+    flatbed: flatbedRate(5_000_000, 145_000),
     variants: [
       {
         id: "nissan-vanet-no-fridge",
         label: "نیسان وانت بدون یخچال",
-        entryFee: 1_800_000,
-        perKm: 60_000,
+        entryFee: 2_500_000,
+        perKm: 75_000,
+        /*
+         * خانه کفی این ردیف در نرخ‌نامه خالی است. خالی یعنی «ردیف جدا ندارد»،
+         * پس کفی این خودرو با نرخ خود گروه چهارم حساب می‌شود (null = نرخ گروه).
+         */
+        flatbed: null,
         provenance: {
           page: 1,
           column: NISSAN_COLUMN,
-          printedEntryText: "ورودی ۱۸۰۰. تومان",
-          printedPerKmText: "کیلومتری ۶۰ تومان",
+          printedEntryText: "ورودی ۲٬۵۰۰٬۰۰۰ تومان",
+          printedPerKmText: "کیلومتری ۷۵٬۰۰۰ تومان",
           unitConversion: UNIT,
           confidence: "high",
           ambiguity:
-            "در سند پس از عدد ۱۸۰۰ یک نقطه چاپ شده («۱۸۰۰.») که جداکننده نیست و معنی عدد را تغییر نمی‌دهد.",
+            "خانه «کفی خودروبر» این ردیف خالی است؛ کفی این خودرو با نرخ گروه چهارم حساب می‌شود (منتظر تأیید مالک).",
         },
         notes:
-          "ردیف مستقل داخل خانه گروه چهارم. نرخ آن از خود گروه چهارم کمتر است، " +
+          "ردیف مستقل داخل خانه گروه چهارم. نرخ یدک‌کش آن از خود گروه چهارم کمتر است، " +
           "پس اگر این ردیف پیاده نشود، مشتری اضافه‌پرداخت می‌کند.",
       },
     ],
     printedVehicleExamples:
-      "بنز سواری / بی‌ام‌و سواری / سوناتا / سانتافه / کیا / هیوندا آزرا / اسپورتیج / سورنتو / توسان / " +
-      "X33 / ام‌جی شاسی / اکتیون / هایما / وراکروز / چانگان / فیدلیتی / جک S5 / هیوندا i40 / سانگ‌یانگ / " +
-      "هاوال / جنسیس کوپه / ماکسیما / اپتیما / مورانو / کولیوس / جیلی شاسی / پرادو ۴ سیلندر / راو۴ / " +
-      "کاپرا / ون / لیفان شاسی / تویوتا کرولا / X60 / نیسان وانت یخچال‌دار",
+      "بنز سواری / بی‌ام‌و سواری / سوناتا / کمری / سانتافه / کیا / آزرا / اسپورتیج / سورنتو / توسان / " +
+      "ام‌جی شاسی / اکتیون / هایما / وراکروز / چانگان / فیدلیتی / جک اس۵ / سانگ‌یانگ / هاوال / " +
+      "جنسیس کوپه / ماکسیما / اپتیما / مورانو / کولیوس / جیلی شاسی / پرادو ۴ سیلندر / راو۴ / " +
+      "کاپرا / ون / هیوندای آی۴۰ / لیفان شاسی / ایکس۳۳ / نیسان وانت یخچال‌دار",
     provenance: {
       page: 1,
       column: NISSAN_COLUMN,
-      printedEntryText: "ورودی ۲۴۰۰ م تومان",
-      printedPerKmText: "کیلومتری ۸۰ تومان",
-      unitConversion:
-        "«۲۴۰۰ م» با همان قاعده بقیه ردیف‌ها ۲٬۴۰۰٬۰۰۰ تومان خوانده می‌شود؛ حرف «م» در سند بی‌قاعده به‌کار رفته است.",
+      printedEntryText: "ورودی ۳٬۰۰۰٬۰۰۰ تومان",
+      printedPerKmText: "کیلومتری ۱۰۰٬۰۰۰ تومان",
+      unitConversion: UNIT,
       confidence: "high",
       ambiguity:
-        "حرف «م» گاهی به معنی میلیون («۲م») و گاهی زائد («۲۴۰۰ م») به کار رفته است. " +
-        "همچنین «کیا» بدون نام مدل چاپ شده، در حالی که پیکانتو و سراتوی کیا در گروه سوم هستند.",
+        "«کیا» بدون نام مدل چاپ شده، در حالی که پیکانتو و سراتوی کیا در گروه سوم هستند.",
     },
     notes: "شاسی‌بلندها، سواری‌های لوکس غیرتوافقی و وانت‌های سنگین‌تر.",
     enabled: true,
@@ -259,11 +301,11 @@ export const YADAK_TARIFF_GROUPS: YadakTariffGroup[] = [
     pricingMode: "quote",
     entryFee: 0,
     perKm: 0,
+    flatbed: { entryFee: 0, perKm: 0, printedText: "ورودی توافقی / کیلومتری توافقی" },
     variants: [],
     printedVehicleExamples:
-      "بنز شاسی / بی‌ام‌و شاسی / پرادو ۶ سیلندر / لکسوس / FJ کروزر / لندکروز / " +
-      "تویوتا هایلوکس تک‌کابین و دوکابین / موهاوی / پاژن / نیسان پیکاپ تک‌کابین / " +
-      "نیسان پیکاپ دوکابین / لندرور / جیپ / بیوک",
+      "بنز شاسی / بی‌ام‌و شاسی / پرادو ۶ سیلندر / لکسوس / اف‌جی / لندکروزر / هایلوکس / " +
+      "موهاوی / پاژن / نیسان پیکاپ / لندرور / جیپ / بیوک / خودرو دوکابین",
     provenance: {
       page: 1,
       column: NISSAN_COLUMN,
@@ -271,12 +313,11 @@ export const YADAK_TARIFF_GROUPS: YadakTariffGroup[] = [
       printedPerKmText: "کیلومتری توافقی",
       unitConversion: "بدون عدد — سند برای این گروه هیچ نرخی تعیین نکرده است",
       confidence: "high",
-      ambiguity:
-        "«لندرور» در سند در ادامه ردیف گروه پنجم و در صفحه ۲ چاپ شده است؛ همان گروه پنجم است.",
+      ambiguity: "",
     },
     notes:
-      "سند برای این گروه هیچ عددی نمی‌دهد. تولید هر عددی برای این گروه — حتی تخمینی — " +
-      "خلاف صریح سند است. مسیر درست: اعلام «قیمت توافقی» و ارجاع به کارشناس.",
+      "سند برای این گروه — هم یدک‌کش و هم کفی — هیچ عددی نمی‌دهد. تولید هر عددی برای این گروه، " +
+      "حتی تخمینی، خلاف صریح سند است. مسیر درست: اعلام «قیمت توافقی» و ارجاع به کارشناس.",
     enabled: true,
   },
 ]
@@ -311,7 +352,7 @@ export const YADAK_SPECIAL_CONDITIONS: YadakSpecialCondition[] = [
     printedText: "برف و باران ۲۰ درصد",
     percent: 20,
     mode: "percent",
-    page: 2,
+    page: 1,
     confidence: "high",
     help: "ردیف صریح سند. روی «ورودی + هزینه مسیر» اعمال می‌شود، نه روی افزودنی‌ها.",
     enabled: true,
@@ -322,7 +363,7 @@ export const YADAK_SPECIAL_CONDITIONS: YadakSpecialCondition[] = [
     printedText: "ترافیک سنگین ۲۰ درصد",
     percent: 20,
     mode: "percent",
-    page: 2,
+    page: 1,
     confidence: "high",
     help: "ردیف صریح سند. روی «ورودی + هزینه مسیر» اعمال می‌شود.",
     enabled: true,
@@ -333,7 +374,7 @@ export const YADAK_SPECIAL_CONDITIONS: YadakSpecialCondition[] = [
     printedText: "۱۲ شب تا ۶ صبح ۲۰ درصد",
     percent: 20,
     mode: "percent",
-    page: 2,
+    page: 1,
     confidence: "high",
     help: "بازه شبانه سند دقیقاً ۰۰:۰۰ تا ۰۶:۰۰ است — با بازه شبانه عمومی سایت (از ۲۲) یکی نیست.",
     enabled: true,
@@ -341,13 +382,15 @@ export const YADAK_SPECIAL_CONDITIONS: YadakSpecialCondition[] = [
   {
     id: "mountain",
     label: "جاده کوهستانی",
-    printedText: "جاده های کوهستانی ۳۰ درصد",
+    printedText: "جاده های کوهستانی ۳۰ درصد (فقط نرخ‌نامه ۱۴۰۴)",
     percent: 30,
     mode: "percent",
-    page: 2,
+    page: 1,
     confidence: "high",
-    help: "بالاترین درصد سند. روی «ورودی + هزینه مسیر» اعمال می‌شود.",
-    enabled: true,
+    help:
+      "این ردیف در نرخ‌نامه جدید وجود ندارد، پس خاموش است و در فرم نمایش داده نمی‌شود. " +
+      "اگر انجمن آن را تأیید کرد، مالک می‌تواند از پنل روشنش کند.",
+    enabled: false,
   },
   {
     id: "cargo",
@@ -355,7 +398,7 @@ export const YADAK_SPECIAL_CONDITIONS: YadakSpecialCondition[] = [
     printedText: "بار و اضافه وزن توافقی",
     percent: 0,
     mode: "quote",
-    page: 2,
+    page: 1,
     confidence: "high",
     help:
       "سند برای بار و اضافه‌وزن هیچ درصدی تعیین نکرده و آن را «توافقی» گذاشته است. " +
@@ -365,12 +408,11 @@ export const YADAK_SPECIAL_CONDITIONS: YadakSpecialCondition[] = [
 ]
 
 /* ═══════════════════════════════════════════════════════════════════
-   ۴) ستون «کفی خودرو بر» — فقط برای مستندسازی و مقایسه
+   ۴) ستون «کفی خودروبر» — نمای خلاصه (مشتق از گروه‌ها، بدون تکرار عدد)
    ───────────────────────────────────────────────────────────────────
-   موتور یدک‌کش هرگز از این اعداد استفاده نمی‌کند. اینجا ثبت شده‌اند تا
-   ۱) شناسنامه سند کامل بماند و
-   ۲) کسی به اشتباه ورودی کفی گروه چهارم (۳٬۵۰۰٬۰۰۰) را با مبلغ
-      «کارشناسی خودرو» (۳٬۵۰۰٬۰۰۰) یکی نگیرد. این دو کاملاً بی‌ربط‌اند.
+   از ویرایش ۲، سرویس کفی برای سفرهای داخل تهران و البرز مستقیماً از این
+   ستون قیمت می‌گیرد. دقت کنید: ورودی کفی هیچ ربطی به مبلغ «کارشناسی خودرو»
+   (۳٬۵۰۰٬۰۰۰) ندارد؛ این دو را با هم اشتباه نکنید.
    ═══════════════════════════════════════════════════════════════════ */
 
 export const YADAK_FLATBED_REFERENCE: Array<{
@@ -378,38 +420,17 @@ export const YADAK_FLATBED_REFERENCE: Array<{
   entryFee: Money | null
   perKm: Money | null
   printed: string
-}> = [
-  {
-    group: 1,
-    entryFee: 2_000_000,
-    perKm: 60_000,
-    printed: "ورودی ۲م تومان / کیلومتری ۶۰ تومان",
-  },
-  {
-    group: 2,
-    entryFee: 2_200_000,
-    perKm: 80_000,
-    printed: "ورودی ۲۲۰۰ تومان / کیلومتری ۸۰ تومان",
-  },
-  {
-    group: 3,
-    entryFee: 3_000_000,
-    perKm: 100_000,
-    printed: "ورودی ۳م تومان / کیلومتری ۱۰۰ تومان",
-  },
-  {
-    group: 4,
-    entryFee: 3_500_000,
-    perKm: 120_000,
-    printed: "ورودی ۳۵۰۰ تومان / کیلومتری ۱۲۰ تومان",
-  },
-  { group: 5, entryFee: null, perKm: null, printed: "ورودی توافقی / کیلومتری توافقی" },
-]
+}> = YADAK_TARIFF_GROUPS.map((group) => ({
+  group: group.id,
+  entryFee: group.pricingMode === "formula" ? (group.flatbed?.entryFee ?? null) : null,
+  perKm: group.pricingMode === "formula" ? (group.flatbed?.perKm ?? null) : null,
+  printed: group.flatbed?.printedText ?? "—",
+}))
 
 /** ردیف «اجرت خدمات» و «تعمیر» سند — ایاب و ذهاب ثابت، اجرت توافقی */
 export const YADAK_SERVICE_CALLOUT_REFERENCE = {
-  roundTripFee: 500_000,
-  printed: "ایاب و ذهاب ۵۰۰ تومان — اجرت تعمیر توافقی",
+  roundTripFee: 600_000,
+  printed: "ایاب و ذهاب ۶۰۰٬۰۰۰ تومان — اجرت توافقی (گروه پنجم: ایاب و ذهاب هم توافقی)",
   note:
     "این ردیف مربوط به «تعمیرات فوری در محل» و «تعمیر» است، نه حمل با یدک‌کش. " +
     "موتور یدک‌کش از آن استفاده نمی‌کند.",
@@ -435,13 +456,36 @@ export function findTariffVariant(
   return group.variants.find((variant) => variant.id === variantId)
 }
 
+/**
+ * نرخ مؤثر یک گروه (و ردیف فرعی) در ستون خواسته‌شده.
+ * کفی: اگر ردیف فرعی نرخ کفی جدا نداشته باشد، نرخ کفی خود گروه.
+ * اگر گروه اصلاً ستون کفی نداشته باشد (پیکربندی قدیمی) null برمی‌گردد.
+ */
+export function tariffRate(
+  group: YadakTariffGroup,
+  variant: YadakTariffVariant | null | undefined,
+  column: YadakTariffColumn,
+): { entryFee: Money; perKm: Money } | null {
+  if (column === "nissan") {
+    return variant
+      ? { entryFee: variant.entryFee, perKm: variant.perKm }
+      : { entryFee: group.entryFee, perKm: group.perKm }
+  }
+  const rate = variant?.flatbed ?? group.flatbed
+  return rate ? { entryFee: rate.entryFee, perKm: rate.perKm } : null
+}
+
 /** ارزان‌ترین ورودی بین گروه‌های عددی — مبنای «از … تومان» در صفحات سئو */
-export function cheapestGroupEntryFee(groups: YadakTariffGroup[]): Money {
-  const numeric = groups.filter(
-    (g) => g.enabled && g.pricingMode === "formula" && g.entryFee > 0,
-  )
-  if (numeric.length === 0) return 0
-  return numeric.reduce((min, g) => Math.min(min, g.entryFee), numeric[0].entryFee)
+export function cheapestGroupEntryFee(
+  groups: YadakTariffGroup[],
+  column: YadakTariffColumn = "nissan",
+): Money {
+  const fees = groups
+    .filter((g) => g.enabled && g.pricingMode === "formula")
+    .map((g) => tariffRate(g, null, column)?.entryFee ?? 0)
+    .filter((fee) => fee > 0)
+  if (fees.length === 0) return 0
+  return Math.min(...fees)
 }
 
 /** کپی عمیق تعرفه کارخانه — پیکربندی مدیر نباید به داده ثابت وصل بماند */
@@ -449,8 +493,10 @@ export function cloneTariffGroups(): YadakTariffGroup[] {
   return YADAK_TARIFF_GROUPS.map((group) => ({
     ...group,
     provenance: { ...group.provenance },
+    flatbed: group.flatbed ? { ...group.flatbed } : undefined,
     variants: group.variants.map((variant) => ({
       ...variant,
+      flatbed: variant.flatbed ? { ...variant.flatbed } : (variant.flatbed ?? null),
       provenance: { ...variant.provenance },
     })),
   }))

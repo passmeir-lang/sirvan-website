@@ -341,8 +341,8 @@ check(
   money(amountOf(weather25, "yadak-conditions")),
 )
 check(
-  "اضافه‌بهای جاده کوهستانی = ۳۰٪ پایه+مسیر",
-  Math.abs(amountOf(mountain25, "yadak-conditions") - core25 * 0.3) < 1,
+  "جاده کوهستانی در نرخ‌نامه جدید نیست ← بدون اضافه‌بها",
+  amountOf(mountain25, "yadak-conditions") === 0,
   money(amountOf(mountain25, "yadak-conditions")),
 )
 check(
@@ -536,10 +536,27 @@ console.log(
 
 section("۹) جداسازی یدک‌کش از کفی")
 
-const kafi = estimate(config, {
+/* کفی محلی: ستون «کفی خودروبر» نرخ‌نامه — نه ستون یدک‌کش، نه لایه‌های عمومی */
+const kafiLocal = estimate(config, {
   serviceId: "kafi",
   distanceKm: 25,
   intercity: false,
+  tripScope: "local",
+  vehicleModelId: "samand",
+  distanceIsMeasured: true,
+})
+check(
+  "کفی محلی از ستون «کفی خودروبر» قیمت می‌گیرد (۲٬۰۰۰٬۰۰۰ + ۲۵ × ۷۵٬۰۰۰)",
+  kafiLocal?.transportTotal === 2_000_000 + 25 * 75_000,
+  money(kafiLocal?.transportTotal ?? 0),
+)
+
+/* کفی بین‌شهری: نرخ‌نامه تهران و البرز اعمال نمی‌شود */
+const kafi = estimate(config, {
+  serviceId: "kafi",
+  distanceKm: 25,
+  intercity: true,
+  tripScope: "intercity",
   originCity: "تهران",
   vehicle: "sedan",
   condition: "running",
@@ -548,9 +565,9 @@ const kafi = estimate(config, {
   holiday: false,
   heavyTraffic: false,
 })
-check("کفی از موتور یدک‌کش استفاده نمی‌کند", kafi?.usedYadakEngine === false)
+check("کفی بین‌شهری از موتور نرخ‌نامه استفاده نمی‌کند", kafi?.usedYadakEngine === false)
 check(
-  "هیچ لایه یدک‌کشی در فاکتور کفی نیست",
+  "هیچ لایه یدک‌کشی در فاکتور کفی بین‌شهری نیست",
   !(kafi?.layers ?? []).some((l) => l.id.startsWith("yadak-")),
 )
 

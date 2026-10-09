@@ -158,7 +158,7 @@ export function ServicesSection({ config, update, query }: SectionProps) {
                       ذخیره می‌شود ولی در محاسبه بی‌اثر است؛ پس به مدیر هشدار می‌دهیم.
                     */}
                     {isRoadsideTariffService(service.id) ? (
-                      <Badge tone="info">قفل نرخ‌نامه: ایاب و ذهاب ۵۰۰٬۰۰۰</Badge>
+                      <Badge tone="info">قفل نرخ‌نامه: ایاب و ذهاب ۶۰۰٬۰۰۰</Badge>
                     ) : null}
                     {!service.visible ? <Badge>مخفی</Badge> : null}
                   </div>

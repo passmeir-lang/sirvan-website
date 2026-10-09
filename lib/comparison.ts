@@ -558,10 +558,11 @@ function estimateFor(
   }
   const model = findService(config.services, id)
   if (!model) return empty
-  const yadak = usesYadakEngine(id, config.yadakKesh)
+  const { distanceKm, intercity } = tripDistanceFor(p.trip)
+  const tripScope = model.needsDestination && intercity ? "intercity" : "tehran-local"
+  const yadak = usesYadakEngine(id, config.yadakKesh, tripScope)
   const modelId = yadak ? cheapestGroupVehicleId(config) : null
   if (yadak && !modelId) return empty
-  const { distanceKm, intercity } = tripDistanceFor(p.trip)
   try {
     const est = calculateEstimate(config, {
       serviceId: id,
@@ -572,7 +573,7 @@ function estimateFor(
        * داخل تهران فرض می‌شود تا سقف برآورد داخل تهران همان‌طور که در فرم
        * برآورد اعمال می‌شود، این‌جا هم اعمال شود.
        */
-      tripScope: model.needsDestination && intercity ? "intercity" : "tehran-local",
+      tripScope,
       vehicle: model.supportedVehicles.length > 1 ? vehicleTypeFor(p) : null,
       vehicleModelId: modelId,
       distanceIsMeasured: true,

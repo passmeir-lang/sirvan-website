@@ -47,7 +47,10 @@ export type YadakVehicle = {
   updatedAt?: string
 }
 
-const PAGE1 = "نرخ‌نامه انجمن امداد خودرو تهران و البرز — صفحه ۱"
+const PAGE1 = "نرخ‌نامه جدید امداد خودرو تهران و البرز"
+
+/** منبع ردیف‌هایی که در نرخ‌نامه جدید نیامده‌اند و از نرخ‌نامه ۱۴۰۴ مانده‌اند */
+const LEGACY_SOURCE = "نرخ‌نامه ۱۴۰۴ — در نرخ‌نامه جدید نام برده نشده (منتظر تأیید مالک)"
 
 const GROUP_CELL: Record<YadakTariffGroupId, string> = {
   1: `${PAGE1} — خانه خودروهای گروه اول`,
@@ -105,6 +108,10 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
       model: "ریو",
       aliases: ["ریو", "rio", "سایپا ریو", "kia rio"],
       group: 1,
+      confidence: "medium",
+      source: LEGACY_SOURCE,
+      notes:
+        "در نرخ‌نامه جدید نام برده نشده؛ گروه نرخ‌نامه ۱۴۰۴ حفظ شد تا مالک تأیید یا اصلاح کند.",
     },
     {
       id: "tiba",
@@ -119,8 +126,16 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
       aliases: ["پراید وانت", "وانت پراید", "pride vanet", "سایپا 151", "151"],
       group: 1,
       confidence: "medium",
+      source: LEGACY_SOURCE,
       notes:
-        "سند «پراید وانت» را نام برده است. «سایپا ۱۵۱» نام تجاری جانشین همین خودروست.",
+        "در نرخ‌نامه جدید نام برده نشده؛ گروه نرخ‌نامه ۱۴۰۴ حفظ شد تا مالک تأیید یا اصلاح کند." +
+        " «سایپا ۱۵۱» نام تجاری جانشین همین خودروست.",
+    },
+    {
+      id: "quick",
+      model: "کوییک",
+      aliases: ["کوییک", "کوئیک", "quick", "سایپا کوییک", "کوییک r", "quick r"],
+      group: 1,
     },
     {
       id: "shahin",
@@ -160,13 +175,22 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
     },
     {
       id: "peugeot-persia",
-      model: "پرشیا (پژو پارس)",
-      aliases: ["پرشیا", "persia", "پژو پارس", "پارس", "peugeot pars", "pars"],
+      model: "پرشیا",
+      aliases: ["پرشیا", "persia", "پژو پرشیا", "peugeot persia"],
       group: 1,
+      notes:
+        "نرخ‌نامه جدید «پرشیا» را در گروه اول و «پارس» را جدا در گروه سوم آورده است؛ " +
+        "پس این دو، دو ردیف جدا هستند.",
+    },
+    {
+      id: "peugeot-pars",
+      model: "پژو پارس",
+      aliases: ["پارس", "پژو پارس", "pars", "peugeot pars", "پارس ela", "پارس lx"],
+      group: 3,
       confidence: "medium",
       notes:
-        "سند فقط «پرشیا» را چاپ کرده (در استخراج متن: «پرش ا»). پژو پارس همان خودروست " +
-        "که با نام پرشیا هم شناخته می‌شود؛ پس «پارس» به‌عنوان نام دیگر ثبت شده ولی اطمینان متوسط است.",
+        "نرخ‌نامه جدید «پارس» را در گروه سوم چاپ کرده، جدا از «پرشیا» در گروه اول. " +
+        "در بازار این دو نام گاهی به یک خودرو گفته می‌شود؛ مالک تأیید کند.",
     },
     {
       id: "samand",
@@ -174,7 +198,25 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
       aliases: ["سمند", "samand", "سمند lx", "samand lx"],
       group: 1,
     },
-    { id: "runna", model: "رانا", aliases: ["رانا", "runna", "rana"], group: 1 },
+    {
+      id: "runna",
+      model: "رانا",
+      aliases: ["رانا", "runna", "rana"],
+      group: 1,
+      confidence: "medium",
+      source: LEGACY_SOURCE,
+      notes:
+        "در نرخ‌نامه جدید نام برده نشده؛ گروه نرخ‌نامه ۱۴۰۴ حفظ شد تا مالک تأیید یا اصلاح کند.",
+    },
+    {
+      id: "renault-pk",
+      model: "رنو پی‌کی",
+      aliases: ["رنو پی کی", "رنو پیکی", "پی کی", "renault pk", "رنو 5", "renault 5"],
+      group: 1,
+      notes:
+        "در نرخ‌نامه ۱۴۰۴ این ردیف بر اثر خرابی فونت «رن و یب کی» خوانده می‌شد؛ " +
+        "نرخ‌نامه جدید آن را خوانا «رنو پی کی» چاپ کرده است.",
+    },
     { id: "paykan", model: "پیکان", aliases: ["پیکان", "paykan", "peykan"], group: 1 },
     {
       id: "rd",
@@ -248,13 +290,20 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
     {
       id: "mvm-x22",
       model: "ام‌وی‌ام X22",
-      aliases: ["ام وی ام x22", "mvm x22", "x22"],
+      aliases: ["ام وی ام x22", "mvm x22", "x22", "ام وی ام ایکس 22", "ایکس 22"],
       group: 3,
     },
     {
       id: "mvm-x33",
       model: "ام‌وی‌ام X33",
-      aliases: ["ام وی ام x33", "mvm x33", "x33"],
+      aliases: [
+        "ام وی ام x33",
+        "mvm x33",
+        "x33",
+        "ایکس 33",
+        "ایکس33",
+        "ام وی ام ایکس 33",
+      ],
       group: 4,
     },
     {
@@ -278,7 +327,35 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
       aliases: ["مزدا 323", "mazda 323", "323"],
       group: 2,
     },
-    { id: "mazda-3", model: "مزدا ۳", aliases: ["مزدا 3", "mazda 3"], group: 3 },
+    {
+      id: "mazda-pickup",
+      model: "مزدا وانت",
+      aliases: [
+        "مزدا وانت",
+        "وانت مزدا",
+        "mazda pickup",
+        "مزدا کارا",
+        "کارا",
+        "مزدا 2000",
+      ],
+      group: 2,
+    },
+    {
+      id: "mazda-2",
+      model: "مزدا ۲",
+      aliases: ["مزدا 2", "mazda 2", "mazda2"],
+      group: 3,
+    },
+    {
+      id: "mazda-3",
+      model: "مزدا ۳",
+      aliases: ["مزدا 3", "mazda 3"],
+      group: 3,
+      confidence: "medium",
+      source: LEGACY_SOURCE,
+      notes:
+        "در نرخ‌نامه جدید نام برده نشده؛ گروه نرخ‌نامه ۱۴۰۴ حفظ شد تا مالک تأیید یا اصلاح کند.",
+    },
     {
       id: "mazda-3-new",
       model: "مزدا ۳ نیو",
@@ -329,8 +406,9 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
       aliases: ["هیوندای i10", "hyundai i10", "i10"],
       group: 3,
       confidence: "medium",
+      source: LEGACY_SOURCE,
       notes:
-        "در سند به صورت «10i/02/30» چاپ شده که وارونه‌شدن ارقام راست‌به‌چپ است و i10/i20/i30 خوانده می‌شود.",
+        "در نرخ‌نامه جدید نام برده نشده؛ گروه نرخ‌نامه ۱۴۰۴ حفظ شد تا مالک تأیید یا اصلاح کند.",
     },
     {
       id: "hyundai-i20",
@@ -338,15 +416,22 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
       aliases: ["هیوندای i20", "hyundai i20", "i20"],
       group: 3,
       confidence: "medium",
-      notes: "همان ابهام «10i/02/30».",
+      source: LEGACY_SOURCE,
+      notes:
+        "در نرخ‌نامه جدید نام برده نشده؛ گروه نرخ‌نامه ۱۴۰۴ حفظ شد تا مالک تأیید یا اصلاح کند.",
+    },
+    {
+      id: "verna",
+      model: "ورنا",
+      aliases: ["ورنا", "verna", "هیوندای ورنا", "hyundai verna"],
+      group: 2,
     },
     {
       id: "hyundai-i30",
       model: "هیوندای i30",
-      aliases: ["هیوندای i30", "hyundai i30", "i30"],
+      aliases: ["هیوندای i30", "hyundai i30", "i30", "آی 30", "آی30"],
       group: 3,
-      confidence: "medium",
-      notes: "همان ابهام «10i/02/30».",
+      notes: "نرخ‌نامه جدید «آی ۳۰» را صریحاً در گروه سوم آورده است.",
     },
     {
       id: "accent",
@@ -395,7 +480,14 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
     {
       id: "hyundai-i40",
       model: "هیوندا i40",
-      aliases: ["هیوندا i40", "hyundai i40", "i40"],
+      aliases: [
+        "هیوندا i40",
+        "hyundai i40",
+        "i40",
+        "هیوندای i40",
+        "هیوندای آی 40",
+        "آی 40",
+      ],
       group: 4,
     },
     {
@@ -435,7 +527,7 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
     {
       id: "optima",
       model: "اپتیما",
-      aliases: ["اپتیما", "optima", "kia optima", "k5"],
+      aliases: ["اپتیما", "اوپتیما", "optima", "kia optima", "k5"],
       group: 4,
     },
     { id: "mohave", model: "موهاوی", aliases: ["موهاوی", "mohave", "borrego"], group: 5 },
@@ -443,13 +535,12 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
       id: "kia-other",
       model: "کیا — سایر مدل‌ها",
       aliases: ["کیا", "kia"],
-      group: null,
-      review: true,
-      confidence: "low",
+      group: 4,
+      confidence: "medium",
       notes:
-        "سند در گروه چهارم فقط واژه «کیا» را بدون نام مدل چاپ کرده، در حالی که پیکانتو و سراتوی " +
-        "همین برند در گروه سوم و موهاوی در گروه پنجم هستند. پس نمی‌توان با اطمینان هر کیای دیگری را " +
-        "خودکار در گروه چهارم گذاشت؛ این ردیف عمداً به بررسی کارشناس ارجاع داده می‌شود.",
+        "نرخ‌نامه جدید در گروه چهارم واژه کلی «کیا» را چاپ کرده است. مدل‌هایی که نامشان " +
+        "صریح آمده (پیکانتو و سراتو گروه سوم، اسپورتیج و سورنتو و اپتیما گروه چهارم، موهاوی گروه پنجم) " +
+        "ردیف خودشان را دارند؛ بقیه کیاها طبق همین واژه کلی گروه چهارم‌اند.",
     },
   ]),
 
@@ -459,14 +550,24 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
       model: "یاریس",
       aliases: ["یاریس", "yaris", "toyota yaris"],
       group: 3,
+      confidence: "medium",
+      source: LEGACY_SOURCE,
+      notes:
+        "در نرخ‌نامه جدید نام برده نشده؛ گروه نرخ‌نامه ۱۴۰۴ حفظ شد تا مالک تأیید یا اصلاح کند.",
     },
-    { id: "camry", model: "کمری", aliases: ["کمری", "camry", "toyota camry"], group: 3 },
+    {
+      id: "camry",
+      model: "کمری",
+      aliases: ["کمری", "camry", "toyota camry"],
+      group: 4,
+      notes: "نرخ‌نامه جدید: گروه چهارم (در نرخ‌نامه ۱۴۰۴ گروه سوم بود).",
+    },
     {
       id: "corolla",
       model: "تویوتا کرولا",
       aliases: ["کرولا", "corolla", "toyota corolla"],
-      group: 4,
-      notes: "در استخراج متن «تویوت ا کرو ل» دیده می‌شود (خرابی فونت).",
+      group: 3,
+      notes: "نرخ‌نامه جدید: گروه سوم (در نرخ‌نامه ۱۴۰۴ گروه چهارم بود).",
     },
     { id: "rav4", model: "راو۴", aliases: ["راو 4", "rav4", "rav 4"], group: 4 },
     {
@@ -484,13 +585,13 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
     {
       id: "fj-cruiser",
       model: "FJ کروزر",
-      aliases: ["fj کروزر", "fj cruiser", "fj"],
+      aliases: ["fj کروزر", "fj cruiser", "fj", "اف جی", "اف جی کروزر"],
       group: 5,
     },
     {
       id: "land-cruiser",
       model: "لندکروز",
-      aliases: ["لندکروز", "land cruiser", "landcruiser"],
+      aliases: ["لندکروز", "لندکروزر", "land cruiser", "landcruiser"],
       group: 5,
     },
     {
@@ -536,7 +637,7 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
     {
       id: "lifan-x50",
       model: "لیفان X50",
-      aliases: ["لیفان x50", "lifan x50", "x50"],
+      aliases: ["لیفان x50", "lifan x50", "x50", "لیفان ایکس 50", "ایکس 50"],
       group: 3,
     },
     {
@@ -553,14 +654,30 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
       aliases: ["لیفان x60", "lifan x60", "x60"],
       group: 4,
       confidence: "medium",
+      source: LEGACY_SOURCE,
       notes:
-        "در سند عبارت «X60» بدون نام برند و چسبیده به ردیف تویوتا کرولا چاپ شده؛ X60 مدل شناخته‌شده لیفان است.",
+        "در نرخ‌نامه جدید نام برده نشده؛ گروه نرخ‌نامه ۱۴۰۴ حفظ شد تا مالک تأیید یا اصلاح کند." +
+        " در نرخ‌نامه جدید «لیفان شاسی» در همین گروه چهارم آمده است.",
     },
   ]),
 
   ...brandRows("jac", "جک", [
-    { id: "jac-j5", model: "جک J5", aliases: ["جک j5", "jac j5", "j5"], group: 3 },
-    { id: "jac-s5", model: "جک S5", aliases: ["جک s5", "jac s5", "s5"], group: 4 },
+    {
+      id: "jac-j5",
+      model: "جک J5",
+      aliases: ["جک j5", "jac j5", "j5"],
+      group: 3,
+      confidence: "medium",
+      source: LEGACY_SOURCE,
+      notes:
+        "در نرخ‌نامه جدید نام برده نشده؛ گروه نرخ‌نامه ۱۴۰۴ حفظ شد تا مالک تأیید یا اصلاح کند.",
+    },
+    {
+      id: "jac-s5",
+      model: "جک S5",
+      aliases: ["جک s5", "jac s5", "s5", "جک اس 5", "جک اس5"],
+      group: 4,
+    },
   ]),
 
   ...brandRows("ssangyong", "سانگ‌یانگ", [
@@ -699,7 +816,7 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
     {
       id: "fidelity",
       model: "فیدلیتی",
-      aliases: ["فیدلیتی", "fidelity", "بهمن فیدلیتی"],
+      aliases: ["فیدلیتی", "فیدیلیتی", "fidelity", "بهمن فیدلیتی"],
       group: 4,
       notes: "در استخراج متن «فیدییل رت» دیده می‌شود (خرابی فونت).",
     },
@@ -738,7 +855,14 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
     {
       id: "landrover",
       model: "لندرور",
-      aliases: ["لندرور", "land rover", "landrover", "رنج روور", "range rover"],
+      aliases: [
+        "لندرور",
+        "لندروور",
+        "land rover",
+        "landrover",
+        "رنج روور",
+        "range rover",
+      ],
       group: 5,
       notes: "در سند این ردیف بین صفحه ۱ و ۲ شکسته شده ولی همان گروه پنجم است.",
     },
@@ -747,31 +871,20 @@ export const YADAK_VEHICLES: YadakVehicle[] = [
       model: "جیپ",
       aliases: ["جیپ", "jeep", "رنگلر", "wrangler"],
       group: 5,
-      notes: "در سند این ردیف در ادامه صفحه ۲ چاپ شده است.",
     },
     {
       id: "buick",
       model: "بیوک",
       aliases: ["بیوک", "buick"],
       group: 5,
-      notes: "در سند این ردیف در ادامه صفحه ۲ چاپ شده است.",
     },
-  ]),
-
-  ...brandRows("unresolved", "ردیف ناخوانای سند", [
     {
-      id: "group1-unreadable-token",
-      model: "ردیف ناخوانای گروه اول («رن و یب کی»)",
-      aliases: [],
-      group: null,
-      review: true,
-      confidence: "low",
-      source: `${PAGE1} — خانه خودروهای گروه اول، توکن دهم`,
+      id: "double-cab",
+      model: "خودروی دوکابین (سایر)",
+      aliases: ["دوکابین", "دو کابین", "خودرو دو کابین", "double cab", "دابل کابین"],
+      group: 5,
       notes:
-        "در خانه خودروهای گروه اول یک توکن وجود دارد که بر اثر خرابی فونت فارسی PDF " +
-        "به صورت «رن و یب کی» دیده می‌شود. در بزرگنمایی تصویر صفحه هم قابل تشخیص قطعی نبود. " +
-        "طبق قاعده «حدس نزن»، این ردیف به هیچ مدلی نگاشت نشد و در فرم عمومی هم دیده نمی‌شود. " +
-        "مالک پس از دریافت نسخه چاپی خوانا می‌تواند این ردیف را از پنل تکمیل کند.",
+        "نرخ‌نامه جدید «خودرو دو کابین» را به‌طور کلی در گروه پنجم (توافقی) آورده است.",
     },
   ]),
 ]

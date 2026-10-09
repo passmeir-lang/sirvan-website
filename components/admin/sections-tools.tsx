@@ -101,7 +101,7 @@ export function PlaygroundSection({ config }: SectionProps) {
    * سرویسی باشد که در بخش «یدک‌کش» تعیین شده است. پس مالک می‌تواند
    * همین‌جا بسنجد که افزودنی دقیقاً یک بار و بدون ضرب شدن اضافه می‌شود.
    */
-  const usesYadak = usesYadakEngine(serviceId, config.yadakKesh)
+  const usesYadak = usesYadakEngine(serviceId, config.yadakKesh, req.tripScope)
   const yadakAddOns = config.yadakKesh.addOns.filter((addOn) => addOn.enabled)
   const selectedAddOns = req.selectedAddOns ?? []
 
@@ -168,6 +168,24 @@ export function PlaygroundSection({ config }: SectionProps) {
                 }))}
               />
             </Labeled>
+
+            {usesYadak ? (
+              <Labeled label="مدل خودرو (گروه نرخ‌نامه)">
+                <SelectInput
+                  value={req.vehicleModelId ?? ""}
+                  onChange={(v) => set({ vehicleModelId: v || null })}
+                  options={[
+                    { value: "", label: "— انتخاب نشده —" },
+                    ...config.yadakKesh.vehicles
+                      .filter((v) => v.enabled)
+                      .map((v) => ({
+                        value: v.id,
+                        label: `${v.brand} ${v.model} — گروه ${v.tariffGroup ?? "؟"}`,
+                      })),
+                  ]}
+                />
+              </Labeled>
+            ) : null}
 
             <Labeled label="وضعیت خودرو">
               <SelectInput
