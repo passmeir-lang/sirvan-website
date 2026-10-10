@@ -31,7 +31,7 @@
 | 17 | اطلاعاتی | برند «سیروان» با خواننده «سیروان خسروی» تداخل جستجو دارد | RECOMMENDED (همیشه «خودروبر سیروان») |
 
 ## ۳) فایل‌های تغییرکرده
-`git diff 1f30970 --stat` ← حدود ۸۵ فایل. گروه‌ها:
+`git diff 1f30970 --stat` ← ۸۱ فایل (+۹۰۸ / −۴۰۲ خط). گروه‌ها:
 - طراحی/توکن: `tailwind.config.ts` (accent-700، success-800، danger-700)، `app/globals.css`، ~۷۷ جایگزینی `text-accent-600`→`700`.
 - فونت: `public/fonts/*.woff2` (زیرمجموعه)، `assets/fonts-src/` (اصل)، `scripts/subset-fonts.py`، `app/layout.tsx` (preload).
 - محتوا/ادعا: `components/sections/{Hero,HowItWorks,ServicesGrid,WhySirvan}.tsx`، `components/expert/*`، `components/shared/Footer.tsx`، `content/{segments,services,routes,cities,blog}.ts`، `content/articles/*` (۹ فایل)، `config/site.ts`، `app/{page,about,khodrobar}/…`.
