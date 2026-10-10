@@ -37,12 +37,14 @@ const config: Config = {
           100: "#FDF0D9",
         },
         success: {
+          800: "#0F5C3B",
           700: "#15734B",
           600: "#1B8A5A", // WhatsApp / availability
           100: "#E4F3EC",
         },
         surface: "#F7F8FA",
         danger: {
+          700: "#A8231A", // متن خطا روی danger-100 (۶٫۲:۱)
           600: "#D93025", // emergency banner only
           100: "#FBE9E7",
         },

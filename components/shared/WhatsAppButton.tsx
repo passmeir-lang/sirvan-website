@@ -29,9 +29,9 @@ export function WhatsAppButton({
         "inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-bold transition-colors",
         size === "md" && "px-6 py-3 text-base",
         size === "lg" && "px-8 py-4 text-lg",
-        variant === "solid" && "bg-success-600 text-white hover:bg-success-700",
+        variant === "solid" && "bg-success-700 text-white hover:bg-success-800",
         variant === "soft" &&
-          "bg-success-100 text-success-700 hover:bg-success-600 hover:text-white",
+          "bg-success-100 text-success-700 hover:bg-success-700 hover:text-white",
         className,
       )}
     >

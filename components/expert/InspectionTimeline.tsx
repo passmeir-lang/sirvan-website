@@ -46,7 +46,7 @@ export function InspectionTimeline({
                     {track.label}
                   </span>
                 ) : null}
-                <span className="text-2xs text-slate-500">{step.duration}</span>
+                <span className="text-2xs text-slate-600">{step.duration}</span>
               </div>
               <p className="mt-1 text-sm leading-7 text-slate-600">{step.description}</p>
             </div>

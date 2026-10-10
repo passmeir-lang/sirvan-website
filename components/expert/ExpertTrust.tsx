@@ -21,7 +21,7 @@ export function ExpertProfileCard({ profile }: { profile: ExpertProfile }) {
           <h3 className="font-display text-sm font-bold text-primary-950">
             {profile.name}
           </h3>
-          <p className="text-xs text-slate-500">{profile.role}</p>
+          <p className="text-xs text-slate-600">{profile.role}</p>
         </div>
       </div>
 
@@ -102,7 +102,7 @@ export function InspectionReportPreview() {
           <p className="font-display text-sm font-bold text-primary-950">
             نمونه‌ی گزارش کارشناسی
           </p>
-          <p className="text-2xs text-slate-500">
+          <p className="text-2xs text-slate-600">
             هر گزارش شماره‌ی رهگیری، تاریخ و عکس دارد
           </p>
         </div>
@@ -128,7 +128,7 @@ export function InspectionReportPreview() {
         ))}
       </ul>
 
-      <p className="border-t border-slate-100 bg-slate-100/40 px-4 py-3 text-2xs leading-6 text-slate-500">
+      <p className="border-t border-slate-100 bg-slate-100/40 px-4 py-3 text-2xs leading-6 text-slate-600">
         این یک نمونه‌ی ساختاری است. گزارش واقعی شما همراه با عکس هر ایراد و امضای کارشناس
         صادر می‌شود.
       </p>
