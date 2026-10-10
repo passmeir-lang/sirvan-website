@@ -52,6 +52,11 @@ for route, fp in sorted(pages.items()):
         if len(d) < 70: warns.append((route, f'description short ({len(d)})'))
     if len(h1) != 1: errors.append((route, f'h1 count {len(h1)}'))
     if not s.find('meta', property='og:title'): warns.append((route, 'no og:title'))
+    _rb = s.find('meta', attrs={'name': 'robots'})
+    if not (_rb and 'noindex' in (_rb.get('content') or '')):
+        for _prop in ('og:url', 'og:image'):
+            if not s.find('meta', property=_prop): errors.append((route, f'no {_prop}'))
+        if not s.find('meta', attrs={'name': 'twitter:image'}): warns.append((route, 'no twitter:image'))
     for sc in s.find_all('script', type='application/ld+json'):
         try:
             data = json.loads(sc.string or '')

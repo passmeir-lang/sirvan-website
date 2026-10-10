@@ -3,22 +3,16 @@ import Link from "next/link"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { webPageSchema } from "@/lib/schema"
+import { pageMetadata } from "@/lib/seo"
 import Estimator from "@/components/estimator/Estimator"
 import { LeadForm } from "@/components/shared/LeadForm"
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "برآورد آنلاین قیمت کفی خودروبر و یدک‌کش | خودروبر سیروان",
-  },
+export const metadata: Metadata = pageMetadata({
+  title: "برآورد آنلاین قیمت کفی خودروبر و یدک‌کش | خودروبر سیروان",
   description:
     "مبدأ و مقصد را روی نقشه انتخاب کنید تا مسافت واقعی، زمان و ریز برآورد قیمت کفی خودروبر، یدک‌کش یا امداد خودرو را ببینید؛ قیمت نهایی پیش از اعزام تأیید می‌شود.",
-  alternates: { canonical: "/estimate/" },
-  openGraph: {
-    type: "website",
-    locale: "fa_IR",
-    url: "/estimate/",
-  },
-}
+  path: "/estimate/",
+})
 
 export default function EstimatePage() {
   return (

@@ -16,13 +16,15 @@
     "test:yadak": "npx tsx scripts/yadak-tariff-tests.mts",
     "test:estimator": "npx tsx scripts/estimator-rules-tests.mts",
     "docs:yadak": "npx tsx scripts/yadak-docs.mts",
-    "check:pricing": "npm run typecheck:pricing && npm run test:yadak && npm run test:estimator && npm run validate:pricing && npm run audit:pricing",
+    "check:pricing": "npm run typecheck:pricing && npm run test:yadak && npm run test:estimator && npm run validate:pricing && npm run audit:pricing && npm run test:transformation",
     "kv:create": "npx wrangler kv namespace create PRICING_KV",
     "kv:create:preview": "npx wrangler kv namespace create PRICING_KV --preview",
     "kv:list": "npx wrangler kv key list --binding PRICING_KV --remote",
     "kv:backup": "npx wrangler kv key get pricing:current --binding PRICING_KV --remote",
     "pages:dev": "npx wrangler pages dev out --kv PRICING_KV",
-    "pages:deploy": "npm run build && npx wrangler pages deploy out"
+    "pages:deploy": "npm run build && npx wrangler pages deploy out",
+    "test:transformation": "npx tsx scripts/transformation-tests.mts",
+    "crawl:out": "python3 scripts/crawl-out.py"
   },
   "dependencies": {
     "clsx": "^2.1.1",

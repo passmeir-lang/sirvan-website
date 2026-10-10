@@ -1,5 +1,11 @@
 import Link from "next/link"
+import type { Metadata } from "next"
 import { CallButton } from "@/components/shared/CallButton"
+
+export const metadata: Metadata = {
+  title: { absolute: "صفحه پیدا نشد (۴۰۴) | خودروبر سیروان" },
+  robots: { index: false, follow: true },
+}
 
 export default function NotFound() {
   return (
