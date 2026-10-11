@@ -4,8 +4,6 @@
  * ترتیب سرویس‌دهنده‌ها (سازگار با Cloudflare Pages رایگان):
  *   ۱) نشان (Neshan) از طریق پراکسی سمت سرور ‎/api/geo/route‎ — کلید هرگز به مرورگر نمی‌رسد
  *      (متغیر محیطی NESHAN_API_KEY در Cloudflare Pages؛ بدون آن پراکسی ۵۰۳ می‌دهد و رد می‌شود)
- *   ۲) OpenRouteService — اگر NEXT_PUBLIC_ORS_KEY تعریف شده باشد (کلید عمومی و محدود به دامنه)
- *   ۳) GraphHopper — اگر NEXT_PUBLIC_GRAPHHOPPER_KEY تعریف شده باشد
  *   ۴) OSRM عمومی — بدون کلید؛ سرور نمایشی است و تضمین دسترس‌پذیری ندارد
  *   ۵) برآورد آفلاین (ماتریس جاده‌ای / خط مستقیم × ضریب جاده) — همیشه جواب دارد
  *      ولی «تقریبی» علامت می‌خورد و هرگز به‌عنوان مسیر واقعی نمایش داده نمی‌شود.
@@ -134,68 +132,10 @@ async function routeNeshan(a: LatLon, b: LatLon): Promise<RouteResult> {
   }
 }
 
-/* ────────── ۲) OpenRouteService ────────── */
-
-async function routeOrs(a: LatLon, b: LatLon): Promise<RouteResult> {
-  const key = process.env.NEXT_PUBLIC_ORS_KEY
-  if (!key) throw new Error("no ORS key")
-  const url =
-    "https://api.openrouteservice.org/v2/directions/driving-car" +
-    `?api_key=${encodeURIComponent(key)}&start=${a.lon},${a.lat}&end=${b.lon},${b.lat}`
-  const res = await fetchWithTimeout(url)
-  if (!res.ok) throw new Error(`ORS ${res.status}`)
-  const data = (await res.json()) as {
-    features?: Array<{
-      properties?: { summary?: { distance?: number; duration?: number } }
-      geometry?: { coordinates?: Array<[number, number]> }
-    }>
-  }
-  const f = data.features?.[0]
-  const distance = f?.properties?.summary?.distance
-  if (!distance) throw new Error("ORS no route")
-  return {
-    distanceKm: roundKm(distance / 1000),
-    drivingMinutes: f?.properties?.summary?.duration
-      ? Math.round(f.properties.summary.duration / 60)
-      : null,
-    geometry: f?.geometry?.coordinates ?? null,
-    source: "online",
-    approximate: false,
-    straightKm: straightKm(a, b),
-    provider: "ors",
-  }
-}
-
-/* ────────── ۳) GraphHopper ────────── */
-
-async function routeGraphHopper(a: LatLon, b: LatLon): Promise<RouteResult> {
-  const key = process.env.NEXT_PUBLIC_GRAPHHOPPER_KEY
-  if (!key) throw new Error("no GraphHopper key")
-  const url =
-    "https://graphhopper.com/api/1/route" +
-    `?point=${a.lat},${a.lon}&point=${b.lat},${b.lon}` +
-    `&profile=car&points_encoded=false&key=${encodeURIComponent(key)}`
-  const res = await fetchWithTimeout(url)
-  if (!res.ok) throw new Error(`GraphHopper ${res.status}`)
-  const data = (await res.json()) as {
-    paths?: Array<{
-      distance?: number
-      time?: number
-      points?: { coordinates?: Array<[number, number]> }
-    }>
-  }
-  const p = data.paths?.[0]
-  if (!p?.distance) throw new Error("GraphHopper no route")
-  return {
-    distanceKm: roundKm(p.distance / 1000),
-    drivingMinutes: p.time ? Math.round(p.time / 60000) : null,
-    geometry: p.points?.coordinates ?? null,
-    source: "online",
-    approximate: false,
-    straightKm: straightKm(a, b),
-    provider: "graphhopper",
-  }
-}
+/* ────────── ۲ و ۳) OpenRouteService / GraphHopper — حذف شد ──────────
+ * این دو با کلید NEXT_PUBLIC_* از مرورگر صدا زده می‌شدند؛ متغیر NEXT_PUBLIC داخل باندل JS
+ * قرار می‌گیرد و کلید برای همه قابل استخراج بود. سرویس دوم باید پشت پراکسی سرور برود.
+ */
 
 /* ────────── ۴) OSRM عمومی ────────── */
 
@@ -266,11 +206,11 @@ export function offlineRoute(a: LatLon, b: LatLon): RouteResult {
 
 /* ────────── API عمومی ────────── */
 
-const PROVIDERS = [routeNeshan, routeOrs, routeGraphHopper, routeOsrm]
+const PROVIDERS = [routeNeshan, routeOsrm]
 
 /**
  * مسیر واقعی رانندگی بین دو نقطه.
- * زنجیره: نشان ← ORS ← GraphHopper ← OSRM ← آفلاین. هرگز reject نمی‌شود.
+ * زنجیره: نشان (پراکسی سرور) ← OSRM ← آفلاین. هرگز reject نمی‌شود.
  * نتیجه آفلاین کش نمی‌شود تا با برگشت اینترنت، مسیر واقعی دوباره امتحان شود.
  */
 export async function getDrivingRoute(a: LatLon, b: LatLon): Promise<RouteResult> {

@@ -1,24 +1,16 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { webPageSchema } from "@/lib/schema"
 import ComparisonEngine from "@/components/compare/ComparisonEngine"
 
-export const metadata: Metadata = {
-  title: {
-    absolute:
-      "مقایسه هوشمند خدمات حمل و امداد خودرو — کدام سرویس امن‌تر است؟ | خودروبر سیروان",
-  },
-  description:
-    "به چند سوال کوتاه درباره خودرو و شرایط آن پاسخ دهید تا همه سرویس‌ها — کفی خودروبر، یدک‌کش، امداد سیار، باتری‌به‌دست، تعمیر در محل و رهاسازی با وینچ — بر اساس ایمنی، ریسک آسیب، هزینه و زمان رسیدن برای شرایط شما مقایسه شوند؛ با دلیل فنی، نه شعار تبلیغاتی.",
-  alternates: { canonical: "/compare/" },
-  openGraph: {
-    type: "website",
-    locale: "fa_IR",
-    url: "/compare/",
-  },
-}
+export const metadata: Metadata = pageMetadata({
+  title: "مقایسه کفی، یدک‌کش و امداد خودرو | کدام سرویس؟ | سیروان",
+  description: "به چند سوال کوتاه پاسخ دهید تا کفی خودروبر، یدک‌کش، امداد سیار، باتری‌به‌دست و وینچ بر اساس ایمنی، ریسک آسیب، هزینه و زمان رسیدن برای خودروی شما مقایسه شوند.",
+  path: "/compare/",
+})
 
 export default function ComparePage() {
   return (

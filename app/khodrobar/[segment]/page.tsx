@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ShieldCheck, Wrench } from "lucide-react"
@@ -22,11 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { segment } = await params
   const seg = getSegment(segment)
   if (!seg) return {}
-  return {
-    title: { absolute: seg.metaTitle },
+  return pageMetadata({
+    title: seg.metaTitle,
     description: seg.metaDescription,
-    alternates: { canonical: `/khodrobar/${seg.slug}/` },
-  }
+    path: `/khodrobar/${seg.slug}/`,
+  })
 }
 
 export default async function SegmentPage({ params }: Props) {
@@ -90,7 +91,7 @@ export default async function SegmentPage({ params }: Props) {
               key={item.slice(0, 24)}
               className="flex items-center gap-3 rounded-xl bg-white p-4 shadow-ambient"
             >
-              <Wrench className="h-5 w-5 shrink-0 text-accent-600" aria-hidden="true" />
+              <Wrench className="h-5 w-5 shrink-0 text-accent-700" aria-hidden="true" />
               <span className="text-sm font-bold">{item}</span>
             </li>
           ))}
@@ -130,7 +131,7 @@ export default async function SegmentPage({ params }: Props) {
         <div className="mt-6">
           <Link
             href="/khodrobar/"
-            className="inline-flex items-center gap-1 font-bold text-accent-600"
+            className="inline-flex items-center gap-1 font-bold text-accent-700"
           >
             صفحه اصلی کفی خودروبر
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

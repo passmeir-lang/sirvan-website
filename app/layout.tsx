@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { preload } from "react-dom"
 import { EmergencyBanner } from "@/components/shared/EmergencyBanner"
 import { Header } from "@/components/shared/Header"
 import { Footer } from "@/components/shared/Footer"
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description:
-    "کفی خودروبر و حمل خودرو با کفی در تهران و مسیرهای بین‌شهری — حمل خودروی لوکس، صفر و تصادفی با بیمه حمل. امداد خودرو و یدک‌کش شبانه‌روزی، قیمت شفاف قبل از اعزام.",
+    "کفی خودروبر، یدک‌کش و امداد خودرو شبانه‌روزی در تهران؛ حمل خودروی لوکس، صفر و تصادفی و حمل بین‌شهری با بارنامه و بیمه‌نامه. برآورد آنلاین قیمت.",
   keywords: [
     "کفی خودروبر",
     "خودروبر کفی",
@@ -52,6 +53,14 @@ export const metadata: Metadata = {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // فونت تیترها (Estedad) عنصر LCP صفحه‌ی اصلی را رنگ می‌کند؛ پیش‌بارگذاری آن
+  // زمان swap را کوتاه می‌کند. فونت متن (Vazirmatn) عمداً preload نمی‌شود تا پهنای باند
+  // اولیه‌ی موبایل صرف دو فایل هم‌زمان نشود.
+  preload("/fonts/Estedad[wght].woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  })
   return (
     <html lang="fa" dir="rtl">
       <body className="bg-white font-sans text-primary-900 antialiased">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { ServicesGrid } from "@/components/sections/ServicesGrid"
@@ -7,12 +8,11 @@ import { JsonLd } from "@/components/seo/JsonLd"
 import { itemListSchema } from "@/lib/schema"
 import { serviceHref, services } from "@/content/services"
 
-export const metadata: Metadata = {
-  title: "خدمات امداد و حمل خودرو",
-  description:
-    "خدمات خودروبر سیروان: حمل خودرو همراه با کارشناس، حمل بین‌شهری، امداد خودرو سیار، یدک‌کش، کفی خودروبر، باتری‌به‌دست، تعمیر در محل و رهاسازی با وینچ — شبانه‌روزی با بیمه حمل.",
-  alternates: { canonical: "/services/" },
-}
+export const metadata: Metadata = pageMetadata({
+  title: "خدمات خودروبر سیروان | کفی، یدک‌کش و امداد خودرو تهران",
+  description: "خدمات خودروبر سیروان: کفی خودروبر، حمل همراه با کارشناس، حمل بین‌شهری، یدک‌کش، امداد سیار، باتری‌به‌دست، تعمیر در محل و رهاسازی با وینچ — شبانه‌روزی در تهران.",
+  path: "/services/",
+})
 
 export default function ServicesPage() {
   return (
@@ -31,7 +31,7 @@ export default function ServicesPage() {
         نمی‌دانید کدام سرویس مناسب خودروی شماست؟{" "}
         <Link
           href="/compare/"
-          className="font-bold text-accent-600 underline underline-offset-4"
+          className="font-bold text-accent-700 underline underline-offset-4"
         >
           مقایسه هوشمند خدمات
         </Link>{" "}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
 import { ArrowLeft, Camera, ShieldCheck } from "lucide-react"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
@@ -9,37 +10,18 @@ import { WhatsAppButton } from "@/components/shared/WhatsAppButton"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { GalleryGrid } from "@/components/media/GalleryGrid"
 import { BUSINESS_ID, WEBSITE_ID } from "@/lib/schema"
-import {
-  OG_IMAGE_HEIGHT,
-  OG_IMAGE_PATH,
-  OG_IMAGE_WIDTH,
-  galleryPhotos,
-  photoImageObjects,
-} from "@/content/gallery"
+import { galleryPhotos, photoImageObjects } from "@/content/gallery"
 import { site } from "@/config/site"
 import { faDigits } from "@/lib/utils"
 
 const DESCRIPTION =
   "تصاویر واقعی از حمل خودرو با کفی خودروبر سیروان؛ خودروی لوکس، برقی، وارداتی، کلاسیک و خودروی نو روی کفی. عکس‌ها دست‌اول و مربوط به عملیات واقعی ما هستند."
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "نمونه حمل خودرو با کفی | تصاویر واقعی خودروبر سیروان",
-  },
+export const metadata: Metadata = pageMetadata({
+  title: "نمونه حمل خودرو با کفی | تصاویر واقعی خودروبر سیروان",
   description: DESCRIPTION,
-  alternates: { canonical: "/gallery/" },
-  openGraph: {
-    type: "website",
-    images: [
-      {
-        url: OG_IMAGE_PATH,
-        width: OG_IMAGE_WIDTH,
-        height: OG_IMAGE_HEIGHT,
-        alt: "خودروی شاسی‌بلند روی کفی خودروبر سیروان",
-      },
-    ],
-  },
-}
+  path: "/gallery/",
+})
 
 export default function GalleryPage() {
   const gallerySchema = {
@@ -110,7 +92,7 @@ export default function GalleryPage() {
             </p>
             <Link
               href="/khodrobar/"
-              className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-accent-600"
+              className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-accent-700"
             >
               صفحه‌ی کفی خودروبر
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -125,7 +107,7 @@ export default function GalleryPage() {
             </p>
             <Link
               href="/khodrobar/tahvil-khodro-sefr-nemayandegi/"
-              className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-accent-600"
+              className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-accent-700"
             >
               تحویل خودروی صفر از نمایندگی
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -140,7 +122,7 @@ export default function GalleryPage() {
             </p>
             <Link
               href="/services/expert-flatbed/"
-              className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-accent-600"
+              className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-accent-700"
             >
               حمل همراه با کارشناس
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import { Clock, MapPin, Phone } from "lucide-react"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { Section } from "@/components/shared/Section"
@@ -9,12 +10,11 @@ import { site, telLink } from "@/config/site"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { webPageSchema } from "@/lib/schema"
 
-export const metadata: Metadata = {
-  title: "تماس با ما",
-  description:
-    "تماس با خودروبر سیروان — پاسخگویی شبانه‌روزی برای امداد خودرو و حمل خودرو در تهران و سراسر کشور.",
-  alternates: { canonical: "/contact/" },
-}
+export const metadata: Metadata = pageMetadata({
+  title: "تماس با ما | خودروبر سیروان",
+  description: "تماس با خودروبر سیروان — پاسخگویی شبانه‌روزی برای امداد خودرو و حمل خودرو در تهران و سراسر کشور.",
+  path: "/contact/",
+})
 
 export default function ContactPage() {
   return (
@@ -51,7 +51,7 @@ export default function ContactPage() {
         <div className="grid max-w-content gap-4">
           <div className="rounded-xl bg-white p-6 shadow-ambient">
             <h3 className="flex items-center gap-2 font-bold">
-              <Phone className="h-5 w-5 text-accent-600" aria-hidden="true" />
+              <Phone className="h-5 w-5 text-accent-700" aria-hidden="true" />
               شماره‌های تماس (لمس کنید)
             </h3>
             <ul className="mt-3 grid gap-2">
@@ -70,14 +70,14 @@ export default function ContactPage() {
           </div>
           <div className="rounded-xl bg-white p-6 shadow-ambient">
             <h3 className="flex items-center gap-2 font-bold">
-              <Clock className="h-5 w-5 text-accent-600" aria-hidden="true" />
+              <Clock className="h-5 w-5 text-accent-700" aria-hidden="true" />
               ساعات کار
             </h3>
             <p className="mt-3 text-primary-500">{site.hoursHuman}</p>
           </div>
           <div className="rounded-xl bg-white p-6 shadow-ambient">
             <h3 className="flex items-center gap-2 font-bold">
-              <MapPin className="h-5 w-5 text-accent-600" aria-hidden="true" />
+              <MapPin className="h-5 w-5 text-accent-700" aria-hidden="true" />
               محدوده خدمات
             </h3>
             <p className="mt-3 text-primary-500">

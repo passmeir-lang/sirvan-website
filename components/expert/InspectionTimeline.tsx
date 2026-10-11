@@ -1,7 +1,7 @@
 import { timelineSteps, type TimelineStep } from "@/content/expert/journey"
 
 const trackStyle: Record<TimelineStep["track"], { label: string; cls: string }> = {
-  inspection: { label: "کارشناسی", cls: "bg-accent-100 text-accent-600" },
+  inspection: { label: "کارشناسی", cls: "bg-accent-100 text-accent-700" },
   transport: { label: "حمل", cls: "bg-sky-100 text-sky-700" },
   both: { label: "هر دو", cls: "bg-slate-100 text-slate-600" },
 }
@@ -46,7 +46,7 @@ export function InspectionTimeline({
                     {track.label}
                   </span>
                 ) : null}
-                <span className="text-2xs text-slate-500">{step.duration}</span>
+                <span className="text-2xs text-slate-600">{step.duration}</span>
               </div>
               <p className="mt-1 text-sm leading-7 text-slate-600">{step.description}</p>
             </div>
@@ -68,7 +68,7 @@ export function InspectionTimelineCompact() {
             key={step.id}
             className="rounded-xl border border-slate-200 bg-surface p-4 shadow-ambient"
           >
-            <span className="text-2xs font-bold text-accent-600 ltr-numbers">
+            <span className="text-2xs font-bold text-accent-700 ltr-numbers">
               {index + 1}
             </span>
             <h3 className="mt-1 font-display text-sm font-bold text-primary-950">

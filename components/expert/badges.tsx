@@ -14,7 +14,7 @@ const sizeClass: Record<BadgeSize, string> = {
 export function ExpertBadge({ size = "md" }: { size?: BadgeSize }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full bg-accent-100 font-semibold text-accent-600 ${sizeClass[size]}`}
+      className={`inline-flex items-center rounded-full bg-accent-100 font-semibold text-accent-700 ${sizeClass[size]}`}
     >
       <span aria-hidden>✓</span>
       همراه با کارشناس
@@ -56,8 +56,8 @@ export function CheckpointBadge({
 export function FindingBadge({ status }: { status: "ok" | "warn" | "bad" }) {
   const map = {
     ok: { text: "سالم", cls: "bg-success-100 text-success-700" },
-    warn: { text: "نیاز به توجه", cls: "bg-accent-100 text-accent-600" },
-    bad: { text: "ایراد جدی", cls: "bg-danger-100 text-danger-600" },
+    warn: { text: "نیاز به توجه", cls: "bg-accent-100 text-accent-700" },
+    bad: { text: "ایراد جدی", cls: "bg-danger-100 text-danger-700" },
   } as const
   const item = map[status]
   return (

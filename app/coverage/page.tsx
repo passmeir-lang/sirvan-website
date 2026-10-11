@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { CoverageSection } from "@/components/sections/CoverageSection"
@@ -9,12 +10,11 @@ import { JsonLd } from "@/components/seo/JsonLd"
 import { itemListSchema } from "@/lib/schema"
 import { cities } from "@/content/cities"
 
-export const metadata: Metadata = {
-  title: "مناطق تحت پوشش",
-  description:
-    "مناطق پوشش خودروبر سیروان: تمام مناطق تهران، کرج، اسلامشهر، شهریار، پردیس و فرودگاه امام. اعزام سریع شبانه‌روزی.",
-  alternates: { canonical: "/coverage/" },
-}
+export const metadata: Metadata = pageMetadata({
+  title: "مناطق تحت پوشش | خودروبر سیروان",
+  description: "مناطق پوشش خودروبر سیروان: تمام مناطق تهران، کرج، اسلامشهر، شهریار، پردیس و فرودگاه امام. اعزام سریع شبانه‌روزی.",
+  path: "/coverage/",
+})
 
 export default function CoveragePage() {
   return (

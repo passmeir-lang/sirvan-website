@@ -14,8 +14,8 @@ const REASONS = [
   },
   {
     icon: ShieldCheck,
-    title: "بیمه حمل خودرو",
-    text: "خودروی شما در طول حمل تحت پوشش بیمه است و مسئولیت سلامت آن با ماست.",
+    title: "مستندسازی و بیمه‌نامه بین‌شهری",
+    text: "وضعیت خودرو پیش از بارگیری و هنگام تحویل ثبت می‌شود؛ برای حمل بین‌شهری بارنامه و بیمه‌نامه حمل صادر می‌شود.",
   },
   {
     icon: Truck,
@@ -49,7 +49,7 @@ export function WhySirvan() {
               key={r.title}
               className="rounded-xl border border-primary-900/10 bg-white p-6 shadow-ambient"
             >
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-100 text-accent-600">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-100 text-accent-700">
                 <Icon className="h-6 w-6" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-lg">{r.title}</h3>

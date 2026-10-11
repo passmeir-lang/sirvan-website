@@ -158,7 +158,7 @@ export function Badge({
   const tones = {
     neutral: "bg-slate-100 text-slate-700 dark:bg-primary-700 dark:text-slate-200",
     good: "bg-success-100 text-success-700",
-    warn: "bg-accent-100 text-accent-600",
+    warn: "bg-accent-100 text-accent-700",
     bad: "bg-danger-100 text-danger-600",
     info: "bg-sky-100 text-sky-700",
   }
@@ -462,7 +462,7 @@ export function TagsInput({
             className={cx(
               "rounded-lg border px-2.5 py-1 text-xs font-semibold transition",
               on
-                ? "border-accent-500 bg-accent-100 text-accent-600"
+                ? "border-accent-500 bg-accent-100 text-accent-700"
                 : "border-slate-300 bg-white text-slate-500 dark:border-primary-500 dark:bg-primary-800 dark:text-slate-300",
             )}
           >

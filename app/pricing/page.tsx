@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { Section } from "@/components/shared/Section"
@@ -6,12 +7,11 @@ import { CtaBand } from "@/components/shared/CtaBand"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { webPageSchema } from "@/lib/schema"
 
-export const metadata: Metadata = {
-  title: "تعرفه‌ها و نحوه محاسبه هزینه",
-  description:
-    "نحوه محاسبه هزینه امداد خودرو و حمل خودرو در خودروبر سیروان: قیمت قطعی قبل از اعزام، بدون هزینه پنهان و بدون تغییر در مقصد.",
-  alternates: { canonical: "/pricing/" },
-}
+export const metadata: Metadata = pageMetadata({
+  title: "تعرفه خودروبر و یدک‌کش تهران | نحوه محاسبه هزینه | سیروان",
+  description: "نحوه محاسبه هزینه امداد خودرو و حمل خودرو در خودروبر سیروان: قیمت قطعی قبل از اعزام، بدون هزینه پنهان و بدون تغییر در مقصد.",
+  path: "/pricing/",
+})
 
 const factors = [
   {

@@ -49,7 +49,7 @@ export default function BlogPage() {
                 href={`/blog/${p.slug}/`}
                 className="flex h-full flex-col gap-3 rounded-xl border border-primary-900/10 p-6 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
               >
-                <span className="text-xs font-bold text-accent-600">{p.cluster}</span>
+                <span className="text-xs font-bold text-accent-700">{p.cluster}</span>
                 <h2 className="text-xl">{p.title}</h2>
                 <p className="text-sm text-primary-500">{p.excerpt}</p>
                 <span className="mt-auto pt-2 text-xs text-primary-500">

@@ -55,7 +55,7 @@ export function ExpertCrossSell({
     <aside className="my-8 flex flex-col gap-4 rounded-2xl border border-accent-500/30 bg-accent-100/40 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
         <ShieldCheck
-          className="mt-0.5 h-5 w-5 shrink-0 text-accent-600"
+          className="mt-0.5 h-5 w-5 shrink-0 text-accent-700"
           aria-hidden="true"
         />
         <div>
@@ -67,7 +67,7 @@ export function ExpertCrossSell({
         href={EXPERT_SERVICE_PATH}
         className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-900 px-5 text-sm font-black text-white transition hover:bg-primary-800"
       >
-        بیشتر بدانید
+        بیشتر درباره حمل همراه با کارشناس
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
       </Link>
     </aside>
@@ -83,7 +83,7 @@ export function ExpertServiceCard() {
       href={EXPERT_SERVICE_PATH}
       className="group flex h-full flex-col rounded-2xl border border-accent-500/40 bg-white p-6 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
     >
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-100 text-accent-600">
+      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-100 text-accent-700">
         <ShieldCheck className="h-5 w-5" aria-hidden="true" />
       </span>
       <h3 className="mt-4 text-lg font-black">حمل خودرو همراه با کارشناس</h3>
@@ -91,7 +91,7 @@ export function ExpertServiceCard() {
         کارشناس خودرو و کفی با هم به محل خرید می‌آیند؛ گزارش عکس‌دار می‌گیرید و بعد تصمیم
         می‌گیرید.
       </p>
-      <span className="mt-4 inline-flex items-center gap-2 text-sm font-black text-accent-600">
+      <span className="mt-4 inline-flex items-center gap-2 text-sm font-black text-accent-700">
         مطالعه‌ی سرویس
         <ArrowLeft
           className="h-4 w-4 transition group-hover:-translate-x-1 motion-reduce:transform-none"

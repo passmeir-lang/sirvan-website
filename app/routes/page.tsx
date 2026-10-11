@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
@@ -8,12 +9,11 @@ import { routes } from "@/content/routes"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { itemListSchema } from "@/lib/schema"
 
-export const metadata: Metadata = {
-  title: "حمل خودرو بین‌شهری",
-  description:
-    "حمل خودرو با خودروبر از تهران به مشهد، شمال، اصفهان، شیراز، تبریز و سراسر کشور — با بارنامه رسمی، بیمه حمل و قیمت قطعی قبل از حرکت.",
-  alternates: { canonical: "/routes/" },
-}
+export const metadata: Metadata = pageMetadata({
+  title: "مسیرهای حمل خودرو بین‌شهری از تهران | خودروبر سیروان",
+  description: "حمل خودرو با خودروبر از تهران به مشهد، شمال، اصفهان، شیراز، تبریز و سراسر کشور — با بارنامه رسمی، بیمه حمل و قیمت قطعی قبل از حرکت.",
+  path: "/routes/",
+})
 
 export default function RoutesPage() {
   return (
@@ -47,7 +47,7 @@ export default function RoutesPage() {
                 <span className="text-sm text-primary-500">
                   {r.distance} · حدود {r.duration}
                 </span>
-                <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold text-accent-600">
+                <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold text-accent-700">
                   جزئیات مسیر
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </span>

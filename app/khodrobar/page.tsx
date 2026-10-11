@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
 import { ArrowLeft, BadgeCheck, Clock, ShieldCheck } from "lucide-react"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
@@ -17,15 +18,11 @@ import { site } from "@/config/site"
 import { SirvanImage } from "@/components/media/SirvanImage"
 import { captionFor, proofPhotos } from "@/content/gallery"
 
-export const metadata: Metadata = {
-  title: {
-    absolute:
-      "کفی خودروبر تهران و بین‌شهری، شبانه‌روزی | حمل خودرو با کفی | خودروبر سیروان",
-  },
-  description:
-    "کفی خودروبر سیروان: حمل خودرو با کفی در تهران و مسیرهای بین‌شهری، شبانه‌روزی. تخصص حمل خودروی لوکس، صفر، تصادفی، اسپرت کف‌پایین و برقی با وینچ هیدرولیک، مهار استاندارد و بیمه حمل. تماس: ۰۹۱۰۲۵۵۷۰۹۲",
-  alternates: { canonical: "/khodrobar/" },
-}
+export const metadata: Metadata = pageMetadata({
+  title: "کفی خودروبر تهران و بین‌شهری | حمل خودرو با کفی | سیروان",
+  description: "حمل خودرو با کفی خودروبر در تهران و بین‌شهری، شبانه‌روزی: خودروی لوکس، صفر، تصادفی، اسپرت و برقی با مهار از طوقه چرخ و وینچ هیدرولیک. برآورد آنلاین قیمت.",
+  path: "/khodrobar/",
+})
 
 export default function KhodrobarPage() {
   return (
@@ -34,7 +31,7 @@ export default function KhodrobarPage() {
         data={serviceSchema({
           name: "کفی خودروبر (حمل خودرو با کفی)",
           description:
-            "حمل خودرو با کفی خودروبر در تهران و مسیرهای بین‌شهری، شبانه‌روزی و با بیمه حمل.",
+            "حمل خودرو با کفی خودروبر در تهران و مسیرهای بین‌شهری، شبانه‌روزی و با مهار استاندارد.",
           path: "/khodrobar/",
         })}
       />
@@ -51,9 +48,9 @@ export default function KhodrobarPage() {
           </h1>
           <p className="max-w-content text-base text-white/70 md:text-lg">
             در حمل با کفی، هر چهار چرخ خودرو از زمین جدا می‌شود؛ نه گیربکس درگیر می‌شود،
-            نه تعلیق و نه بدنه. به همین دلیل نمایندگی‌های رسمی، مالکان خودروهای لوکس و
-            شرکت‌های بیمه، کفی را تنها روش استاندارد جابه‌جایی خودرو می‌دانند. میانگین
-            رسیدن کفی در تهران: {site.avgResponseTehran}.
+            نه تعلیق و نه بدنه. به همین دلیل برای خودروی لوکس، صفر، اتوماتیک، برقی و
+            تصادفی امن‌ترین گزینه است. زمان معمول رسیدن کفی در تهران:{" "}
+            {site.avgResponseTehran}.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <CallButton size="lg" showNumber />
@@ -68,7 +65,7 @@ export default function KhodrobarPage() {
           </div>
           <div className="mt-2 flex flex-wrap gap-3">
             <TrustChip icon={Clock} label="اعزام شبانه‌روزی" />
-            <TrustChip icon={ShieldCheck} label="بیمه حمل خودرو" />
+            <TrustChip icon={ShieldCheck} label="بارنامه و بیمه‌نامه در حمل بین‌شهری" />
             <TrustChip icon={BadgeCheck} label="مهار استاندارد بدون تماس با بدنه" />
           </div>
         </div>
@@ -102,7 +99,7 @@ export default function KhodrobarPage() {
         <div className="mt-6">
           <Link
             href="/gallery/"
-            className="inline-flex items-center gap-1 text-sm font-bold text-accent-600"
+            className="inline-flex items-center gap-1 text-sm font-bold text-accent-700"
           >
             همه‌ی نمونه حمل‌های انجام‌شده
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -125,8 +122,8 @@ export default function KhodrobarPage() {
               body: "تسمه‌های مهار استاندارد فقط به طوقه چرخ بسته می‌شوند؛ هیچ قلابی به شاسی، سپر یا بدنه وصل نمی‌شود و رنگ و بدنه در کل مسیر دست‌نخورده می‌ماند.",
             },
             {
-              title: "بیمه حمل و مسئولیت روشن",
-              body: "از لحظه بارگیری تا تحویل، خودرو تحت پوشش بیمه حمل است و برای مسیرهای بین‌شهری بارنامه رسمی صادر می‌شود؛ مسئولیت سلامت خودرو با ماست.",
+              title: "صورت‌جلسه، بارنامه و بیمه‌نامه",
+              body: "وضعیت ظاهری خودرو پیش از بارگیری و هنگام تحویل در صورت‌جلسه ثبت می‌شود. برای مسیرهای بین‌شهری بارنامه و بیمه‌نامه حمل صادر و هزینه‌اش جداگانه در برآورد نشان داده می‌شود.",
             },
           ].map((c) => (
             <div key={c.title} className="rounded-xl border border-primary-900/10 p-6">
@@ -151,7 +148,7 @@ export default function KhodrobarPage() {
             >
               <h3 className="text-base font-black">{seg.title}</h3>
               <p className="text-sm text-primary-500">{seg.excerpt}</p>
-              <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold text-accent-600">
+              <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold text-accent-700">
                 جزئیات و شرایط حمل
                 <ArrowLeft
                   className="h-4 w-4 transition-transform group-hover:-translate-x-1"
@@ -188,7 +185,7 @@ export default function KhodrobarPage() {
               می‌خواهید بدانید قیمت دقیقاً از چه عواملی ساخته می‌شود؟ تعرفه‌های پایه و
               مثال‌های واقعی را در صفحه تعرفه‌ها ببینید.
             </span>
-            <span className="mt-auto font-bold text-accent-600">مشاهده تعرفه‌ها ←</span>
+            <span className="mt-auto font-bold text-accent-700">مشاهده تعرفه‌ها ←</span>
           </Link>
         </div>
       </Section>
@@ -216,7 +213,7 @@ export default function KhodrobarPage() {
         <div className="mt-6">
           <Link
             href="/routes/"
-            className="inline-flex items-center gap-1 font-bold text-accent-600"
+            className="inline-flex items-center gap-1 font-bold text-accent-700"
           >
             همه مسیرهای بین‌شهری
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

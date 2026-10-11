@@ -128,7 +128,7 @@ export function InspectionSection({ config, update, query }: SectionProps) {
 
       {!insp.enabled && inspectionServices.length > 0 ? (
         <Card className="mb-5 border-accent-500/40 bg-accent-100/40">
-          <p className="text-sm leading-8 text-accent-600">
+          <p className="text-sm leading-8 text-accent-700">
             سرویس کارشناسی خاموش است، ولی {toFaDigits(String(inspectionServices.length))}{" "}
             سرویس هنوز آن را به مشتری تبلیغ می‌کند. تا وقتی این کلید روشن نشود، هیچ
             کارمزدی برای کارشناس به فاکتور اضافه نمی‌شود.

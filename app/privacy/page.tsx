@@ -1,13 +1,14 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { site } from "@/config/site"
 
-export const metadata: Metadata = {
-  title: "حریم خصوصی",
+export const metadata: Metadata = pageMetadata({
+  title: "حریم خصوصی | خودروبر سیروان",
   description: "سیاست حریم خصوصی وب‌سایت خودروبر سیروان.",
-  alternates: { canonical: "/privacy/" },
-  robots: { index: false, follow: true },
-}
+  path: "/privacy/",
+  noindex: true,
+})
 
 export default function PrivacyPage() {
   return (

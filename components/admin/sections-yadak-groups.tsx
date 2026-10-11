@@ -116,7 +116,7 @@ function SourceDelta({
       <div className="text-slate-500 dark:text-slate-400">
         {label} در نرخ‌نامه: {formatMoney(source, currency)}
       </div>
-      <div className="text-accent-600">
+      <div className="text-accent-700">
         مقدار فعلی شما {direction} است — تصمیم تجاری مالک، نه خطای سیستم.
       </div>
     </div>
@@ -364,7 +364,7 @@ export function YadakTariffGroupsCard({ config, update }: SectionProps) {
                   <div>تاریخ استخراج: {doc.researchDate}</div>
                   <div>سطح اطمینان: {group.provenance.confidence}</div>
                   {group.provenance.ambiguity ? (
-                    <div className="text-accent-600">
+                    <div className="text-accent-700">
                       ابهام: {group.provenance.ambiguity}
                     </div>
                   ) : null}
@@ -521,7 +521,7 @@ export function YadakConditionsCard({ config, update }: SectionProps) {
                           }
                         />
                         {deviates ? (
-                          <div className="mt-1 text-[11px] leading-5 text-accent-600">
+                          <div className="mt-1 text-[11px] leading-5 text-accent-700">
                             سند: {sourcePercent}٪ — مقدار فعلی شما متفاوت است.
                           </div>
                         ) : (
@@ -964,7 +964,7 @@ export function YadakDocumentCard({ config }: SectionProps) {
       <GroupTitle>سند مرجع نرخ‌نامه</GroupTitle>
 
       {conflict ? (
-        <div className="mb-4 rounded-xl border border-accent-300 bg-accent-100 p-4 text-sm leading-7 text-accent-600">
+        <div className="mb-4 rounded-xl border border-accent-300 bg-accent-100 p-4 text-sm leading-7 text-accent-700">
           <div className="mb-1 flex items-center gap-2 font-bold">
             <Badge tone="warn">سال سند قطعی نیست</Badge>
           </div>

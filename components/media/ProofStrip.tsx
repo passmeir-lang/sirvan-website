@@ -34,7 +34,7 @@ export function ProofStrip() {
                   />
                 </span>
                 <span className="block p-4">
-                  <span className="text-2xs font-bold text-accent-600">
+                  <span className="text-2xs font-bold text-accent-700">
                     {photo.vehicleType}
                   </span>
                   <span className="mt-2 block text-sm leading-relaxed text-primary-500">

@@ -16,7 +16,7 @@ const STEPS = [
   {
     icon: ShieldCheck,
     title: "تحویل امن",
-    text: "خودروی شما با تجهیزات استاندارد مهار می‌شود و با پوشش بیمه حمل، سالم به مقصد می‌رسد.",
+    text: "خودرو با تجهیزات استاندارد مهار و وضعیتش در صورت‌جلسه ثبت می‌شود؛ در مسیر بین‌شهری بارنامه و بیمه‌نامه حمل هم صادر می‌شود.",
   },
 ]
 
@@ -38,7 +38,7 @@ export function HowItWorks() {
               <span className="absolute -top-4 end-6 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary-900 font-display text-sm font-black text-accent-500">
                 {faDigits(i + 1)}
               </span>
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-100 text-accent-600">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-100 text-accent-700">
                 <Icon className="h-6 w-6" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-lg">{step.title}</h3>

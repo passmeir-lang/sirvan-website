@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Check, Wrench } from "lucide-react"
@@ -23,11 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const service = getService(slug)
   if (!service) return {}
-  return {
-    title: { absolute: service.metaTitle },
+  return pageMetadata({
+    title: service.metaTitle,
     description: service.metaDescription,
-    alternates: { canonical: `/services/${service.slug}/` },
-  }
+    path: `/services/${service.slug}/`,
+  })
 }
 
 export default async function ServicePage({ params }: Props) {
@@ -89,7 +90,7 @@ export default async function ServicePage({ params }: Props) {
               key={item}
               className="flex items-center gap-3 rounded-xl bg-white p-4 shadow-ambient"
             >
-              <Wrench className="h-5 w-5 shrink-0 text-accent-600" aria-hidden="true" />
+              <Wrench className="h-5 w-5 shrink-0 text-accent-700" aria-hidden="true" />
               <span className="text-sm font-bold">{item}</span>
             </li>
           ))}
@@ -134,7 +135,7 @@ export default async function ServicePage({ params }: Props) {
               مبدأ، مقصد و نوع خودرو را انتخاب کنید و در چند ثانیه بازه قیمت، زمان حمل و
               سرویس پیشنهادی را ببینید.
             </span>
-            <span className="mt-auto font-bold text-accent-600">شروع برآورد ←</span>
+            <span className="mt-auto font-bold text-accent-700">شروع برآورد ←</span>
           </Link>
         </div>
       </Section>

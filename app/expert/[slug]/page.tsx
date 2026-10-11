@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, Check } from "lucide-react"
@@ -37,12 +38,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const landing = getLanding(slug)
   if (!landing) return {}
-  return {
-    title: { absolute: landing.metaTitle },
+  return pageMetadata({
+    title: landing.metaTitle,
     description: landing.metaDescription,
     keywords: landing.keywords,
-    alternates: { canonical: landingHref(landing.slug) },
-  }
+    path: landingHref(landing.slug),
+  })
 }
 
 export default async function ExpertLandingPage({ params }: Props) {
@@ -156,7 +157,7 @@ export default async function ExpertLandingPage({ params }: Props) {
           شرح کامل هر مرحله را در{" "}
           <Link
             href={`${EXPERT_SERVICE_PATH}#how-it-works`}
-            className="font-bold text-accent-600 hover:underline"
+            className="font-bold text-accent-700 hover:underline"
           >
             صفحه‌ی سرویس همراه با کارشناس
           </Link>{" "}
@@ -195,7 +196,7 @@ export default async function ExpertLandingPage({ params }: Props) {
                         className="flex items-start gap-2 rounded-xl border border-primary-900/10 bg-white p-4 text-sm shadow-ambient transition hover:shadow-raised"
                       >
                         <ArrowLeft
-                          className="mt-1 h-4 w-4 shrink-0 text-accent-600"
+                          className="mt-1 h-4 w-4 shrink-0 text-accent-700"
                           aria-hidden="true"
                         />
                         <span>
@@ -221,7 +222,7 @@ export default async function ExpertLandingPage({ params }: Props) {
                         className="flex items-start gap-2 rounded-xl border border-primary-900/10 bg-white p-4 text-sm shadow-ambient transition hover:shadow-raised"
                       >
                         <ArrowLeft
-                          className="mt-1 h-4 w-4 shrink-0 text-accent-600"
+                          className="mt-1 h-4 w-4 shrink-0 text-accent-700"
                           aria-hidden="true"
                         />
                         <span>
@@ -239,7 +240,7 @@ export default async function ExpertLandingPage({ params }: Props) {
           </div>
           <p className="mt-8 text-sm text-primary-500">
             همه‌ی حالت‌های این سرویس را در{" "}
-            <Link href="/expert/" className="font-bold text-accent-600 hover:underline">
+            <Link href="/expert/" className="font-bold text-accent-700 hover:underline">
               فهرست حمل همراه با کارشناس
             </Link>{" "}
             ببینید.

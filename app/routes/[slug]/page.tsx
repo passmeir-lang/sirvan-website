@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/seo/JsonLd"
 import { serviceSchema } from "@/lib/schema"
 import { getRoute, routes } from "@/content/routes"
 import { faDigits } from "@/lib/utils"
+import { pageMetadata } from "@/lib/seo"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -21,11 +22,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const route = getRoute(slug)
   if (!route) return {}
-  return {
-    title: { absolute: route.metaTitle },
+  // pageMetadata کنونیکال، openGraph.url و توییتر را یکجا و سازگار می‌سازد
+  return pageMetadata({
+    title: route.metaTitle,
     description: route.metaDescription,
-    alternates: { canonical: `/routes/${route.slug}/` },
-  }
+    path: `/routes/${route.slug}/`,
+  })
 }
 
 export default async function RoutePage({ params }: Props) {
@@ -51,7 +53,7 @@ export default async function RoutePage({ params }: Props) {
       <div className="mx-auto max-w-page px-4 pt-6 md:px-8">
         <h1 className="text-3xl md:text-4xl">{route.title}</h1>
         <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-sm font-bold">
-          <RouteIcon className="h-4 w-4 text-accent-600" aria-hidden="true" />
+          <RouteIcon className="h-4 w-4 text-accent-700" aria-hidden="true" />
           {faDigits(route.distance)} · زمان تقریبی حمل: {route.duration}
         </p>
         <div className="mt-6 max-w-content space-y-4 text-primary-500">
@@ -89,13 +91,61 @@ export default async function RoutePage({ params }: Props) {
           <div className="mt-6">
             <Link
               href="/khodrobar/"
-              className="font-bold text-accent-600 underline underline-offset-4"
+              className="font-bold text-accent-700 underline underline-offset-4"
             >
               آشنایی کامل با کفی خودروبر سیروان
             </Link>
           </div>
         </Section>
       )}
+      {/* روند واقعی سفارش بین‌شهری — از قواعد موتور قیمت (pricing/document-fees.ts) */}
+      <Section
+        title={`از برآورد تا تحویل در مسیر ${route.destination}`}
+        lead="حمل بین‌شهری چند مرحله‌ی مشخص دارد؛ دانستن آن‌ها پیش از تماس، زمان هماهنگی را کوتاه می‌کند."
+      >
+        <ol className="grid max-w-content gap-4">
+          {[
+            {
+              t: "اطلاعاتی که هنگام تماس لازم است",
+              d: "آدرس دقیق مبدأ و مقصد، مدل خودرو، وضعیت آن (روشن می‌شود یا نه، تصادفی است یا نه)، زمان دلخواه بارگیری و ارزش تقریبی خودرو.",
+            },
+            {
+              t: "برآورد و تأیید قیمت",
+              d: "برآوردگر آنلاین بازه‌ی قیمت را از مسافت واقعی مسیر و گروه نرخ‌نامه‌ی خودرو نشان می‌دهد. این عدد برآورد است؛ قیمت نهایی پس از بررسی شرایط پشت تلفن و پیش از اعزام تأیید می‌شود.",
+            },
+            {
+              t: "بارنامه و بیمه‌نامه حمل",
+              d: "برای حمل بین‌شهری بارنامه و بیمه‌نامه حمل صادر می‌شود و هزینه‌ی آن بر اساس ارزش اعلامی خودرو، جداگانه در برآورد نشان داده می‌شود.",
+            },
+            {
+              t: "بارگیری و صورت‌جلسه",
+              d: "پیش از بارگیری، وضعیت ظاهری و کیلومتر خودرو با حضور شما یا نماینده‌تان ثبت می‌شود؛ در مقصد همان صورت‌جلسه مبنای تحویل است.",
+            },
+          ].map((step, i) => (
+            <li key={step.t} className="flex items-start gap-4">
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-900 font-black text-white"
+              >
+                {faDigits(String(i + 1))}
+              </span>
+              <span>
+                <span className="block font-black">{step.t}</span>
+                <span className="mt-1 block text-primary-500">{step.d}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-6 max-w-content text-sm text-primary-500">
+          راهنمای کامل مدارک:{" "}
+          <Link
+            href="/blog/barname-bime-haml-khodro/"
+            className="font-bold text-accent-700 underline underline-offset-4"
+          >
+            بارنامه و بیمه حمل خودرو؛ چک‌لیست حمل بین‌شهری
+          </Link>
+        </p>
+      </Section>
       {route.faqs && route.faqs.length > 0 && (
         <Section title="سوالات متداول این مسیر" tone="soft">
           <div className="max-w-content">
@@ -116,7 +166,7 @@ export default async function RoutePage({ params }: Props) {
           </Link>
           <Link
             href="/routes/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary-900/15 px-6 py-3 font-bold transition-colors hover:border-accent-600 hover:text-accent-600"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary-900/15 px-6 py-3 font-bold transition-colors hover:border-accent-600 hover:text-accent-700"
           >
             سایر مسیرهای بین‌شهری
           </Link>

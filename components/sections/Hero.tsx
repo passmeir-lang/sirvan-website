@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowLeft, BadgeCheck, Clock, MessageCircle, ShieldCheck } from "lucide-react"
+import { ArrowLeft, BadgeCheck, Clock, MessageCircle, ShieldCheck, Truck } from "lucide-react"
 import { CallButton } from "@/components/shared/CallButton"
 import { WhatsAppButton } from "@/components/shared/WhatsAppButton"
 import { TrustChip } from "@/components/shared/TrustChip"
@@ -30,21 +30,19 @@ export function Hero() {
       </div>
       <div className="relative mx-auto grid max-w-page items-center gap-10 px-4 py-14 md:px-8 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:py-24">
         <div className="flex flex-col items-start gap-6">
-          <p className="inline-flex items-center gap-2 rounded-full bg-success-600/15 px-4 py-1.5 text-sm font-bold text-success-100">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-600 opacity-60 motion-reduce:hidden" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success-600" />
-            </span>
-            همین حالا آماده اعزام هستیم
+          {/* برچسب ثابت خدمت اصلی — جایگزین نشانگر «زنده»ی چشمک‌زن که وضعیت واقعی ناوگان را نمی‌دانست */}
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-bold text-white/90">
+            <Truck className="h-4 w-4 text-accent-500" aria-hidden="true" />
+            کفی خودروبر · داخل تهران و بین‌شهری · شبانه‌روزی
           </p>
           <h1 className="max-w-3xl text-3xl leading-snug md:text-5xl md:leading-snug">
             {site.name}؛ متخصص کفی خودروبر و{" "}
             <span className="text-accent-500">حمل امن خودرو با کفی</span>
           </h1>
           <p className="max-w-content text-base text-white/70 md:text-lg">
-            خودروی لوکس، صفر، تصادفی یا روشن‌نشو — روی کفی استاندارد، با مهار از طوقه چرخ
-            و بیمه حمل، بدون یک متر حرکت روی زمین جابه‌جا می‌شود. امداد سیار و یدک‌کش هم
-            در کنار شماست. میانگین رسیدن کفی در تهران: {site.avgResponseTehran}.
+            خودروی لوکس، صفر، تصادفی یا روشن‌نشو — روی کفی استاندارد و با مهار از طوقه
+            چرخ، بدون یک متر حرکت روی زمین جابه‌جا می‌شود. امداد سیار و یدک‌کش هم در کنار
+            شماست. زمان معمول رسیدن کفی در تهران: {site.avgResponseTehran}.
           </p>
 
           {/* CTA اصلی — در موبایل تنها دکمه غالب، تمام‌عرض */}
@@ -88,7 +86,7 @@ export function Hero() {
 
           <div className="mt-2 flex flex-wrap gap-3">
             <TrustChip icon={Clock} label="۲۴ ساعته، ۷ روز هفته" />
-            <TrustChip icon={ShieldCheck} label="بیمه حمل خودرو" />
+            <TrustChip icon={ShieldCheck} label="بارنامه و بیمه‌نامه در حمل بین‌شهری" />
             <TrustChip icon={BadgeCheck} label="ناوگان کفی هیدرولیک مجهز" />
           </div>
         </div>
