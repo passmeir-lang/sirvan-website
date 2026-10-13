@@ -16,7 +16,7 @@ export function ExpertCtaBanner({
   subtitle?: string
 }) {
   return (
-    <div className="overflow-hidden rounded-3xl border border-primary-900/10 bg-primary-900 p-6 text-white shadow-raised md:p-8">
+    <div className="glass-feature overflow-hidden rounded-3xl border border-primary-900/10 bg-primary-900 p-6 text-white shadow-raised md:p-8">
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div className="max-w-content">
           <ExpertBadge />
@@ -81,7 +81,7 @@ export function ExpertServiceCard() {
   return (
     <Link
       href={EXPERT_SERVICE_PATH}
-      className="group flex h-full flex-col rounded-2xl border border-accent-500/40 bg-white p-6 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
+      className="glass-card group flex h-full flex-col rounded-2xl border border-accent-500/40 bg-white p-6 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
     >
       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-100 text-accent-700">
         <ShieldCheck className="h-5 w-5" aria-hidden="true" />

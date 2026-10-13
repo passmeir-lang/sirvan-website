@@ -23,7 +23,7 @@ export function Section({
       id={id}
       className={cn(
         "py-16 md:py-24",
-        tone === "soft" && "bg-surface",
+        tone === "soft" && "glass-section bg-surface",
         tone === "dark" && "bg-primary-900 text-white",
         className,
       )}

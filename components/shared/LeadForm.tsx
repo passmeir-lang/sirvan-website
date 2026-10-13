@@ -52,7 +52,7 @@ export function LeadForm({
   const dark = tone === "dark"
   const cardClass = dark
     ? "rounded-3xl border border-primary-700 bg-primary-800 p-5"
-    : "rounded-3xl border border-primary-900/10 bg-white p-5 shadow-ambient"
+    : "glass-form rounded-3xl border border-primary-900/10 bg-white p-5 shadow-ambient"
   const labelClass = dark
     ? "text-xs font-bold text-surface"
     : "text-xs font-bold text-primary-900"

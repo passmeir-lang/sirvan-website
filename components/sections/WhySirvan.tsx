@@ -47,7 +47,7 @@ export function WhySirvan() {
           return (
             <li
               key={r.title}
-              className="rounded-xl border border-primary-900/10 bg-white p-6 shadow-ambient"
+              className="glass-card rounded-xl border border-primary-900/10 bg-white p-6 shadow-ambient"
             >
               <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-100 text-accent-700">
                 <Icon className="h-6 w-6" aria-hidden="true" />

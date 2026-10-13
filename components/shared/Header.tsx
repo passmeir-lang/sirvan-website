@@ -18,8 +18,8 @@ import { MobileNav } from "@/components/shared/MobileNav"
  */
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-primary-900/95 text-white backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-3 px-4 md:px-8">
+    <header className="glass-header sticky top-0 z-40 text-white">
+      <div className="glass-header-inner mx-auto flex h-16 max-w-page items-center justify-between gap-3 px-4 md:px-8">
         <Link
           href="/"
           aria-label={site.name}
