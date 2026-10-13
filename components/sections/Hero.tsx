@@ -38,7 +38,7 @@ export function Hero() {
 
           {/* CTA اصلی — در موبایل تنها دکمه غالب، تمام‌عرض */}
           <div className="w-full sm:w-auto">
-            <CallButton size="lg" showNumber className="w-full shadow-raised sm:w-auto" />
+            <CallButton size="lg" showNumber className="hero-call w-full shadow-raised sm:w-auto" />
 
             {/* اقدامات ثانویه موبایل — کم‌وزن، بدون رقابت بصری با CTA اصلی */}
             <div className="glass-secondary mt-3 flex items-center justify-center gap-5 sm:hidden">

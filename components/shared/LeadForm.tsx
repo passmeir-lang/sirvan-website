@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { BadgeCheck, Loader2, Phone, ShieldCheck } from "lucide-react"
+import { BadgeCheck, Loader2, MessageCircle, Phone, ShieldCheck } from "lucide-react"
 import { site, telLink, waLink } from "@/config/site"
 import { readSource } from "@/lib/track"
 
@@ -60,12 +60,13 @@ export function LeadForm({
     ? "mt-1.5 w-full rounded-2xl border border-primary-700 bg-primary-900 px-3.5 py-2.5 text-sm text-surface outline-none transition placeholder:text-primary-300/70 focus:border-accent-500/60"
     : "mt-1.5 w-full rounded-2xl border border-primary-900/15 bg-surface px-3.5 py-2.5 text-sm text-primary-900 outline-none transition placeholder:text-primary-500 focus:border-accent-500"
   const hintClass = dark
-    ? "text-2xs leading-6 text-primary-300"
-    : "text-2xs leading-6 text-primary-500"
+    ? "text-sm leading-7 text-primary-300"
+    : "text-sm leading-7 text-primary-500"
 
   const waMessage =
     "سلام؛ درخواست " +
     selected +
+    (name ? " — نام: " + name : "") +
     (city ? " — " + city : "") +
     (note ? " — " + note : "") +
     (phone ? " — شماره‌ی من: " + phone : "")
@@ -125,23 +126,34 @@ export function LeadForm({
               dark ? "text-base font-black text-surface" : "text-base font-black"
             }
           >
-            {"ثبت شد — منتطر تماس ما باشید"}
+            {"ثبت شد — منتظر تماس ما باشید"}
           </h2>
         </div>
         <p className={"mt-2 " + hintClass}>
           {
-            "درخواست شما برای تیم پاسخگویی فرستاده شد. اگر عجله دارید، مستقیم تماس بگیرید — شبانه‌روزی پاسخگوییم."
+            "درخواست شما در سامانه ثبت شد. اگر عجله دارید، مستقیم تماس بگیرید یا یک نسخه از مشخصات را در واتساپ ارسال کنید."
           }
         </p>
         <a
           href={telLink()}
           data-analytics="call-click-lead-success"
-          className="mt-3 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-accent-500 px-5 text-sm font-black text-primary-900"
+          className="call-with-number mt-3 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-accent-500 px-5 text-sm font-black text-primary-900"
         >
           <Phone className="h-4 w-4" aria-hidden="true" />
-          {"تماس فوری"}
-          <span className="ltr-numbers">{site.primaryPhone.display}</span>
+          <span className="whitespace-nowrap">تماس فوری</span>
+          <span className="call-number ltr-numbers whitespace-nowrap">{site.primaryPhone.display}</span>
         </a>
+        <a
+          href={waLink(waMessage)}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-analytics="whatsapp-click-lead-success"
+          className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-success-700/40 bg-success-100 px-4 text-sm font-bold text-success-700"
+        >
+          <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          ارسال یک نسخه در واتساپ
+        </a>
+        <p className={"mt-2 " + hintClass}>این گزینه واتساپ را باز می‌کند؛ ارسال پیام با تأیید خود شما انجام می‌شود.</p>
       </div>
     )
   }
@@ -266,7 +278,7 @@ export function LeadForm({
       <p className={"mt-3 flex items-start gap-1.5 " + hintClass}>
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {
-          "شماره‌ی شما فقط برای همین درخواست استفاده می‌شود و در اختیار هیچ شخص دیگری قرار نمی‌گیرد."
+          "اطلاعات شما برای پیگیری همین درخواست ذخیره می‌شود؛ در صورت فعال‌بودن اعلان، برای تیم پاسخگویی به ایمیل یا تلگرام ارسال می‌شود."
         }
       </p>
     </form>

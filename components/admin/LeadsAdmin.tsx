@@ -11,8 +11,16 @@ import {
   RefreshCw,
 } from "lucide-react"
 import { contactSourceLabel, summarizeContacts } from "@/lib/contact-summary"
+import type { NotificationReport, AlertState } from "@/server/lead-notifications"
 import type { LeadListResponse, LeadRecord, StatsResponse } from "@/server/leads"
 
+const alertLabel = (state?: AlertState) => ({
+  disabled: "غیرفعال — تنظیم نشده",
+  misconfigured: "تنظیمات ناقص یا نامعتبر",
+  pending: "در حال ارسال",
+  accepted: "پذیرفته‌شده توسط سرویس",
+  failed: "ارسال ناموفق — نیاز به بررسی",
+}[state ?? "disabled"])
 const number = (value: number) => value.toLocaleString("fa-IR")
 const dayLabel = (day: string) =>
   new Intl.DateTimeFormat("fa-IR", {
@@ -53,6 +61,8 @@ export function LeadsAdmin() {
   const [error, setError] = useState("")
   const [moreError, setMoreError] = useState("")
   const [more, setMore] = useState(false)
+  const [retryingId, setRetryingId] = useState<string | null>(null)
+  const [notificationError, setNotificationError] = useState("")
   useEffect(() => {
     let active = true
     setStatus("loading")
@@ -107,6 +117,24 @@ export function LeadsAdmin() {
     }
   }
 
+  async function retryNotification(lead: LeadRecord) {
+    if (retryingId) return
+    setRetryingId(lead.id)
+    setNotificationError("")
+    try {
+      const response = await fetch("/api/admin/lead-notification", {
+        method: "POST", credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: lead.id, createdAt: lead.createdAt }),
+      })
+      const body = await response.json().catch(() => null) as { ok?: boolean; error?: string; notification?: NotificationReport } | null
+      if (!response.ok || !body?.ok || !body.notification) throw new Error(body?.error ?? "اعلان ارسال نشد؛ دسترسی مدیریت و تنظیمات سرویس را بررسی کنید.")
+      setLeads((previous) => previous.map((row) => row.id === lead.id ? { ...row, notification: body.notification } : row))
+    } catch (reason) {
+      setNotificationError(reason instanceof Error ? reason.message : "ارسال اعلان ناموفق بود.")
+    } finally { setRetryingId(null) }
+  }
+
   const summary = stats ? summarizeContacts(stats) : null
   const cards = summary
     ? [
@@ -150,6 +178,7 @@ export function LeadsAdmin() {
               عملکرد راه‌های ارتباطی سایت؛ بدون نمایش آمار ساختگی.
             </p>
           </div>
+          <Link href="/admin/notifications/" className="inline-flex min-h-11 items-center rounded-xl border border-blue-300 bg-blue-50 px-4 text-sm font-bold text-blue-800">تنظیمات اعلان فرم‌ها</Link>
           <Link
             href="/admin/pricing/"
             className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold"
@@ -324,7 +353,7 @@ export function LeadsAdmin() {
               <h2 className="text-xl font-black">درخواست‌های ثبت‌شده مشتریان</h2>
               <p className="mb-4 mt-2 text-sm text-slate-600">
                 تازه‌ترین فرم‌ها در دوره نگهداری ۱۸۰ روزه؛ مستقل از بازه گزارش بالا.
-                شماره‌ها فقط در این پنل خصوصی نمایش داده می‌شوند.
+                شماره‌ها فقط در این پنل خصوصی نمایش داده می‌شوند. وضعیت اعلان به معنی پذیرش توسط سرویس است، نه تأیید رسیدن به صندوق ایمیل یا خوانده‌شدن پیام.
               </p>
               {leads.length === 0 ? (
                 <p className="rounded-xl border border-slate-200 bg-white p-5 text-slate-600">
@@ -360,6 +389,24 @@ export function LeadsAdmin() {
                         <dt className="text-slate-600">ثبت</dt>
                         <dd>{timeLabel(lead.createdAt)}</dd>
                       </dl>
+                      <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
+                        {lead.notification ? (
+                          <div className="space-y-2">
+                            <p><b>اعلان ایمیل:</b> {alertLabel(lead.notification.email.state)}</p>
+                            <p><b>اعلان تلگرام:</b> {alertLabel(lead.notification.telegram.state)}</p>
+                            {Boolean(lead.notification.targets?.length) && <ul className="space-y-2 border-t border-slate-200 pt-2">{lead.notification.targets?.map(target => <li key={target.id} className="min-w-0 break-all"><bdi>{target.label}</bdi>: {alertLabel(target.state)}</li>)}</ul>}
+                          </div>
+                        ) : <p className="text-slate-600">وضعیت اعلان ثبت نشده؛ درخواست قدیمی است یا پردازش هنوز کامل نشده.</p>}
+                        <button
+                          type="button"
+                          onClick={() => void retryNotification(lead)}
+                          disabled={retryingId !== null || Boolean(lead.notification?.email.state === "accepted" && lead.notification?.telegram.state === "accepted")}
+                          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 font-bold disabled:opacity-50"
+                        >
+                          <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          {retryingId === lead.id ? "در حال ارسال…" : "ارسال / تلاش دوبارهٔ اعلان"}
+                        </button>
+                      </div>
                       {lead.note && (
                         <p className="mt-3 break-words border-t border-slate-200 pt-3 text-sm leading-7 text-slate-600">
                           {lead.note}
@@ -369,6 +416,7 @@ export function LeadsAdmin() {
                   ))}
                 </div>
               )}
+              {notificationError && <p role="alert" className="mt-3 text-sm text-danger-700">{notificationError}</p>}
               {cursor && (
                 <button
                   type="button"

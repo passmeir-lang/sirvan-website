@@ -22,3 +22,13 @@ ACCESS_AUD=
 # از https://platform.neshan.org/panel بسازید؛ دسترسی Search, Reverse, Direction (no-traffic).
 # این کلید فقط سمت سرور (Pages Functions) خوانده می‌شود و هرگز به مرورگر نمی‌رسد.
 NESHAN_API_KEY=
+
+# اعلان فرم‌ها (اختیاری؛ فقط سمت سرور)
+# فرستنده باید متعلق به دامنه تأییدشده در Resend باشد. گیرنده می‌تواند ایمیل شما باشد.
+RESEND_API_KEY=
+LEAD_EMAIL_FROM=
+LEAD_EMAIL_TO=
+
+# اعلان تلگرام (اختیاری؛ گفتگو باید به ربات اجازه پیام‌دادن داشته باشد)
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=

@@ -14,7 +14,8 @@ import { MobileNav } from "@/components/shared/MobileNav"
  *   • زیر ۱۰۲۴px: لوگو + دکمه «منو» (کشویی، دسترس‌پذیر) + دکمه تماس
  *   • ۱۰۲۴ تا ۱۲۷۹px: ۵ لینک اصلی + «منو» برای بقیه
  *   • ۱۲۸۰px به بالا: همه لینک‌ها، بدون دکمه منو
- * دکمه تماس در همه عرض‌ها برجسته‌ترین اقدام باقی می‌ماند.
+ * در موبایل، هدر فقط لوگو و منو دارد؛ تماس و واتساپ در نوار پایین‌اند.
+ * در دسکتاپ که نوار پایین پنهان است، تماس در هدر باقی می‌ماند.
  */
 export function Header() {
   return (
@@ -33,7 +34,7 @@ export function Header() {
           <a
             href={telLink()}
             data-analytics="call-click-header"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-500 px-4 py-2 font-black text-primary-900 transition-colors hover:bg-accent-600"
+            className="hidden min-h-11 items-center gap-2 rounded-full bg-accent-500 px-4 py-2 font-black text-primary-900 transition-colors hover:bg-accent-600 lg:inline-flex"
           >
             <Phone className="h-4 w-4" aria-hidden="true" />
             <span className="ltr-numbers hidden sm:inline">
