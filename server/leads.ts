@@ -7,7 +7,8 @@
  * IP ، انگشت‌نگاری مرورگر و کوکی رهگیری ذخیره نمی‌شود.
  */
 
-import type { Env, KVNamespace } from "./env"
+import type { KVNamespace } from "./env"
+import type { NotificationReport } from "./lead-notifications"
 
 /* ═════ کلیدهای KV ════════════════════════════════
  * lead:<مهرزمان معکوس>:<شناسه>  → یک درخواست تماس
@@ -44,6 +45,8 @@ export type LeadRecord = LeadPayload & {
   createdAt: string
   /** کد کشور لبه‌ی Cloudflare — فقط برای تشخیص ترافیک غیرمرتبط */
   country?: string
+  /** Only attached by the protected admin API; not part of the public form response. */
+  notification?: NotificationReport
 }
 
 export type LeadCreateResponse = { ok: true; id: string }
@@ -185,40 +188,5 @@ export async function bumpStat(kv: KVNamespace, key: string): Promise<void> {
   await kv.put(key, String(next), { expirationTtl: STAT_TTL_SECONDS })
 }
 
-/* ═════ اعلان فوری ══════════════════════════════════ */
-
-/**
- * اگر ربات تلگرام تنطیم شده باشد، لید فوری برای مالک فرستاده می‌شود.
- * در این کسب‌وکار سرعت پاسخ = فروش؛ پس اعلان بلافاصله مهم‌تر از گزارش روزانه است.
- * خطای اعلان هرگز باعث شکست ثبت لید نمی‌شود.
- */
-export async function notifyLead(env: Env, lead: LeadRecord): Promise<void> {
-  const token = env.TELEGRAM_BOT_TOKEN
-  const chat = env.TELEGRAM_CHAT_ID
-  if (!token || !chat) return
-
-  const lines = [
-    "\u{1F535} درخواست تماس تازه",
-    "شماره: " + lead.phone,
-    lead.name ? "نام: " + lead.name : "",
-    lead.service ? "سرویس: " + lead.service : "",
-    lead.city ? "منطقه: " + lead.city : "",
-    lead.note ? "توضیح: " + lead.note : "",
-    "منبع: " + (lead.source ?? "direct") + (lead.campaign ? " / " + lead.campaign : ""),
-    lead.path ? "صفحه: " + lead.path : "",
-  ].filter(Boolean)
-
-  try {
-    await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chat,
-        text: lines.join("\n"),
-        disable_web_page_preview: true,
-      }),
-    })
-  } catch {
-    /* اعلان بهتر است انجام شود، ولی ثبت لید حیاتی است */
-  }
-}
+/* Server-only channels, with persisted delivery-attempt status. */
+export { notifyLead } from "./lead-notifications"

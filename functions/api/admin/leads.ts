@@ -15,6 +15,7 @@ import { guarded, jsonError, jsonResponse, methodNotAllowed } from "../../../ser
 import { LEAD_PREFIX } from "../../../server/leads"
 import type { LeadListResponse, LeadRecord } from "../../../server/leads"
 
+import { readNotificationReport } from "../../../server/lead-notifications"
 import { readContactStats } from "../../../server/contact-stats"
 
 const MAX_LEADS = 100
@@ -59,7 +60,9 @@ export const onRequest = (context: PagesContext): Promise<Response> =>
       const raw = await kv.get(key.name)
       if (!raw) continue
       try {
-        leads.push(JSON.parse(raw) as LeadRecord)
+        const lead = JSON.parse(raw) as LeadRecord
+        lead.notification = await readNotificationReport(context.env, lead.id)
+        leads.push(lead)
       } catch {
         /* رکورد خراب را نادیده می‌گیریم تا کل فهرست از کار نیفتد */
       }

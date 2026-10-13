@@ -29,6 +29,7 @@ export function CallButton({
       data-analytics="call-click"
       className={cn(
         "inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-bold transition-colors",
+        showNumber && "call-with-number",
         size === "md" && "px-6 py-3 text-base",
         size === "lg" && "px-8 py-4 text-lg",
         variant === "solid" && "bg-accent-500 text-primary-900 hover:bg-accent-600",
@@ -38,10 +39,10 @@ export function CallButton({
         className,
       )}
     >
-      <Phone className="h-5 w-5" aria-hidden="true" />
-      <span>{label}</span>
+      <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
+      <span className="call-label whitespace-nowrap">{label}</span>
       {showNumber && (
-        <span className="ltr-numbers font-black">{site.primaryPhone.display}</span>
+        <span className="call-number ltr-numbers whitespace-nowrap font-black">{site.primaryPhone.display}</span>
       )}
     </a>
   )

@@ -79,7 +79,7 @@ export const onRequest = (context: PagesContext): Promise<Response> =>
       // The customer request is already saved; a failed counter must not report form failure.
     }
 
-    // اعلان تلگرام پاسخ را معطل نمی‌کند
+    // اعلان ایمیل/تلگرام پاسخ را معطل نمی‌کند؛ ثبت فرم از نتیجه اعلان مستقل است
     context.waitUntil(notifyLead(context.env, lead))
 
     return jsonResponse({ ok: true, id } satisfies LeadCreateResponse)
