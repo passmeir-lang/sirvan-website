@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { BadgeCheck, Loader2, Phone, ShieldCheck } from "lucide-react"
 import { site, telLink, waLink } from "@/config/site"
-import { readSource, track } from "@/lib/track"
+import { readSource } from "@/lib/track"
 
 /**
  * فرم «شما تماس بگیرید» — دریچه‌ی دوم تبدیل
@@ -98,7 +98,7 @@ export function LeadForm({
         { ok: true } | { ok: false; error?: string } | null
 
       if (response.ok && data && data.ok) {
-        track("lead", selected)
+        // ثبت موفق فرم فقط در سرور شمرده می‌شود؛ شمارش دوباره در مرورگر ممنوع.
         setState("done")
         return
       }

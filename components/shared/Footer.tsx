@@ -9,7 +9,7 @@ import { routes } from "@/content/routes"
 /** فوتر — NAP کامل + لینک‌سازی داخلی خدمات و مناطق (مهم برای سئوی محلی) */
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-primary-900 pb-24 text-white lg:pb-0">
+    <footer className="border-t border-white/10 bg-primary-900 text-white">
       <div className="mx-auto max-w-page px-4 py-14 md:px-8 md:py-16 lg:py-20">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-10">
           <div>

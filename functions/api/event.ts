@@ -18,7 +18,7 @@ const ALLOWED = new Set([
   "pageview",
   "call",
   "whatsapp",
-  "lead",
+  "instagram",
   "estimate-start",
   "estimate-done",
   "quote-request",
@@ -41,6 +41,10 @@ export const onRequest = (context: PagesContext): Promise<Response> =>
   guarded(async () => {
     if (context.request.method.toUpperCase() !== "POST") return methodNotAllowed(["POST"])
 
+    const origin = context.request.headers.get("origin")
+    if (origin && origin !== new URL(context.request.url).origin)
+      return new Response(null, { status: 204, headers: NO_CONTENT })
+
     const kv = context.env.PRICING_KV
     if (!kv) return new Response(null, { status: 204, headers: NO_CONTENT })
 
@@ -51,6 +55,8 @@ export const onRequest = (context: PagesContext): Promise<Response> =>
     if (!body.ok) return new Response(null, { status: 204, headers: NO_CONTENT })
 
     const rawEvent = clean(body.value.event, "other")
+    // Only /api/lead can register a saved form. Old cached clients must not double-count it.
+    if (rawEvent === "lead") return new Response(null, { status: 204, headers: NO_CONTENT })
     const event = ALLOWED.has(rawEvent) ? rawEvent : "other"
     const source = clean(body.value.source, "direct")
     const campaign = clean(body.value.campaign, "")

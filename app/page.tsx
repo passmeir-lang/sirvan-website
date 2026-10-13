@@ -222,7 +222,11 @@ export default function HomePage() {
           ))}
         </ul>
       </Section>
-      <ExpertCtaBanner />
+      <section id="expert-service-banner" aria-label="معرفی حمل همراه با کارشناس" className="scroll-mt-24 bg-white px-4 pb-12 pt-4 md:px-8 md:pb-16">
+        <div className="mx-auto max-w-page">
+          <ExpertCtaBanner />
+        </div>
+      </section>
       <CtaBand />
     </>
   )
