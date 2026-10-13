@@ -32,6 +32,11 @@ export const site = {
   whatsappNumber: "989102557092",
   whatsappPrefill: "سلام، برای حمل یا امداد خودرو نیاز به راهنمایی دارم.",
 
+  instagram: {
+    handle: "kafi_khodrobarsirvan",
+    url: "https://www.instagram.com/kafi_khodrobarsirvan/",
+  },
+
   contactPerson: "خالدیان",
 
   city: "تهران",

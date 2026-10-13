@@ -243,48 +243,18 @@ export function YadakTariffGroupsCard({ config, update }: SectionProps) {
                 </div>
               )}
 
-              {/* ستون «کفی خودروبر» — قیمت کفی و «همراه با کارشناس» در تهران و البرز */}
+              {/* ستون کفی فقط مرجع سند است؛ قیمت فعال کفی در بخش سرویس‌هاست. */}
               {!isQuote && group.flatbed ? (
-                <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50/40 p-3 dark:border-primary-600 dark:bg-primary-800/40">
-                  <div className="mb-2 text-xs font-bold text-slate-700 dark:text-slate-200">
-                    ستون «کفی خودروبر» همین گروه
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {(
-                      [
-                        ["entryFee", "ورودی کفی", entryField],
-                        ["perKm", "کیلومتری کفی", perKmField],
-                      ] as const
-                    ).map(([key, label, field]) => (
-                      <div key={key}>
-                        <div className="mb-1 text-xs text-slate-500">{label}</div>
-                        <SmartCell
-                          field={field}
-                          value={group.flatbed?.[key] ?? 0}
-                          onChange={(v) =>
-                            update(
-                              (d) => {
-                                const g = d.yadakKesh.groups.find(
-                                  (x) => x.id === group.id,
-                                )
-                                if (g?.flatbed) g.flatbed[key] = Number(v) || 0
-                              },
-                              `تغییر ${label} ${group.label}`,
-                              SECTION,
-                            )
-                          }
-                        />
-                        {source?.flatbed ? (
-                          <SourceDelta
-                            current={group.flatbed?.[key] ?? 0}
-                            source={source.flatbed[key]}
-                            currency={currency}
-                            label={label}
-                          />
-                        ) : null}
-                      </div>
-                    ))}
-                  </div>
+                <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50/40 p-3 text-sm text-slate-700 dark:border-primary-600 dark:bg-primary-800/40 dark:text-slate-200">
+                  <p className="font-bold">ستون کفی نرخ‌نامه — فقط مرجع سند</p>
+                  <p className="mt-2">
+                    ورودی: {group.flatbed.entryFee.toLocaleString("fa-IR")} {currency}؛
+                    کیلومتری: {group.flatbed.perKm.toLocaleString("fa-IR")} {currency}
+                  </p>
+                  <p className="mt-2">
+                    این ستون در محاسبه سایت استفاده نمی‌شود. قیمت کفی و بخش حمل
+                    «همراه با کارشناس» را از بخش «سرویس‌ها» و ضرایب عمومی تنظیم کنید.
+                  </p>
                 </div>
               ) : null}
 

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { Instagram } from "lucide-react"
 import { Logo } from "@/components/shared/Logo"
 import { site, waLink } from "@/config/site"
 import { serviceHref, services } from "@/content/services"
@@ -133,6 +134,18 @@ export function Footer() {
                   className="inline-block py-1 transition-colors hover:text-white"
                 >
                   پیام در واتساپ
+                </a>
+              </li>
+              <li>
+                <a
+                  href={site.instagram.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 py-2 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                  aria-label={`اینستاگرام خودروبر سیروان: ${site.instagram.handle} (در تب جدید)`}
+                >
+                  <Instagram className="h-5 w-5" aria-hidden="true" />
+                  اینستاگرام سیروان
                 </a>
               </li>
               <li>{site.hoursHuman}</li>
