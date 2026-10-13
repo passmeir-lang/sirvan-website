@@ -573,108 +573,42 @@ const HIDE = "\u0645\u062a\u0646 \u0641\u0646\u06cc"
 
 /* ═════════ جمع‌بندی ═════════ */
 
-/* ═════════ ۱۰) کفی خودروبر — ستون کفی همان نرخ‌نامه (تهران و البرز) ═════════ */
+/* ═════════ ۱۰) کفی — مدل عمومی نسخه آپلودشده؛ نیسان بدون تغییر ═════════ */
 
-console.log("\n۱۰) کفی خودروبر و «همراه با کارشناس» — ستون «کفی خودروبر»")
+console.log("\n۱۰) کفی و بخش حمل همراه با کارشناس — مدل عمومی")
 {
-  const FLATBED = [
-    { model: "pride", entry: 2_000_000, perKm: 75_000 },
-    { model: "soren", entry: 2_800_000, perKm: 100_000 },
-    { model: "shahin", entry: 4_000_000, perKm: 120_000 },
-    { model: "sonata", entry: 5_000_000, perKm: 145_000 },
-    /* خانه کفی ردیف بدون یخچال خالی است ← نرخ کفی گروه چهارم */
-    { model: "nissan-vanet-plain", entry: 5_000_000, perKm: 145_000 },
-  ]
-  for (const row of FLATBED) {
+  for (const model of ["pride", "soren", "shahin", "sonata", "nissan-vanet-plain"]) {
     for (const km of [1, 10, 30]) {
       const r = run({
-        serviceId: "kafi",
-        distanceKm: km,
-        vehicleModelId: row.model,
-        tripScope: "local",
+        serviceId: "kafi", vehicle: "sedan", condition: "running",
+        distanceKm: km, vehicleModelId: model, tripScope: "local",
       })
-      check(r.usedYadakEngine === true, `کفی ${row.model} @${km}km: موتور نرخ‌نامه`)
-      eq(
-        r.transportTotal,
-        row.entry + km * row.perKm,
-        `کفی ${row.model} @${km}km: ورودی + کیلومتری`,
-      )
-      eq(
-        r.expectedPrice,
-        row.entry + km * row.perKm,
-        `کفی ${row.model} @${km}km: مبلغ نهایی (بدون بیمه/بارنامه)`,
-      )
+      check(r.usedYadakEngine !== true, `کفی ${model} @${km}km: موتور عمومی`)
+      eq(r.transportTotal, 3_500_000 + km * 43_000, `کفی ${model} @${km}km: پایه + مسافت`)
+      eq(r.expectedPrice, Math.round((3_500_000 + km * 43_000) / 50_000) * 50_000, "گرد کردن نسخه آپلودشده")
     }
   }
-
-  /* شرایط ویژه روی کفی هم همان ۲۰٪ ها */
-  const night = run({
-    serviceId: "kafi",
-    distanceKm: 10,
-    vehicleModelId: "pride",
-    tripScope: "local",
-    night: true,
-  })
-  eq(
-    night.transportTotal,
-    Math.round((2_000_000 + 10 * 75_000) * 1.2),
-    "کفی گروه ۱، ۱۰ کیلومتر، شب: +۲۰٪",
-  )
-
-  /* گروه پنجم — کفی هم توافقی */
-  const g5 = run({
-    serviceId: "kafi",
-    distanceKm: 10,
-    vehicleModelId: "land-cruiser",
-    tripScope: "local",
-  })
-  noFakeNumber(g5, "کفی گروه پنجم (لندکروزر)")
-
-  /* همراه با کارشناس = کفی + کارشناسی ثابت، دقیقاً یک بار */
   const expert = run({
-    serviceId: "expert-flatbed",
-    distanceKm: 10,
-    vehicleModelId: "soren",
-    tripScope: "local",
-    needsInspection: true,
-    selectedAddOns: [],
+    serviceId: "expert-flatbed", vehicle: "sedan", condition: "running",
+    distanceKm: 10, vehicleModelId: "soren", tripScope: "local",
+    needsInspection: true, selectedAddOns: [],
   })
-  eq(expert.transportTotal, 2_800_000 + 10 * 100_000, "همراه با کارشناس: حمل از ستون کفی")
-  eq(expert.addOnTotal, 3_500_000, "همراه با کارشناس: کارشناسی ثابت یک بار")
-  eq(expert.expectedPrice, 3_800_000 + 3_500_000, "همراه با کارشناس: جمع")
-
-  /* سقف داخل تهران روی حمل کفی هم اعمال می‌شود (کارشناسی جداست) */
+  eq(expert.transportTotal, 3_500_000 + 10 * 43_000, "همراه با کارشناس: حمل عمومی")
+  eq(expert.inspectionTotal, 3_500_000, "کارشناسی ثابت، دقیقاً یک بار")
+  eq(expert.expectedPrice, 7_450_000, "حمل و کارشناسی با گرد کردن")
   const capped = run({
-    serviceId: "kafi",
-    distanceKm: 20,
-    vehicleModelId: "sonata",
-    tripScope: "tehran-local",
+    serviceId: "kafi", vehicle: "lux", condition: "running",
+    distanceKm: 80, vehicleModelId: "sonata", tripScope: "tehran-local",
   })
-  check(
-    capped.tehranCap?.applied === true,
-    "کفی گروه ۴ داخل تهران: سقف ۵ میلیون اعمال شد",
-  )
-  eq(capped.expectedPrice, 5_000_000, "کفی گروه ۴ داخل تهران: مبلغ = سقف")
-
-  /* بین‌شهری: نرخ‌نامه تهران و البرز اعمال نمی‌شود */
+  check(capped.tehranCap?.applied === true, "سقف پنج میلیون حمل داخل تهران محفوظ")
+  eq(capped.expectedPrice, 5_000_000, "سقف کفی داخل تهران")
   const inter = run({
-    serviceId: "kafi",
-    distanceKm: 450,
-    tripScope: "intercity",
-    vehicle: "sedan",
-    vehicleModelId: null,
-    originCity: "تهران",
-    destinationCity: "مشهد",
+    serviceId: "kafi", distanceKm: 450, intercity: true, tripScope: "intercity",
+    vehicle: "sedan", vehicleModelId: null, originCity: "تهران", destinationCity: "مشهد",
   })
-  check(
-    inter.usedYadakEngine !== true,
-    "کفی بین‌شهری: موتور عمومی / جدول شهرها (نه نرخ‌نامه تهران)",
-  )
-  check(inter.expectedPrice > 0 && inter.quote == null, "کفی بین‌شهری: قیمت عددی دارد")
-
-  /* یدک‌کش از ستون نیسان، نه کفی */
+  check(inter.usedYadakEngine !== true && inter.expectedPrice > 0, "بین‌شهری: جدول شهرها / موتور عمومی محفوظ")
   const tow = run({ distanceKm: 10, vehicleModelId: "pride" })
-  eq(tow.transportTotal, 1_600_000 + 10 * 60_000, "یدک‌کش همچنان از ستون نیسان جرثقیل")
+  eq(tow.transportTotal, 1_600_000 + 10 * 60_000, "نیسان: تعرفه جدید بدون تغییر")
 }
 
 /* ═════════ ۱۱) پوشش کامل فهرست خودروهای نرخ‌نامه جدید ═════════ */
@@ -815,8 +749,8 @@ console.log("\n۱۲) پیکربندی ذخیره‌شده با نرخ‌نامه
   eq(g1.entryFee, 1_600_000, "مهاجرت: ورودی گروه ۱ از نرخ‌نامه جدید")
   eq(g1.flatbed?.entryFee ?? -1, 2_000_000, "مهاجرت: ستون کفی اضافه شد")
   check(
-    (migrated.yadakKesh.flatbedServiceIds ?? []).includes("kafi"),
-    "مهاجرت: کفی به ستون کفی وصل شد",
+    (migrated.yadakKesh.flatbedServiceIds ?? []).length === 0,
+    "مهاجرت: کفی به موتور عمومی برگشت",
   )
   const kept = migrateConfig(JSON.parse(JSON.stringify(base)))
   eq(kept.yadakKesh.groups[0].entryFee, 1_600_000, "مهاجرت هم‌ویرایش: دست‌نخورده")

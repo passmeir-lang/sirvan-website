@@ -1363,13 +1363,6 @@ const YADAK_SPECIAL_CONDITIONS_LOOKUP = new Map<string, { percent: Percent }>(
   ]),
 )
 
-/** آیا ستون «کفی خودروبر» در گروه‌های پیکربندی فعلی ثبت شده است؟ */
-function hasFlatbedColumn(rules: YadakKeshRules): boolean {
-  return (rules.groups ?? []).some(
-    (group) => group.pricingMode === "formula" && group.flatbed != null,
-  )
-}
-
 /** این سرویس از کدام ستون نرخ‌نامه قیمت می‌گیرد؟ */
 export function tariffColumnFor(
   serviceId: string | null | undefined,
@@ -1380,22 +1373,17 @@ export function tariffColumnFor(
 }
 
 /**
- * آیا این سرویس باید با موتور گروه‌بندی نرخ‌نامه محاسبه شود؟
- *
- *   • یدک‌کش: همیشه (ستون «نیسان جرثقیل»).
- *   • کفی و «همراه با کارشناس»: فقط سفرهای داخل استان تهران و البرز
- *     (ستون «کفی خودروبر»). نرخ‌نامه فقط برای تهران و البرز است، پس سفر
- *     بین‌شهری کفی همچنان از جدول تعرفه شهرها و موتور عمومی قیمت می‌گیرد.
- *     تا وقتی مبدأ و مقصد معلوم نیست (tripScope خالی)، سفر محلی فرض می‌شود.
+ * موتور نرخ‌نامه فقط برای نیسان یدک‌کش است.
+ * کفی (و بخش حمل همراه با کارشناس) در تمام دامنه‌های سفر به مدل عمومی
+ * نسخه آپلودشده برگشته است؛ اتصال قدیمی ذخیره‌شده در KV هم نادیده گرفته می‌شود.
  */
 export function usesYadakEngine(
   serviceId: string,
   rules: YadakKeshRules | undefined,
-  tripScope?: TripScope | null,
+  _tripScope?: TripScope | null,
 ): boolean {
-  if (!rules || !rules.enabled) return false
-  if (serviceId === rules.serviceId) return true
-  if (!(rules.flatbedServiceIds ?? []).includes(serviceId)) return false
-  if (tripScope === "intercity") return false
-  return hasFlatbedColumn(rules)
+  // امضا برای سازگاری فراخوان‌ها حفظ شده؛ دامنه سفر دیگر اتصال کفی را عوض نمی‌کند.
+  void _tripScope
+  if (serviceId === "kafi" || serviceId === "expert-flatbed") return false
+  return Boolean(rules?.enabled && serviceId === rules.serviceId)
 }

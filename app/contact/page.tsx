@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { pageMetadata } from "@/lib/seo"
-import { Clock, MapPin, Phone } from "lucide-react"
+import { Clock, Instagram, MapPin, Phone } from "lucide-react"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { Section } from "@/components/shared/Section"
 import { CallButton } from "@/components/shared/CallButton"
@@ -67,6 +67,21 @@ export default function ContactPage() {
               ))}
             </ul>
             <p className="mt-3 text-sm text-primary-500">مسئول پاسخگویی: آقای خالدیان</p>
+          </div>
+          <div className="rounded-xl bg-white p-6 shadow-ambient">
+            <h3 className="flex items-center gap-2 font-bold">
+              <Instagram className="h-5 w-5 text-accent-700" aria-hidden="true" />
+              اینستاگرام سیروان
+            </h3>
+            <a
+              href={site.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex min-h-11 items-center py-2 font-bold text-primary-900 underline underline-offset-4 hover:text-accent-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+              aria-label={`اینستاگرام خودروبر سیروان: ${site.instagram.handle} (در تب جدید)`}
+            >
+              <span dir="ltr">@{site.instagram.handle}</span>
+            </a>
           </div>
           <div className="rounded-xl bg-white p-6 shadow-ambient">
             <h3 className="flex items-center gap-2 font-bold">

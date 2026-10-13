@@ -44,6 +44,7 @@ export function organizationSchema(): JsonLd {
     url: site.url,
     logo: `${site.url}/logo.svg`,
     slogan: site.slogan,
+    sameAs: [site.instagram.url],
     contactPoint: site.phones.map((p) => ({
       "@type": "ContactPoint",
       telephone: p.e164,
@@ -83,6 +84,7 @@ export function localBusinessSchema(): JsonLd {
     image: BUSINESS_PHOTOS,
     logo: `${site.url}/logo.svg`,
     slogan: site.slogan,
+    sameAs: [site.instagram.url],
     priceRange: "$$",
     currenciesAccepted: "IRR",
     knowsLanguage: ["fa"],

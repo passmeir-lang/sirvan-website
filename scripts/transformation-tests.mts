@@ -71,8 +71,8 @@ for (const km of [1, 5, 20, 40, 80]) {
     check(!!r && !r.layers.some((l) => /document|insurance|bill/i.test(l.id) && l.amount > 0), `${model} ${km}km داخل تهران بدون بارنامه/بیمه‌نامه`)
   }
 }
-const g5 = run({ vehicle: "suv", vehicleModelId: "mohave", distanceKm: 10, tripScope: "tehran-local" })
-check(!!g5 && !!g5.quote, "گروه ۵ (موهاوی) فقط استعلام قیمت")
+const g5 = run({ serviceId: "yadak", vehicle: "suv", vehicleModelId: "mohave", distanceKm: 10, tripScope: "tehran-local" })
+check(!!g5 && !!g5.quote, "نیسان گروه ۵ (موهاوی) همچنان فقط استعلام قیمت")
 const inter = run({ vehicle: "sedan", vehicleModelId: "samand", distanceKm: 450, intercity: true, tripScope: "intercity" })
 check(!!inter && inter.priceHigh > TEHRAN_LOCAL_PRICE_CAP, "سقف تهران روی بین‌شهری اعمال نمی‌شود")
 

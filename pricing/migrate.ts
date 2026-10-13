@@ -32,6 +32,7 @@ export function migrateConfig(raw: unknown): PricingConfig {
     ...base,
     ...stored,
     schemaVersion: SCHEMA_VERSION,
+    flatbedPricingVersion: 1,
     general: { ...base.general, ...(stored.general ?? {}) },
     insurance: {
       ...base.insurance,
@@ -129,6 +130,9 @@ function migrateYadakKesh(
   const merged: PricingConfig["yadakKesh"] = {
     ...base.yadakKesh,
     ...(old ?? {}),
+
+    // حتی KV ویرایش ۲ نباید کفی را دوباره به موتور گروه‌بندی متصل کند.
+    flatbedServiceIds: [],
 
     /* ── ساختار نرخ‌نامه — اگر نبود، از سند مرجع پر می‌شود ── */
     groups: old?.groups?.length ? old.groups : cloneTariffGroups(),
@@ -241,6 +245,25 @@ function mergeServices(
     if (!known.has(fresh.id)) merged.push({ ...fresh })
   }
 
+  // فقط میدان‌های قیمت کفی و بخش حمل همراه با کارشناس، یک بار برگردانده می‌شوند.
+  // نام، توضیح، نمایش، سایر خدمات و ویرایش‌های بعدی مالک محفوظ می‌مانند.
+  if ((stored.flatbedPricingVersion ?? 0) < 1) {
+    return merged.map((service) => {
+      if (!["kafi", "expert-flatbed"].includes(service.id)) return service
+      const reference = base.services.find((s) => s.id === service.id)!
+      return {
+        ...service,
+        basePrice: reference.basePrice,
+        perKm: reference.perKm,
+        minPrice: reference.minPrice,
+        maxPrice: reference.maxPrice,
+        coefficient: reference.coefficient,
+        useCityTariff: reference.useCityTariff,
+        waybillApplies: reference.waybillApplies,
+        insuranceApplies: reference.insuranceApplies,
+      }
+    })
+  }
   return merged
 }
 

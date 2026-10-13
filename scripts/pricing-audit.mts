@@ -536,7 +536,7 @@ console.log(
 
 section("۹) جداسازی یدک‌کش از کفی")
 
-/* کفی محلی: ستون «کفی خودروبر» نرخ‌نامه — نه ستون یدک‌کش، نه لایه‌های عمومی */
+/* کفی محلی: مدل عمومی نسخه آپلودشده، مستقل از ستون‌های نرخ‌نامه نیسان */
 const kafiLocal = estimate(config, {
   serviceId: "kafi",
   distanceKm: 25,
@@ -546,8 +546,8 @@ const kafiLocal = estimate(config, {
   distanceIsMeasured: true,
 })
 check(
-  "کفی محلی از ستون «کفی خودروبر» قیمت می‌گیرد (۲٬۰۰۰٬۰۰۰ + ۲۵ × ۷۵٬۰۰۰)",
-  kafiLocal?.transportTotal === 2_000_000 + 25 * 75_000,
+  "کفی محلی از مدل عمومی نسخه آپلودشده قیمت می‌گیرد (۳٬۵۰۰٬۰۰۰ + ۲۵ × ۴۳٬۰۰۰)",
+  kafiLocal?.usedYadakEngine === false && kafiLocal.transportTotal === 3_500_000 + 25 * 43_000,
   money(kafiLocal?.transportTotal ?? 0),
 )
 

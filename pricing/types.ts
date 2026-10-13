@@ -598,8 +598,8 @@ export type YadakKeshRules = {
   /** کدام سرویس با این مدل قیمت می‌گیرد */
   serviceId: string
   /**
-   * سرویس‌هایی که از ستون «کفی خودروبر» همین نرخ‌نامه قیمت می‌گیرند
-   * (فقط سفرهای داخل تهران و البرز). خالی یا نبودن = کفی با موتور عمومی.
+   * فیلد قدیمی اتصال کفی به نرخ‌نامه؛ فقط برای سازگاری با KV نگه داشته شده.
+   * در مدل فعلی همیشه خالی می‌شود؛ کفی با موتور عمومی قیمت می‌گیرد.
    */
   flatbedServiceIds?: string[]
 
@@ -771,6 +771,8 @@ export type { YadakVehicle, VehicleMatch, VehicleMatchStatus } from "./vehicle-c
 export type PricingConfig = {
   /** نسخه ساختار داده — برای مهاجرت خودکار */
   schemaVersion: number
+  /** نشانگر مهاجرت یک‌باره تعرفه کفی به مدل نسخه آپلودشده */
+  flatbedPricingVersion?: number
   /** آخرین ذخیره (ISO) */
   updatedAt: string
   /** توضیح این نسخه */
