@@ -85,18 +85,22 @@ export function StickyActionBar() {
           rel="noopener noreferrer"
           data-analytics="whatsapp-click-bottom-nav"
           aria-label="پیام در واتساپ (در تب جدید)"
-          className={`${linkClass} bg-success-700 text-white hover:bg-success-800`}
+          className={`${linkClass} dock-action dock-action-whatsapp`}
         >
-          <MessageCircle className={iconClass} aria-hidden="true" />
+          <span className="dock-action-icon" aria-hidden="true">
+            <MessageCircle className={iconClass} />
+          </span>
           واتساپ
         </a>
         <a
           href={telLink()}
           data-analytics="call-click-bottom-nav"
           aria-label={`تماس فوری با سیروان: ${site.primaryPhone.display}`}
-          className={`${linkClass} bg-accent-500 text-primary-900 hover:bg-accent-600`}
+          className={`${linkClass} dock-action dock-action-call`}
         >
-          <Phone className={iconClass} aria-hidden="true" />
+          <span className="dock-action-icon" aria-hidden="true">
+            <Phone className={iconClass} />
+          </span>
           تماس
         </a>
       </div>

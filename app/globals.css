@@ -160,10 +160,14 @@ html.dark body {
 
 /* Glass / amber: public components only; forms and admin keep solid controls. */
 .glass-header {
-  padding: 8px 8px 0;
-  background: #0e0f12;
+  padding: 0 8px;
+  background: transparent;
+  top: 12px;
+  margin-block: 12px -76px;
+  pointer-events: none;
 }
 .glass-header-inner {
+  pointer-events: auto;
   border: 1px solid rgba(255,255,255,.18);
   border-radius: 22px;
   background: linear-gradient(120deg, rgba(255,255,255,.11), rgba(255,255,255,.03)), #1b1d22;
@@ -226,7 +230,6 @@ html.dark body {
 }
 /* Opaque defaults above also serve older browsers; blur is progressive enhancement. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-header { background: #0e0f12; }
   .glass-header-inner, .glass-dock {
     background: linear-gradient(120deg, rgba(255,255,255,.10), rgba(255,255,255,.025)), rgba(17,20,26,.90);
     -webkit-backdrop-filter: blur(20px) saturate(130%);
@@ -243,7 +246,7 @@ html.dark body {
   }
 }
 @media (min-width: 768px) {
-  .glass-header { padding: 12px 24px 0; }
+  .glass-header { padding-inline: 24px; }
   .glass-photo { padding: 12px; border-radius: 32px; }
 }
 @media (max-width: 1023px) {
@@ -292,4 +295,62 @@ body > a.sr-only:not(:focus) { left: 0; right: auto; }
   .glass-copy a[data-analytics="call-click"] svg { flex-shrink: 0; }
   .glass-secondary { flex-direction: column; gap: 0; }
   .glass-secondary > span { display: none; }
+}
+
+/* The header floats over the page: no full-width backing plate. */
+.glass-header + main { padding-top: 88px; }
+.glass-header + main > .glass-hero { margin-top: -88px; }
+.glass-hero > .grid { padding-top: 120px; }
+@media (min-width: 768px) {
+  .glass-hero > .grid { padding-top: 152px; }
+}
+@media (min-width: 1024px) {
+  .glass-hero > .grid { padding-top: 168px; }
+}
+/* Primary dock actions: luminous glass tiles, not solid legacy buttons. */
+.glass-dock .dock-action {
+  border: 1px solid;
+  gap: 2px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 8px rgba(0,0,0,.10);
+}
+.glass-dock .dock-action-whatsapp {
+  color: #c7f8df;
+  border-color: rgba(124,227,177,.28);
+  background: linear-gradient(145deg, rgba(58,179,116,.22), rgba(58,179,116,.05));
+}
+.glass-dock .dock-action-call {
+  color: #ffe2a6;
+  border-color: rgba(248,195,102,.36);
+  background: linear-gradient(145deg, rgba(245,166,35,.27), rgba(245,166,35,.06));
+}
+.dock-action-icon {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255,255,255,.06);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10);
+}
+.dock-action-call .dock-action-icon {
+  color: #f8c366;
+  background: rgba(245,166,35,.14);
+}
+.dock-action-whatsapp .dock-action-icon {
+  color: #9cecc4;
+  background: rgba(90,211,150,.12);
+}
+@media (hover: hover) {
+  .glass-dock .dock-action:hover { background-color: rgba(255,255,255,.08); }
+}
+.glass-dock .dock-action:active { background-color: rgba(255,255,255,.12); }
+@media (prefers-reduced-transparency: reduce) {
+  .glass-dock .dock-action-call { background: #373026; }
+  .glass-dock .dock-action-whatsapp { background: #20352c; }
+}
+@media print {
+  .glass-header + main { padding-top: 0; }
+  .glass-header + main > .glass-hero { margin-top: 0; }
+  .glass-hero > .grid { padding-top: 32px; }
 }
