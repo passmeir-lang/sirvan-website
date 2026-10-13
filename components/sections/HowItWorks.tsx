@@ -33,7 +33,7 @@ export function HowItWorks() {
           return (
             <li
               key={step.title}
-              className="relative rounded-xl border border-primary-900/10 bg-white p-6 shadow-ambient"
+              className="relative glass-card rounded-xl border border-primary-900/10 bg-white p-6 shadow-ambient"
             >
               <span className="absolute -top-4 end-6 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary-900 font-display text-sm font-black text-accent-500">
                 {faDigits(i + 1)}

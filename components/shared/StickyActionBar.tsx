@@ -51,9 +51,9 @@ export function StickyActionBar() {
       aria-hidden={!visible}
       inert={!visible}
       data-bottom-nav
-      className={`fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-primary-900 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 text-white shadow-overlay lg:hidden print:hidden ${visible ? "" : "pointer-events-none invisible"}`}
+      className={`glass-dock-wrap fixed inset-x-0 bottom-0 z-50 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 text-white lg:hidden print:hidden ${visible ? "" : "pointer-events-none invisible"}`}
     >
-      <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
+      <div className="glass-dock mx-auto grid max-w-xl grid-cols-5 gap-1">
         <Link
           href="/"
           aria-current={pathname === "/" ? "page" : undefined}

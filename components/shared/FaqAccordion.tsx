@@ -14,7 +14,7 @@ type FaqAccordionProps = {
  */
 export function FaqAccordion({ faqs, withSchema = false }: FaqAccordionProps) {
   return (
-    <div className="divide-y divide-primary-900/10 rounded-xl border border-primary-900/10 bg-white shadow-ambient">
+    <div className="divide-y divide-primary-900/10 glass-card rounded-xl border border-primary-900/10 bg-white shadow-ambient">
       {withSchema && <JsonLd data={faqSchema(faqs)} />}
       {faqs.map(({ q, a }) => (
         <details key={q} className="group px-5 py-4">

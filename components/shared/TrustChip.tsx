@@ -13,7 +13,7 @@ export function TrustChip({ icon: Icon, label, tone = "dark" }: TrustChipProps) 
     <span
       className={cn(
         "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold",
-        tone === "dark" && "bg-white/10 text-white",
+        tone === "dark" && "glass-pill bg-white/10 text-white",
         tone === "light" && "bg-primary-900/5 text-primary-900",
       )}
     >

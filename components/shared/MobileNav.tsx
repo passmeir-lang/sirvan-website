@@ -129,7 +129,7 @@ export function MobileNav() {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col overflow-hidden bg-primary-900 text-white shadow-overlay"
+                className="glass-drawer absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col overflow-hidden bg-primary-900 text-white shadow-overlay"
               >
                 <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-4 pt-[env(safe-area-inset-top)]">
                   <p id={titleId} className="text-base font-black">

@@ -18,20 +18,11 @@ import { captionFor, heroPhoto } from "@/content/gallery"
  */
 export function Hero() {
   return (
-    <div className="relative isolate overflow-hidden bg-primary-900 text-white">
-      {/* پس‌زمینه پرمیوم دسکتاپ — هاله‌های کهربایی بسیار ملایم + خط نور در لبه بالا */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 hidden md:block"
-      >
-        <div className="absolute -top-40 start-[-8rem] h-[26rem] w-[26rem] rounded-full bg-accent-500/10 blur-3xl" />
-        <div className="absolute -bottom-48 end-[-10rem] h-[30rem] w-[30rem] rounded-full bg-accent-500/[0.06] blur-3xl" />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-      </div>
-      <div className="relative mx-auto grid max-w-page items-center gap-10 px-4 py-14 md:px-8 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:py-24">
-        <div className="flex flex-col items-start gap-6">
+    <div className="glass-hero relative isolate overflow-hidden text-white">
+      <div className="relative mx-auto grid max-w-page items-center gap-8 px-4 py-8 md:px-8 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:py-20">
+        <div className="glass-copy flex min-w-0 flex-col items-start gap-6 p-5 md:p-8">
           {/* برچسب ثابت خدمت اصلی — جایگزین نشانگر «زنده»ی چشمک‌زن که وضعیت واقعی ناوگان را نمی‌دانست */}
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-bold text-white/90">
+          <p className="glass-pill inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-bold text-white/90">
             <Truck className="h-4 w-4 text-accent-500" aria-hidden="true" />
             کفی خودروبر · داخل تهران و بین‌شهری · شبانه‌روزی
           </p>
@@ -50,7 +41,7 @@ export function Hero() {
             <CallButton size="lg" showNumber className="w-full shadow-raised sm:w-auto" />
 
             {/* اقدامات ثانویه موبایل — کم‌وزن، بدون رقابت بصری با CTA اصلی */}
-            <div className="mt-3 flex items-center justify-center gap-5 sm:hidden">
+            <div className="glass-secondary mt-3 flex items-center justify-center gap-5 sm:hidden">
               <a
                 href={waLink()}
                 target="_blank"
@@ -93,7 +84,7 @@ export function Hero() {
 
         {/* عکس واقعی از یک حمل انجام‌شده — تنها تصویر سایت که با اولویت بالا بارگذاری می‌شود */}
         <figure className="w-full">
-          <div className="overflow-hidden rounded-2xl shadow-overlay ring-1 ring-white/10">
+          <div className="glass-photo overflow-hidden rounded-2xl shadow-overlay ring-1 ring-white/10">
             <SirvanImage
               photo={heroPhoto}
               sizes="(min-width: 1024px) 30rem, 100vw"
@@ -102,7 +93,7 @@ export function Hero() {
               imgClassName="h-full w-full object-cover"
             />
           </div>
-          <figcaption className="mt-3 text-xs leading-relaxed text-white/50">
+          <figcaption className="mt-3 text-sm leading-relaxed text-white/70">
             {captionFor(heroPhoto, "hero")}
           </figcaption>
         </figure>
