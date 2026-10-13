@@ -228,6 +228,81 @@ html.dark body {
   border-inline-start: 1px solid rgba(255,255,255,.2);
   background: #16181d;
 }
+
+/* Shared compact contact actions: hero, forms, estimator, comparison and drawer.
+   Navigation tiles and submit controls deliberately retain their own sizing. */
+.glass-copy > .w-full { width: 100%; }
+a.call-with-number,
+a[data-analytics="call-click"],
+.glass-copy a[data-analytics="call-click"],
+a[data-analytics="call-click-lead-success"],
+a[data-analytics="call-click-quote"],
+a[data-analytics="call-click-drawer"],
+a[data-analytics="whatsapp-click"],
+a[data-analytics="whatsapp-click-lead-success"],
+a[data-analytics="whatsapp-click-quote"],
+a[data-analytics="whatsapp-click-drawer"] {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin-inline: auto;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+a.call-with-number > span,
+.glass-copy a[data-analytics="call-click"] > span {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  grid-column: auto;
+  grid-row: auto;
+  justify-self: auto;
+  font-size: inherit;
+  line-height: inherit;
+}
+/* A very narrow card may wrap the label rather than overlap the phone. */
+a.call-with-number > .call-label { white-space: normal; }
+a.call-with-number > .call-number,
+.glass-copy a[data-analytics="call-click"] > .call-number,
+a[data-analytics="call-click-quote"] > .ltr-numbers,
+a[data-analytics="call-click-drawer"] > .ltr-numbers {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: inherit;
+  line-height: inherit;
+}
+a:is(.call-with-number, [data-analytics="call-click"],
+  [data-analytics="call-click-lead-success"], [data-analytics="call-click-quote"],
+  [data-analytics="call-click-drawer"], [data-analytics="whatsapp-click"],
+  [data-analytics="whatsapp-click-lead-success"], [data-analytics="whatsapp-click-quote"],
+  [data-analytics="whatsapp-click-drawer"]) > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+/* Editable expert labels may be longer: wrap the label, never the phone. */
+a[data-analytics="call-click-quote"],
+a[data-analytics="call-click-drawer"] {
+  display: grid;
+  grid-template-columns: 18px minmax(0, auto) max-content;
+}
+@media print {
+  a:is(.call-with-number, [data-analytics="call-click"],
+    [data-analytics="call-click-lead-success"], [data-analytics="call-click-quote"],
+    [data-analytics="whatsapp-click"], [data-analytics="whatsapp-click-lead-success"],
+    [data-analytics="whatsapp-click-quote"]) { break-inside: avoid; }
+}
+
 /* Opaque defaults above also serve older browsers; blur is progressive enhancement. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-header-inner, .glass-dock {
