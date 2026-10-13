@@ -130,6 +130,25 @@ body:has(.admin-shell) > main {
   padding: 0;
 }
 
+/* فضای مستقل برای نوار پایین: هیچ محتوا یا کنترل انتهایی پشت آن نمی‌ماند. */
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: calc(65px + max(env(safe-area-inset-bottom, 0px), 8px));
+  }
+  html {
+    scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  }
+  input, textarea, select {
+    scroll-margin-bottom: 110px;
+  }
+  body:has(.admin-shell) {
+    padding-bottom: 0;
+  }
+}
+@media print {
+  body { padding-bottom: 0; }
+}
+
 /* حالت تاریک — فقط وقتی کلاس dark روی <html> باشد */
 html.dark {
   color-scheme: dark;

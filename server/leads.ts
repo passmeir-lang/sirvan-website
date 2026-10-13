@@ -50,6 +50,7 @@ export type LeadCreateResponse = { ok: true; id: string }
 export type LeadListResponse = { ok: true; leads: LeadRecord[]; cursor?: string }
 export type StatsResponse = {
   ok: true
+  timeZone?: string
   days: Array<{
     day: string
     events: Array<{ event: string; source: string; count: number }>
@@ -153,8 +154,15 @@ export function statKey(day: string, event: string, source: string): string {
   return STAT_PREFIX + day + ":" + event + ":" + source
 }
 
+export const STATS_TIME_ZONE = "Asia/Tehran"
+
+/** روز گزارش با ساعت تهران؛ نه مرز نیمه‌شب UTC. */
 export function todayKey(now = new Date()): string {
-  return now.toISOString().slice(0, 10)
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: STATS_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(now)
+  const value = (type: string) => parts.find((p) => p.type === type)!.value
+  return `${value("year")}-${value("month")}-${value("day")}`
 }
 
 /** شناسه‌ی کوتاه و یکتا — نه حاوی داده‌ی شخصی، نه قابل حدس زدن */

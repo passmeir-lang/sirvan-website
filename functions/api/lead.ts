@@ -73,7 +73,11 @@ export const onRequest = (context: PagesContext): Promise<Response> =>
 
     // شمارشگر کانال — همین عدد مشخص می‌کند بودجه‌ی هفته‌ی بعد کجا برود
     const source = lead.source ?? "direct"
-    await bumpStat(kv, statKey(todayKey(now), "lead", source))
+    try {
+      await bumpStat(kv, statKey(todayKey(now), "lead", source))
+    } catch {
+      // The customer request is already saved; a failed counter must not report form failure.
+    }
 
     // اعلان تلگرام پاسخ را معطل نمی‌کند
     context.waitUntil(notifyLead(context.env, lead))

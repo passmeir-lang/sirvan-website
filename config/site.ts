@@ -33,8 +33,8 @@ export const site = {
   whatsappPrefill: "سلام، برای حمل یا امداد خودرو نیاز به راهنمایی دارم.",
 
   instagram: {
-    handle: "kafi_khodrobarsirvan",
-    url: "https://www.instagram.com/kafi_khodrobarsirvan/",
+    handle: "khodrobarsirvan",
+    url: "https://instagram.com/khodrobarsirvan/",
   },
 
   contactPerson: "خالدیان",

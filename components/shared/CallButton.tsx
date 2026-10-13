@@ -14,7 +14,7 @@ type CallButtonProps = {
 
 /**
  * CTA اصلی سایت — رنگ کهربایی فقط برای همین دکمه استفاده می‌شود.
- * رویداد کلیک با data-analytics برای Cloudflare Web Analytics قابل رهگیری است.
+ * کلیک از طریق SourceTracker در شمارشگر درون‌دامنه ثبت می‌شود؛ نه تماس برقرارشده.
  */
 export function CallButton({
   label = "تماس فوری",

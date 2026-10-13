@@ -13,6 +13,7 @@
  * دیگر هیچ چیزی در حافظه‌ی مرورگر ذخیره نمی‌شود.
  */
 
+import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useAdminPricing } from "@/lib/use-admin-pricing"
 import { createDefaultConfig } from "@/pricing/defaults"
@@ -234,6 +235,9 @@ export function PricingAdmin() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Link href="/admin/leads/" className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-3 text-sm font-bold dark:border-primary-600">
+              آمار تماس و پیام
+            </Link>
             <span
               className={cx(
                 "rounded-lg px-2.5 py-1 text-[11px] font-semibold",

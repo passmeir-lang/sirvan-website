@@ -23,8 +23,8 @@
 
 ## اینستاگرام
 
-- آیدی: `kafi_khodrobarsirvan`
-- لینک: `https://www.instagram.com/kafi_khodrobarsirvan/`
+- آیدی: `khodrobarsirvan`
+- لینک: `https://instagram.com/khodrobarsirvan/`
 - محل نمایش: فوتر همه صفحات و صفحه تماس.
 - `sameAs` در Organization و LocalBusiness اضافه شده است.
 - لینک‌ها در تب جدید با `noopener noreferrer`، نام قابل دسترس و هدف لمسی مناسب باز می‌شوند. اسکریپت یا embed خارجی افزوده نشده است.

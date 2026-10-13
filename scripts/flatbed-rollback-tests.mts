@@ -107,7 +107,7 @@ const payload = (await response.json()) as { source: string; config: PricingConf
 check(payload.source, "kv")
 check(payload.config.yadakKesh.flatbedServiceIds, [])
 check(run(payload.config).expectedPrice, 3_950_000)
-check(site.instagram.url, "https://www.instagram.com/kafi_khodrobarsirvan/")
+check(site.instagram.url, "https://instagram.com/khodrobarsirvan/")
 check(organizationSchema().sameAs, [site.instagram.url])
 check(localBusinessSchema().sameAs, [site.instagram.url])
 for (const path of ["components/shared/Footer.tsx", "app/contact/page.tsx"]) {

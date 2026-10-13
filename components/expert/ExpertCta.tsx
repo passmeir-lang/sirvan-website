@@ -103,12 +103,12 @@ export function ExpertServiceCard() {
 }
 
 /**
- * نوار ثابت پایین صفحه در موبایل.
- * فقط CSS — بدون جاوااسکریپت، تا با خروجی استاتیک سازگار باشد.
+ * دعوت به اقدام داخل صفحه در موبایل.
+ * به نوار پایین نمی‌چسبد تا با ناوبری ثابت سراسری هم‌پوشانی نداشته باشد.
  */
 export function ExpertStickyCta() {
   return (
-    <div className="pointer-events-none sticky bottom-0 z-30 mt-10 px-4 pb-4 md:hidden print:hidden">
+    <div className="mt-10 px-4 pb-6 md:hidden print:hidden">
       <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-primary-900/10 bg-white/95 p-2.5 shadow-overlay backdrop-blur">
         <Link
           href="/estimate/"

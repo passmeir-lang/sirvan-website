@@ -1,80 +1,103 @@
 "use client"
 
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import { MessageCircle, Phone } from "lucide-react"
+import { Calculator, House, MessageCircle, Phone, Truck } from "lucide-react"
 import { site, telLink, waLink } from "@/config/site"
 import { NAV_TOGGLE_EVENT } from "./nav-items"
 
-/**
- * نوار اقدام شناور موبایل — مهم‌ترین عنصر تبدیل سایت.
- *
- * طراحی پرمیوم شناور (Glassmorphism):
- * - کانتینر شناور با فاصله از لبه‌ها، گوشه‌های گرد، بلر پس‌زمینه و سایه نرم
- * - پشتیبانی safe-area آیفون/اندروید
- * - فقط پس از عبور از CTA اصلی هیرو ظاهر می‌شود تا بالای صفحه
- *   فقط یک CTA غالب دیده شود (کاهش تکرار دکمه‌های تماس)
- * - لمس‌گاه بزرگ (≥۵۶px) + مایکرواینترکشن فشرده‌شدن
- * - فقط در موبایل/تبلت نمایش داده می‌شود
- */
+/** پنج مسیر اصلی، همیشه در دسترس موبایل؛ جایگزین نوار شناور قبلی. */
 export function StickyActionBar() {
-  const [scrolled, setScrolled] = useState(false)
+  const pathname = usePathname()
   const [navOpen, setNavOpen] = useState(false)
+  const [editing, setEditing] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 240)
-    onScroll()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
-
-  // وقتی منوی کشویی باز است، نوار شناور پنهان می‌شود (خود منو دکمه تماس دارد)
-  useEffect(() => {
-    const onToggle = (e: Event) =>
-      setNavOpen(Boolean((e as CustomEvent<{ open: boolean }>).detail?.open))
+    const onToggle = (event: Event) =>
+      setNavOpen(Boolean((event as CustomEvent<{ open: boolean }>).detail?.open))
+    const onFocus = () =>
+      queueMicrotask(() => {
+        setEditing(
+          Boolean(
+            document.activeElement?.matches(
+              "input, textarea, select, [contenteditable='true']",
+            ),
+          ),
+        )
+      })
     window.addEventListener(NAV_TOGGLE_EVENT, onToggle)
-    return () => window.removeEventListener(NAV_TOGGLE_EVENT, onToggle)
+    document.addEventListener("focusin", onFocus)
+    document.addEventListener("focusout", onFocus)
+    return () => {
+      window.removeEventListener(NAV_TOGGLE_EVENT, onToggle)
+      document.removeEventListener("focusin", onFocus)
+      document.removeEventListener("focusout", onFocus)
+    }
   }, [])
 
-  const visible = scrolled && !navOpen
+  if (pathname?.startsWith("/admin")) return null
+  const visible = !navOpen && !editing
+  const servicesActive = ["/services", "/khodrobar", "/expert"].some((path) =>
+    pathname?.startsWith(path),
+  )
+  const linkClass =
+    "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500"
+  const iconClass = "h-5 w-5 shrink-0"
 
   return (
     <nav
-      aria-label="تماس سریع"
+      aria-label="دسترسی سریع پایین صفحه"
       aria-hidden={!visible}
-      /* inert: وقتی نوار پنهان است، دکمه‌هایش با Tab هم قابل دسترسی نباشند (WCAG 2.4.7/4.1.2) */
       inert={!visible}
-      className={`fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] transition-all duration-300 ease-out motion-reduce:transition-none lg:hidden ${
-        visible
-          ? "translate-y-0 opacity-100"
-          : "pointer-events-none translate-y-6 opacity-0"
-      }`}
+      data-bottom-nav
+      className={`fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-primary-900 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 text-white shadow-overlay lg:hidden print:hidden ${visible ? "" : "pointer-events-none invisible"}`}
     >
-      <div className="mx-auto flex max-w-md items-stretch gap-2 rounded-[1.75rem] border border-white/10 bg-primary-900/85 p-2 shadow-overlay backdrop-blur-xl supports-[backdrop-filter]:bg-primary-900/70">
-        <a
-          href={telLink()}
-          data-analytics="call-click-sticky"
-          className="flex min-h-14 flex-1 items-center justify-center gap-3 rounded-3xl bg-accent-500 px-4 text-primary-900 transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100"
+      <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
+        <Link
+          href="/"
+          aria-current={pathname === "/" ? "page" : undefined}
+          className={`${linkClass} ${pathname === "/" ? "bg-white/10 text-accent-500" : "text-white hover:bg-white/10"}`}
         >
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary-900/10">
-            <Phone className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="flex flex-col items-start leading-tight">
-            <span className="text-sm font-black">تماس فوری</span>
-            <span className="ltr-numbers text-2xs font-bold opacity-80">
-              {site.primaryPhone.display}
-            </span>
-          </span>
-        </a>
+          <House className={iconClass} aria-hidden="true" />
+          خانه
+        </Link>
+        <Link
+          href="/services/"
+          aria-current={servicesActive ? "location" : undefined}
+          className={`${linkClass} ${servicesActive ? "bg-white/10 text-accent-500" : "text-white hover:bg-white/10"}`}
+        >
+          <Truck className={iconClass} aria-hidden="true" />
+          خدمات
+        </Link>
+        <Link
+          href="/estimate/"
+          aria-label="برآورد آنلاین قیمت"
+          aria-current={pathname?.startsWith("/estimate") ? "page" : undefined}
+          className={`${linkClass} ${pathname?.startsWith("/estimate") ? "bg-white/10 text-accent-500" : "text-white hover:bg-white/10"}`}
+        >
+          <Calculator className={iconClass} aria-hidden="true" />
+          قیمت
+        </Link>
         <a
           href={waLink()}
           target="_blank"
-          rel="noopener"
-          data-analytics="whatsapp-click-sticky"
-          aria-label="گفتگو در واتساپ"
-          className="flex min-h-14 items-center justify-center gap-2 rounded-3xl border border-success-600/40 bg-success-600/15 px-5 text-sm font-black text-success-100 transition-transform duration-150 active:scale-[0.97] motion-reduce:active:scale-100"
+          rel="noopener noreferrer"
+          data-analytics="whatsapp-click-bottom-nav"
+          aria-label="پیام در واتساپ (در تب جدید)"
+          className={`${linkClass} bg-success-700 text-white hover:bg-success-800`}
         >
-          <MessageCircle className="h-5 w-5" aria-hidden="true" />
+          <MessageCircle className={iconClass} aria-hidden="true" />
           واتساپ
+        </a>
+        <a
+          href={telLink()}
+          data-analytics="call-click-bottom-nav"
+          aria-label={`تماس فوری با سیروان: ${site.primaryPhone.display}`}
+          className={`${linkClass} bg-accent-500 text-primary-900 hover:bg-accent-600`}
+        >
+          <Phone className={iconClass} aria-hidden="true" />
+          تماس
         </a>
       </div>
     </nav>
