@@ -394,7 +394,7 @@ export function LeadsAdmin() {
                           <div className="space-y-2">
                             <p><b>اعلان ایمیل:</b> {alertLabel(lead.notification.email.state)}</p>
                             <p><b>اعلان تلگرام:</b> {alertLabel(lead.notification.telegram.state)}</p>
-                            {Boolean(lead.notification.targets?.length) && <ul className="space-y-2 border-t border-slate-200 pt-2">{lead.notification.targets?.map(target => <li key={target.id} className="min-w-0 break-all"><bdi>{target.label}</bdi>: {alertLabel(target.state)}</li>)}</ul>}
+                            {Boolean(lead.notification.targets?.length) && <ul className="space-y-2 border-t border-slate-200 pt-2">{lead.notification.targets?.map(target => <li key={target.id} className="min-w-0 break-all"><bdi>{target.label}</bdi>: {alertLabel(target.state)}{target.message && <p className="mt-1 text-sm leading-7 text-red-800">{target.message}</p>}</li>)}</ul>}
                           </div>
                         ) : <p className="text-slate-600">وضعیت اعلان ثبت نشده؛ درخواست قدیمی است یا پردازش هنوز کامل نشده.</p>}
                         <button

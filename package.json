@@ -16,7 +16,7 @@
     "test:yadak": "npx tsx scripts/yadak-tariff-tests.mts",
     "test:estimator": "npx tsx scripts/estimator-rules-tests.mts",
     "docs:yadak": "npx tsx scripts/yadak-docs.mts",
-    "check:pricing": "npm run typecheck:pricing && npm run test:yadak && npm run test:estimator && npm run validate:pricing && npm run audit:pricing && npm run test:transformation && npm run test:flatbed-rollback && npm run test:contact-ux && npm run test:lead-notifications && npm run test:notification-settings",
+    "check:pricing": "npm run typecheck:pricing && npm run test:yadak && npm run test:estimator && npm run validate:pricing && npm run audit:pricing && npm run test:transformation && npm run test:flatbed-rollback && npm run test:contact-ux && npm run test:lead-notifications && npm run test:notification-settings && npm run test:cloudflare-email",
     "kv:create": "npx wrangler kv namespace create PRICING_KV",
     "kv:create:preview": "npx wrangler kv namespace create PRICING_KV --preview",
     "kv:list": "npx wrangler kv key list --binding PRICING_KV --remote",
@@ -28,7 +28,8 @@
     "test:flatbed-rollback": "npx tsx scripts/flatbed-rollback-tests.mts",
     "test:contact-ux": "npx tsx scripts/contact-ux-tests.mts",
     "test:lead-notifications": "npx tsx scripts/lead-notification-tests.mts",
-    "test:notification-settings": "npx tsx scripts/notification-settings-tests.mts"
+    "test:notification-settings": "npx tsx scripts/notification-settings-tests.mts",
+    "test:cloudflare-email": "npx tsx scripts/cloudflare-email-tests.mts"
   },
   "dependencies": {
     "clsx": "^2.1.1",
