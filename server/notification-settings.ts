@@ -11,7 +11,7 @@ const TOKEN = /^\d{5,16}:[A-Za-z0-9_-]{20,128}$/
 const CHAT = /^(?:-?\d{1,20}|@[A-Za-z][A-Za-z0-9_]{4,31})$/
 export type StoredSettings = {
   revision: string; source: "panel" | "environment"; updatedAt?: string
-  email: { enabled: boolean; from: string; recipients: string[]; apiKey: string }
+  email: { enabled: boolean; from: string; recipients: string[]; apiKey: string; provider?: "cloudflare" | "resend"; accountId?: string; cloudflareToken?: string }
   telegram: { id: string; label: string; enabled: boolean; chatIds: string[]; token: string }[]
 }
 export class SettingsError extends Error {
@@ -39,9 +39,11 @@ async function cipherKey(env: Env): Promise<CryptoKey> {
 }
 export async function encryptionReady(env: Env): Promise<boolean> { try { await cipherKey(env); return true } catch { return false } }
 function environmentSettings(env: Env): StoredSettings {
-  const emailConfigured = Boolean(env.RESEND_API_KEY || env.LEAD_EMAIL_FROM || env.LEAD_EMAIL_TO)
+  if (env.LEAD_EMAIL_PROVIDER && !["cloudflare", "resend"].includes(env.LEAD_EMAIL_PROVIDER)) throw new SettingsError("not_configured", "سرویس ارسال ایمیل سرور معتبر نیست.")
+  const emailConfigured = Boolean(env.RESEND_API_KEY || env.CLOUDFLARE_EMAIL_TOKEN || env.CLOUDFLARE_ACCOUNT_ID || env.LEAD_EMAIL_FROM || env.LEAD_EMAIL_TO)
+  const provider = env.LEAD_EMAIL_PROVIDER ?? (env.RESEND_API_KEY ? "resend" : env.CLOUDFLARE_EMAIL_TOKEN || !emailConfigured ? "cloudflare" : "resend")
   const telegramConfigured = Boolean(env.TELEGRAM_BOT_TOKEN || env.TELEGRAM_CHAT_ID)
-  return { revision: "environment", source: "environment", email: { enabled: emailConfigured, from: env.LEAD_EMAIL_FROM?.trim() ?? "", recipients: (env.LEAD_EMAIL_TO ?? "").split(/[,;\n]/).map(s => s.trim()).filter(Boolean).slice(0, MAX_RECIPIENTS), apiKey: env.RESEND_API_KEY?.trim() ?? "" }, telegram: telegramConfigured ? [{ id: "legacy-telegram", label: "ربات قبلی سرور", enabled: true, chatIds: (env.TELEGRAM_CHAT_ID ?? "").split(/[,;\n]/).map(s => s.trim()).filter(Boolean).slice(0, MAX_CHATS), token: env.TELEGRAM_BOT_TOKEN?.trim() ?? "" }] : [] }
+  return { revision: "environment", source: "environment", email: { provider, accountId: env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? "", cloudflareToken: env.CLOUDFLARE_EMAIL_TOKEN?.trim() ?? "", enabled: emailConfigured, from: env.LEAD_EMAIL_FROM?.trim() ?? "", recipients: (env.LEAD_EMAIL_TO ?? "").split(/[,;\n]/).map(s => s.trim()).filter(Boolean).slice(0, MAX_RECIPIENTS), apiKey: env.RESEND_API_KEY?.trim() ?? "" }, telegram: telegramConfigured ? [{ id: "legacy-telegram", label: "ربات قبلی سرور", enabled: true, chatIds: (env.TELEGRAM_CHAT_ID ?? "").split(/[,;\n]/).map(s => s.trim()).filter(Boolean).slice(0, MAX_CHATS), token: env.TELEGRAM_BOT_TOKEN?.trim() ?? "" }] : [] }
 }
 export async function loadNotificationSettings(env: Env): Promise<StoredSettings> {
   if (!env.PRICING_KV) throw new SettingsError("kv_unavailable", "اتصال PRICING_KV برقرار نیست.")
@@ -67,7 +69,7 @@ export async function loadNotificationSettings(env: Env): Promise<StoredSettings
 }
 export async function settingsView(env: Env, stored?: StoredSettings): Promise<NotificationSettingsView> {
   const s = stored ?? await loadNotificationSettings(env)
-  return { ok: true, revision: s.revision, source: s.source, encryptionReady: await encryptionReady(env), updatedAt: s.updatedAt, email: { enabled: s.email.enabled, from: s.email.from, recipients: s.email.recipients, apiKeyConfigured: Boolean(s.email.apiKey) }, telegram: s.telegram.map(bot => ({ id: bot.id, label: bot.label, enabled: bot.enabled, chatIds: bot.chatIds, tokenConfigured: Boolean(bot.token) })) }
+  return { ok: true, revision: s.revision, source: s.source, encryptionReady: await encryptionReady(env), updatedAt: s.updatedAt, email: { provider: s.email.provider ?? "resend", accountId: s.email.accountId ?? "", cloudflareTokenConfigured: Boolean(s.email.cloudflareToken), enabled: s.email.enabled, from: s.email.from, recipients: s.email.recipients, apiKeyConfigured: Boolean(s.email.apiKey) }, telegram: s.telegram.map(bot => ({ id: bot.id, label: bot.label, enabled: bot.enabled, chatIds: bot.chatIds, tokenConfigured: Boolean(bot.token) })) }
 }
 function credential(raw: unknown, clear: unknown, previous: string, test: (s: string) => boolean, name: string): string {
   if (clear !== undefined && typeof clear !== "boolean") return invalid("درخواست حذف " + name + " معتبر نیست.")
@@ -83,11 +85,19 @@ export function validateSettings(raw: unknown, previous: StoredSettings): Stored
   if (!plain(raw) || typeof raw.revision !== "string" || !plain(raw.email) || !Array.isArray(raw.telegram)) return invalid("ساختار تنظیمات اعلان معتبر نیست.")
   const e = raw.email
   if (typeof e.enabled !== "boolean" || raw.telegram.length > MAX_BOTS) return invalid("حداکثر پنج ربات مجاز است.")
+  // Older versions submitted only Resend fields. Preserve that wire format.
+  const provider = e.provider ?? "resend"
+  if (provider !== "resend" && provider !== "cloudflare") return invalid("سرویس ارسال ایمیل معتبر نیست.")
+  const accountId = text(e.accountId ?? previous.email.accountId ?? "", 32, "Account ID کلودفلر")
+  if (accountId && !/^[a-fA-F0-9]{32}$/.test(accountId)) return invalid("Account ID کلودفلر باید ۳۲ کاراکتر هگز باشد.")
+  const cloudflareToken = credential(e.cloudflareToken, e.clearCloudflareToken, previous.email.cloudflareToken ?? "", s => /^[A-Za-z0-9_-]{20,200}$/.test(s), "توکن ارسال Cloudflare")
   const from = text(e.from, 254, "ایمیل فرستنده")
   if (from && !EMAIL.test(from)) return invalid("ایمیل فرستنده معتبر نیست.")
   const recipients = list(e.recipients, MAX_RECIPIENTS, EMAIL, "ایمیل مقصد", true)
   const apiKey = credential(e.apiKey, e.clearApiKey, previous.email.apiKey, s => /^[A-Za-z0-9_-]{10,200}$/.test(s), "کلید Resend")
-  if (e.enabled && (!from || !recipients.length || !apiKey)) return invalid("برای فعال‌کردن ایمیل، فرستنده، مقصد و کلید Resend لازم است.")
+  if (e.enabled && (!from || !recipients.length)) return invalid("برای فعال‌کردن ایمیل، فرستنده و حداقل یک مقصد لازم است.")
+  if (e.enabled && provider === "resend" && !apiKey) return invalid("کلید Resend لازم است؛ یا سرویس Cloudflare را انتخاب کنید.")
+  if (e.enabled && provider === "cloudflare" && (!cloudflareToken || !accountId)) return invalid("برای ارسال با Cloudflare، Account ID و توکن Email Sending لازم است.")
   const ids = new Set<string>(), pairs = new Set<string>()
   const telegram = raw.telegram.map((value): StoredSettings["telegram"][number] => {
     if (!plain(value) || typeof value.enabled !== "boolean") return invalid("تنظیمات ربات معتبر نیست.")
@@ -102,7 +112,7 @@ export function validateSettings(raw: unknown, previous: StoredSettings): Stored
     return { id, label, enabled: value.enabled, chatIds, token }
   })
   if ((e.enabled ? recipients.length : 0) + telegram.filter(bot => bot.enabled).reduce((n, bot) => n + bot.chatIds.length, 0) > MAX_TARGETS) return invalid("حداکثر ۲۵ مقصد فعال برای هر اعلان مجاز است.")
-  return { revision: previous.revision, source: "panel", email: { enabled: e.enabled, from, recipients, apiKey }, telegram }
+  return { revision: previous.revision, source: "panel", email: { enabled: e.enabled, from, recipients, apiKey, provider, accountId, cloudflareToken }, telegram }
 }
 export async function saveNotificationSettings(env: Env, input: unknown): Promise<NotificationSettingsView> {
   const key = await cipherKey(env)

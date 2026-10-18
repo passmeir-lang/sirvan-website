@@ -4,7 +4,7 @@ import type { LeadRecord } from "./leads"
 import { loadNotificationSettings, type StoredSettings } from "./notification-settings"
 
 export type AlertState = "disabled" | "misconfigured" | "pending" | "accepted" | "failed"
-export type ChannelResult = { state: AlertState; providerId?: string }
+export type ChannelResult = { state: AlertState; providerId?: string; message?: string }
 export type TargetResult = ChannelResult & { id: string; channel: "email" | "telegram"; label: string }
 export type NotificationReport = {
   targets?: TargetResult[]
@@ -22,7 +22,7 @@ export async function readNotificationReport(env: Env, id: string): Promise<Noti
     if (!raw) return undefined
     const report = JSON.parse(raw) as NotificationReport
     if (!Number.isFinite(Date.parse(report.attemptedAt)) || !states.has(report.email.state) || !states.has(report.telegram.state)) return undefined
-    if (report.targets !== undefined && (!Array.isArray(report.targets) || report.targets.length > 25 || report.targets.some(t => !t || typeof t.id !== "string" || typeof t.label !== "string" || !["email", "telegram"].includes(t.channel) || !states.has(t.state)))) return undefined
+    if (report.targets !== undefined && (!Array.isArray(report.targets) || report.targets.length > 25 || report.targets.some(t => !t || typeof t.id !== "string" || typeof t.label !== "string" || !["email", "telegram"].includes(t.channel) || !states.has(t.state) || (t.message !== undefined && (typeof t.message !== "string" || t.message.length > 500))))) return undefined
     return report
   } catch { return undefined }
 }
@@ -60,7 +60,26 @@ async function post(url: string, body: unknown, headers: Record<string, string>,
   } catch { return { state: "failed" } }
   finally { clearTimeout(timer) }
 }
-type Target = { id: string; channel: "email" | "telegram"; label: string; recipient: string; credential: string; from?: string }
+/** Native Cloudflare Email Service REST API: accepted only for an explicitly delivered/queued recipient. */
+async function postCloudflare(target: Target, subject: string, text: string): Promise<ChannelResult> {
+  if (!/^[a-fA-F0-9]{32}$/.test(target.accountId ?? "")) return { state: "misconfigured" }
+  const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 8000)
+  try {
+    const response = await fetch("https://api.cloudflare.com/client/v4/accounts/" + target.accountId + "/email/sending/send", {
+      method: "POST", redirect: "error", signal: controller.signal,
+      headers: { authorization: "Bearer " + target.credential, "content-type": "application/json" },
+      body: JSON.stringify({ from: target.from, to: target.recipient, subject, text }),
+    })
+    const data = await response.json().catch(() => null) as { success?: unknown; errors?: { code?: number }[]; result?: { delivered?: unknown; queued?: unknown; permanent_bounces?: unknown } } | null
+    const has = (values: unknown) => Array.isArray(values) && values.some(value => typeof value === "string" && value.toLowerCase() === target.recipient.toLowerCase())
+    if (response.ok && data?.success === true && !has(data.result?.permanent_bounces) && (has(data.result?.delivered) || has(data.result?.queued))) return { state: "accepted" }
+    const code = Array.isArray(data?.errors) ? data.errors[0]?.code : undefined
+    const message = has(data?.result?.permanent_bounces) ? "مقصد ایمیل برگشت خورده است؛ صحت آدرس و وضعیت آن در Cloudflare را بررسی کنید." : code === 10105 ? "ارسال ایمیل برای این حساب Cloudflare در دسترس نیست؛ وضعیت Email Service حساب را بررسی کنید." : [10101, 10102, 10103].includes(code ?? 0) ? "توکن Cloudflare معتبر نیست یا دسترسی Email Sending: Edit ندارد." : code === 10203 ? "ارسال ایمیل برای دامنه یا حساب Cloudflare غیرفعال است." : response.status === 429 ? "محدودیت ارسال Cloudflare؛ کمی بعد دوباره تلاش کنید." : "Cloudflare ارسال را نپذیرفت؛ تأیید دامنه، مقصد و تنظیمات ارسال را بررسی کنید."
+    return { state: "failed", message }
+  } catch { return { state: "failed", message: "پاسخ ارسال Cloudflare دریافت نشد؛ ممکن است درخواست به سرویس رسیده باشد. پیش از تلاش دوباره وضعیت سرویس را بررسی کنید." } }
+  finally { clearTimeout(timer) }
+}
+type Target = { id: string; channel: "email" | "telegram"; label: string; recipient: string; credential: string; from?: string; provider?: "cloudflare" | "resend"; accountId?: string }
 async function digest(text: string): Promise<string> { return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))), b => b.toString(16).padStart(2, "0")).join("").slice(0, 24) }
 function aggregate(results: TargetResult[], fallback: AlertState): ChannelResult {
   if (!results.length) return { state: fallback }
@@ -74,8 +93,10 @@ async function plan(settings: StoredSettings): Promise<{ targets: Target[]; emai
   const e = settings.email
   let email: AlertState = "disabled", telegram: AlertState = "disabled"
   if (e.enabled) {
-    email = e.apiKey && EMAIL.test(e.from) && e.recipients.length && e.recipients.every(to => EMAIL.test(to)) ? "pending" : "misconfigured"
-    if (email === "pending") for (const to of [...new Set(e.recipients)]) targets.push({ id: "email-" + await digest(to.toLowerCase()), channel: "email", label: to, recipient: to, credential: e.apiKey, from: e.from })
+    const provider = e.provider ?? "resend"
+    const configured = provider === "cloudflare" ? Boolean(e.cloudflareToken && /^[a-fA-F0-9]{32}$/.test(e.accountId ?? "")) : Boolean(e.apiKey)
+    email = configured && EMAIL.test(e.from) && e.recipients.length && e.recipients.every(to => EMAIL.test(to)) ? "pending" : "misconfigured"
+    if (email === "pending") for (const to of [...new Set(e.recipients)]) targets.push({ id: "email-" + await digest(to.toLowerCase()), channel: "email", label: to, recipient: to, credential: provider === "cloudflare" ? e.cloudflareToken! : e.apiKey, from: e.from, provider, accountId: e.accountId })
   }
   for (const bot of settings.telegram) {
     if (!bot.enabled) continue
@@ -114,7 +135,7 @@ export async function notifyLead(env: Env, lead: LeadRecord, options: { test?: b
     while (index < planned.targets.length) {
       const i = index++, target = planned.targets[i], result = report.targets![i]
       if (result.state === "accepted") continue
-      const outcome = target.channel === "email" ? await post("https://api.resend.com/emails", { from: target.from, to: [target.recipient], subject: options.test ? "تست اعلان | خودروبر سیروان" : "درخواست تماس جدید | خودروبر سیروان", text }, { authorization: "Bearer " + target.credential, "Idempotency-Key": "sirvan-lead-" + lead.id + (settings.source === "environment" && settings.email.recipients.length === 1 ? "" : "-" + target.id) }, "email") : await post("https://api.telegram.org/bot" + target.credential + "/sendMessage", { chat_id: target.recipient, text, disable_web_page_preview: true }, {}, "telegram")
+      const outcome = target.channel === "email" && target.provider === "cloudflare" ? await postCloudflare(target, options.test ? "تست اعلان | خودروبر سیروان" : "درخواست تماس جدید | خودروبر سیروان", text) : target.channel === "email" ? await post("https://api.resend.com/emails", { from: target.from, to: [target.recipient], subject: options.test ? "تست اعلان | خودروبر سیروان" : "درخواست تماس جدید | خودروبر سیروان", text }, { authorization: "Bearer " + target.credential, "Idempotency-Key": "sirvan-lead-" + lead.id + (settings.source === "environment" && settings.email.recipients.length === 1 ? "" : "-" + target.id) }, "email") : await post("https://api.telegram.org/bot" + target.credential + "/sendMessage", { chat_id: target.recipient, text, disable_web_page_preview: true }, {}, "telegram")
       report.targets![i] = { id: target.id, channel: target.channel, label: target.label, ...outcome }
     }
   }))

@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { Mail, MessageCircle, Plus, ShieldCheck, Trash2 } from "lucide-react"
-import type { NotificationSettingsInput, NotificationSettingsView, TelegramSettingsView } from "@/lib/notification-settings-types"
+import type { EmailProvider, NotificationSettingsInput, NotificationSettingsView, TelegramSettingsView } from "@/lib/notification-settings-types"
 import type { NotificationReport } from "@/server/lead-notifications"
 
 type BotDraft = TelegramSettingsView & { chatsText: string; token: string; clearToken: boolean }
@@ -23,6 +23,10 @@ export function NotificationSettingsAdmin() {
   const [emailEnabled, setEmailEnabled] = useState(false)
   const [from, setFrom] = useState("")
   const [recipients, setRecipients] = useState("")
+  const [provider, setProvider] = useState<EmailProvider>("cloudflare")
+  const [accountId, setAccountId] = useState("")
+  const [cloudflareToken, setCloudflareToken] = useState("")
+  const [clearCloudflareToken, setClearCloudflareToken] = useState(false)
   const [apiKey, setApiKey] = useState("")
   const [clearApiKey, setClearApiKey] = useState(false)
   const [bots, setBots] = useState<BotDraft[]>([])
@@ -33,6 +37,7 @@ export function NotificationSettingsAdmin() {
   const [report, setReport] = useState<NotificationReport | null>(null)
   const hydrate = useCallback((next: NotificationSettingsView) => {
     setView(next); setEmailEnabled(next.email.enabled); setFrom(next.email.from)
+    setProvider(next.email.provider ?? "resend"); setAccountId(next.email.accountId ?? ""); setCloudflareToken(""); setClearCloudflareToken(false)
     setRecipients(next.email.recipients.join("\n")); setApiKey(""); setClearApiKey(false)
     setBots(next.telegram.map(bot => ({ ...bot, chatsText: bot.chatIds.join("\n"), token: "", clearToken: false })))
     setDirty(false)
@@ -45,12 +50,15 @@ export function NotificationSettingsAdmin() {
   }, [hydrate])
   useEffect(() => { void load() }, [load]) // Load safe metadata only; credential fields are always blank.
   function edit() { setDirty(true); setMessage(""); setReport(null) }
+  function prepareCloudflare() {
+    edit(); setProvider("cloudflare"); setEmailEnabled(true); setFrom("forms@sirvankhodrobar.ir"); setRecipients([...new Set([...split(recipients), "mkhaledian45@gmail.com"])].join("\n"))
+  }
   function updateBot(id: string, patch: Partial<BotDraft>) { edit(); setBots(previous => previous.map(bot => bot.id === id ? { ...bot, ...patch } : bot)) }
   async function save(event: React.FormEvent) {
     event.preventDefault()
     if (!view || busy || !view.encryptionReady) return
     setBusy("save"); setError(""); setMessage(""); setReport(null)
-    const settings: NotificationSettingsInput = { revision: view.revision, email: { enabled: emailEnabled, from, recipients: split(recipients), ...(apiKey.trim() ? { apiKey } : {}), clearApiKey }, telegram: bots.map(bot => ({ id: bot.id, label: bot.label, enabled: bot.enabled, chatIds: split(bot.chatsText), ...(bot.token.trim() ? { token: bot.token } : {}), clearToken: bot.clearToken })) }
+    const settings: NotificationSettingsInput = { revision: view.revision, email: { provider, accountId, ...(cloudflareToken.trim() ? { cloudflareToken } : {}), clearCloudflareToken, enabled: emailEnabled, from, recipients: split(recipients), ...(apiKey.trim() ? { apiKey } : {}), clearApiKey }, telegram: bots.map(bot => ({ id: bot.id, label: bot.label, enabled: bot.enabled, chatIds: split(bot.chatsText), ...(bot.token.trim() ? { token: bot.token } : {}), clearToken: bot.clearToken })) }
     try { hydrate(await api<NotificationSettingsView>({ action: "save", settings })); setMessage("ذخیره شد. تنظیمات جدید برای درخواست‌های بعدی استفاده می‌شود؛ حالا می‌توانید پیام آزمایشی بفرستید.") }
     catch (reason) { setError(reason instanceof Error ? reason.message : "ذخیره ناموفق بود.") }
     finally { setBusy(null) }
@@ -80,7 +88,7 @@ export function NotificationSettingsAdmin() {
         </div>
         {view && !view.encryptionReady && <section className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-7" aria-label="راه‌اندازی رمزگذاری">
           <h2 className="font-black">یک‌بار راه‌اندازی سرور لازم است</h2>
-          <p className="mt-2">برای ذخیرهٔ امن، یک کلید تصادفی ۳۲ بایتی با قالب Base64 در Secret سرور به نام <code className="break-all" dir="ltr">LEAD_SETTINGS_KEY</code> قرار دهید و دوباره منتشر کنید. این کلید با توکن تلگرام و کلید Resend فرق دارد؛ آن‌ها بعد از راه‌اندازی فقط در همین پنل تنظیم می‌شوند.</p>
+          <p className="mt-2">برای ذخیرهٔ امن، یک کلید تصادفی ۳۲ بایتی با قالب Base64 در Secret سرور به نام <code className="break-all" dir="ltr">LEAD_SETTINGS_KEY</code> قرار دهید و دوباره منتشر کنید. این کلید با توکن تلگرام و توکن سرویس ارسال ایمیل فرق دارد؛ آن‌ها بعد از راه‌اندازی فقط در همین پنل تنظیم می‌شوند.</p>
           <p className="mt-2">دستور تولید کلید و مراحل Cloudflare در راهنمای بسته آمده است. تا آن زمان تنظیمات قبلی سرور دست‌نخورده می‌ماند.</p>
         </section>}
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -94,24 +102,43 @@ export function NotificationSettingsAdmin() {
           <fieldset disabled={locked} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
             <legend className="px-2 text-lg font-black">اعلان ایمیل</legend>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="flex items-center gap-2 text-sm text-slate-600"><Mail className="h-5 w-5" aria-hidden="true" />ارسال از طریق Resend</p>
+              <p className="flex items-center gap-2 text-sm text-slate-600"><Mail className="h-5 w-5" aria-hidden="true" />ارسال از طریق {provider === "cloudflare" ? "Cloudflare" : "Resend"}</p>
               <label className="inline-flex min-h-11 items-center gap-3 text-sm font-bold"><input type="checkbox" checked={emailEnabled} onChange={e => { edit(); setEmailEnabled(e.target.checked) }} className="h-5 w-5" />فعال‌بودن ایمیل</label>
             </div>
+            <div className="mt-4 grid min-w-0 gap-4 md:grid-cols-2">
+              <label className="min-w-0 text-sm font-bold">سرویس ارسال ایمیل
+                <select value={provider} onChange={e => { edit(); setProvider(e.target.value as EmailProvider) }} className={inputClass}>
+                  <option value="cloudflare">Cloudflare — بدون حساب سرویس جدید</option>
+                  <option value="resend">Resend — تنظیمات قبلی</option>
+                </select>
+              </label>
+              <div className="flex items-end"><button type="button" onClick={prepareCloudflare} className={actionClass}>آماده‌سازی Cloudflare برای سیروان</button></div>
+            </div>
+            {provider === "cloudflare" && <p className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm leading-7 text-blue-900">یک‌بار دامنهٔ فرستنده را در Cloudflare Email Service راه‌اندازی و آدرس Gmail مقصد را تأیید کنید. توکن با مجوز Email Sending: Edit از همان حساب Cloudflare ساخته می‌شود؛ نیازی به حساب Resend نیست. دکمهٔ آماده‌سازی فقط فیلدها را پر می‌کند و مقصدهای فعلی را نگه می‌دارد؛ هنوز ذخیره یا ارسال انجام نمی‌شود.</p>}
             <div className="mt-4 grid min-w-0 gap-5 md:grid-cols-2">
               <label className="min-w-0 text-sm font-bold">ایمیل فرستنده
                 <input type="email" dir="ltr" value={from} onChange={e => { edit(); setFrom(e.target.value) }} maxLength={254} placeholder="leads@your-domain.com" className={inputClass} />
-                <span className="mt-2 block text-sm font-normal leading-6 text-slate-600">دامنهٔ این آدرس باید در Resend تأیید شده باشد.</span>
+                <span className="mt-2 block text-sm font-normal leading-6 text-slate-600">دامنهٔ این آدرس باید در {provider === "cloudflare" ? "Cloudflare Email Service" : "Resend"} تأیید شده باشد.</span>
               </label>
-              <label className="min-w-0 text-sm font-bold">کلید API سرویس Resend
+              {provider === "cloudflare" ? <>
+                <label className="min-w-0 text-sm font-bold">Account ID کلودفلر
+                  <input dir="ltr" value={accountId} onChange={e => { edit(); setAccountId(e.target.value) }} maxLength={32} placeholder="شناسهٔ ۳۲ کاراکتری حساب، نه Zone ID" className={inputClass} />
+                  <span className="mt-2 block text-sm font-normal leading-6 text-slate-600">شناسهٔ حساب مالک دامنه از Overview کلودفلر؛ این مقدار رمز نیست.</span>
+                </label>
+                <label className="min-w-0 text-sm font-bold md:col-span-2">توکن ارسال ایمیل Cloudflare
+                  <input type="password" dir="ltr" autoComplete="new-password" value={cloudflareToken} onChange={e => { edit(); setCloudflareToken(e.target.value) }} disabled={clearCloudflareToken} maxLength={200} placeholder={view.email.cloudflareTokenConfigured ? "ذخیره شده؛ برای جایگزینی وارد کنید" : "توکن محدود به Email Sending: Edit"} className={inputClass} />
+                  <span className="mt-2 block text-sm font-normal leading-6 text-slate-600">وضعیت توکن: {view.email.cloudflareTokenConfigured ? "ذخیره شده" : "هنوز تنظیم نشده"}. از Global API Key استفاده نکنید.</span>
+                </label>
+              </> : <label className="min-w-0 text-sm font-bold">کلید API سرویس Resend
                 <input type="password" dir="ltr" autoComplete="new-password" value={apiKey} onChange={e => { edit(); setApiKey(e.target.value) }} disabled={clearApiKey} maxLength={200} placeholder={view.email.apiKeyConfigured ? "ذخیره شده؛ برای جایگزینی وارد کنید" : "کلید Resend را وارد کنید"} className={inputClass} />
                 <span className="mt-2 block text-sm font-normal text-slate-600">وضعیت کلید: {view.email.apiKeyConfigured ? "ذخیره شده" : "هنوز تنظیم نشده"}</span>
-              </label>
+              </label>}
               <label className="min-w-0 text-sm font-bold md:col-span-2">ایمیل‌های مقصد
                 <textarea dir="ltr" rows={3} value={recipients} onChange={e => { edit(); setRecipients(e.target.value) }} placeholder={"owner@example.com\nteam@example.com"} className={inputClass} />
                 <span className="mt-2 block text-sm font-normal leading-6 text-slate-600">حداکثر ۱۰ آدرس؛ هر مقصد در یک خط. هر ایمیل جداگانه ارسال می‌شود و آدرس سایر گیرندگان را نمی‌بیند.</span>
               </label>
             </div>
-            <label className="mt-3 inline-flex min-h-11 items-center gap-3 text-sm text-red-800"><input type="checkbox" checked={clearApiKey} onChange={e => { edit(); setClearApiKey(e.target.checked); if (e.target.checked) setApiKey("") }} className="h-5 w-5" />حذف کلید ذخیره‌شده هنگام ذخیره</label>
+            {provider === "cloudflare" ? <label className="mt-3 inline-flex min-h-11 items-center gap-3 text-sm text-red-800"><input type="checkbox" checked={clearCloudflareToken} onChange={e => { edit(); setClearCloudflareToken(e.target.checked); if (e.target.checked) setCloudflareToken("") }} className="h-5 w-5" />حذف توکن Cloudflare هنگام ذخیره</label> : <label className="mt-3 inline-flex min-h-11 items-center gap-3 text-sm text-red-800"><input type="checkbox" checked={clearApiKey} onChange={e => { edit(); setClearApiKey(e.target.checked); if (e.target.checked) setApiKey("") }} className="h-5 w-5" />حذف کلید ذخیره‌شده هنگام ذخیره</label>}
           </fieldset>
           <fieldset disabled={locked} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
             <legend className="px-2 text-lg font-black">اعلان تلگرام</legend>
@@ -145,7 +172,7 @@ export function NotificationSettingsAdmin() {
         </form>}
         {report && <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5" aria-label="نتیجه تست">
           <h2 className="text-lg font-black">نتیجهٔ پیام آزمایشی</h2>
-          {report.targets?.length ? <ul className="mt-4 space-y-3">{report.targets.map(target => <li key={target.id} className="flex flex-wrap items-start justify-between gap-2 rounded-xl bg-slate-50 p-3 text-sm"><span className="min-w-0 break-all">{target.channel === "email" ? "ایمیل" : "تلگرام"}: <bdi>{target.label}</bdi></span><span className={target.state === "accepted" ? "font-bold text-emerald-800" : "font-bold text-red-800"}>{stateLabel[target.state]}</span></li>)}</ul> : <p className="mt-3 text-sm leading-7">ایمیل: {stateLabel[report.email.state]} — تلگرام: {stateLabel[report.telegram.state]}. مقصد فعالی برای ارسال پیدا نشد.</p>}
+          {report.targets?.length ? <ul className="mt-4 space-y-3">{report.targets.map(target => <li key={target.id} className="flex flex-wrap items-start justify-between gap-2 rounded-xl bg-slate-50 p-3 text-sm"><span className="min-w-0 break-all">{target.channel === "email" ? "ایمیل" : "تلگرام"}: <bdi>{target.label}</bdi></span><span className={target.state === "accepted" ? "font-bold text-emerald-800" : "font-bold text-red-800"}>{stateLabel[target.state]}</span>{target.message && <p className="w-full text-sm leading-7 text-red-800">{target.message}</p>}</li>)}</ul> : <p className="mt-3 text-sm leading-7">ایمیل: {stateLabel[report.email.state]} — تلگرام: {stateLabel[report.telegram.state]}. مقصد فعالی برای ارسال پیدا نشد.</p>}
         </section>}
       </main>
     </div>

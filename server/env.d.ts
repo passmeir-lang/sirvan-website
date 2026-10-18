@@ -66,9 +66,12 @@ export interface Env {
   TELEGRAM_BOT_TOKEN?: string
   /** شناسه‌ی گفتگو یا کانال تلگرام که اعلان لید به آن می‌رود */
   TELEGRAM_CHAT_ID?: string
-  /** Optional email alerts through Resend; server-only secrets/configuration. */
+  /** Email sending through Cloudflare or legacy Resend; server-only configuration. */
   /** Base64-encoded 32-byte AES key for encrypted panel notification settings. Server secret only. */
   LEAD_SETTINGS_KEY?: string
+  LEAD_EMAIL_PROVIDER?: "cloudflare" | "resend"
+  CLOUDFLARE_ACCOUNT_ID?: string
+  CLOUDFLARE_EMAIL_TOKEN?: string
   RESEND_API_KEY?: string
   LEAD_EMAIL_FROM?: string
   LEAD_EMAIL_TO?: string
