@@ -51,6 +51,8 @@ export interface KVNamespace {
  */
 export interface Env {
   PRICING_KV?: KVNamespace
+  /** Internal Service Binding to sirvan-lead-mailer. Not a URL or secret. */
+  LEAD_MAILER?: { fetch(input: Request | string, init?: RequestInit): Promise<Response> }
   /** دامنه‌ی تیم Access، مثلاً sirvan.cloudflareaccess.com */
   ACCESS_TEAM_DOMAIN?: string
   /** Application Audience (AUD) Tag از پنل Cloudflare Access */
@@ -69,6 +71,7 @@ export interface Env {
   /** Email sending through Cloudflare or legacy Resend; server-only configuration. */
   /** Base64-encoded 32-byte AES key for encrypted panel notification settings. Server secret only. */
   LEAD_SETTINGS_KEY?: string
+  LEAD_EMAIL_TRANSPORT?: "service" | "rest"
   LEAD_EMAIL_PROVIDER?: "cloudflare" | "resend"
   CLOUDFLARE_ACCOUNT_ID?: string
   CLOUDFLARE_EMAIL_TOKEN?: string

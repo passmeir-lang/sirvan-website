@@ -87,9 +87,9 @@ export function NotificationSettingsAdmin() {
           <p>کلیدها و توکن‌ها به‌صورت رمزگذاری‌شده ذخیره می‌شوند و پس از ذخیره قابل مشاهده نیستند. خالی‌گذاشتن فیلد رمز، مقدار قبلی را نگه می‌دارد؛ برای حذف از گزینهٔ مخصوص آن استفاده کنید.</p>
         </div>
         {view && !view.encryptionReady && <section className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-7" aria-label="راه‌اندازی رمزگذاری">
-          <h2 className="font-black">یک‌بار راه‌اندازی سرور لازم است</h2>
-          <p className="mt-2">برای ذخیرهٔ امن، یک کلید تصادفی ۳۲ بایتی با قالب Base64 در Secret سرور به نام <code className="break-all" dir="ltr">LEAD_SETTINGS_KEY</code> قرار دهید و دوباره منتشر کنید. این کلید با توکن تلگرام و توکن سرویس ارسال ایمیل فرق دارد؛ آن‌ها بعد از راه‌اندازی فقط در همین پنل تنظیم می‌شوند.</p>
-          <p className="mt-2">دستور تولید کلید و مراحل Cloudflare در راهنمای بسته آمده است. تا آن زمان تنظیمات قبلی سرور دست‌نخورده می‌ماند.</p>
+          <h2 className="font-black">ذخیرهٔ تغییرات پنل هنوز فعال نیست</h2>
+          <p className="mt-2">ارسال و تست با تنظیمات فعلی سرور به کلید رمزگذاری پنل نیاز ندارد. این کلید فقط برای ذخیرهٔ تغییرات از داخل همین صفحه لازم است؛ فعلاً تنظیمات سرور استفاده می‌شود.</p>
+          <p className="mt-2">برای فعال‌کردن ذخیرهٔ امن در آینده، یک کلید تصادفی ۳۲ بایتی با قالب Base64 در Secret سرور به نام <code className="break-all" dir="ltr">LEAD_SETTINGS_KEY</code> قرار دهید و دوباره منتشر کنید. این کلید با توکن تلگرام یا سرویس ایمیل فرق دارد.</p>
         </section>}
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button type="button" className={actionClass} disabled={Boolean(busy)} onClick={() => void load()}>بارگذاری دوباره</button>
@@ -114,13 +114,13 @@ export function NotificationSettingsAdmin() {
               </label>
               <div className="flex items-end"><button type="button" onClick={prepareCloudflare} className={actionClass}>آماده‌سازی Cloudflare برای سیروان</button></div>
             </div>
-            {provider === "cloudflare" && <p className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm leading-7 text-blue-900">یک‌بار دامنهٔ فرستنده را در Cloudflare Email Service راه‌اندازی و آدرس Gmail مقصد را تأیید کنید. توکن با مجوز Email Sending: Edit از همان حساب Cloudflare ساخته می‌شود؛ نیازی به حساب Resend نیست. دکمهٔ آماده‌سازی فقط فیلدها را پر می‌کند و مقصدهای فعلی را نگه می‌دارد؛ هنوز ذخیره یا ارسال انجام نمی‌شود.</p>}
+            {provider === "cloudflare" && <p className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm leading-7 text-blue-900">{view.email.serviceBindingConfigured ? "اتصال داخلی Worker ایمیل در دسترس است؛ این مسیر به توکن API یا Account ID نیاز ندارد. پذیرش ارسال فقط هنگام تست مشخص می‌شود. فرستنده و مقصدها باید در فهرست مجاز Worker باشند؛ افزودن مقصد جدید علاوه بر تأیید در Cloudflare، به به‌روزرسانی فهرست Worker نیاز دارد." : "اتصال داخلی Worker ایمیل در دسترس نیست. مسیر قدیمی REST به Account ID و توکن Email Sending نیاز دارد؛ وجود توکن به‌تنهایی موفقیت ارسال را تضمین نمی‌کند. دکمهٔ آماده‌سازی فقط فیلدها را پر می‌کند و هنوز ذخیره یا ارسال انجام نمی‌شود."}</p>}
             <div className="mt-4 grid min-w-0 gap-5 md:grid-cols-2">
               <label className="min-w-0 text-sm font-bold">ایمیل فرستنده
                 <input type="email" dir="ltr" value={from} onChange={e => { edit(); setFrom(e.target.value) }} maxLength={254} placeholder="leads@your-domain.com" className={inputClass} />
                 <span className="mt-2 block text-sm font-normal leading-6 text-slate-600">دامنهٔ این آدرس باید در {provider === "cloudflare" ? "Cloudflare Email Service" : "Resend"} تأیید شده باشد.</span>
               </label>
-              {provider === "cloudflare" ? <>
+              {provider === "cloudflare" ? (!view.email.serviceBindingConfigured && <>
                 <label className="min-w-0 text-sm font-bold">Account ID کلودفلر
                   <input dir="ltr" value={accountId} onChange={e => { edit(); setAccountId(e.target.value) }} maxLength={32} placeholder="شناسهٔ ۳۲ کاراکتری حساب، نه Zone ID" className={inputClass} />
                   <span className="mt-2 block text-sm font-normal leading-6 text-slate-600">شناسهٔ حساب مالک دامنه از Overview کلودفلر؛ این مقدار رمز نیست.</span>
@@ -129,7 +129,7 @@ export function NotificationSettingsAdmin() {
                   <input type="password" dir="ltr" autoComplete="new-password" value={cloudflareToken} onChange={e => { edit(); setCloudflareToken(e.target.value) }} disabled={clearCloudflareToken} maxLength={200} placeholder={view.email.cloudflareTokenConfigured ? "ذخیره شده؛ برای جایگزینی وارد کنید" : "توکن محدود به Email Sending: Edit"} className={inputClass} />
                   <span className="mt-2 block text-sm font-normal leading-6 text-slate-600">وضعیت توکن: {view.email.cloudflareTokenConfigured ? "ذخیره شده" : "هنوز تنظیم نشده"}. از Global API Key استفاده نکنید.</span>
                 </label>
-              </> : <label className="min-w-0 text-sm font-bold">کلید API سرویس Resend
+              </>) : <label className="min-w-0 text-sm font-bold">کلید API سرویس Resend
                 <input type="password" dir="ltr" autoComplete="new-password" value={apiKey} onChange={e => { edit(); setApiKey(e.target.value) }} disabled={clearApiKey} maxLength={200} placeholder={view.email.apiKeyConfigured ? "ذخیره شده؛ برای جایگزینی وارد کنید" : "کلید Resend را وارد کنید"} className={inputClass} />
                 <span className="mt-2 block text-sm font-normal text-slate-600">وضعیت کلید: {view.email.apiKeyConfigured ? "ذخیره شده" : "هنوز تنظیم نشده"}</span>
               </label>}
@@ -138,7 +138,7 @@ export function NotificationSettingsAdmin() {
                 <span className="mt-2 block text-sm font-normal leading-6 text-slate-600">حداکثر ۱۰ آدرس؛ هر مقصد در یک خط. هر ایمیل جداگانه ارسال می‌شود و آدرس سایر گیرندگان را نمی‌بیند.</span>
               </label>
             </div>
-            {provider === "cloudflare" ? <label className="mt-3 inline-flex min-h-11 items-center gap-3 text-sm text-red-800"><input type="checkbox" checked={clearCloudflareToken} onChange={e => { edit(); setClearCloudflareToken(e.target.checked); if (e.target.checked) setCloudflareToken("") }} className="h-5 w-5" />حذف توکن Cloudflare هنگام ذخیره</label> : <label className="mt-3 inline-flex min-h-11 items-center gap-3 text-sm text-red-800"><input type="checkbox" checked={clearApiKey} onChange={e => { edit(); setClearApiKey(e.target.checked); if (e.target.checked) setApiKey("") }} className="h-5 w-5" />حذف کلید ذخیره‌شده هنگام ذخیره</label>}
+            {provider === "cloudflare" && view.email.serviceBindingConfigured ? null : provider === "cloudflare" ? <label className="mt-3 inline-flex min-h-11 items-center gap-3 text-sm text-red-800"><input type="checkbox" checked={clearCloudflareToken} onChange={e => { edit(); setClearCloudflareToken(e.target.checked); if (e.target.checked) setCloudflareToken("") }} className="h-5 w-5" />حذف توکن Cloudflare هنگام ذخیره</label> : <label className="mt-3 inline-flex min-h-11 items-center gap-3 text-sm text-red-800"><input type="checkbox" checked={clearApiKey} onChange={e => { edit(); setClearApiKey(e.target.checked); if (e.target.checked) setApiKey("") }} className="h-5 w-5" />حذف کلید ذخیره‌شده هنگام ذخیره</label>}
           </fieldset>
           <fieldset disabled={locked} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
             <legend className="px-2 text-lg font-black">اعلان تلگرام</legend>
