@@ -247,7 +247,7 @@ a[data-analytics="whatsapp-click-drawer"] {
   max-width: 100%;
   min-width: 0;
   min-height: 48px;
-  margin-inline: auto;
+  margin-inline: 0;
   flex: 0 1 auto;
   flex-wrap: nowrap;
   align-items: center;
@@ -449,3 +449,12 @@ body > a.sr-only:not(:focus) { left: 0; right: auto; }
 
 /* Keep anchored sections below the sticky navigation. */
 .comment-section, #tehran-request { scroll-margin-top: 110px; }
+
+/* Compact homepage experiences; action groups control alignment, not each link. */
+.home-stories .comment-section { border: 0; background: transparent; padding: 0; }
+.home-stories .comment-section h3 { font-size: 1.125rem; line-height: 1.75rem; }
+.home-stories .comment-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.home-stories summary { cursor: pointer; min-height: 44px; padding-block: 12px; font-weight: 800; }
+.home-stories details[open] summary { margin-bottom: 8px; }
+.home-stories :is(button,a,summary):focus-visible { outline: 2px solid #b36b00; outline-offset: 4px; }
+#nemoone-haml { scroll-margin-top: 110px; }
