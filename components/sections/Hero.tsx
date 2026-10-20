@@ -1,21 +1,13 @@
 import Link from "next/link"
-import { ArrowLeft, BadgeCheck, Clock, MessageCircle, ShieldCheck, Truck } from "lucide-react"
+import { ArrowLeft, BadgeCheck, Clock, ShieldCheck, Truck } from "lucide-react"
 import { CallButton } from "@/components/shared/CallButton"
 import { WhatsAppButton } from "@/components/shared/WhatsAppButton"
 import { TrustChip } from "@/components/shared/TrustChip"
-import { site, waLink } from "@/config/site"
+import { site } from "@/config/site"
 import { SirvanImage } from "@/components/media/SirvanImage"
 import { captionFor, heroPhoto } from "@/content/gallery"
 
-/**
- * هیروی تیره مطابق هویت برند — سلسله‌مراتب CTA بازطراحی‌شده:
- *
- * موبایل: فقط یک CTA غالب (تماس) بالای فولد — واتساپ و برآورد قیمت
- * به‌صورت اقدامات ثانویه کم‌وزن زیر آن قرار می‌گیرند (کاهش بار شناختی).
- * دسکتاپ: چیدمان قبلی تقریباً بدون تغییر حفظ شده است.
- * تصویر هیرو یک عکس واقعی از حمل انجام‌شده است: در دسکتاپ ستون دوم و در موبایل زیر
- * CTA قرار می‌گیرد تا LCP همچنان تیتر بماند. تنها تصویر سایت با fetchPriority=high.
- */
+/** Brand hero with one responsive action group and a real fleet photograph. */
 export function Hero() {
   return (
     <div className="glass-hero relative isolate overflow-hidden text-white">
@@ -27,7 +19,7 @@ export function Hero() {
             کفی خودروبر · داخل تهران و بین‌شهری · شبانه‌روزی
           </p>
           <h1 className="max-w-3xl text-3xl leading-snug md:text-5xl md:leading-snug">
-            {site.name}؛ متخصص کفی خودروبر و{" "}
+            {site.name}؛ کفی خودروبر تهران و{" "}
             <span className="text-accent-500">حمل امن خودرو با کفی</span>
           </h1>
           <p className="max-w-content text-base text-white/70 md:text-lg">
@@ -36,43 +28,13 @@ export function Hero() {
             شماست. زمان معمول رسیدن کفی در تهران: {site.avgResponseTehran}.
           </p>
 
-          {/* CTA اصلی — در موبایل تنها دکمه غالب، تمام‌عرض */}
-          <div className="w-full sm:w-auto">
-            <CallButton size="lg" showNumber className="hero-call w-full shadow-raised sm:w-auto" />
-
-            {/* اقدامات ثانویه موبایل — کم‌وزن، بدون رقابت بصری با CTA اصلی */}
-            <div className="glass-secondary mt-3 flex items-center justify-center gap-5 sm:hidden">
-              <a
-                href={waLink()}
-                target="_blank"
-                rel="noopener"
-                data-analytics="whatsapp-click"
-                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-success-100/90 transition-colors active:text-success-100"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                پیام در واتساپ
-              </a>
-              <span aria-hidden="true" className="h-4 w-px bg-white/20" />
-              <Link
-                href="/estimate/"
-                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-white/75 transition-colors active:text-white"
-              >
-                برآورد آنلاین قیمت
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-
-            {/* دسکتاپ — چیدمان سه‌دکمه‌ای قبلی */}
-            <div className="mt-0 hidden items-center gap-4 sm:mt-4 sm:flex sm:flex-wrap">
-              <WhatsAppButton size="lg" />
-              <Link
-                href="/estimate/"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 font-bold text-white transition-colors hover:border-accent-500 hover:text-accent-500"
-              >
-                برآورد آنلاین قیمت
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
+          <div className="hero-actions" aria-label="راه‌های درخواست خودروبر">
+            <CallButton size="lg" showNumber className="hero-call shadow-raised" />
+            <WhatsAppButton size="lg" />
+            <Link href="/estimate/" className="hero-estimate inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/25 px-4 py-3 text-sm font-bold text-white transition-colors hover:border-accent-500 hover:text-accent-500">
+              برآورد آنلاین قیمت
+              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </Link>
           </div>
 
           <div className="mt-2 flex flex-wrap gap-3">

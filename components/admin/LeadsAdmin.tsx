@@ -178,6 +178,7 @@ export function LeadsAdmin() {
               عملکرد راه‌های ارتباطی سایت؛ بدون نمایش آمار ساختگی.
             </p>
           </div>
+          <Link href="/admin/comments/" className="inline-flex min-h-11 items-center rounded-xl border border-blue-300 bg-blue-50 px-4 text-sm font-bold text-blue-800">مدیریت دیدگاه‌ها</Link>
           <Link href="/admin/notifications/" className="inline-flex min-h-11 items-center rounded-xl border border-blue-300 bg-blue-50 px-4 text-sm font-bold text-blue-800">تنظیمات اعلان فرم‌ها</Link>
           <Link
             href="/admin/pricing/"

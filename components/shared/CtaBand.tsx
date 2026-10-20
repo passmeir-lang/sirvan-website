@@ -9,7 +9,7 @@ type CtaBandProps = {
 /** بلوک CTA پایانی — بعد از هر بخش اصلی تکرار می‌شود */
 export function CtaBand({
   title = "همین حالا تماس بگیرید",
-  subtitle = "کارشناس ما در چند ثانیه پاسخ می‌دهد و زمان دقیق رسیدن را اعلام می‌کند.",
+  subtitle = "موقعیت و وضعیت خودرو را بگویید تا روش حمل، مبلغ و زمان برآوردی بررسی شود.",
 }: CtaBandProps) {
   return (
     <section className="glass-cta relative isolate overflow-hidden bg-primary-900">
