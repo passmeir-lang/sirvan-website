@@ -278,7 +278,7 @@ export function LeadForm({
       <p className={"mt-3 flex items-start gap-1.5 " + hintClass}>
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {
-          "اطلاعات شما برای پیگیری همین درخواست ذخیره می‌شود؛ در صورت فعال‌بودن اعلان، برای تیم پاسخگویی به ایمیل یا تلگرام ارسال می‌شود."
+          "اطلاعات شما فقط برای بررسی و پیگیری همین درخواست استفاده می‌شود."
         }
       </p>
     </form>

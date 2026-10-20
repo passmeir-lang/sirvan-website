@@ -19,7 +19,7 @@ import { JsonLd } from "@/components/seo/JsonLd"
 import { itemListSchema } from "@/lib/schema"
 import { pageMetadata } from "@/lib/seo"
 import { services, serviceHref } from "@/content/services"
-import { ProofStrip } from "@/components/media/ProofStrip"
+import { CustomerStories } from "@/components/sections/CustomerStories"
 
 /**
  * صفحه‌ی اصلی تا پیش از این هیچ metadata مختص خود نداشت و فقط title.default لیٔوت را
@@ -45,7 +45,7 @@ export default function HomePage() {
       />
       <Hero />
       <ServicesGrid />
-      <ProofStrip />
+      <CustomerStories />
       <TehranHelp />
 
       {/* سرویس ویژه — همراه با کارشناس */}

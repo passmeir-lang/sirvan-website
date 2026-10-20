@@ -5,14 +5,14 @@ import Link from "next/link"
 import { ArrowLeft, ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react"
 import { cn, faDigits } from "@/lib/utils"
 import { SirvanImage } from "@/components/media/SirvanImage"
-import { captionFor, galleryFilters, galleryPhotos } from "@/content/gallery"
+import { captionFor, galleryFilters, galleryPhotos, proofPhotos } from "@/content/gallery"
 
 /**
  * گالری نمونه‌کارها + لایت‌باکس.
  * تنها بخش سمت کاربرِ این قابلیت همین کامپوننت است؛ بقیه‌ی صفحه سروری رندر می‌شود
  * تا متن و لینک‌ها برای خزنده‌ها قابل خواندن بماند.
  */
-export function GalleryGrid() {
+export function GalleryGrid({ compact = false }: { compact?: boolean }) {
   const [filterId, setFilterId] = useState("all")
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const touchStartX = useRef<number | null>(null)
@@ -21,7 +21,7 @@ export function GalleryGrid() {
   const lastTriggerId = useRef<string | null>(null)
 
   const active = galleryFilters.find((f) => f.id === filterId) ?? galleryFilters[0]
-  const items = galleryPhotos.filter(
+  const items = (compact ? proofPhotos : galleryPhotos).filter(
     (p) => active.id === "all" || active.categories.includes(p.category),
   )
   const current = openIndex === null ? null : (items[openIndex] ?? null)
@@ -82,7 +82,7 @@ export function GalleryGrid() {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="فیلتر نوع خودرو">
+      {!compact && <div className="flex flex-wrap gap-2" role="group" aria-label="فیلتر نوع خودرو">
         {galleryFilters.map((f) => {
           const isActive = f.id === filterId
           return (
@@ -105,19 +105,19 @@ export function GalleryGrid() {
             </button>
           )
         })}
-      </div>
+      </div>}
 
-      <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={compact ? "grid grid-cols-2 gap-3" : "mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"}>
         {items.map((photo, i) => (
           <li
             key={photo.id}
             className="group overflow-hidden rounded-2xl bg-white shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none"
           >
             <button
-              id={`gallery-item-${photo.id}`}
+              id={`${compact ? "home" : "gallery"}-item-${photo.id}`}
               type="button"
               onClick={() => {
-                lastTriggerId.current = `gallery-item-${photo.id}`
+                lastTriggerId.current = `${compact ? "home" : "gallery"}-item-${photo.id}`
                 setOpenIndex(i)
               }}
               className="relative block w-full overflow-hidden text-right"
@@ -126,7 +126,7 @@ export function GalleryGrid() {
             >
               <SirvanImage
                 photo={photo}
-                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                sizes={compact ? "(min-width: 768px) 25vw, 50vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
                 className="h-full w-full"
                 imgClassName="h-full w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transform-none"
               />
@@ -135,7 +135,7 @@ export function GalleryGrid() {
                 بزرگ‌نمایی
               </span>
             </button>
-            <div className="p-5">
+            {compact ? <p className="px-3 py-2 text-sm font-bold">{photo.vehicleType}</p> : <div className="p-5">
               <p className="text-2xs font-bold text-accent-700">{photo.vehicleType}</p>
               <p className="mt-2 text-sm font-bold text-primary-900">{photo.title}</p>
               <p className="mt-2 text-sm leading-relaxed text-primary-500">
@@ -156,7 +156,7 @@ export function GalleryGrid() {
                   </Link>
                 ))}
               </div>
-            </div>
+            </div>}
           </li>
         ))}
       </ul>
@@ -167,7 +167,7 @@ export function GalleryGrid() {
           role="dialog"
           aria-modal="true"
           aria-label={`نمایش بزرگ تصویر: ${current.title}`}
-          className="fixed inset-0 z-[70] flex flex-col bg-primary-950/95 backdrop-blur"
+          className="fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-primary-950/95 backdrop-blur"
           onTouchStart={(e) => {
             touchStartX.current = e.changedTouches[0].clientX
           }}
@@ -186,7 +186,7 @@ export function GalleryGrid() {
               ref={closeRef}
               type="button"
               onClick={close}
-              className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white transition duration-300 hover:bg-white/20"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white transition duration-300 hover:bg-white/20"
             >
               <X className="h-4 w-4" aria-hidden="true" />
               بستن
@@ -196,7 +196,7 @@ export function GalleryGrid() {
             </p>
           </div>
 
-          <div className="relative flex flex-1 items-center justify-center px-4 md:px-16">
+          <div className="relative flex min-h-0 flex-1 items-center justify-center px-12 md:px-16">
             {items.length > 1 && (
               <button
                 type="button"
@@ -211,7 +211,7 @@ export function GalleryGrid() {
               photo={current}
               sizes="(min-width: 1024px) 70vw, 100vw"
               className="max-h-full"
-              imgClassName="max-h-[60vh] w-auto max-w-full rounded-2xl object-contain"
+              imgClassName="max-h-[45vh] w-auto max-w-full rounded-2xl object-contain"
             />
             {items.length > 1 && (
               <button
