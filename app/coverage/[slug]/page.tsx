@@ -58,7 +58,7 @@ export default async function CityPage({ params }: Props) {
         </h1>
         <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-success-100 px-4 py-1.5 text-sm font-bold text-success-700">
           <Clock className="h-4 w-4" aria-hidden="true" />
-          میانگین زمان رسیدن: {city.responseTime}
+          زمان حدودی در شرایط عادی: {city.responseTime}
         </p>
         <div className="mt-6 max-w-content space-y-4 text-primary-500">
           {city.intro.map((p) => (
@@ -66,6 +66,7 @@ export default async function CityPage({ params }: Props) {
           ))}
         </div>
       </div>
+      <p className="mx-auto mt-3 max-w-page px-4 text-sm leading-7 text-primary-500 md:px-8">این زمان تضمین اعزام نیست؛ وضعیت ترافیک، محل ناوگان و دسترسی هنگام تماس بررسی می‌شود. محدوده خدمت به معنی نشانی شعبه نیست.</p>
       <Section title="محدوده پوشش در این منطقه" tone="soft">
         <ul className="flex max-w-content flex-wrap gap-3">
           {city.landmarks.map((l) => (

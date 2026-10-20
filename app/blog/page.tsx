@@ -39,8 +39,7 @@ export default function BlogPage() {
       <div className="mx-auto max-w-page px-4 py-6 md:px-8">
         <h1 className="text-3xl md:text-4xl">مجله سیروان</h1>
         <p className="mt-4 max-w-content text-primary-500">
-          راهنماهای کاربردی و بدون اغراق برای رانندگان — نوشته‌شده بر اساس تجربه واقعی تیم
-          امداد و حمل سیروان.
+          راهنماهای کاربردی برای هماهنگی حمل خودرو، مقایسه هزینه و تحویل؛ دستور سازنده و بررسی متخصص برای تصمیم فنی هر خودرو مقدم است.
         </p>
         <ul className="mt-10 grid gap-6 md:grid-cols-2">
           {posts.map((p) => (

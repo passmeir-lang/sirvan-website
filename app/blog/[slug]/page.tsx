@@ -1,3 +1,4 @@
+import { CommentSection } from "@/components/comments/CommentSection"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
@@ -241,6 +242,7 @@ export default async function BlogPostPage({ params }: Props) {
           </section>
         )}
       </article>
+      <div className="mx-auto max-w-content px-4 pb-12"><CommentSection target={"blog:"+post.slug}/></div>
       <CtaBand title={post.ctaTitle} />
     </>
   )

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { TehranHelp } from "@/components/sections/TehranHelp"
 import { ArrowLeft, Calculator, MapPin, ShieldCheck } from "lucide-react"
 import { Hero } from "@/components/sections/Hero"
 import { ServicesGrid } from "@/components/sections/ServicesGrid"
@@ -26,7 +27,7 @@ import { ProofStrip } from "@/components/media/ProofStrip"
  * عنوان عمداً با کلمه‌ی کلیدی اصلی شروع می‌شود تا اگر گوگل برید، «کفی خودروبر تهران» بماند.
  */
 export const metadata = pageMetadata({
-  title: "خودروبر تهران شبانه‌روزی | کفی خودروبر و امداد خودرو | سیروان",
+  title: "خودروبر تهران | حمل با کفی و اعزام شبانه‌روزی سیروان",
   description:
     "خودروبر سیروان: کفی خودروبر، یدک‌کش و امداد خودرو شبانه‌روزی در تهران و حمل بین‌شهری با بارنامه و بیمه‌نامه. برآورد آنلاین قیمت روی نقشه و تأیید قیمت پیش از اعزام.",
   path: "/",
@@ -45,6 +46,7 @@ export default function HomePage() {
       <Hero />
       <ServicesGrid />
       <ProofStrip />
+      <TehranHelp />
 
       {/* سرویس ویژه — همراه با کارشناس */}
       <ExpertHomeSection />

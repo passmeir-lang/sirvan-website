@@ -423,31 +423,6 @@ body > a.sr-only:not(:focus) { left: 0; right: auto; }
   .glass-hero > .grid { padding-top: 32px; }
 }
 
-/* Intentional two-row hero call CTA: label + icon, then one unbroken number. */
-@media (max-width: 639px) {
-  .glass-copy .hero-call {
-    display: grid;
-    grid-template-columns: max-content max-content;
-    justify-content: center;
-    column-gap: 8px;
-    row-gap: 0;
-    min-height: 80px;
-    padding: 12px 16px;
-    border-radius: 24px;
-    font-size: 18px;
-    line-height: 28px;
-  }
-  .hero-call > svg { grid-column: 1; grid-row: 1; }
-  .hero-call > .call-label { grid-column: 2; grid-row: 1; }
-  .hero-call > .call-number {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: center;
-    font-size: 20px;
-    line-height: 28px;
-  }
-  .glass-secondary { flex-wrap: wrap; gap: 4px 16px; }
-}
 @media (max-width: 639px) {
   .call-with-number { max-width: 100%; flex-wrap: wrap; }
   .call-with-number > .call-number { flex-basis: 100%; text-align: center; }
@@ -461,3 +436,16 @@ body > a.sr-only:not(:focus) { left: 0; right: auto; }
   body:has(.admin-shell) { padding-bottom: 0; }
 }
 @media print { body { padding-bottom: 0; } }
+
+/* A single hero action group: no duplicated desktop/mobile CTAs or auto margins. */
+.hero-actions { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; width: 100%; max-width: 440px; }
+.glass-copy .hero-actions > a { display: flex; width: 100%; max-width: 100%; min-width: 0; min-height: 52px; margin: 0; padding: 12px 14px; font-size: 14px; line-height: 22px; border-radius: 999px; }
+.glass-copy .hero-actions .hero-call { grid-column: 1 / -1; flex-wrap: wrap; }
+.glass-copy .hero-actions .hero-call > svg, .glass-copy .hero-actions .hero-call > span { grid-column: auto; grid-row: auto; }
+.glass-copy .hero-actions .hero-call > .call-number { flex: 0 0 auto; white-space: nowrap; font-size: inherit; line-height: inherit; }
+.hero-actions .hero-estimate { text-align: center; }
+@media(max-width: 479px) { .hero-actions { grid-template-columns: minmax(0,1fr); } }
+.comment-section input, .comment-section textarea { font: inherit; }
+
+/* Keep anchored sections below the sticky navigation. */
+.comment-section, #tehran-request { scroll-margin-top: 110px; }

@@ -56,6 +56,7 @@ export function Footer() {
                   مقایسه خدمات
                 </Link>
               </li>
+              <li><Link href="/reviews/" className="inline-block py-1 text-white/80 hover:text-white">دیدگاه‌ها و تجربه کاربران</Link></li>
               <li>
                 <Link
                   href="/gallery/"

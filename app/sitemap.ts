@@ -24,6 +24,7 @@ export const dynamic = "force-static"
  * همه‌ی مسیرها از canonicalPath رد می‌شوند (هماهنگ با trailingSlash: true) و بر اساس
  * مسیر یکتاسازی می‌شوند تا هیچ URL دوباره ثبت نشود.
  */
+const TEHRAN_CONTENT_DATE = "2026-10-20"
 const SEO_SPRINT_DATE = "2026-08-12"
 /** اسپرینت عکاسی واقعی — صفحاتی که در این تاریخ محتوای بصری گرفتند */
 const PHOTO_SPRINT_DATE = "2026-10-02"
@@ -42,7 +43,7 @@ const staticRows: Row[] = [
     path: "/",
     priority: 1,
     changeFrequency: "weekly",
-    lastModified: CONTENT_SPRINT_DATE,
+    lastModified: TEHRAN_CONTENT_DATE,
   },
   {
     path: "/khodrobar/",
@@ -78,13 +79,13 @@ const staticRows: Row[] = [
     path: "/coverage/",
     priority: 0.7,
     changeFrequency: "monthly",
-    lastModified: SEO_SPRINT_DATE,
+    lastModified: TEHRAN_CONTENT_DATE,
   },
   {
     path: "/blog/",
     priority: 0.7,
     changeFrequency: "weekly",
-    lastModified: CONTENT_SPRINT_DATE,
+    lastModified: TEHRAN_CONTENT_DATE,
   },
   {
     path: "/pricing/",
@@ -100,6 +101,7 @@ const staticRows: Row[] = [
   },
   { path: "/faq/", priority: 0.6, changeFrequency: "monthly" },
   { path: "/contact/", priority: 0.6, changeFrequency: "yearly" },
+  { path: "/reviews/", priority: 0.5, changeFrequency: "weekly", lastModified: TEHRAN_CONTENT_DATE },
   { path: "/about/", priority: 0.5, changeFrequency: "yearly" },
   {
     path: "/gallery/",
@@ -144,7 +146,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       path: `/coverage/${c.slug}/`,
       priority: 0.7,
       changeFrequency: "monthly",
-      lastModified: SEO_SPRINT_DATE,
+      lastModified: TEHRAN_CONTENT_DATE,
     })
 
   for (const p of posts)
