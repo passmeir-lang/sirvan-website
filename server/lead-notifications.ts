@@ -63,20 +63,42 @@ async function post(url: string, body: unknown, headers: Record<string, string>,
 /** Native Cloudflare Email Service REST API: accepted only for an explicitly delivered/queued recipient. */
 async function postCloudflare(target: Target, subject: string, text: string): Promise<ChannelResult> {
   if (!/^[a-fA-F0-9]{32}$/.test(target.accountId ?? "")) return { state: "misconfigured" }
-  const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 8000)
+  const controller = new AbortController(), started = Date.now()
+  const timer = setTimeout(() => controller.abort(), 8000)
+  let phase: "request" | "response_body" = "request"
+  let httpStatus: number | undefined
+  // Fixed fields only: never log credentials, addresses, message bodies or raw exceptions.
+  const failure = (kind: string, message: string, code?: number, exception?: string): ChannelResult => {
+    const diagnostic = ["CFMAIL_" + kind, httpStatus !== undefined ? "HTTP=" + httpStatus : "", code !== undefined ? "CODE=" + code : "", "PHASE=" + phase, exception ? "TYPE=" + exception : ""].filter(Boolean).join(" ")
+    console.warn("sirvan_email_diagnostic", JSON.stringify({ kind, phase, httpStatus, code, exception, elapsedMs: Date.now() - started }))
+    return { state: "failed", message: message + " [" + diagnostic + "]" }
+  }
   try {
     const response = await fetch("https://api.cloudflare.com/client/v4/accounts/" + target.accountId + "/email/sending/send", {
       method: "POST", redirect: "error", signal: controller.signal,
       headers: { authorization: "Bearer " + target.credential, "content-type": "application/json" },
       body: JSON.stringify({ from: target.from, to: target.recipient, subject, text }),
     })
-    const data = await response.json().catch(() => null) as { success?: unknown; errors?: { code?: number }[]; result?: { delivered?: unknown; queued?: unknown; permanent_bounces?: unknown } } | null
+    httpStatus = response.status
+    phase = "response_body"
+    let data: { success?: unknown; errors?: { code?: number }[]; result?: { delivered?: unknown; queued?: unknown; permanent_bounces?: unknown } } | null
+    try { data = await response.json() }
+    catch (error) {
+      if (controller.signal.aborted) throw error
+      return failure("INVALID_JSON", "پاسخ Cloudflare دریافت شد اما JSON قابل‌خواندن نبود؛ پیش از ارسال دوباره وضعیت تحویل را بررسی کنید.")
+    }
     const has = (values: unknown) => Array.isArray(values) && values.some(value => typeof value === "string" && value.toLowerCase() === target.recipient.toLowerCase())
     if (response.ok && data?.success === true && !has(data.result?.permanent_bounces) && (has(data.result?.delivered) || has(data.result?.queued))) return { state: "accepted" }
-    const code = Array.isArray(data?.errors) ? data.errors[0]?.code : undefined
-    const message = has(data?.result?.permanent_bounces) ? "مقصد ایمیل برگشت خورده است؛ صحت آدرس و وضعیت آن در Cloudflare را بررسی کنید." : code === 10105 ? "ارسال ایمیل برای این حساب Cloudflare در دسترس نیست؛ وضعیت Email Service حساب را بررسی کنید." : [10101, 10102, 10103].includes(code ?? 0) ? "توکن Cloudflare معتبر نیست یا دسترسی Email Sending: Edit ندارد." : code === 10203 ? "ارسال ایمیل برای دامنه یا حساب Cloudflare غیرفعال است." : response.status === 429 ? "محدودیت ارسال Cloudflare؛ کمی بعد دوباره تلاش کنید." : "Cloudflare ارسال را نپذیرفت؛ تأیید دامنه، مقصد و تنظیمات ارسال را بررسی کنید."
-    return { state: "failed", message }
-  } catch { return { state: "failed", message: "پاسخ ارسال Cloudflare دریافت نشد؛ ممکن است درخواست به سرویس رسیده باشد. پیش از تلاش دوباره وضعیت سرویس را بررسی کنید." } }
+    const rawCode = Array.isArray(data?.errors) ? data.errors[0]?.code : undefined
+    const code = typeof rawCode === "number" && Number.isSafeInteger(rawCode) ? rawCode : undefined
+    const message = has(data?.result?.permanent_bounces) ? "مقصد ایمیل برگشت خورده است؛ صحت آدرس و وضعیت آن در Cloudflare را بررسی کنید." : code === 10105 ? "ارسال ایمیل برای این حساب Cloudflare در دسترس نیست؛ وضعیت Email Service حساب را بررسی کنید." : [10101, 10102, 10103].includes(code ?? 0) ? "توکن Cloudflare معتبر نیست یا دسترسی Email Sending: Edit ندارد." : code === 10203 ? "ارسال ایمیل برای دامنه یا حساب Cloudflare غیرفعال است." : response.status === 429 ? "محدودیت ارسال Cloudflare؛ کمی بعد دوباره تلاش کنید." : "Cloudflare ارسال را تأیید نکرد؛ وضعیت ارسال، مقصد و تنظیمات را بررسی کنید."
+    return failure("API_RESPONSE", message, code)
+  } catch (error) {
+    const name = error instanceof Error && ["TypeError", "AbortError", "TimeoutError", "SyntaxError", "Error"].includes(error.name) ? error.name : "Other"
+    return controller.signal.aborted
+      ? failure("TIMEOUT", "مهلت ۸ ثانیه‌ای پاسخ Cloudflare تمام شد؛ ممکن است ایمیل ارسال شده باشد. پیش از تلاش دوباره وضعیت تحویل را بررسی کنید.", undefined, name)
+      : failure("FETCH_EXCEPTION", "ارتباط با Cloudflare با خطا متوقف شد؛ ممکن است درخواست رسیده باشد. پیش از تلاش دوباره وضعیت تحویل را بررسی کنید.", undefined, name)
+  }
   finally { clearTimeout(timer) }
 }
 type Target = { id: string; channel: "email" | "telegram"; label: string; recipient: string; credential: string; from?: string; provider?: "cloudflare" | "resend"; accountId?: string }
