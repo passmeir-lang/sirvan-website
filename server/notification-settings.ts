@@ -40,8 +40,8 @@ async function cipherKey(env: Env): Promise<CryptoKey> {
 export async function encryptionReady(env: Env): Promise<boolean> { try { await cipherKey(env); return true } catch { return false } }
 function environmentSettings(env: Env): StoredSettings {
   if (env.LEAD_EMAIL_PROVIDER && !["cloudflare", "resend"].includes(env.LEAD_EMAIL_PROVIDER)) throw new SettingsError("not_configured", "سرویس ارسال ایمیل سرور معتبر نیست.")
-  const emailConfigured = Boolean(env.RESEND_API_KEY || env.CLOUDFLARE_EMAIL_TOKEN || env.CLOUDFLARE_ACCOUNT_ID || env.LEAD_EMAIL_FROM || env.LEAD_EMAIL_TO)
-  const provider = env.LEAD_EMAIL_PROVIDER ?? (env.RESEND_API_KEY ? "resend" : env.CLOUDFLARE_EMAIL_TOKEN || !emailConfigured ? "cloudflare" : "resend")
+  const emailConfigured = Boolean(env.LEAD_MAILER || env.RESEND_API_KEY || env.CLOUDFLARE_EMAIL_TOKEN || env.CLOUDFLARE_ACCOUNT_ID || env.LEAD_EMAIL_FROM || env.LEAD_EMAIL_TO)
+  const provider = env.LEAD_EMAIL_PROVIDER ?? (env.RESEND_API_KEY ? "resend" : env.LEAD_MAILER || env.CLOUDFLARE_EMAIL_TOKEN || !emailConfigured ? "cloudflare" : "resend")
   const telegramConfigured = Boolean(env.TELEGRAM_BOT_TOKEN || env.TELEGRAM_CHAT_ID)
   return { revision: "environment", source: "environment", email: { provider, accountId: env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? "", cloudflareToken: env.CLOUDFLARE_EMAIL_TOKEN?.trim() ?? "", enabled: emailConfigured, from: env.LEAD_EMAIL_FROM?.trim() ?? "", recipients: (env.LEAD_EMAIL_TO ?? "").split(/[,;\n]/).map(s => s.trim()).filter(Boolean).slice(0, MAX_RECIPIENTS), apiKey: env.RESEND_API_KEY?.trim() ?? "" }, telegram: telegramConfigured ? [{ id: "legacy-telegram", label: "ربات قبلی سرور", enabled: true, chatIds: (env.TELEGRAM_CHAT_ID ?? "").split(/[,;\n]/).map(s => s.trim()).filter(Boolean).slice(0, MAX_CHATS), token: env.TELEGRAM_BOT_TOKEN?.trim() ?? "" }] : [] }
 }
@@ -60,7 +60,7 @@ export async function loadNotificationSettings(env: Env): Promise<StoredSettings
     if (stored.source !== "panel" || typeof stored.revision !== "string" || !stored.email || !Array.isArray(stored.telegram)) throw new Error()
     // Validate decrypted fields too. Corrupt settings never silently fall back to old destinations.
     const input: NotificationSettingsInput = { revision: stored.revision, email: { ...stored.email }, telegram: stored.telegram.map(bot => ({ ...bot })) }
-    const checked = validateSettings(input, stored)
+    const checked = validateSettings(input, stored, Boolean(env.LEAD_MAILER))
     return { ...checked, revision: stored.revision, source: "panel", updatedAt: stored.updatedAt }
   } catch (error) {
     if (error instanceof SettingsError) throw error
@@ -69,7 +69,7 @@ export async function loadNotificationSettings(env: Env): Promise<StoredSettings
 }
 export async function settingsView(env: Env, stored?: StoredSettings): Promise<NotificationSettingsView> {
   const s = stored ?? await loadNotificationSettings(env)
-  return { ok: true, revision: s.revision, source: s.source, encryptionReady: await encryptionReady(env), updatedAt: s.updatedAt, email: { provider: s.email.provider ?? "resend", accountId: s.email.accountId ?? "", cloudflareTokenConfigured: Boolean(s.email.cloudflareToken), enabled: s.email.enabled, from: s.email.from, recipients: s.email.recipients, apiKeyConfigured: Boolean(s.email.apiKey) }, telegram: s.telegram.map(bot => ({ id: bot.id, label: bot.label, enabled: bot.enabled, chatIds: bot.chatIds, tokenConfigured: Boolean(bot.token) })) }
+  return { ok: true, revision: s.revision, source: s.source, encryptionReady: await encryptionReady(env), updatedAt: s.updatedAt, email: { provider: s.email.provider ?? "resend", accountId: s.email.accountId ?? "", cloudflareTokenConfigured: Boolean(s.email.cloudflareToken), serviceBindingConfigured: Boolean(env.LEAD_MAILER), enabled: s.email.enabled, from: s.email.from, recipients: s.email.recipients, apiKeyConfigured: Boolean(s.email.apiKey) }, telegram: s.telegram.map(bot => ({ id: bot.id, label: bot.label, enabled: bot.enabled, chatIds: bot.chatIds, tokenConfigured: Boolean(bot.token) })) }
 }
 function credential(raw: unknown, clear: unknown, previous: string, test: (s: string) => boolean, name: string): string {
   if (clear !== undefined && typeof clear !== "boolean") return invalid("درخواست حذف " + name + " معتبر نیست.")
@@ -81,7 +81,7 @@ function credential(raw: unknown, clear: unknown, previous: string, test: (s: st
   if (!test(value)) return invalid(name + " معتبر نیست.")
   return value
 }
-export function validateSettings(raw: unknown, previous: StoredSettings): StoredSettings {
+export function validateSettings(raw: unknown, previous: StoredSettings, internalMailer = false): StoredSettings {
   if (!plain(raw) || typeof raw.revision !== "string" || !plain(raw.email) || !Array.isArray(raw.telegram)) return invalid("ساختار تنظیمات اعلان معتبر نیست.")
   const e = raw.email
   if (typeof e.enabled !== "boolean" || raw.telegram.length > MAX_BOTS) return invalid("حداکثر پنج ربات مجاز است.")
@@ -97,7 +97,7 @@ export function validateSettings(raw: unknown, previous: StoredSettings): Stored
   const apiKey = credential(e.apiKey, e.clearApiKey, previous.email.apiKey, s => /^[A-Za-z0-9_-]{10,200}$/.test(s), "کلید Resend")
   if (e.enabled && (!from || !recipients.length)) return invalid("برای فعال‌کردن ایمیل، فرستنده و حداقل یک مقصد لازم است.")
   if (e.enabled && provider === "resend" && !apiKey) return invalid("کلید Resend لازم است؛ یا سرویس Cloudflare را انتخاب کنید.")
-  if (e.enabled && provider === "cloudflare" && (!cloudflareToken || !accountId)) return invalid("برای ارسال با Cloudflare، Account ID و توکن Email Sending لازم است.")
+  if (e.enabled && provider === "cloudflare" && !internalMailer && (!cloudflareToken || !accountId)) return invalid("برای ارسال با Cloudflare، Account ID و توکن Email Sending لازم است.")
   const ids = new Set<string>(), pairs = new Set<string>()
   const telegram = raw.telegram.map((value): StoredSettings["telegram"][number] => {
     if (!plain(value) || typeof value.enabled !== "boolean") return invalid("تنظیمات ربات معتبر نیست.")
@@ -118,7 +118,7 @@ export async function saveNotificationSettings(env: Env, input: unknown): Promis
   const key = await cipherKey(env)
   const previous = await loadNotificationSettings(env)
   if (!plain(input) || input.revision !== previous.revision) throw new SettingsError("conflict", "تنظیمات تغییر کرده است؛ دوباره بارگذاری کنید. توکن واردشده هنوز ذخیره نشده است.")
-  const next = validateSettings(input, previous)
+  const next = validateSettings(input, previous, Boolean(env.LEAD_MAILER))
   next.revision = crypto.randomUUID(); next.updatedAt = new Date().toISOString()
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode(SETTINGS_KEY) }, key, new TextEncoder().encode(JSON.stringify(next)))

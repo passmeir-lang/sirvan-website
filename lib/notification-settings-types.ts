@@ -1,7 +1,7 @@
 /** Safe client-facing shapes. Credential values are never returned by the API. */
 export type EmailProvider = "cloudflare" | "resend"
 export type EmailSettingsView = {
-  provider?: EmailProvider; accountId?: string; cloudflareTokenConfigured?: boolean
+  provider?: EmailProvider; accountId?: string; cloudflareTokenConfigured?: boolean; serviceBindingConfigured?: boolean
   enabled: boolean; from: string; recipients: string[]; apiKeyConfigured: boolean
 }
 export type TelegramSettingsView = {

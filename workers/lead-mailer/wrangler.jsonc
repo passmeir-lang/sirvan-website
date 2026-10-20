@@ -1,0 +1,18 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "sirvan-lead-mailer",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-20",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_email": [
+    {
+      "name": "LEAD_EMAIL",
+      "allowed_destination_addresses": [
+        "mkhaledian45@gmail.com",
+        "passme.ir@gmail.com"
+      ]
+    }
+  ],
+  "account_id": "0eb4ee308eadb087a93c428f669d45a5"
+}

@@ -60,6 +60,27 @@ async function post(url: string, body: unknown, headers: Record<string, string>,
   } catch { return { state: "failed" } }
   finally { clearTimeout(timer) }
 }
+/** Internal service path is authoritative: never retry through REST after an ambiguous failure. */
+async function postMailer(env: Env, target: Target, subject: string, text: string): Promise<ChannelResult> {
+  const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 15000)
+  try {
+    const response = await env.LEAD_MAILER!.fetch("https://sirvan-mailer.internal/send", {
+      method: "POST", signal: controller.signal,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ from: target.from, to: target.recipient, subject, text }),
+    })
+    const data = await response.json() as { ok?: unknown; messageId?: unknown; code?: unknown } | null
+    if (response.ok && data?.ok === true && typeof data.messageId === "string" && data.messageId.length > 0 && data.messageId.length <= 512) return { state: "accepted", providerId: data.messageId }
+    const allowed = ["BINDING_MISSING", "INVALID_REQUEST", "BODY_TOO_LARGE", "UNCONFIRMED", "SEND_FAILED", "E_SENDER_NOT_VERIFIED", "E_RECIPIENT_NOT_VERIFIED", "E_SENDING_DISABLED", "E_RATE_LIMIT_EXCEEDED"]
+    const code = typeof data?.code === "string" && allowed.includes(data.code) ? data.code : "UNCONFIRMED"
+    console.warn("sirvan_mailer_service", JSON.stringify({ status: response.status, code }))
+    return { state: "failed", message: "Worker داخلی ارسال را تأیید نکرد؛ پیش از تلاش دوباره وضعیت تحویل را بررسی کنید. [MAILER HTTP=" + response.status + " CODE=" + code + "]" }
+  } catch {
+    const code = controller.signal.aborted ? "TIMEOUT" : "CONNECTION_OR_RESPONSE"
+    console.warn("sirvan_mailer_service", JSON.stringify({ code }))
+    return { state: "failed", message: "پاسخ معتبر از Worker ایمیل دریافت نشد؛ ممکن است ایمیل ارسال شده باشد. پیش از تلاش دوباره وضعیت تحویل را بررسی کنید. [MAILER " + code + "]" }
+  } finally { clearTimeout(timer) }
+}
 /** Native Cloudflare Email Service REST API: accepted only for an explicitly delivered/queued recipient. */
 async function postCloudflare(target: Target, subject: string, text: string): Promise<ChannelResult> {
   if (!/^[a-fA-F0-9]{32}$/.test(target.accountId ?? "")) return { state: "misconfigured" }
@@ -110,15 +131,15 @@ function aggregate(results: TargetResult[], fallback: AlertState): ChannelResult
   if (results.some(r => r.state === "misconfigured")) return { state: "misconfigured" }
   return { state: "pending" }
 }
-async function plan(settings: StoredSettings): Promise<{ targets: Target[]; email: AlertState; telegram: AlertState }> {
+async function plan(settings: StoredSettings, env: Env): Promise<{ targets: Target[]; email: AlertState; telegram: AlertState }> {
   const targets: Target[] = []
   const e = settings.email
   let email: AlertState = "disabled", telegram: AlertState = "disabled"
   if (e.enabled) {
     const provider = e.provider ?? "resend"
-    const configured = provider === "cloudflare" ? Boolean(e.cloudflareToken && /^[a-fA-F0-9]{32}$/.test(e.accountId ?? "")) : Boolean(e.apiKey)
+    const configured = provider === "cloudflare" ? Boolean(env.LEAD_MAILER || (env.LEAD_EMAIL_TRANSPORT !== "service" && e.cloudflareToken && /^[a-fA-F0-9]{32}$/.test(e.accountId ?? ""))) : Boolean(e.apiKey)
     email = configured && EMAIL.test(e.from) && e.recipients.length && e.recipients.every(to => EMAIL.test(to)) ? "pending" : "misconfigured"
-    if (email === "pending") for (const to of [...new Set(e.recipients)]) targets.push({ id: "email-" + await digest(to.toLowerCase()), channel: "email", label: to, recipient: to, credential: provider === "cloudflare" ? e.cloudflareToken! : e.apiKey, from: e.from, provider, accountId: e.accountId })
+    if (email === "pending") for (const to of [...new Set(e.recipients)]) targets.push({ id: "email-" + await digest(to.toLowerCase()), channel: "email", label: to, recipient: to, credential: provider === "cloudflare" ? e.cloudflareToken ?? "" : e.apiKey, from: e.from, provider, accountId: e.accountId })
   }
   for (const bot of settings.telegram) {
     if (!bot.enabled) continue
@@ -137,7 +158,7 @@ export async function notifyLead(env: Env, lead: LeadRecord, options: { test?: b
     if (!options.test) await save(env, lead.id, report)
     return report
   }
-  const planned = await plan(settings)
+  const planned = await plan(settings, env)
   const report: NotificationReport = { attemptedAt: new Date().toISOString(), email: { state: planned.email }, telegram: { state: planned.telegram }, targets: planned.targets.map(target => {
     const accepted = previous?.targets?.find(result => result.id === target.id && result.state === "accepted")
     const oldChannel = !previous?.targets && settings.source === "environment" && planned.targets.filter(t => t.channel === target.channel).length === 1 && previous?.[target.channel].state === "accepted" ? previous[target.channel] : undefined
@@ -157,7 +178,7 @@ export async function notifyLead(env: Env, lead: LeadRecord, options: { test?: b
     while (index < planned.targets.length) {
       const i = index++, target = planned.targets[i], result = report.targets![i]
       if (result.state === "accepted") continue
-      const outcome = target.channel === "email" && target.provider === "cloudflare" ? await postCloudflare(target, options.test ? "تست اعلان | خودروبر سیروان" : "درخواست تماس جدید | خودروبر سیروان", text) : target.channel === "email" ? await post("https://api.resend.com/emails", { from: target.from, to: [target.recipient], subject: options.test ? "تست اعلان | خودروبر سیروان" : "درخواست تماس جدید | خودروبر سیروان", text }, { authorization: "Bearer " + target.credential, "Idempotency-Key": "sirvan-lead-" + lead.id + (settings.source === "environment" && settings.email.recipients.length === 1 ? "" : "-" + target.id) }, "email") : await post("https://api.telegram.org/bot" + target.credential + "/sendMessage", { chat_id: target.recipient, text, disable_web_page_preview: true }, {}, "telegram")
+      const outcome = target.channel === "email" && target.provider === "cloudflare" ? await (env.LEAD_MAILER ? postMailer(env, target, options.test ? "تست اعلان | خودروبر سیروان" : "درخواست تماس جدید | خودروبر سیروان", text) : postCloudflare(target, options.test ? "تست اعلان | خودروبر سیروان" : "درخواست تماس جدید | خودروبر سیروان", text)) : target.channel === "email" ? await post("https://api.resend.com/emails", { from: target.from, to: [target.recipient], subject: options.test ? "تست اعلان | خودروبر سیروان" : "درخواست تماس جدید | خودروبر سیروان", text }, { authorization: "Bearer " + target.credential, "Idempotency-Key": "sirvan-lead-" + lead.id + (settings.source === "environment" && settings.email.recipients.length === 1 ? "" : "-" + target.id) }, "email") : await post("https://api.telegram.org/bot" + target.credential + "/sendMessage", { chat_id: target.recipient, text, disable_web_page_preview: true }, {}, "telegram")
       report.targets![i] = { id: target.id, channel: target.channel, label: target.label, ...outcome }
     }
   }))
