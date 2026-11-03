@@ -6,6 +6,7 @@ import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { Section } from "@/components/shared/Section"
 import { FaqAccordion } from "@/components/shared/FaqAccordion"
 import { CtaBand } from "@/components/shared/CtaBand"
+import { CallButton } from "@/components/shared/CallButton"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { serviceSchema } from "@/lib/schema"
 import { pageMetadata } from "@/lib/seo"
@@ -52,7 +53,7 @@ export default async function CityPage({ params }: Props) {
           { name: city.title, href: `/coverage/${city.slug}/` },
         ]}
       />
-      <div className="mx-auto max-w-page px-4 pt-6 md:px-8">
+      <div className="mx-auto max-w-page px-4 pb-8 pt-6 md:px-8">
         <h1 className="text-3xl md:text-4xl">
           کفی خودروبر و امداد خودرو در {city.title}
         </h1>
@@ -60,13 +61,19 @@ export default async function CityPage({ params }: Props) {
           <Clock className="h-4 w-4" aria-hidden="true" />
           زمان حدودی در شرایط عادی: {city.responseTime}
         </p>
+        <p className="mt-3 max-w-content text-sm leading-7 text-primary-500">این زمان تضمین اعزام نیست؛ وضعیت ترافیک، محل ناوگان و دسترسی هنگام تماس بررسی می‌شود. محدوده خدمت به معنی نشانی شعبه نیست.</p>
+        <div className="mt-5 flex flex-wrap items-center gap-3" role="group" aria-label={`درخواست خودروبر در ${city.title}`}>
+          <CallButton label="تماس برای درخواست" showNumber />
+          <Link href="/estimate/" className="inline-flex min-h-12 items-center justify-center rounded-full border border-primary-900/20 px-5 py-3 text-sm font-bold text-primary-900 transition-colors hover:border-accent-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700">
+            برآورد آنلاین قیمت
+          </Link>
+        </div>
         <div className="mt-6 max-w-content space-y-4 text-primary-500">
           {city.intro.map((p) => (
             <p key={p.slice(0, 24)}>{p}</p>
           ))}
         </div>
       </div>
-      <p className="mx-auto mt-3 max-w-page px-4 text-sm leading-7 text-primary-500 md:px-8">این زمان تضمین اعزام نیست؛ وضعیت ترافیک، محل ناوگان و دسترسی هنگام تماس بررسی می‌شود. محدوده خدمت به معنی نشانی شعبه نیست.</p>
       <Section title="محدوده پوشش در این منطقه" tone="soft">
         <ul className="flex max-w-content flex-wrap gap-3">
           {city.landmarks.map((l) => (

@@ -89,15 +89,17 @@ export default async function BlogPostPage({ params }: Props) {
           {post.h1 ?? post.title}
         </h1>
         <p className="mt-3 text-xs text-primary-500">
-          <time dateTime={post.publishDate}>
-            انتشار:{" "}
-            {new Intl.DateTimeFormat("fa-IR", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            }).format(new Date(`${post.publishDate}T12:00:00Z`))}
-          </time>
-          {" · "}زمان مطالعه: {faDigits(String(post.readingMinutes))} دقیقه
+          {post.publishDate && (
+            <>
+              <time dateTime={post.publishDate}>
+                انتشار: {new Intl.DateTimeFormat("fa-IR", {
+                  year: "numeric", month: "long", day: "numeric",
+                }).format(new Date(`${post.publishDate}T12:00:00Z`))}
+              </time>
+              {" · "}
+            </>
+          )}
+          زمان مطالعه: {faDigits(String(post.readingMinutes))} دقیقه
         </p>
         <p className="mt-6 text-lg text-primary-500">{post.excerpt}</p>
 

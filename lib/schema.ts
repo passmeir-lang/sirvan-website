@@ -184,7 +184,7 @@ export function articleSchema(args: {
   title: string
   description: string
   slug: string
-  datePublished: string
+  datePublished?: string
   dateModified?: string
   /** خوشه‌ی موضوعی مقاله */
   section?: string
@@ -197,8 +197,8 @@ export function articleSchema(args: {
     headline: args.title,
     description: args.description,
     inLanguage: "fa-IR",
-    datePublished: args.datePublished,
-    dateModified: args.dateModified ?? args.datePublished,
+    ...(args.datePublished ? { datePublished: args.datePublished } : {}),
+    ...(args.dateModified ?? args.datePublished ? { dateModified: args.dateModified ?? args.datePublished } : {}),
     ...(args.section ? { articleSection: args.section } : {}),
     ...(args.image ? { image: [args.image] } : {}),
     url,

@@ -1,3 +1,4 @@
+import { practicalGuides } from "./guides-practical"
 import { tehranGuides } from "./tehran-guides"
 import type { BlogPost } from "../blog"
 import { kafiKhodrobarChist } from "./kafi-khodrobar-chist"
@@ -26,6 +27,7 @@ import { khodrobarParkingZirzaminiFazayeMahdood } from "./khodrobar-parking-zirz
  * برای افزودن مقاله جدید: فایل جدید بسازید، ایمپورت کنید و به آرایه زیر اضافه کنید.
  */
 export const articles: BlogPost[] = [
+  ...practicalGuides,
   ...tehranGuides,
   rahnamaEntekhabKhodrobarMotabar,
   hamlShasiBolandPickupBaKafi,
