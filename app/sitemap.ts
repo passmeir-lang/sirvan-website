@@ -43,7 +43,6 @@ const staticRows: Row[] = [
     path: "/",
     priority: 1,
     changeFrequency: "weekly",
-    lastModified: TEHRAN_CONTENT_DATE,
   },
   {
     path: "/khodrobar/",
@@ -85,7 +84,6 @@ const staticRows: Row[] = [
     path: "/blog/",
     priority: 0.7,
     changeFrequency: "weekly",
-    lastModified: TEHRAN_CONTENT_DATE,
   },
   {
     path: "/pricing/",
@@ -146,7 +144,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       path: `/coverage/${c.slug}/`,
       priority: 0.7,
       changeFrequency: "monthly",
-      lastModified: TEHRAN_CONTENT_DATE,
     })
 
   for (const p of posts)

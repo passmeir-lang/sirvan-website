@@ -52,14 +52,16 @@ export default function BlogPage() {
                 <h2 className="text-xl">{p.title}</h2>
                 <p className="text-sm text-primary-500">{p.excerpt}</p>
                 <span className="mt-auto pt-2 text-xs text-primary-500">
-                  <time dateTime={p.publishDate}>
-                    {new Intl.DateTimeFormat("fa-IR", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    }).format(new Date(`${p.publishDate}T12:00:00Z`))}
-                  </time>
-                  {" · "}
+                  {p.publishDate && (
+                    <>
+                      <time dateTime={p.publishDate}>
+                        {new Intl.DateTimeFormat("fa-IR", {
+                          year: "numeric", month: "long", day: "numeric",
+                        }).format(new Date(`${p.publishDate}T12:00:00Z`))}
+                      </time>
+                      {" · "}
+                    </>
+                  )}
                   {faDigits(String(p.readingMinutes))} دقیقه مطالعه
                 </span>
               </Link>

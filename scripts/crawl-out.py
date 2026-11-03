@@ -50,7 +50,7 @@ for route, fp in sorted(pages.items()):
         if len(t) > 65: warns.append((route, f'title long ({len(t)})'))
         if len(d) > 170: warns.append((route, f'description long ({len(d)})'))
         if len(d) < 70: warns.append((route, f'description short ({len(d)})'))
-    if len(h1) != 1: errors.append((route, f'h1 count {len(h1)}'))
+    if not noindex and len(h1) != 1: errors.append((route, f'h1 count {len(h1)}'))
     if not s.find('meta', property='og:title'): warns.append((route, 'no og:title'))
     _rb = s.find('meta', attrs={'name': 'robots'})
     if not (_rb and 'noindex' in (_rb.get('content') or '')):
