@@ -81,7 +81,7 @@ function ColumnHead({ label, help }: { label: string; help: string }) {
   return (
     <Th>
       <div>{label}</div>
-      <div className="mt-0.5 max-w-[13rem] whitespace-normal text-[11px] font-normal leading-5 text-slate-400">
+      <div className="mt-0.5 max-w-[13rem] whitespace-normal text-[11px] font-normal leading-5 text-slate-500 dark:text-slate-400">
         {help}
       </div>
     </Th>
@@ -102,7 +102,7 @@ function SourceDelta({
 }) {
   if (current === source) {
     return (
-      <div className="text-[11px] leading-5 text-slate-400">
+      <div className="text-[11px] leading-5 text-slate-500 dark:text-slate-400">
         مطابق سند: {formatMoney(source, currency)}
       </div>
     )
@@ -495,7 +495,7 @@ export function YadakConditionsCard({ config, update }: SectionProps) {
                             سند: {sourcePercent}٪ — مقدار فعلی شما متفاوت است.
                           </div>
                         ) : (
-                          <div className="mt-1 text-[11px] leading-5 text-slate-400">
+                          <div className="mt-1 text-[11px] leading-5 text-slate-500 dark:text-slate-400">
                             مطابق سند: {sourcePercent}٪
                           </div>
                         )}
@@ -505,7 +505,7 @@ export function YadakConditionsCard({ config, update }: SectionProps) {
                   <Td>
                     <div className="max-w-[16rem] whitespace-normal text-xs leading-6 text-slate-600 dark:text-slate-300">
                       «{condition.printedText}»
-                      <div className="mt-0.5 text-[11px] text-slate-400">
+                      <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                         صفحه {condition.page}
                       </div>
                     </div>
@@ -577,7 +577,7 @@ function AliasEditor({
     <div className="min-w-[13rem] space-y-2">
       <div className="flex flex-wrap gap-1.5">
         {aliases.length === 0 ? (
-          <span className="text-[11px] text-slate-400">بدون نام جایگزین</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">بدون نام جایگزین</span>
         ) : null}
         {aliases.map((alias) => (
           <button
@@ -730,12 +730,12 @@ export function YadakVehicleCatalogCard({ config, update }: SectionProps) {
                         }
                       />
                       {vehicle.updatedAt ? (
-                        <div className="mt-1 text-[11px] text-slate-400">
+                        <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                           آخرین تغییر:{" "}
                           {new Date(vehicle.updatedAt).toLocaleDateString("fa-IR")}
                         </div>
                       ) : (
-                        <div className="mt-1 text-[11px] text-slate-400">
+                        <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                           دست‌نخورده — مطابق سند
                         </div>
                       )}

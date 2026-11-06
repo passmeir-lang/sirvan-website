@@ -235,3 +235,34 @@ export const routes: TransportRoute[] = [
 export function getRoute(slug: string): TransportRoute | undefined {
   return routes.find((r) => r.slug === slug)
 }
+
+/**
+ * مسیرهای مرتبط برای لینک‌سازی داخلی صفحه‌ی هر مسیر.
+ * انتخاب بر اساس نزدیکی جغرافیایی/نوع سفر است، نه صرفاً ترتیب فهرست.
+ */
+const RELATED_ROUTES: Record<string, string[]> = {
+  "tehran-karaj": ["tehran-qom", "tehran-shomal", "tehran-rasht"],
+  "tehran-qom": ["tehran-karaj", "tehran-isfahan", "tehran-kerman"],
+  "tehran-shomal": ["tehran-rasht", "tehran-karaj", "tehran-mashhad"],
+  "tehran-rasht": ["tehran-shomal", "tehran-tabriz", "tehran-karaj"],
+  "tehran-isfahan": ["tehran-qom", "tehran-shiraz", "tehran-kerman"],
+  "tehran-shiraz": ["tehran-isfahan", "tehran-kerman", "tehran-kish"],
+  "tehran-kerman": ["tehran-isfahan", "tehran-shiraz", "tehran-qom"],
+  "tehran-kish": ["tehran-shiraz", "tehran-ahvaz", "tehran-isfahan"],
+  "tehran-ahvaz": ["tehran-isfahan", "tehran-kish", "tehran-qom"],
+  "tehran-tabriz": ["tehran-rasht", "tehran-karaj", "tehran-mashhad"],
+  "tehran-mashhad": ["tehran-shomal", "tehran-tabriz", "tehran-isfahan"],
+}
+
+export function getRelatedRoutes(slug: string, limit = 3): TransportRoute[] {
+  const picked = (RELATED_ROUTES[slug] ?? [])
+    .map((s) => getRoute(s))
+    .filter((r): r is TransportRoute => Boolean(r) && r!.slug !== slug)
+  if (picked.length < limit) {
+    for (const r of routes) {
+      if (picked.length >= limit) break
+      if (r.slug !== slug && !picked.includes(r)) picked.push(r)
+    }
+  }
+  return picked.slice(0, limit)
+}

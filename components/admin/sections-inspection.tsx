@@ -240,7 +240,7 @@ export function InspectionSection({ config, update, query }: SectionProps) {
                             />
                           ))}
                       </div>
-                      <p className="mt-4 text-xs text-slate-400">
+                      <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
                         شناسه فنی: {type.id} — این شناسه در کد استفاده می‌شود و قابل تغییر
                         نیست.
                       </p>

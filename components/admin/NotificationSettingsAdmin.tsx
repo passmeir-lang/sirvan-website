@@ -73,7 +73,7 @@ export function NotificationSettingsAdmin() {
   const locked = Boolean(busy) || !view?.encryptionReady
   return (
     <div className="admin-shell min-h-screen bg-slate-50 text-primary-900">
-      <main className="mx-auto max-w-4xl px-4 py-8 md:px-8">
+      <div className="mx-auto max-w-4xl px-4 py-8 md:px-8">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-sm font-bold text-blue-700">پنل خصوصی سیروان</p>
@@ -174,7 +174,7 @@ export function NotificationSettingsAdmin() {
           <h2 className="text-lg font-black">نتیجهٔ پیام آزمایشی</h2>
           {report.targets?.length ? <ul className="mt-4 space-y-3">{report.targets.map(target => <li key={target.id} className="flex flex-wrap items-start justify-between gap-2 rounded-xl bg-slate-50 p-3 text-sm"><span className="min-w-0 break-all">{target.channel === "email" ? "ایمیل" : "تلگرام"}: <bdi>{target.label}</bdi></span><span className={target.state === "accepted" ? "font-bold text-emerald-800" : "font-bold text-red-800"}>{stateLabel[target.state]}</span>{target.message && <p className="w-full text-sm leading-7 text-red-800">{target.message}</p>}</li>)}</ul> : <p className="mt-3 text-sm leading-7">ایمیل: {stateLabel[report.email.state]} — تلگرام: {stateLabel[report.telegram.state]}. مقصد فعالی برای ارسال پیدا نشد.</p>}
         </section>}
-      </main>
+      </div>
     </div>
   )
 }

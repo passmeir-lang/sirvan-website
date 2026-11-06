@@ -427,7 +427,7 @@ export function PlaygroundSection({ config }: SectionProps) {
                           <div className="font-semibold text-primary-900 dark:text-white">
                             {layer.label}
                           </div>
-                          <div className="mt-0.5 max-w-[16rem] text-[11px] leading-5 text-slate-400">
+                          <div className="mt-0.5 max-w-[16rem] text-[11px] leading-5 text-slate-500 dark:text-slate-400">
                             {layer.explain}
                           </div>
                         </Td>
@@ -436,7 +436,7 @@ export function PlaygroundSection({ config }: SectionProps) {
                         </Td>
                         <Td>
                           {layer.factor === 1 ? (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-slate-500 dark:text-slate-400">—</span>
                           ) : (
                             <Badge tone={layer.factor > 1 ? "warn" : "good"}>
                               {formatMultiplierAsPercent(layer.factor)}
@@ -615,7 +615,7 @@ export function MarketSection({ config, update }: SectionProps) {
                   </Td>
                   <Td className="max-w-[22rem] text-xs leading-6 text-slate-500 dark:text-slate-400">
                     {rec.rationale}
-                    <div className="mt-1 text-[11px] text-slate-400">
+                    <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                       {rec.companies} شرکت — {rec.sampleSize} مشاهده
                     </div>
                   </Td>
@@ -844,7 +844,7 @@ export function ChangelogSection({
                                   <span className="font-semibold text-primary-900 dark:text-white">
                                     {entry.label}
                                   </span>
-                                  <span className="text-slate-400">{entry.before}</span>
+                                  <span className="text-slate-500 dark:text-slate-400">{entry.before}</span>
                                   <span aria-hidden>←</span>
                                   <span className="font-semibold text-success-700">
                                     {entry.after}

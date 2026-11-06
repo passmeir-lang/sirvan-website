@@ -184,7 +184,12 @@ export default function ExpertFlatbedPage() {
         title="حمل ساده یا حمل همراه با کارشناس؟"
         lead="اگر خودرو را قبلاً دیده‌اید و فقط جابه‌جایی می‌خواهید، حمل ساده کافی است."
       >
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto rounded-lg"
+          tabIndex={0}
+          role="region"
+          aria-label="جدول مقایسه‌ی حمل ساده و حمل همراه با کارشناس (قابل پیمایش افقی)"
+        >
           <table className="w-full min-w-[38rem] border-collapse text-right text-sm">
             <caption className="sr-only">
               مقایسه‌ی حمل ساده با کفی و حمل همراه با کارشناس
