@@ -61,7 +61,7 @@ function ColumnHead({ field }: { field: FieldSchema }) {
   return (
     <Th>
       <div>{field.label}</div>
-      <div className="mt-0.5 max-w-[13rem] whitespace-normal text-[11px] font-normal leading-5 text-slate-400">
+      <div className="mt-0.5 max-w-[13rem] whitespace-normal text-[11px] font-normal leading-5 text-slate-500 dark:text-slate-400">
         {field.help}
       </div>
     </Th>

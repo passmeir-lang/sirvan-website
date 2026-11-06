@@ -133,7 +133,8 @@ export function IranMap({
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      role="img"
+      // با شهرهای قابل انتخاب، نقش img فرزندان دکمه‌ای را از درخت دسترس‌پذیری حذف می‌کند
+      role={onSelectCity ? "group" : "img"}
       aria-label="نقشه پوشش خدمات حمل خودرو در ایران"
       className={className}
       style={{ direction: "ltr" }}
@@ -195,7 +196,7 @@ export function IranMap({
             key={city.id}
             onClick={onSelectCity ? () => onSelectCity(city.id) : undefined}
             role={onSelectCity ? "button" : undefined}
-            aria-label={onSelectCity ? `انتخاب ${city.name}` : city.name}
+            aria-label={onSelectCity ? `انتخاب ${city.name}` : undefined}
             tabIndex={onSelectCity ? 0 : undefined}
             onKeyDown={
               onSelectCity

@@ -217,9 +217,9 @@ export function PricingAdmin() {
               🚛
             </span>
             <div>
-              <div className="font-display text-base font-bold leading-5">
+              <h1 className="font-display text-base font-bold leading-5">
                 پنل مدیریت قیمت
-              </div>
+              </h1>
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
                 نسخه‌ی {admin.revision} · {admin.identity ?? "—"}
               </div>
@@ -286,7 +286,7 @@ export function PricingAdmin() {
                   `sirvan-pricing-${new Date().toISOString().slice(0, 10)}.json`,
                   exportConfigJson(config),
                 )
-                show("نسخه‌ی پشتیبا�� دانلود شد")
+                show("نسخه‌ی پشتیبان دانلود شد")
               }}
               title="پشتیبان‌گیری — قیمت‌های زنده روی سرور هستند"
             >
@@ -481,7 +481,7 @@ export function PricingAdmin() {
         </aside>
 
         {/* محتوا */}
-        <main className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1">
           {section === "general" ? <GeneralSection {...sectionProps} /> : null}
           {section === "services" ? <ServicesSection {...sectionProps} /> : null}
           {section === "cities" ? <CitiesSection {...sectionProps} /> : null}
@@ -513,12 +513,12 @@ export function PricingAdmin() {
             />
           ) : null}
 
-          <footer className="mt-10 border-t border-slate-200 pt-4 text-[11px] leading-6 text-slate-400 dark:border-primary-700">
+          <footer className="mt-10 border-t border-slate-200 pt-4 text-xs leading-6 text-slate-600 dark:text-slate-400 dark:border-primary-700">
             قیمت‌ها روی سرور Cloudflare ذخیره می‌شوند و بلافاصله پس از ذخیره، روی کل سایت
             اعمال می‌گردند. دکمه‌ی «پشتیبان» فقط برای نگهداری یک کپی آفلاین است و نیازی به
             آن برای انتشار قیمت‌ها نیست.
           </footer>
-        </main>
+        </div>
       </div>
 
       {toastNode}

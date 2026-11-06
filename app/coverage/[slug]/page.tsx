@@ -11,6 +11,7 @@ import { JsonLd } from "@/components/seo/JsonLd"
 import { serviceSchema } from "@/lib/schema"
 import { pageMetadata } from "@/lib/seo"
 import { getCity, cities } from "@/content/cities"
+import { getRoute } from "@/content/routes"
 import { serviceHref, services } from "@/content/services"
 
 type Props = { params: Promise<{ slug: string }> }
@@ -102,6 +103,19 @@ export default async function CityPage({ params }: Props) {
           ))}
         </ul>
       </Section>
+      {getRoute(`tehran-${city.slug}`) && (
+        <Section title={`حمل خودرو بین تهران و ${city.title}`}>
+          <p className="max-w-content text-primary-500">
+            برای جابه‌جایی خودرو بین تهران و این منطقه، مسافت، زمان تقریبی و نکات مسیر را در صفحه‌ی اختصاصی ببینید:{" "}
+            <Link
+              href={`/routes/tehran-${city.slug}/`}
+              className="font-bold text-accent-700 underline underline-offset-4"
+            >
+              {getRoute(`tehran-${city.slug}`)!.title}
+            </Link>
+          </p>
+        </Section>
+      )}
       {city.localFaqs.length > 0 && (
         <Section title="سوالات رایج این منطقه" tone="soft">
           <div className="max-w-content">

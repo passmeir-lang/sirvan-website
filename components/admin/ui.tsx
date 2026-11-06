@@ -197,7 +197,7 @@ export function Stat({
       <div className="mt-1 font-display text-lg font-bold text-primary-900 dark:text-white">
         {value}
       </div>
-      {hint ? <div className="mt-1 text-xs text-slate-400">{hint}</div> : null}
+      {hint ? <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">{hint}</div> : null}
     </div>
   )
 }
@@ -232,7 +232,7 @@ export function FieldRow({
     <label className="block">
       <span className="mb-1.5 flex items-center justify-between gap-2 text-sm font-semibold text-primary-900 dark:text-white">
         <span>{label}</span>
-        {unit ? <span className="text-xs font-normal text-slate-400">{unit}</span> : null}
+        {unit ? <span className="text-xs font-normal text-slate-500 dark:text-slate-400">{unit}</span> : null}
       </span>
       {children}
       {help ? <HelpText>{help}</HelpText> : null}
@@ -492,7 +492,7 @@ export function SearchBox({
         onChange={(e) => onChange(e.target.value)}
         className={cx(inputClass, "pr-9")}
       />
-      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400">
         ⌕
       </span>
     </div>
@@ -751,7 +751,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-2 py-1 text-slate-400 hover:bg-surface dark:hover:bg-primary-800"
+            className="rounded-lg px-2 py-1 text-slate-500 dark:text-slate-400 hover:bg-surface dark:hover:bg-primary-800"
             aria-label="بستن"
           >
             ✕

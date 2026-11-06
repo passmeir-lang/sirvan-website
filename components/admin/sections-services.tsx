@@ -264,7 +264,7 @@ export function ServicesSection({ config, update, query }: SectionProps) {
                       حذف سرویس
                     </Button>
 
-                    <span className={cx("self-center text-xs text-slate-400")}>
+                    <span className={cx("self-center text-xs text-slate-500 dark:text-slate-400")}>
                       شناسه فنی: {service.id}
                     </span>
                   </div>

@@ -273,7 +273,7 @@ export function CitiesSection({ config, update, query }: SectionProps) {
                 {cityColumns.map((c) => (
                   <Th key={c.key}>
                     <div>{c.label}</div>
-                    <div className="mt-0.5 max-w-[13rem] whitespace-normal text-[11px] font-normal leading-5 text-slate-400">
+                    <div className="mt-0.5 max-w-[13rem] whitespace-normal text-[11px] font-normal leading-5 text-slate-500 dark:text-slate-400">
                       {c.help}
                     </div>
                   </Th>
@@ -344,7 +344,7 @@ export function CitiesSection({ config, update, query }: SectionProps) {
                       >
                         {confidenceLabels[city.confidence]}
                       </Badge>
-                      <div className="mt-1 max-w-[11rem] text-[11px] leading-5 text-slate-400">
+                      <div className="mt-1 max-w-[11rem] text-[11px] leading-5 text-slate-500 dark:text-slate-400">
                         {city.sourceImage}
                       </div>
                     </Td>

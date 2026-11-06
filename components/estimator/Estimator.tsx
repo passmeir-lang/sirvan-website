@@ -1234,7 +1234,7 @@ export function Estimator() {
               className="mt-0.5 h-4 w-4 shrink-0 text-accent-500"
               aria-hidden="true"
             />
-            هر خدمت اختیاری مبلغ ��ابت خودش را دارد. با یک لمس روشن یا خاموشش کنید.
+            هر خدمت اختیاری مبلغ ثابت خودش را دارد. با یک لمس روشن یا خاموشش کنید.
           </p>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {yadakAddOns.map((addOn) => (

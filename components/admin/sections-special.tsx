@@ -271,11 +271,11 @@ export function SpecialVehiclesSection({ config, update, query }: SectionProps) 
                     <Badge tone={category.enabled ? "good" : "neutral"}>
                       {category.enabled ? "فعال" : "غیرفعال"}
                     </Badge>
-                    <span className="ltr-numbers text-xs text-slate-400">
+                    <span className="ltr-numbers text-xs text-slate-500 dark:text-slate-400">
                       {category.code}
                     </span>
                   </span>
-                  <span className={cx("text-slate-400 transition", open && "rotate-180")}>
+                  <span className={cx("text-slate-500 dark:text-slate-400 transition", open && "rotate-180")}>
                     ▾
                   </span>
                 </button>

@@ -50,6 +50,11 @@ const seedPosts: BlogPost[] = [
     publishDate: "2026-07-20",
     readingMinutes: 6,
     relatedService: "emdad-khodro",
+    relatedPosts: [
+      "khodrobar-shabane-roozi-tehran",
+      "batri-be-rah-andazi-amn",
+      "yadak-kesh-ya-khodrobar-kafi",
+    ],
     sections: [
       {
         heading: "اولویت اول: ایمنی، نه تعمیر",

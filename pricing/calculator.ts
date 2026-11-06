@@ -419,7 +419,7 @@ export function buildEstimate(
       g.cityEntryFee,
       "خودرو از داخل شهر تهران جمع‌آوری می‌شود (طبق برگه تعرفه رسمی).",
       money(g.cityEntryFee),
-      "تنظیمات عمومی ← ��رودیه داخل تهران",
+      "تنظیمات عمومی ← ورودیه داخل تهران",
     )
     formulaParts.push("ورودیه تهران")
     numberParts.push(money(g.cityEntryFee))
@@ -580,7 +580,7 @@ export function buildEstimate(
       "coef-night",
       "اعزام شبانه",
       g.nightCoefficient,
-      `اعزام بین ساعت ${g.nightFromHour} تا ${g.nightToHour} ��بانه محسوب می‌شود.`,
+      `اعزام بین ساعت ${g.nightFromHour} تا ${g.nightToHour} شبانه محسوب می‌شود.`,
       "تنظیمات عمومی ← ضریب شب",
     )
   }

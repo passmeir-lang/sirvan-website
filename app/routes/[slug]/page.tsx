@@ -8,7 +8,7 @@ import { FaqAccordion } from "@/components/shared/FaqAccordion"
 import { CtaBand } from "@/components/shared/CtaBand"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { serviceSchema } from "@/lib/schema"
-import { getRoute, routes } from "@/content/routes"
+import { getRelatedRoutes, getRoute, routes } from "@/content/routes"
 import { faDigits } from "@/lib/utils"
 import { pageMetadata } from "@/lib/seo"
 
@@ -153,6 +153,23 @@ export default async function RoutePage({ params }: Props) {
           </div>
         </Section>
       )}
+      <Section title="مسیرهای مرتبط">
+        <ul className="grid gap-4 sm:grid-cols-3">
+          {getRelatedRoutes(route.slug).map((r) => (
+            <li key={r.slug}>
+              <Link
+                href={`/routes/${r.slug}/`}
+                className="flex h-full flex-col gap-1 rounded-xl border border-primary-900/10 p-5 transition-colors hover:border-accent-600"
+              >
+                <span className="font-bold">{r.title}</span>
+                <span className="text-sm text-primary-500">
+                  {faDigits(r.distance)} · {r.duration}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
       <Section
         title="هزینه این مسیر را همین حالا برآورد کنید"
         lead="مبدأ و مقصد را در برآوردگر آنلاین انتخاب کنید تا مسافت، زمان حمل و بازه قیمت را ببینید — قیمت نهایی توسط کارشناس تأیید می‌شود."
