@@ -286,7 +286,7 @@ export function PricingAdmin() {
                   `sirvan-pricing-${new Date().toISOString().slice(0, 10)}.json`,
                   exportConfigJson(config),
                 )
-                show("نسخه‌ی پشتیبا�� دانلود شد")
+                show("نسخه‌ی پشتیبان دانلود شد")
               }}
               title="پشتیبان‌گیری — قیمت‌های زنده روی سرور هستند"
             >

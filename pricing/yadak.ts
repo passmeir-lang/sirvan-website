@@ -1282,7 +1282,7 @@ export function checkYadakKesh(rules: YadakKeshRules | undefined): string[] {
   )
   if (liveVehicleSurcharge) {
     issues.push(
-      `اضافه‌بهای نوع خودر�� «${liveVehicleSurcharge.label}» روشن است. این لایه بازنشسته است؛ تفاوت خودروها قبلاً در گروه‌بندی دیده شده و روشن کردنش یعنی دو بار پول گرفتن.`,
+      `اضافه‌بهای نوع خودرو «${liveVehicleSurcharge.label}» روشن است. این لایه بازنشسته است؛ تفاوت خودروها قبلاً در گروه‌بندی دیده شده و روشن کردنش یعنی دو بار پول گرفتن.`,
     )
   }
   if (Math.max(0, safeNumber(rules.maxVehicleSurcharge)) > 0) {
