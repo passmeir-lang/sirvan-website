@@ -8,7 +8,7 @@ export function CoverageSection() {
   return (
     <Section
       title="مناطق تحت پوشش"
-      lead="در تمام مناطق تهران و شهرهای اطراف امدادگر مستقر داریم؛ حمل بین‌شهری به سراسر کشور انجام می‌شود."
+      lead="تمام مناطق تهران و شهرهای اطراف را شبانه‌روزی پوشش می‌دهیم؛ حمل بین‌شهری به سراسر کشور انجام می‌شود."
       tone="soft"
     >
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
