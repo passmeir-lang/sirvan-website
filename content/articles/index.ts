@@ -21,6 +21,7 @@ import { barnameBimeHamlKhodro } from "./barname-bime-haml-khodro"
 import { rahnamaEntekhabKhodrobarMotabar } from "./rahnama-entekhab-khodrobar-motabar"
 import { hamlShasiBolandPickupBaKafi } from "./haml-shasi-boland-pickup-ba-kafi"
 import { khodrobarParkingZirzaminiFazayeMahdood } from "./khodrobar-parking-zirzamini-fazaye-mahdood"
+import { madarekVoroodKhodroBeKish } from "./madarek-vorood-khodro-be-kish"
 
 /**
  * مقالات کامل مجله — هر مقاله در یک فایل جداگانه.
@@ -29,6 +30,7 @@ import { khodrobarParkingZirzaminiFazayeMahdood } from "./khodrobar-parking-zirz
 export const articles: BlogPost[] = [
   ...practicalGuides,
   ...tehranGuides,
+  madarekVoroodKhodroBeKish,
   rahnamaEntekhabKhodrobarMotabar,
   hamlShasiBolandPickupBaKafi,
   khodrobarParkingZirzaminiFazayeMahdood,

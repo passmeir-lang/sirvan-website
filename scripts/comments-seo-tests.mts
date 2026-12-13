@@ -5,6 +5,7 @@ import {onRequest as adminApi} from '../functions/api/admin/comments'
 import {validateComment,validTarget,commentKey,createComment,listComments} from '../server/comments'
 import {tehranGuides} from '../content/articles/tehran-guides'
 import {posts} from '../content/blog'
+import {defaultCityTariffs} from '../pricing/data/city-tariffs'
 import type {Env,KVNamespace,PagesContext} from '../server/env'
 let passed=0
 const check=(a:unknown,b:unknown)=>{assert.deepEqual(a,b);passed++}
@@ -47,6 +48,8 @@ check((await publicApi(ctx(req('/api/comments?target=experience'),{...env,PRICIN
 // Every new article is substantive, distinct, dated honestly and linked into existing routes.
 check(tehranGuides.length,4)
 for(const p of tehranGuides){check(posts.filter(x=>x.slug===p.slug).length,1);check(p.sections.length>=7,true);check(p.sections.flatMap(s=>s.paragraphs).join(' ').split(/\s+/).length>=700,true);check(p.publishDate,'2026-10-20');check((p.metaTitle?.length??0)<=60,true);check(p.metaDescription.length<=160,true);check(p.faqs!.length>=2,true);for(const slug of p.relatedPosts??[])check(posts.some(x=>x.slug===slug),true)}
+// Kish entry-rules guide: substantive, linked to route/pricing/estimate, Kish CTA on, stated price matches the tariff sheet.
+{const k=posts.find(x=>x.slug==='madarek-vorood-khodro-be-kish')!;check(posts.filter(x=>x.slug===k.slug).length,1);check(k.sections.length>=7,true);check(k.sections.flatMap(s=>s.paragraphs).join(' ').split(/\s+/).length>=700,true);check((k.metaTitle?.length??0)<=60,true);check(k.metaDescription.length<=160,true);check(k.faqs!.length>=3,true);const links=k.sections.flatMap(s=>s.links??[]);check(links.some(l=>l.href==='/routes/tehran-kish/'&&l.label==='حمل خودرو تهران به کیش'),true);check(links.some(l=>l.href.startsWith('/pricing/')),true);check(links.some(l=>l.href==='/estimate/'),true);check(k.conversionCta?.variant,'kish');check(defaultCityTariffs.find(c=>c.city==='\u06a9\u06cc\u0634')?.basePrice,60_000_000);check(JSON.stringify(k).includes('۶۰ میلیون تومان'),true);for(const slug of k.relatedPosts??[])check(posts.some(x=>x.slug===slug),true)}
 const css=fs.readFileSync('app/globals.css','utf8'),hero=fs.readFileSync('components/sections/Hero.tsx','utf8')
 check((hero.match(/<CallButton/g)??[]).length,1);check((hero.match(/<WhatsAppButton/g)??[]).length,1);check(hero.includes('sm:hidden'),false);check(css.includes('.glass-copy .hero-actions > a'),true)
 check(fs.readFileSync('server/lead-notifications.ts','utf8').includes('postMailer'),true)

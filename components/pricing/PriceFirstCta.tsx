@@ -14,12 +14,12 @@ import { toman } from "@/lib/format-toman"
 import { usePricingConfigState } from "@/lib/use-pricing-config"
 import { computePrices, formatRange, type PriceModel } from "./price-model"
 
-export type PriceFirstCtaVariant = "delivery" | "intercity"
+export type PriceFirstCtaVariant = "delivery" | "intercity" | "kish"
 type Stage = "early" | "late"
 
 const COPY: Record<
   PriceFirstCtaVariant,
-  { title: Record<Stage, string>; body: string; primary: string; pricingHref: string; fine: string }
+  { title: Record<Stage, string>; body: string; primary: string; primaryHref?: string; pricingHref: string; fine: string }
 > = {
   delivery: {
     title: {
@@ -41,10 +41,24 @@ const COPY: Record<
     pricingHref: "/pricing/#bein-shahri",
     fine: "مبلغ جدول برای مسیر تهران به هر شهر است؛ مبلغ مسیر برگشت به تهران و هزینهٔ بارنامه و بیمهٔ حمل پیش از حرکت اعلام و قطعی میشود.",
   },
+  kish: {
+    title: {
+      early: "قیمت حمل خودرو تهران به کیش را قبل از تماس ببینید",
+      late: "یک مبلغ تا کیش: کفی تا بندر + عبور با لندینگ‌کرافت",
+    },
+    body: "خودرو با کفی و بدون کارکرد از تهران تا بندر می‌رود، با لندینگ‌کرافت به جزیره می‌رسد و در کیش تحویل داده می‌شود. هماهنگی بلیت شناور، نوبت بندر و مدارک تردد با تیم سیروان است.",
+    primary: "حمل خودرو تهران به کیش",
+    primaryHref: "/routes/tehran-kish/",
+    pricingHref: "/pricing/#bein-shahri",
+    fine: "مبلغ مسیر تهران به کیش شامل هزینه عبور دریایی (لندینگ‌کرافت) تا جزیره کیش است. حمل برگشت جداگانه هماهنگ می‌شود.",
+  },
 }
 
 /** شهرهای نمونه در CTA بینشهری؛ باید با PRICE_TABLE_ROUTES یکی باشد */
 const INTERCITY_CITIES = ["قم", "اصفهان", "مشهد"]
+
+/** CTA مقالهٔ کیش فقط تعرفهٔ همان مسیر را نشان می‌دهد */
+const KISH_CITIES = ["کیش"]
 
 export function PriceFirstCta({
   variant,
@@ -68,12 +82,13 @@ export function PriceFirstCta({
       value: `ورودی ${toman(p.kafi.basePrice)} + هر کیلومتر ${toman(p.kafi.perKm ?? p.general.cityPerKm)}`,
     })
   }
-  if (p.expert && p.inspectionFee > 0) {
+  if (variant !== "kish" && p.expert && p.inspectionFee > 0) {
     chips.push({ label: "کارشناسی همراه حمل", value: `${toman(p.inspectionFee)} ثابت` })
   }
-  if (variant === "intercity") {
+  if (variant === "intercity" || variant === "kish") {
+    const cities = variant === "kish" ? KISH_CITIES : INTERCITY_CITIES
     for (const r of p.routes) {
-      if (!INTERCITY_CITIES.includes(r.city)) continue
+      if (!cities.includes(r.city)) continue
       chips.push({
         label: `تهران–${r.city}`,
         value: r.max ? formatRange(r.min, r.max) : toman(r.min),
@@ -106,7 +121,7 @@ export function PriceFirstCta({
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <CallButton label="تماس و قیمت قطعی" showNumber analytics={`call-click-blog-${variant}`} />
         <Link
-          href="/expert/dealer-to-home/"
+          href={copy.primaryHref ?? "/expert/dealer-to-home/"}
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-900 px-5 py-3 text-sm font-black text-white transition-colors hover:bg-primary-800"
         >
           {copy.primary}
