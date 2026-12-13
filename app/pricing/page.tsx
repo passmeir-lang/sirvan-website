@@ -1,43 +1,46 @@
 import type { Metadata } from "next"
-import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
+import { pageMetadata } from "@/lib/seo"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { Section } from "@/components/shared/Section"
 import { CtaBand } from "@/components/shared/CtaBand"
+import { CallButton } from "@/components/shared/CallButton"
+import { WhatsAppButton } from "@/components/shared/WhatsAppButton"
+import { PriceTables, StartingPrices } from "@/components/pricing/PriceTables"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { webPageSchema } from "@/lib/schema"
+import { site, waLink } from "@/config/site"
+import { toman } from "@/lib/format-toman"
+import { createDefaultConfig } from "@/pricing/defaults"
+import { INSPECTION_FLAT_FEE } from "@/pricing/inspection"
+
+/*
+ * متادیتا در زمان ساخت از پیش‌فرض‌های defaults.ts ساخته می‌شود (HTML ایستا).
+ * اگر قیمت‌ها در پنل تغییر کرد، defaults.ts را هم هم‌گام کنید تا توضیح گوگل کهنه نماند.
+ */
+const defaults = createDefaultConfig()
+const kafiFrom = defaults.services.find((s) => s.id === "kafi")?.basePrice ?? 0
+const yadakEntryFees = defaults.yadakKesh.groups
+  .filter((g) => g.enabled && g.pricingMode === "formula" && g.entryFee > 0)
+  .map((g) => g.entryFee)
+const yadakFrom = yadakEntryFees.length > 0 ? Math.min(...yadakEntryFees) : 0
+
+const description =
+  `کفی خودروبر از ${toman(kafiFrom)}، یدک‌کش از ${toman(yadakFrom)} و کارشناسی همراه حمل ` +
+  `${toman(INSPECTION_FLAT_FEE)} ثابت. جدول کامل تعرفهٔ تهران و بین‌شهری؛ قیمت قطعی پیش از اعزام.`
 
 export const metadata: Metadata = pageMetadata({
-  title: "تعرفه خودروبر و یدک‌کش تهران | نحوه محاسبه هزینه | سیروان",
-  description: "نحوه محاسبه هزینه امداد خودرو و حمل خودرو در خودروبر سیروان: قیمت قطعی قبل از اعزام، بدون هزینه پنهان و بدون تغییر در مقصد.",
+  title: "قیمت کفی خودروبر و یدک‌کش تهران ۱۴۰۵ | سیروان",
+  description,
   path: "/pricing/",
 })
 
-const factors = [
-  {
-    name: "مسافت",
-    detail:
-      "اصلی‌ترین عامل هزینه. مبلغ از دو بخش ورودی (اعزام و بارگیری) و کیلومتراژ تشکیل می‌شود.",
-  },
-  {
-    name: "نوع خودرو",
-    detail:
-      "سواری، شاسی‌بلند، ونت یا خودروی لوکس کم‌ارتفاع — تجهیزات مورد نیاز متفاوت است.",
-  },
-  {
-    name: "وضعیت خودرو",
-    detail: "خودروی سالم با چرخ آزاد، یا تصادفی با چرخ قفل که نیاز به تجهیزات کمکی دارد.",
-  },
-  {
-    name: "زمان درخواست",
-    detail:
-      "سرویس شبانه یا ایام تعطیل ممکن است تعرفه متفاوتی داشته باشد که همیشه از قبل اعلام می‌شود.",
-  },
-  {
-    name: "نوع حمل",
-    detail:
-      "امداد سیار در محل، یدک‌کش شهری یا خودروبر کفی بین‌شهری — هر کدام تعرفه جداگانه دارد.",
-  },
+const jumpLinks = [
+  { href: "#kafi-tehran", label: "کفی داخل تهران" },
+  { href: "#bein-shahri", label: "بین‌شهری" },
+  { href: "#yadak-kesh", label: "یدک‌کش" },
+  { href: "#emdad", label: "امداد در محل" },
+  { href: "#sharayet", label: "هزینه‌های جانبی" },
 ]
 
 export default function PricingPage() {
@@ -45,55 +48,70 @@ export default function PricingPage() {
     <>
       <JsonLd
         data={webPageSchema({
-          name: "تعرفه و نحوه‌ی محاسبه‌ی هزینه‌ی حمل خودرو",
-          description:
-            "عوامل موثر بر هزینه‌ی حمل و امداد خودرو: مسافت، نوع خودرو، وضعیت خودرو، زمان درخواست، بیمه حمل و بارنامه.",
+          name: "قیمت کفی خودروبر و یدک‌کش در تهران",
+          description,
           path: "/pricing/",
         })}
       />
       <Breadcrumbs items={[{ name: "تعرفه‌ها", href: "/pricing/" }]} />
       <div className="mx-auto max-w-page px-4 pt-6 md:px-8">
-        <h1 className="text-3xl md:text-4xl">تعرفه‌ها و نحوه محاسبه هزینه</h1>
+        <h1 className="text-3xl md:text-4xl">قیمت کفی خودروبر و یدک‌کش در تهران</h1>
         <p className="mt-4 max-w-content text-primary-500">
-          قیمت حمل خودرو به مسافت، نوع خودرو و شرایط آن بستگی دارد؛ به همین دلیل اعلام یک
-          عدد ثابت بدون دانستن جزئیات، صادقانه نیست. تعهد ما شفافیت است: مبلغ دقیق قبل از
-          اعزام پشت تلفن اعلام می‌شود و در پایان کار تغییر نمی‌کند.
+          همهٔ نرخ‌ها اینجاست: ورودی و کیلومتر کفی داخل تهران، مبلغ کل مسیرهای بین‌شهری، نرخ
+          گروه‌های یدک‌کش و هزینه‌های جانبی. مبلغ قطعی مسیر شما را پیش از اعزام پشت تلفن اعلام
+          می‌کنیم و در مقصد تغییر نمی‌کند.
         </p>
-      </div>
-      <Section title="چه عواملی روی هزینه اثر می‌گذارد؟">
-        <div className="max-w-content overflow-x-auto">
-          <table className="w-full border-collapse text-start">
-            <thead>
-              <tr className="border-b-2 border-primary-900/10">
-                <th className="py-3 pl-4 text-sm font-bold">عامل</th>
-                <th className="py-3 text-sm font-bold">توضیح</th>
-              </tr>
-            </thead>
-            <tbody>
-              {factors.map((f) => (
-                <tr key={f.name} className="border-b border-primary-900/5">
-                  <td className="py-3 pl-4 align-top font-bold">{f.name}</td>
-                  <td className="py-3 text-primary-500">{f.detail}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <StartingPrices className="mt-6 max-w-content md:grid-cols-4" />
+        <div className="mt-6 flex flex-wrap gap-3">
+          <CallButton size="lg" showNumber label="استعلام قیمت" />
+          <WhatsAppButton
+            size="lg"
+            label="قیمت در واتساپ"
+            href={waLink(site.whatsappPricingPrefill)}
+          />
         </div>
-      </Section>
-      <Section title="تعهدهای ما درباره قیمت" tone="soft">
+        <p className="mt-3 text-sm leading-7 text-primary-500">
+          شبانه‌روزی، ۷ روز هفته · رسیدن در تهران {site.avgResponseTehran} ·{" "}
+          <Link href="/estimate/" className="font-bold text-accent-700 underline">
+            برآورد آنلاین مسیر
+          </Link>
+        </p>
+        <nav aria-label="بخش‌های صفحهٔ تعرفه" className="mt-8 flex flex-wrap gap-2">
+          {jumpLinks.map((j) => (
+            <a
+              key={j.href}
+              href={j.href}
+              className="inline-flex min-h-11 items-center rounded-full border border-primary-900/10 px-4 text-sm font-bold transition-colors hover:border-accent-500 hover:text-accent-700"
+            >
+              {j.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+
+      <PriceTables />
+
+      <Section title="تعهدهای ما دربارهٔ قیمت" tone="soft">
         <ul className="grid max-w-content list-inside list-disc gap-2 text-primary-500">
           <li>اعلام مبلغ قطعی قبل از اعزام — نه «حدودی» و نه «بعد از بارگیری»</li>
-          <li>بدون هزینه پنهان؛ مبلغ توافق‌شده در مقصد تغییر نمی‌کند</li>
-          <li>صدور بارنامه رسمی برای حمل بین‌شهری</li>
+          <li>بدون هزینهٔ پنهان؛ مبلغ توافق‌شده در مقصد تغییر نمی‌کند</li>
+          <li>صدور بارنامهٔ رسمی برای حمل بین‌شهری</li>
           <li>اگر خدمتی لازم نباشد، صادقانه می‌گوییم — حتی اگر به ضرر ما باشد</li>
         </ul>
+        <Link
+          href="/reviews/"
+          className="mt-6 inline-flex font-bold text-accent-700 underline"
+        >
+          نظر مشتریان را بخوانید
+        </Link>
       </Section>
+
       <Section title="برآورد آنلاین قیمت حمل">
         <div className="max-w-content rounded-2xl bg-primary-950 p-8 text-white">
           <p className="leading-8 text-white/80">
-            قبل از تماس، بازه قیمت مسیر خود را آنلاین ببینید: مبدأ، مقصد، نوع و وضعیت
-            خودرو را انتخاب کنید تا بازه هزینه، زمان تقریبی حمل و خدمت پیشنهادی مناسب
-            خودرویتان نمایش داده شود. قیمت نهایی را کارشناس قبل از اعزام تایید می‌کند.
+            مبدأ، مقصد، نوع و وضعیت خودرو را انتخاب کنید تا بازهٔ هزینه، زمان تقریبی حمل و خدمت
+            مناسب خودرویتان را ببینید. همان نرخ‌های جدول بالا در برآوردگر استفاده می‌شود؛ قیمت
+            نهایی را کارشناس پیش از اعزام تأیید می‌کند.
           </p>
           <Link
             href="/estimate/"
@@ -103,7 +121,10 @@ export default function PricingPage() {
           </Link>
         </div>
       </Section>
-      <CtaBand title="برای استعلام قیمت دقیق، همین حالا تماس بگیرید" />
+      <CtaBand
+        title="قیمت مسیر خودتان را همین حالا بپرسید"
+        subtitle="مبدأ، مقصد و نوع خودرو را بگویید؛ مبلغ قطعی را قبل از اعزام اعلام می‌کنیم."
+      />
     </>
   )
 }

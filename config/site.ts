@@ -32,6 +32,9 @@ export const site = {
   whatsappNumber: "989102557092",
   whatsappPrefill: "سلام، برای حمل یا امداد خودرو نیاز به راهنمایی دارم.",
 
+  /** پیام آماده واتساپ در صفحات قیمت و برآورد */
+  whatsappPricingPrefill: "سلام، قیمت حمل خودرو را می‌خواهم. مبدأ: ... مقصد: ... نوع و وضعیت خودرو: ...",
+
   instagram: {
     handle: "khodrobarsirvan",
     url: "https://instagram.com/khodrobarsirvan/",

@@ -20,6 +20,7 @@ import { itemListSchema } from "@/lib/schema"
 import { pageMetadata } from "@/lib/seo"
 import { services, serviceHref } from "@/content/services"
 import { CustomerStories } from "@/components/sections/CustomerStories"
+import { StartingPrices } from "@/components/pricing/PriceTables"
 
 /**
  * صفحه‌ی اصلی تا پیش از این هیچ metadata مختص خود نداشت و فقط title.default لیٔوت را
@@ -137,6 +138,7 @@ export default function HomePage() {
               در چند ثانیه مسافت، زمان حمل، زمان رسیدن کفی و بازه قیمت را ببینید — به
               همراه سرویس پیشنهادی مخصوص خودروی شما.
             </p>
+            <StartingPrices tone="dark" />
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/estimate/"

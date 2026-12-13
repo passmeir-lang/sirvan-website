@@ -44,6 +44,7 @@ export function StickyActionBar() {
   const linkClass =
     "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500"
   const iconClass = "h-5 w-5 shrink-0"
+  const onPricing = ["/pricing", "/estimate"].some((path) => pathname?.startsWith(path))
 
   return (
     <nav
@@ -80,7 +81,7 @@ export function StickyActionBar() {
           قیمت
         </Link>
         <a
-          href={waLink()}
+          href={waLink(onPricing ? site.whatsappPricingPrefill : undefined)}
           target="_blank"
           rel="noopener noreferrer"
           data-analytics="whatsapp-click-bottom-nav"
