@@ -75,6 +75,8 @@ export type SirvanPhoto = {
   category: PhotoCategory
   /** نوع خودرو، همان‌طور که در عکس دیده می‌شود */
   vehicleType: string
+  /** محل ثبت‌شده — فقط وقتی در خود عکس قابل تشخیص است؛ حدس نزنید */
+  area?: string
   /** آیا برند/شماره تماس سیروان در خود قاب دیده می‌شود؟ */
   brandingVisible: boolean
   /** slugهای content/services.ts */
@@ -110,6 +112,7 @@ const CREDIT = "عکس دست‌اول از عملیات خودروبر سیرو
 const photos: SirvanPhoto[] = [
   {
     id: "jac-suv-hero-2026",
+    area: "تهران",
     file: "sirvan-khodrobar-shasi-boland-jac-hero",
     width: 960,
     height: 720,
@@ -152,6 +155,7 @@ const photos: SirvanPhoto[] = [
   },
   {
     id: "land-cruiser-black-2026",
+    area: "تهران",
     file: "sirvan-khodrobar-haml-toyota-land-cruiser-tehran",
     width: 1224,
     height: 1224,
@@ -305,6 +309,7 @@ const photos: SirvanPhoto[] = [
   },
   {
     id: "pickup-4x4-new-2026",
+    area: "تهران",
     file: "sirvan-khodrobar-haml-pickup-4x4-tehran-new",
     width: 1160,
     height: 868,
@@ -567,6 +572,7 @@ const photos: SirvanPhoto[] = [
   },
   {
     id: "classic-tehran",
+    area: "تهران",
     file: "sirvan-khodrobar-haml-khodro-classic-tehran",
     width: 960,
     height: 720,
@@ -696,6 +702,19 @@ export const galleryPhotos: SirvanPhoto[] = [...photos].sort(
 
 /** چهار عکس منتخب برای نوار «نمونه حمل‌های انجام‌شده» در صفحه اصلی */
 export const proofPhotos: SirvanPhoto[] = galleryPhotos.slice(0, 4)
+
+/** شش عکس بلوک «کارهای اخیر سیروان» در صفحهٔ اصلی — غیر از proofPhotos تا عکس تکراری نشود */
+const RECENT_JOB_IDS = [
+  "suv-barghi",
+  "classic-tehran",
+  "vanet-4x4",
+  "land-cruiser-black-2026",
+  "bmw-cabrio-loading-2026",
+  "pickup-4x4-new-2026",
+]
+export const recentJobPhotos: SirvanPhoto[] = RECENT_JOB_IDS.map((id) => photos.find((p) => p.id === id)).filter(
+  (p): p is SirvanPhoto => Boolean(p),
+)
 
 /** عکس هیرو — تنها عکسی که با اولویت بالا بارگذاری می‌شود */
 export const heroPhoto: SirvanPhoto = galleryPhotos[0]

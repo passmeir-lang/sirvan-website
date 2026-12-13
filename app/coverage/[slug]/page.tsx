@@ -43,6 +43,8 @@ export default async function CityPage({ params }: Props) {
   const prices = computePrices(getBuildPricing().config)
   // FAQ قیمت از تعرفهٔ زمان ساخت (کفی داخل تهران یا مبلغ مسیر منطقه)
   const faqs = mergePriceFaq(coveragePriceFaq(getBuildPricing().config, city), city.localFaqs)
+  // لنگر توصیفی به هاب (صفحهٔ اصلی) برای کلیدواژهٔ اصلی؛ بریدکرامب «خانه» دست نمی‌خورد
+  const hubAnchor = city.slug.endsWith("-tehran") ? "کفی خودروبر تهران" : "خودروبر تهران"
 
   return (
     <>
@@ -90,6 +92,17 @@ export default async function CityPage({ params }: Props) {
           {city.intro.map((p) => (
             <p key={p.slice(0, 24)}>{p}</p>
           ))}
+          <p>
+            {city.title} در محدودهٔ اعزام{" "}
+            <Link href="/" className="font-bold text-accent-700 underline underline-offset-4">
+              {hubAnchor}
+            </Link>{" "}
+            سیروان است و پاسخگویی شبانه‌روزی است. مبلغ‌ها را پیش از تماس در صفحهٔ{" "}
+            <Link href="/pricing/" className="font-bold text-accent-700 underline underline-offset-4">
+              قیمت کفی خودروبر تهران
+            </Link>{" "}
+            ببینید؛ مبلغ قطعی پیش از اعزام اعلام می‌شود.
+          </p>
         </div>
       </div>
       <Section title="محدوده پوشش در این منطقه" tone="soft">

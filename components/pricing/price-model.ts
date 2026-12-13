@@ -20,6 +20,7 @@ export const PRICE_TABLE_ROUTES: { city: string; href: string }[] = [
   { city: "تبریز", href: "/routes/tehran-tabriz/" },
   { city: "مشهد", href: "/routes/tehran-mashhad/" },
   { city: "شیراز", href: "/routes/tehran-shiraz/" },
+  { city: "کیش", href: "/routes/tehran-kish/" },
 ]
 
 export type RouteRow = { city: string; href: string; min: number; max: number | null }

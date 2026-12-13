@@ -4,7 +4,7 @@ import { Logo } from "@/components/shared/Logo"
 import { site, waLink } from "@/config/site"
 import { serviceHref, services } from "@/content/services"
 import { cities } from "@/content/cities"
-import { routes } from "@/content/routes"
+import { popularRoutes } from "@/content/routes"
 
 /** فوتر — NAP کامل + لینک‌سازی داخلی خدمات و مناطق (مهم برای سئوی محلی) */
 export function Footer() {
@@ -94,7 +94,7 @@ export function Footer() {
           <nav aria-label="مسیرهای حمل خودرو">
             <h2 className="text-xs font-black uppercase text-white/50">مسیرهای پرتردد</h2>
             <ul className="mt-4 space-y-2 text-sm">
-              {routes.slice(0, 6).map((r) => (
+              {popularRoutes().map((r) => (
                 <li key={r.slug}>
                   <Link
                     href={`/routes/${r.slug}/`}

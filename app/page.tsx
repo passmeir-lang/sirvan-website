@@ -20,6 +20,7 @@ import { itemListSchema } from "@/lib/schema"
 import { pageMetadata } from "@/lib/seo"
 import { services, serviceHref } from "@/content/services"
 import { CustomerStories } from "@/components/sections/CustomerStories"
+import { RecentJobs } from "@/components/sections/RecentJobs"
 import { StartingPrices } from "@/components/pricing/PriceTables"
 import { computePrices } from "@/components/pricing/price-model"
 import { getBuildPricing } from "@/lib/build-pricing"
@@ -164,6 +165,7 @@ export default function HomePage() {
       </div>
 
       <HowItWorks />
+      <RecentJobs />
       <WhySirvan />
       <CoverageSection />
       <Section

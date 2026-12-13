@@ -71,7 +71,7 @@ export function RoutePrice({ destination, tariffCities, initial, note }: Props) 
           href="/pricing/#bein-shahri"
           className="font-bold text-accent-700 underline underline-offset-4"
         >
-          جدول کامل تعرفهٔ بینشهری
+          جدول قیمت حمل خودرو بینشهری
         </Link>
         {" · "}
         <Link href="/estimate/" className="font-bold text-accent-700 underline underline-offset-4">

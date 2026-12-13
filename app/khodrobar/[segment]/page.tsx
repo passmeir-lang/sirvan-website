@@ -12,6 +12,9 @@ import { serviceSchema } from "@/lib/schema"
 import { getSegment, segments } from "@/content/segments"
 import { PhotoFigure } from "@/components/media/PhotoFigure"
 import { photoForSegment } from "@/content/gallery"
+import { KafiPriceChip } from "@/components/pricing/KafiPriceChip"
+import { computePrices } from "@/components/pricing/price-model"
+import { getBuildPricing } from "@/lib/build-pricing"
 
 type Props = { params: Promise<{ segment: string }> }
 
@@ -38,6 +41,8 @@ export default async function SegmentPage({ params }: Props) {
   const related = segments.filter((s) => s.slug !== seg.slug).slice(0, 4)
   // عکس واقعی همین سگمنت؛ اگر برای این دسته عکسی نداریم چیزی رندر نمی‌شود
   const photo = photoForSegment(seg.slug)
+  // قیمت کفی زمان ساخت؛ پس از بارگذاری با قیمت زندهٔ پنل جایگزین می‌شود
+  const prices = computePrices(getBuildPricing().config)
 
   return (
     <>
@@ -56,6 +61,7 @@ export default async function SegmentPage({ params }: Props) {
       />
       <div className="mx-auto max-w-page px-4 pt-6 md:px-8">
         <h1 className="text-3xl md:text-4xl">{seg.h1}</h1>
+        <KafiPriceChip initial={prices} className="mt-5 max-w-content" />
         <div className="mt-6 max-w-content space-y-4 text-primary-500">
           {seg.intro.map((p) => (
             <p key={p.slice(0, 24)}>{p}</p>

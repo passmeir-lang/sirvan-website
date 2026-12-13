@@ -104,6 +104,21 @@ export default async function RoutePage({ params }: Props) {
           {route.intro.map((p) => (
             <p key={p.slice(0, 24)}>{p}</p>
           ))}
+          {route.contextLinks?.map((l) => (
+            <p key={l.href}>
+              {l.before}
+              <Link href={l.href} className="font-bold text-accent-700 underline underline-offset-4">
+                {l.label}
+              </Link>
+              {l.after}
+            </p>
+          ))}
+          <p className="text-sm">
+            مبلغ این مسیر را با سایر شهرها مقایسه کنید:{" "}
+            <Link href="/pricing/#bein-shahri" className="font-bold text-accent-700 underline underline-offset-4">
+              جدول قیمت حمل خودرو بین‌شهری
+            </Link>
+          </p>
         </div>
       </div>
       <Section title="نکات این مسیر" tone="soft">
