@@ -8,7 +8,7 @@
  * واقعی `next build` نیست و لینک‌های تولیدشده در زمان اجرا را نمی‌بیند.
  */
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs"
-import { join } from "node:path"
+import { join, sep } from "node:path"
 
 const JSON_MODE = process.argv.includes("--json")
 const findings = []
@@ -43,7 +43,8 @@ function walk(dir, out = []) {
     if (e === "node_modules" || e === ".next" || e === ".git") continue
     const p = join(dir, e)
     if (statSync(p).isDirectory()) walk(p, out)
-    else out.push(p)
+    // همیشه جداکنندهٔ «/»؛ روی ویندوز join() «\» میدهد و routeOf، استثناها و تطبیق لینکها میشکنند
+    else out.push(p.split(sep).join("/"))
   }
   return out
 }
