@@ -30,9 +30,9 @@ import { getBuildPricing } from "@/lib/build-pricing"
  * عنوان عمداً با کلمه‌ی کلیدی اصلی شروع می‌شود تا اگر گوگل برید، «کفی خودروبر تهران» بماند.
  */
 export const metadata = pageMetadata({
-  title: "خودروبر تهران | حمل با کفی و اعزام شبانه‌روزی سیروان",
+  title: "کفی خودروبر تهران | ۰۹۱۰۲۵۵۷۰۹۲ | قیمت قبل از تماس | سیروان",
   description:
-    "خودروبر سیروان: کفی خودروبر، یدک‌کش و امداد خودرو شبانه‌روزی در تهران و حمل بین‌شهری با بارنامه و بیمه‌نامه. برآورد آنلاین قیمت روی نقشه و تأیید قیمت پیش از اعزام.",
+    "خودروبر سیروان: قیمت کفی خودروبر تهران را قبل از تماس ببینید؛ ورودی و نرخ هر کیلومتر روی سایت است و قیمت قطعی پیش از اعزام اعلام می‌شود. پاسخگویی ۲۴ ساعته.",
   path: "/",
 })
 
@@ -46,7 +46,7 @@ export default function HomePage() {
           items: services.map((s) => ({ name: s.title, href: serviceHref(s) })),
         })}
       />
-      <Hero />
+      <Hero prices={computePrices(getBuildPricing().config)} />
       <ServicesGrid />
       <CustomerStories />
       <TehranHelp />

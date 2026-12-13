@@ -32,7 +32,8 @@ export const DEFAULT_SHARE_IMAGE = {
  */
 
 /** حداکثر طول پیشنهادی عنوان برای جلوگیری از بریدن در نتایج گوگل فارسی */
-export const TITLE_MAX = 60
+// Homepage and area pages carry the phone number in the title (call from mobile SERP), so the cap is 66.
+export const TITLE_MAX = 66
 /** حداکثر طول پیشنهادی توضیحات متا */
 export const DESCRIPTION_MAX = 160
 

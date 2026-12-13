@@ -116,7 +116,7 @@ const SERVICE_INFO: Record<EstimatorServiceId, ServiceBaseInfo> = {
       "برای بارگیری به فضای توقف مناسب نیاز دارد",
     ],
     suitableFor: "همه خودروها؛ به‌ویژه اتومات، برقی، لوکس و کف‌پایین",
-    arrival: "حدود ۳۰ تا ۶۰ دقیقه در تهران",
+    arrival: "معمولاً ۲۰ تا ۴۵ دقیقه در تهران",
   },
   "expert-flatbed": {
     base: 34,
@@ -145,7 +145,7 @@ const SERVICE_INFO: Record<EstimatorServiceId, ServiceBaseInfo> = {
       "در مسیر طولانی به جلوبندی فشار می‌آورد",
     ],
     suitableFor: "خودروی دنده‌ای سالم در جابه‌جایی کوتاه درون‌شهری",
-    arrival: "حدود ۳۰ تا ۶۰ دقیقه در تهران",
+    arrival: "معمولاً ۲۰ تا ۴۵ دقیقه در تهران",
   },
   emdad: {
     base: 45,
