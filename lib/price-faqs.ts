@@ -26,7 +26,7 @@ export function mergePriceFaq(priceFaq: Faq | null, faqs: Faq[]): Faq[] {
 /** FAQ قیمت صفحات /routes/[slug] — همان منطق بلوک RoutePrice */
 export function routePriceFaq(
   config: PricingConfig,
-  route: { title: string; destination: string },
+  route: { title: string; destination: string; priceIncludes?: string },
   tariffCities?: string[],
   note?: string,
 ): Faq | null {
@@ -35,7 +35,7 @@ export function routePriceFaq(
   const parts: string[] = []
   if (price.kind === "tariff") {
     parts.push(
-      `طبق جدول تعرفه، مبلغ کل مسیر تهران به ${route.destination} ${routePriceText(price)} است و کیلومتر جداگانه حساب نمیشود.`,
+      `طبق جدول تعرفه، مبلغ کل مسیر تهران به ${route.destination} ${routePriceText(price)}${route.priceIncludes ? `؛ ${route.priceIncludes}` : ""} است و کیلومتر جداگانه حساب نمیشود.`,
     )
   } else {
     parts.push(

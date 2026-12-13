@@ -37,9 +37,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // «از X میلیون» from the build-time tariff; routes without a tariff (Kerman) keep their title
   const price = computeRoutePrice(getBuildPricing().config, routeTariffCities(route.slug))
   const from = price?.kind === "tariff" ? toman(price.min) : null
+  // مبلغ کل قطعی با شمول تأییدشده (کیش) → «X، شامل …» به‌جای «از X»
+  const inclusive =
+    price?.kind === "tariff" && price.max === null && Boolean(route.priceIncludes && route.priceIncludesShort)
   return pageMetadata({
-    title: from ? `${route.title} با کفی | از ${from}` : route.metaTitle,
-    description: from ? `قیمت حمل از ${from}؛ ${route.metaDescription}` : route.metaDescription,
+    title: from
+      ? inclusive
+        ? `${route.title} | ${from}، ${route.priceIncludesShort}`
+        : `${route.title} با کفی | از ${from}`
+      : route.metaTitle,
+    description: from
+      ? inclusive
+        ? `${from}؛ ${route.priceIncludes}. ${route.metaDescription}`
+        : `قیمت حمل از ${from}؛ ${route.metaDescription}`
+      : route.metaDescription,
     path: `/routes/${route.slug}/`,
   })
 }
@@ -50,6 +61,11 @@ export default async function RoutePage({ params }: Props) {
   if (!route) notFound()
   const tariffCities = routeTariffCities(route.slug)
   const initialPrice = computeRoutePrice(getBuildPricing().config, tariffCities)
+  // یادداشت بلوک قیمت: شمول تأییدشده (مثلاً عبور دریایی کیش) + توضیح مسیر
+  const priceNote =
+    [route.priceIncludes ? `مبلغ کل ${route.priceIncludes} است.` : null, routePriceNote(route.slug)]
+      .filter(Boolean)
+      .join(" ") || undefined
   // FAQ قیمت از تعرفهٔ زمان ساخت؛ همان عدد بلوک قیمت و عنوان متا
   const faqs = mergePriceFaq(
     routePriceFaq(getBuildPricing().config, route, tariffCities, routePriceNote(route.slug)),
@@ -82,7 +98,7 @@ export default async function RoutePage({ params }: Props) {
           destination={route.destination}
           tariffCities={tariffCities}
           initial={initialPrice}
-          note={routePriceNote(route.slug)}
+          note={priceNote}
         />
         <div className="mt-6 max-w-content space-y-4 text-primary-500">
           {route.intro.map((p) => (
