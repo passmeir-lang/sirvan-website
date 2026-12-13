@@ -10,7 +10,8 @@ import { CallButton } from "@/components/shared/CallButton"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { serviceSchema } from "@/lib/schema"
 import { pageMetadata } from "@/lib/seo"
-import { getCity, cities } from "@/content/cities"
+import { getCity, coverageAreas, childAreas } from "@/content/cities"
+import { NeighborhoodTariff } from "@/components/pricing/NeighborhoodTariff"
 import { getRoute } from "@/content/routes"
 import { serviceHref, services } from "@/content/services"
 import { StartingPrices } from "@/components/pricing/PriceTables"
@@ -21,7 +22,7 @@ import { coveragePriceFaq, mergePriceFaq } from "@/lib/price-faqs"
 type Props = { params: Promise<{ slug: string }> }
 
 export function generateStaticParams() {
-  return cities.map((c) => ({ slug: c.slug }))
+  return coverageAreas.map((c) => ({ slug: c.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -44,7 +45,10 @@ export default async function CityPage({ params }: Props) {
   // FAQ قیمت از تعرفهٔ زمان ساخت (کفی داخل تهران یا مبلغ مسیر منطقه)
   const faqs = mergePriceFaq(coveragePriceFaq(getBuildPricing().config, city), city.localFaqs)
   // لنگر توصیفی به هاب (صفحهٔ اصلی) برای کلیدواژهٔ اصلی؛ بریدکرامب «خانه» دست نمی‌خورد
-  const hubAnchor = city.slug.endsWith("-tehran") ? "کفی خودروبر تهران" : "خودروبر تهران"
+  const hubAnchor = city.slug.endsWith("-tehran") || city.parent ? "کفی خودروبر تهران" : "خودروبر تهران"
+
+  const parent = city.parent ? getCity(city.parent) : undefined
+  const children = childAreas(city.slug)
 
   return (
     <>
@@ -61,6 +65,7 @@ export default async function CityPage({ params }: Props) {
       <Breadcrumbs
         items={[
           { name: "مناطق پوشش", href: "/coverage/" },
+          ...(parent ? [{ name: parent.title, href: `/coverage/${parent.slug}/` }] : []),
           { name: city.title, href: `/coverage/${city.slug}/` },
         ]}
       />
@@ -79,7 +84,11 @@ export default async function CityPage({ params }: Props) {
             برآورد آنلاین قیمت
           </Link>
         </div>
-        <StartingPrices initial={prices} className="mt-5 max-w-content md:grid-cols-4" />
+        {city.parent ? (
+          <NeighborhoodTariff initial={prices} responseTime={city.responseTime} fare={city.fareExample} />
+        ) : (
+          <StartingPrices initial={prices} className="mt-5 max-w-content md:grid-cols-4" />
+        )}
         <p className="mt-3 text-sm text-primary-500">
           <Link
             href="/pricing/#kafi-tehran"
@@ -92,6 +101,15 @@ export default async function CityPage({ params }: Props) {
           {city.intro.map((p) => (
             <p key={p.slice(0, 24)}>{p}</p>
           ))}
+          {parent && (
+            <p>
+              {city.title} بخشی از محدودهٔ{" "}
+              <Link href={`/coverage/${parent.slug}/`} className="font-bold text-accent-700 underline underline-offset-4">
+                کفی خودروبر {parent.title}
+              </Link>{" "}
+              است؛ نرخ، زمان رسیدن و روش هماهنگی در همهٔ محله‌های تهران یکسان است.
+            </p>
+          )}
           <p>
             {city.title} در محدودهٔ اعزام{" "}
             <Link href="/" className="font-bold text-accent-700 underline underline-offset-4">
@@ -133,6 +151,35 @@ export default async function CityPage({ params }: Props) {
           ))}
         </ul>
       </Section>
+      {city.scenarios && city.scenarios.length > 0 && (
+        <Section title={`موقعیت‌های رایج در ${city.title}`}>
+          <div className="grid max-w-content gap-4">
+            {city.scenarios.map((s) => (
+              <div key={s.heading} className="rounded-xl border border-primary-900/10 p-5">
+                <h3 className="font-black">{s.heading}</h3>
+                <p className="mt-2 leading-8 text-primary-500">{s.text}</p>
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
+      {children.length > 0 && (
+        <Section title={`محله‌های ${city.title}`} tone="soft">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {children.map((n) => (
+              <li key={n.slug}>
+                <Link
+                  href={`/coverage/${n.slug}/`}
+                  className="flex h-full flex-col gap-1 rounded-xl border border-primary-900/15 bg-white p-4 transition hover:border-accent-600"
+                >
+                  <span className="font-bold">کفی خودروبر {n.title}</span>
+                  <span className="text-sm text-primary-500">{n.landmarks.slice(0, 3).join("، ")}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
       {getRoute(`tehran-${city.slug}`) && (
         <Section title={`حمل خودرو بین تهران و ${city.title}`}>
           <p className="max-w-content text-primary-500">

@@ -11,7 +11,7 @@ import { CtaBand } from "@/components/shared/CtaBand"
 import { IranMap } from "@/components/map/IranMap"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { itemListSchema } from "@/lib/schema"
-import { cities } from "@/content/cities"
+import { cities, coverageAreas, childAreas } from "@/content/cities"
 
 export const metadata: Metadata = pageMetadata({
   title: "مناطق خودروبر تهران و اطراف | هماهنگی اعزام سیروان",
@@ -25,7 +25,7 @@ export default function CoveragePage() {
       <JsonLd
         data={itemListSchema({
           name: "مناطق تحت پوشش خودروبر سیروان",
-          items: cities.map((c) => ({ name: c.title, href: `/coverage/${c.slug}/` })),
+          items: coverageAreas.map((c) => ({ name: c.title, href: `/coverage/${c.slug}/` })),
         })}
       />
       <Breadcrumbs items={[{ name: "مناطق پوشش", href: "/coverage/" }]} />
@@ -50,6 +50,38 @@ export default function CoveragePage() {
         </div>
       </Section>
       <CoverageSection />
+      <Section
+        id="mahalle-tehran"
+        title="کفی خودروبر در محله‌های تهران"
+        lead="برای هر محله، خیابان‌ها و بزرگراه‌های اصلی، موقعیت‌های رایج و مثال کرایه را جداگانه نوشته‌ایم. نرخ و زمان رسیدن در همهٔ محله‌های تهران یکسان است."
+      >
+        <div className="grid gap-6 md:grid-cols-2">
+          {cities
+            .filter((c) => c.slug.endsWith("-tehran"))
+            .map((q) => {
+              const kids = childAreas(q.slug)
+              if (kids.length === 0) return null
+              return (
+                <div key={q.slug} className="rounded-xl border border-primary-900/15 bg-white p-5">
+                  <h3 className="font-black">
+                    <Link href={`/coverage/${q.slug}/`} className="text-accent-700">
+                      {q.title}
+                    </Link>
+                  </h3>
+                  <ul className="mt-3 space-y-2 text-sm">
+                    {kids.map((n) => (
+                      <li key={n.slug}>
+                        <Link href={`/coverage/${n.slug}/`} className="font-bold text-primary-900 hover:text-accent-700">
+                          کفی خودروبر {n.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            })}
+        </div>
+      </Section>
       <Section title="راهنماهای عملی حمل داخل تهران" tone="soft"><ul className="grid gap-4 md:grid-cols-2">{[
         ["استعلام هزینه بدون ابهام","estelam-ghimat-khodrobar-tehran"],
         ["ارسال موقعیت در بزرگراه","ersal-location-khodrobar-bozorgrah-tehran"],

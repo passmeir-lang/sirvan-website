@@ -70,7 +70,7 @@ const TEHRAN_AREAS = new Set(["gharb-tehran", "shargh-tehran", "shomal-tehran", 
 
 export function coveragePriceFaq(
   config: PricingConfig,
-  city: { slug: string; title: string },
+  city: { slug: string; title: string; parent?: string },
 ): Faq | null {
   const q = `قیمت کفی خودروبر در ${city.title} چقدر است؟`
 
@@ -89,7 +89,8 @@ export function coveragePriceFaq(
     }
   }
 
-  if (!TEHRAN_AREAS.has(city.slug)) return null
+  // صفحات محله‌ای تهران همان نرخ کفی داخل تهران را دارند
+  if (!TEHRAN_AREAS.has(city.slug) && !(city.parent && TEHRAN_AREAS.has(city.parent))) return null
   const p = computePrices(config)
   if (!p.kafi) return null
   const g = config.general

@@ -3,7 +3,7 @@ import { site } from "@/config/site"
 import { canonicalPath } from "@/lib/seo"
 import { services, serviceHref } from "@/content/services"
 import { segments } from "@/content/segments"
-import { cities } from "@/content/cities"
+import { cities, neighborhoods } from "@/content/cities"
 import { routes } from "@/content/routes"
 import { posts } from "@/content/blog"
 import { expertLandings, landingHref } from "@/content/expert"
@@ -139,7 +139,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const r of routes)
     rows.push({ path: `/routes/${r.slug}/`, priority: 0.8, changeFrequency: "monthly" })
 
-  for (const c of cities)
+  for (const c of [...cities, ...neighborhoods])
     rows.push({
       path: `/coverage/${c.slug}/`,
       priority: 0.7,

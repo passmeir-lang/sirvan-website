@@ -1,3 +1,5 @@
+import { tehranNeighborhoods } from "./neighborhoods"
+
 export type City = {
   slug: string
   title: string
@@ -7,6 +9,12 @@ export type City = {
   intro: string[]
   landmarks: string[]
   localFaqs: Array<{ q: string; a: string }>
+  /** صفحهٔ محله‌ای: slug صفحهٔ منطقهٔ والد (shargh-tehran، shomal-tehran، gharb-tehran، jonub-tehran) */
+  parent?: string
+  /** موقعیت‌های رایج همان محله (فقط صفحات محله‌ای) */
+  scenarios?: Array<{ heading: string; text: string }>
+  /** مثال کرایه؛ مبلغ در صفحه از تعرفهٔ زنده حساب می‌شود، اینجا فقط مسافت */
+  fareExample?: { from: string; to: string; km: number }
 }
 
 export const cities: City[] = [
@@ -189,6 +197,16 @@ export const cities: City[] = [
   },
 ]
 
+/** ۱۲ صفحهٔ محله‌ای تهران — در فوتر و صفحهٔ اصلی نمی‌آیند؛ از صفحات منطقه و /coverage/ لینک می‌گیرند */
+export const neighborhoods: City[] = tehranNeighborhoods
+
+/** همهٔ صفحات /coverage/[slug]/ */
+export const coverageAreas: City[] = [...cities, ...tehranNeighborhoods]
+
+export function childAreas(parent: string): City[] {
+  return tehranNeighborhoods.filter((n) => n.parent === parent)
+}
+
 export function getCity(slug: string): City | undefined {
-  return cities.find((c) => c.slug === slug)
+  return coverageAreas.find((c) => c.slug === slug)
 }

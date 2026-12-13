@@ -93,6 +93,10 @@ const dataRoutes = [
   ...serviceRoutes,
   ...slugsOf("content/segments.ts").map((s) => `/khodrobar/${s}/`),
   ...slugsOf("content/cities.ts").map((s) => `/coverage/${s}/`),
+  ...walk("content/neighborhoods")
+    .filter((f) => f.endsWith(".ts") && !f.endsWith("index.ts"))
+    .flatMap((f) => slugsOf(f))
+    .map((s) => `/coverage/${s}/`),
   ...slugsOf("content/routes.ts").map((s) => `/routes/${s}/`),
   ...slugsOf("content/expert/landings.ts").map((s) => `/expert/${s}/`),
   ...[...new Set([...articleSlugs, ...seedSlugs])].map((s) => `/blog/${s}/`),
