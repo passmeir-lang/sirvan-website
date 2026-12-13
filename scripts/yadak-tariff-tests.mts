@@ -584,8 +584,8 @@ console.log("\n۱۰) کفی و بخش حمل همراه با کارشناس — 
         distanceKm: km, vehicleModelId: model, tripScope: "local",
       })
       check(r.usedYadakEngine !== true, `کفی ${model} @${km}km: موتور عمومی`)
-      eq(r.transportTotal, 3_500_000 + km * 43_000, `کفی ${model} @${km}km: پایه + مسافت`)
-      eq(r.expectedPrice, Math.round((3_500_000 + km * 43_000) / 50_000) * 50_000, "گرد کردن نسخه آپلودشده")
+      eq(r.transportTotal, 3_500_000 + km * 55_000, `کفی ${model} @${km}km: پایه + مسافت`)
+      eq(r.expectedPrice, Math.round((3_500_000 + km * 55_000) / 50_000) * 50_000, "گرد کردن نسخه آپلودشده")
     }
   }
   const expert = run({
@@ -593,9 +593,9 @@ console.log("\n۱۰) کفی و بخش حمل همراه با کارشناس — 
     distanceKm: 10, vehicleModelId: "soren", tripScope: "local",
     needsInspection: true, selectedAddOns: [],
   })
-  eq(expert.transportTotal, 3_500_000 + 10 * 43_000, "همراه با کارشناس: حمل عمومی")
+  eq(expert.transportTotal, 3_500_000 + 10 * 55_000, "همراه با کارشناس: حمل عمومی")
   eq(expert.inspectionTotal, 3_500_000, "کارشناسی ثابت، دقیقاً یک بار")
-  eq(expert.expectedPrice, 7_450_000, "حمل و کارشناسی با گرد کردن")
+  eq(expert.expectedPrice, 7_550_000, "حمل و کارشناسی با گرد کردن")
   const capped = run({
     serviceId: "kafi", vehicle: "lux", condition: "running",
     distanceKm: 80, vehicleModelId: "sonata", tripScope: "tehran-local",

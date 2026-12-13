@@ -13,6 +13,9 @@ import { pageMetadata } from "@/lib/seo"
 import { getCity, cities } from "@/content/cities"
 import { getRoute } from "@/content/routes"
 import { serviceHref, services } from "@/content/services"
+import { StartingPrices } from "@/components/pricing/PriceTables"
+import { computePrices } from "@/components/pricing/price-model"
+import { getBuildPricing } from "@/lib/build-pricing"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -35,6 +38,8 @@ export default async function CityPage({ params }: Props) {
   const { slug } = await params
   const city = getCity(slug)
   if (!city) notFound()
+  // Starting prices in static HTML = build-time prices; replaced by live admin prices after load
+  const prices = computePrices(getBuildPricing().config)
 
   return (
     <>
@@ -69,6 +74,15 @@ export default async function CityPage({ params }: Props) {
             برآورد آنلاین قیمت
           </Link>
         </div>
+        <StartingPrices initial={prices} className="mt-5 max-w-content md:grid-cols-4" />
+        <p className="mt-3 text-sm text-primary-500">
+          <Link
+            href="/pricing/#kafi-tehran"
+            className="font-bold text-accent-700 underline underline-offset-4"
+          >
+            جدول کامل قیمت‌ها: کفی داخل تهران، بین‌شهری، یدک‌کش و امداد
+          </Link>
+        </p>
         <div className="mt-6 max-w-content space-y-4 text-primary-500">
           {city.intro.map((p) => (
             <p key={p.slice(0, 24)}>{p}</p>

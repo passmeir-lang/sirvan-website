@@ -29,8 +29,8 @@ const req = {
 } as EstimateRequest
 const run = (config: PricingConfig, overrides: Partial<EstimateRequest> = {}) =>
   estimate(config, { ...req, ...overrides })!
-check(run(base).transportTotal, 3_930_000)
-check(run(base).expectedPrice, 3_950_000)
+check(run(base).transportTotal, 4_050_000)
+check(run(base).expectedPrice, 4_050_000)
 for (const scope of ["local", "tehran-local", "intercity", null] as const) {
   const legacyRules = { ...base.yadakKesh, flatbedServiceIds: ["kafi", "expert-flatbed"] }
   check(usesYadakEngine("kafi", legacyRules, scope), false)
@@ -40,7 +40,7 @@ for (const scope of ["local", "tehran-local", "intercity", null] as const) {
 for (const model of [null, "pride", "benz-sedan", "land-cruiser", "unknown-model"]) {
   const r = run(base, { vehicleModelId: model })
   check(r.usedYadakEngine, false)
-  check(r.expectedPrice, 3_950_000)
+  check(r.expectedPrice, 4_050_000)
 }
 const expert = run(base, {
   serviceId: "expert-flatbed",
@@ -49,7 +49,7 @@ const expert = run(base, {
 })
 check(expert.inspectionTotal, 3_500_000)
 check(expert.layers.filter((l) => l.id === "inspection-flat").length, 1)
-check(expert.expectedPrice, 7_450_000)
+check(expert.expectedPrice, 7_550_000)
 check(run(base, { serviceId: "yadak", vehicleModelId: "pride" }).expectedPrice, 2_200_000)
 for (const serviceId of ["emdad", "battery", "repair"])
   check(run(base, { serviceId }).expectedPrice, 600_000)
@@ -58,17 +58,17 @@ delete old.flatbedPricingVersion
 old.yadakKesh.flatbedServiceIds = ["kafi", "expert-flatbed"]
 for (const s of old.services)
   if (["kafi", "expert-flatbed"].includes(s.id)) {
-    s.perKm = 55_000
+    s.perKm = 99_000
     s.basePrice = 9_000_000
     s.title = "نام مالک"
   }
 const migrated = migrateConfig(old)
-check(migrated.flatbedPricingVersion, 1)
+check(migrated.flatbedPricingVersion, 2)
 check(migrated.yadakKesh.flatbedServiceIds, [])
 for (const s of migrated.services.filter((s) =>
   ["kafi", "expert-flatbed"].includes(s.id),
 )) {
-  check(s.perKm, 43_000)
+  check(s.perKm, 55_000)
   check(s.basePrice, 3_500_000)
   check(s.title, "نام مالک")
 }
@@ -87,7 +87,7 @@ ownerEdit.services.find((s) => s.id === "kafi")!.perKm = 48_000
 check(migrateConfig(ownerEdit).services.find((s) => s.id === "kafi")!.perKm, 48_000)
 const guard = guardPricingConfig(old)
 check(guard.ok, true)
-if (guard.ok) check(run(toPublicConfig(guard.config)).expectedPrice, 3_950_000)
+if (guard.ok) check(run(toPublicConfig(guard.config)).expectedPrice, 4_050_000)
 // Simulated KV verifies the actual /api/pricing path, not only defaults.
 const response = await onRequest({
   request: new Request("https://example.test/api/pricing"),
@@ -106,7 +106,7 @@ check(response.status, 200)
 const payload = (await response.json()) as { source: string; config: PricingConfig }
 check(payload.source, "kv")
 check(payload.config.yadakKesh.flatbedServiceIds, [])
-check(run(payload.config).expectedPrice, 3_950_000)
+check(run(payload.config).expectedPrice, 4_050_000)
 check(site.instagram.url, "https://instagram.com/khodrobarsirvan/")
 check(organizationSchema().sameAs, [site.instagram.url])
 check(localBusinessSchema().sameAs, [site.instagram.url])

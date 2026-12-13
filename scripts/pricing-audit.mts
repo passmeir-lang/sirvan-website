@@ -546,8 +546,8 @@ const kafiLocal = estimate(config, {
   distanceIsMeasured: true,
 })
 check(
-  "کفی محلی از مدل عمومی نسخه آپلودشده قیمت می‌گیرد (۳٬۵۰۰٬۰۰۰ + ۲۵ × ۴۳٬۰۰۰)",
-  kafiLocal?.usedYadakEngine === false && kafiLocal.transportTotal === 3_500_000 + 25 * 43_000,
+  "کفی محلی از مدل عمومی نسخه آپلودشده قیمت می‌گیرد (۳٬۵۰۰٬۰۰۰ + ۲۵ × ۵۵٬۰۰۰)",
+  kafiLocal?.usedYadakEngine === false && kafiLocal.transportTotal === 3_500_000 + 25 * 55_000,
   money(kafiLocal?.transportTotal ?? 0),
 )
 

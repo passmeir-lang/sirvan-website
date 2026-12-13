@@ -8,7 +8,17 @@ import { FaqAccordion } from "@/components/shared/FaqAccordion"
 import { CtaBand } from "@/components/shared/CtaBand"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { serviceSchema } from "@/lib/schema"
-import { getRelatedRoutes, getRoute, routes } from "@/content/routes"
+import {
+  getRelatedRoutes,
+  getRoute,
+  routePriceNote,
+  routeTariffCities,
+  routes,
+} from "@/content/routes"
+import { RoutePrice } from "@/components/pricing/RoutePrice"
+import { computeRoutePrice } from "@/components/pricing/price-model"
+import { getBuildPricing } from "@/lib/build-pricing"
+import { toman } from "@/lib/format-toman"
 import { faDigits } from "@/lib/utils"
 import { pageMetadata } from "@/lib/seo"
 
@@ -23,9 +33,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = getRoute(slug)
   if (!route) return {}
   // pageMetadata کنونیکال، openGraph.url و توییتر را یکجا و سازگار می‌سازد
+  // «از X میلیون» from the build-time tariff; routes without a tariff (Kerman) keep their title
+  const price = computeRoutePrice(getBuildPricing().config, routeTariffCities(route.slug))
+  const from = price?.kind === "tariff" ? toman(price.min) : null
   return pageMetadata({
-    title: route.metaTitle,
-    description: route.metaDescription,
+    title: from ? `${route.title} با کفی | از ${from}` : route.metaTitle,
+    description: from ? `قیمت حمل از ${from}؛ ${route.metaDescription}` : route.metaDescription,
     path: `/routes/${route.slug}/`,
   })
 }
@@ -34,6 +47,8 @@ export default async function RoutePage({ params }: Props) {
   const { slug } = await params
   const route = getRoute(slug)
   if (!route) notFound()
+  const tariffCities = routeTariffCities(route.slug)
+  const initialPrice = computeRoutePrice(getBuildPricing().config, tariffCities)
 
   return (
     <>
@@ -42,6 +57,7 @@ export default async function RoutePage({ params }: Props) {
           name: route.title,
           description: route.metaDescription,
           path: `/routes/${route.slug}/`,
+          areaServed: ["تهران", route.destination],
         })}
       />
       <Breadcrumbs
@@ -56,6 +72,12 @@ export default async function RoutePage({ params }: Props) {
           <RouteIcon className="h-4 w-4 text-accent-700" aria-hidden="true" />
           {faDigits(route.distance)} · زمان تقریبی حمل: {route.duration}
         </p>
+        <RoutePrice
+          destination={route.destination}
+          tariffCities={tariffCities}
+          initial={initialPrice}
+          note={routePriceNote(route.slug)}
+        />
         <div className="mt-6 max-w-content space-y-4 text-primary-500">
           {route.intro.map((p) => (
             <p key={p.slice(0, 24)}>{p}</p>

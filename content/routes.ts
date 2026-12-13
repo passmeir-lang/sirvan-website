@@ -266,3 +266,38 @@ export function getRelatedRoutes(slug: string, limit = 3): TransportRoute[] {
   }
   return picked.slice(0, limit)
 }
+
+/* ═════ قیمت مسیر (بلوک قیمت و عنوان متا) ═════ */
+
+/**
+ * نام شهرهای جدول تعرفه برای هر مسیر؛ باید دقیقاً با config.cities یکی باشد.
+ * چند شهر = بازهٔ کمینه تا بیشینه. مسیری که اینجا نیست (تهران–کرمان) با فرمول
+ * «ورودی + هر کیلومتر» سرویس بین‌شهری نمایش داده می‌شود.
+ */
+const ROUTE_TARIFF_CITIES: Record<string, string[]> = {
+  "tehran-mashhad": ["مشهد"],
+  "tehran-isfahan": ["اصفهان"],
+  "tehran-shiraz": ["شیراز"],
+  "tehran-tabriz": ["تبریز"],
+  "tehran-ahvaz": ["اهواز"],
+  "tehran-rasht": ["رشت"],
+  "tehran-qom": ["قم"],
+  "tehran-karaj": ["کرج"],
+  "tehran-kish": ["کیش"],
+  "tehran-shomal": ["ساری", "بابل", "چالوس", "نوشهر"],
+}
+
+export function routeTariffCities(slug: string): string[] | undefined {
+  return ROUTE_TARIFF_CITIES[slug]
+}
+
+/** توضیح قیمت مخصوص یک مسیر؛ فقط چیزی که واقعاً تأیید شده یا باید پرسیده شود */
+const ROUTE_PRICE_NOTES: Record<string, string> = {
+  "tehran-kish":
+    "این‌که هزینهٔ عبور دریایی (لندینگ کرافت) در این مبلغ هست یا جدا حساب می‌شود، پیش از قطعی شدن سفارش اعلام می‌شود.",
+  "tehran-shomal": "مبلغ به شهر مقصد بستگی دارد: ساری، بابل، چالوس یا نوشهر.",
+}
+
+export function routePriceNote(slug: string): string | undefined {
+  return ROUTE_PRICE_NOTES[slug]
+}

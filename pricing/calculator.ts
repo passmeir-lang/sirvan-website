@@ -809,12 +809,16 @@ export function buildEstimate(
 
   // کف هرگز از سقف خود سرویس بالاتر نمی‌رود (مثلاً امداد: حداقل عمومی
   // ۶۰۰ هزار ولی سقف سرویس ۵۰۰ هزار) — وگرنه دو لایهٔ متناقض «کف» و «سقف» ساخته می‌شد.
-  const rawFloor = Math.max(service.minPrice || 0, g.minimumCharge || 0)
+  // حداقل عمومی فاکتور فقط برای سرویس‌های حمل (مقصددار) است. امداد در محل، باتری،
+  // تعمیر و وینچ مقصد ندارند و کف خودشان را دارند؛ وگرنه حداقل ۳٫۵ میلیونی کفی،
+  // وینچ ۱٫۵ میلیونی را هم ۳٫۵ میلیون می‌کرد.
+  const generalFloor = service.needsDestination ? g.minimumCharge || 0 : 0
+  const rawFloor = Math.max(service.minPrice || 0, generalFloor)
   const floor = service.maxPrice > 0 ? Math.min(rawFloor, service.maxPrice) : rawFloor
   let minChargeApplied = false
   if (floor > 0 && stack.total < floor) {
     const which =
-      service.minPrice >= g.minimumCharge
+      service.minPrice >= generalFloor
         ? `حداقل سرویس «${service.title}»`
         : "حداقل عمومی فاکتور"
     stack.setTo(
@@ -824,7 +828,7 @@ export function buildEstimate(
       floor,
       `مبلغ محاسبه‌شده کمتر از ${which} بود، پس به ${money(floor)} رسانده شد.`,
       money(floor),
-      service.minPrice >= g.minimumCharge
+      service.minPrice >= generalFloor
         ? `سرویس‌ها ← ${service.title} ← حداقل`
         : "تنظیمات عمومی ← حداقل مبلغ",
     )

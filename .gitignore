@@ -9,3 +9,7 @@ next-env.d.ts
 .dev.vars
 .wrangler/
 backups/
+
+# Build-time live pricing snapshot (scripts/fetch-live-pricing.mjs)
+.pricing-snapshot.json
+.pricing-snapshot.json.tmp

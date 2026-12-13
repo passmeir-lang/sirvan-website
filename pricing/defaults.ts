@@ -54,9 +54,10 @@ export const SCHEMA_VERSION = 2
 export const defaultGeneral: GeneralSettings = {
   currency: "تومان",
 
-  cityPerKm: 43_000,
-  intercityPerKm: 26_000,
-  minimumCharge: 600_000,
+  // نرخ تأییدشدهٔ مالک (۱۴۰۵/۰۹): کفی داخل تهران ۵۵ هزار، بین‌شهری ۴۵ هزار، حداقل فاکتور حمل ۳٫۵ میلیون
+  cityPerKm: 55_000,
+  intercityPerKm: 45_000,
+  minimumCharge: 3_500_000,
   maxDistanceKm: 1_500,
 
   nightCoefficient: 1.25,
@@ -66,7 +67,7 @@ export const defaultGeneral: GeneralSettings = {
   trafficCoefficient: 1.2,
 
   freeWaitingMinutes: 15,
-  waitingPerMinute: 6_500,
+  waitingPerMinute: 12_000,
   parkingFee: 350_000,
   loadingFee: 450_000,
   extraStopFee: 350_000,
@@ -79,7 +80,7 @@ export const defaultGeneral: GeneralSettings = {
   roundTo: 50_000,
   roundingMode: "nearest",
 
-  rangeSpreadPercent: 12,
+  rangeSpreadPercent: 8,
   maxRangeSpreadPercent: 10,
   globalAdjustmentPercent: 0,
   tariffVsDistanceWarnPercent: 25,
@@ -111,7 +112,7 @@ export const defaultServices: ServiceDefinition[] = [
     description: "امن‌ترین روش حمل — خودرو کاملاً روی کفی، بدون تماس با جاده",
     href: "/khodrobar/",
     basePrice: 3_500_000,
-    perKm: 43_000,
+    perKm: 55_000,
     minPrice: 3_500_000,
     maxPrice: 0,
     coefficient: 1,
@@ -137,7 +138,7 @@ export const defaultServices: ServiceDefinition[] = [
     description: "کفی خودروبر + کارشناس خودرو — خودرو پیش از حمل کارشناسی و مستند می‌شود",
     href: "/services/expert-flatbed/",
     basePrice: 3_500_000,
-    perKm: 43_000,
+    perKm: 55_000,
     minPrice: 3_500_000,
     maxPrice: 0,
     coefficient: 1,
@@ -165,7 +166,7 @@ export const defaultServices: ServiceDefinition[] = [
     description: "حمل درب‌به‌درب بین شهرها با بارنامه و بیمه حمل",
     href: "/services/haml-beynshahri/",
     basePrice: 3_500_000,
-    perKm: 26_000,
+    perKm: 45_000,
     minPrice: 3_500_000,
     maxPrice: 0,
     coefficient: 1,
@@ -1223,7 +1224,7 @@ export const defaultYadakKesh: YadakKeshRules = {
 export function createDefaultConfig(): PricingConfig {
   return structuredClone({
     schemaVersion: SCHEMA_VERSION,
-    flatbedPricingVersion: 1,
+    flatbedPricingVersion: 2,
     updatedAt: new Date(0).toISOString(),
     label: "پیش‌فرض کارخانه",
     general: defaultGeneral,

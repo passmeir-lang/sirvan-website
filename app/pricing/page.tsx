@@ -11,16 +11,18 @@ import { JsonLd } from "@/components/seo/JsonLd"
 import { webPageSchema } from "@/lib/schema"
 import { site, waLink } from "@/config/site"
 import { toman } from "@/lib/format-toman"
-import { createDefaultConfig } from "@/pricing/defaults"
+import { computePrices } from "@/components/pricing/price-model"
+import { getBuildPricing } from "@/lib/build-pricing"
 import { INSPECTION_FLAT_FEE } from "@/pricing/inspection"
 
 /*
- * متادیتا در زمان ساخت از پیش‌فرض‌های defaults.ts ساخته می‌شود (HTML ایستا).
- * اگر قیمت‌ها در پنل تغییر کرد، defaults.ts را هم هم‌گام کنید تا توضیح گوگل کهنه نماند.
+ * Metadata and static HTML use build-time prices: the live /api/pricing snapshot taken by
+ * scripts/fetch-live-pricing.mjs before next build, or pricing/defaults.ts if it was unavailable.
  */
-const defaults = createDefaultConfig()
-const kafiFrom = defaults.services.find((s) => s.id === "kafi")?.basePrice ?? 0
-const yadakEntryFees = defaults.yadakKesh.groups
+const buildConfig = getBuildPricing().config
+const prices = computePrices(buildConfig)
+const kafiFrom = buildConfig.services.find((s) => s.id === "kafi")?.basePrice ?? 0
+const yadakEntryFees = buildConfig.yadakKesh.groups
   .filter((g) => g.enabled && g.pricingMode === "formula" && g.entryFee > 0)
   .map((g) => g.entryFee)
 const yadakFrom = yadakEntryFees.length > 0 ? Math.min(...yadakEntryFees) : 0
@@ -61,7 +63,7 @@ export default function PricingPage() {
           گروه‌های یدک‌کش و هزینه‌های جانبی. مبلغ قطعی مسیر شما را پیش از اعزام پشت تلفن اعلام
           می‌کنیم و در مقصد تغییر نمی‌کند.
         </p>
-        <StartingPrices className="mt-6 max-w-content md:grid-cols-4" />
+        <StartingPrices initial={prices} className="mt-6 max-w-content md:grid-cols-4" />
         <div className="mt-6 flex flex-wrap gap-3">
           <CallButton size="lg" showNumber label="استعلام قیمت" />
           <WhatsAppButton
@@ -89,7 +91,7 @@ export default function PricingPage() {
         </nav>
       </div>
 
-      <PriceTables />
+      <PriceTables initial={prices} />
 
       <Section title="تعهدهای ما دربارهٔ قیمت" tone="soft">
         <ul className="grid max-w-content list-inside list-disc gap-2 text-primary-500">
