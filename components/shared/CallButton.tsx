@@ -10,6 +10,8 @@ type CallButtonProps = {
   size?: "md" | "lg"
   variant?: "solid" | "outline" | "dark"
   className?: string
+  /** نشانگر شمارشگر دروندامنه؛ باید با call شروع شود */
+  analytics?: string
 }
 
 /**
@@ -22,11 +24,12 @@ export function CallButton({
   size = "md",
   variant = "solid",
   className,
+  analytics = "call-click",
 }: CallButtonProps) {
   return (
     <a
       href={telLink()}
-      data-analytics="call-click"
+      data-analytics={analytics}
       className={cn(
         "inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-bold transition-colors",
         showNumber && "call-with-number",

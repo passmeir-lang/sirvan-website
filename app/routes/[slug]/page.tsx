@@ -18,6 +18,7 @@ import {
 import { RoutePrice } from "@/components/pricing/RoutePrice"
 import { computeRoutePrice } from "@/components/pricing/price-model"
 import { getBuildPricing } from "@/lib/build-pricing"
+import { mergePriceFaq, routePriceFaq } from "@/lib/price-faqs"
 import { toman } from "@/lib/format-toman"
 import { faDigits } from "@/lib/utils"
 import { pageMetadata } from "@/lib/seo"
@@ -49,6 +50,11 @@ export default async function RoutePage({ params }: Props) {
   if (!route) notFound()
   const tariffCities = routeTariffCities(route.slug)
   const initialPrice = computeRoutePrice(getBuildPricing().config, tariffCities)
+  // FAQ قیمت از تعرفهٔ زمان ساخت؛ همان عدد بلوک قیمت و عنوان متا
+  const faqs = mergePriceFaq(
+    routePriceFaq(getBuildPricing().config, route, tariffCities, routePriceNote(route.slug)),
+    route.faqs ?? [],
+  )
 
   return (
     <>
@@ -168,10 +174,10 @@ export default async function RoutePage({ params }: Props) {
           </Link>
         </p>
       </Section>
-      {route.faqs && route.faqs.length > 0 && (
+      {faqs.length > 0 && (
         <Section title="سوالات متداول این مسیر" tone="soft">
           <div className="max-w-content">
-            <FaqAccordion faqs={route.faqs} withSchema />
+            <FaqAccordion faqs={faqs} withSchema />
           </div>
         </Section>
       )}

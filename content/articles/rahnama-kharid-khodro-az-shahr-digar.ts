@@ -16,6 +16,7 @@ export const rahnamaKharidKhodroAzShahrDigar: BlogPost = {
   publishDate: "2026-08-11",
   readingMinutes: 16,
   relatedService: "khodrobar",
+  conversionCta: { variant: "intercity", afterSections: [1, 4] },
   ctaTitle: "خودرو را با کارشناس از شهر دیگر تحویل بگیرید",
   sections: [
     {

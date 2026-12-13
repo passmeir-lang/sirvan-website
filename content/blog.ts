@@ -34,6 +34,8 @@ export type BlogPost = {
   relatedPosts?: string[]
   /** عنوان سفارشی نوار CTA انتهای مقاله */
   ctaTitle?: string
+  /** CTA قیمتمحور داخل متن؛ بعد از بخشهای این اندیسها (از ۰) نمایش داده میشود */
+  conversionCta?: { variant: "delivery" | "intercity"; afterSections: number[] }
 }
 
 const seedPosts: BlogPost[] = [

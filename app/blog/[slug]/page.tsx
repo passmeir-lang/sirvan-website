@@ -18,6 +18,10 @@ import { PhotoFigure } from "@/components/media/PhotoFigure"
 import { photoFallbackSrc, photoForPost } from "@/content/gallery"
 import { site } from "@/config/site"
 import { pageMetadata } from "@/lib/seo"
+import { Fragment } from "react"
+import { PriceFirstCta } from "@/components/pricing/PriceFirstCta"
+import { computePrices } from "@/components/pricing/price-model"
+import { getBuildPricing } from "@/lib/build-pricing"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -54,6 +58,9 @@ export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params
   const post = getPost(slug)
   if (!post) notFound()
+  // CTA قیمتمحور داخل متن — قیمت زمان ساخت، پس از بارگذاری قیمت زندهٔ پنل
+  const cta = post.conversionCta
+  const ctaPrices = cta ? computePrices(getBuildPricing().config) : undefined
 
   const related = post.relatedService ? getService(post.relatedService) : undefined
   const relatedPosts = (post.relatedPosts ?? [])
@@ -135,8 +142,8 @@ export default async function BlogPostPage({ params }: Props) {
         )}
 
         {post.sections.map((section, i) => (
+          <Fragment key={section.heading}>
           <section
-            key={section.heading}
             id={`section-${i + 1}`}
             className="mt-10 scroll-mt-24"
           >
@@ -168,6 +175,14 @@ export default async function BlogPostPage({ params }: Props) {
               </p>
             )}
           </section>
+          {cta && ctaPrices && cta.afterSections.includes(i) && (
+            <PriceFirstCta
+              variant={cta.variant}
+              stage={cta.afterSections.indexOf(i) === 0 ? "early" : "late"}
+              initial={ctaPrices}
+            />
+          )}
+          </Fragment>
         ))}
 
         {post.faqs && post.faqs.length > 0 && (

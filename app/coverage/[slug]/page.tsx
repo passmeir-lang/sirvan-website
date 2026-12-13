@@ -16,6 +16,7 @@ import { serviceHref, services } from "@/content/services"
 import { StartingPrices } from "@/components/pricing/PriceTables"
 import { computePrices } from "@/components/pricing/price-model"
 import { getBuildPricing } from "@/lib/build-pricing"
+import { coveragePriceFaq, mergePriceFaq } from "@/lib/price-faqs"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -40,6 +41,8 @@ export default async function CityPage({ params }: Props) {
   if (!city) notFound()
   // Starting prices in static HTML = build-time prices; replaced by live admin prices after load
   const prices = computePrices(getBuildPricing().config)
+  // FAQ قیمت از تعرفهٔ زمان ساخت (کفی داخل تهران یا مبلغ مسیر منطقه)
+  const faqs = mergePriceFaq(coveragePriceFaq(getBuildPricing().config, city), city.localFaqs)
 
   return (
     <>
@@ -130,10 +133,10 @@ export default async function CityPage({ params }: Props) {
           </p>
         </Section>
       )}
-      {city.localFaqs.length > 0 && (
+      {faqs.length > 0 && (
         <Section title="سوالات رایج این منطقه" tone="soft">
           <div className="max-w-content">
-            <FaqAccordion faqs={city.localFaqs} withSchema />
+            <FaqAccordion faqs={faqs} withSchema />
           </div>
         </Section>
       )}

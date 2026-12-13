@@ -17,6 +17,7 @@ export const cheklistTahvilKhodro: BlogPost = {
   publishDate: "2026-08-11",
   readingMinutes: 17,
   relatedService: "khodrobar",
+  conversionCta: { variant: "delivery", afterSections: [0, 5] },
   ctaTitle: "چک لیست را کارشناس ما برایتان پر کند",
   relatedPosts: [
     "chera-ghabl-az-tahvil-karshenasi",
