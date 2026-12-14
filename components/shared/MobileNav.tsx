@@ -109,10 +109,10 @@ export function MobileNav() {
         aria-expanded={open ? "true" : "false"}
         aria-controls={panelId}
         aria-haspopup="dialog"
-        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-white/15 px-3 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70 xl:hidden"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70 xl:hidden"
       >
-        <Menu className="h-5 w-5" aria-hidden="true" />
-        <span>منو</span>
+        <Menu className="h-6 w-6" aria-hidden="true" />
+        <span className="sr-only">منو</span>
       </button>
 
       {mounted && open

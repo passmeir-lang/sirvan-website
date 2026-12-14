@@ -1,13 +1,14 @@
 import Link from "next/link"
-import { TehranHelp } from "@/components/sections/TehranHelp"
 import { ArrowLeft, Calculator, MapPin, ShieldCheck } from "lucide-react"
 import { Hero } from "@/components/sections/Hero"
-import { ServicesGrid } from "@/components/sections/ServicesGrid"
 import { HowItWorks } from "@/components/sections/HowItWorks"
 import { WhySirvan } from "@/components/sections/WhySirvan"
-import { CoverageSection } from "@/components/sections/CoverageSection"
+import { HomeServices } from "@/components/sections/HomeServices"
+import { HomeHeading } from "@/components/sections/HomeHeading"
+import { HomeCoverage } from "@/components/sections/HomeCoverage"
+import { TrustBadges } from "@/components/sections/TrustBadges"
+import { HomeTariff } from "@/components/pricing/HomeTariff"
 import { CtaBand } from "@/components/shared/CtaBand"
-import { Section } from "@/components/shared/Section"
 import { FaqAccordion } from "@/components/shared/FaqAccordion"
 import { segments } from "@/content/segments"
 import { routes } from "@/content/routes"
@@ -21,7 +22,6 @@ import { pageMetadata } from "@/lib/seo"
 import { services, serviceHref } from "@/content/services"
 import { CustomerStories } from "@/components/sections/CustomerStories"
 import { RecentJobs } from "@/components/sections/RecentJobs"
-import { StartingPrices } from "@/components/pricing/PriceTables"
 import { computePrices } from "@/components/pricing/price-model"
 import { getBuildPricing } from "@/lib/build-pricing"
 
@@ -37,111 +37,99 @@ export const metadata = pageMetadata({
   path: "/",
 })
 
+const darkSection = "bg-[#0A0A0C] px-4 py-10 text-white md:px-8 md:py-14"
+const darkCard =
+  "flex h-full flex-col gap-2 rounded-2xl border border-white/10 bg-[#151518] p-5 transition-colors duration-300 hover:border-accent-500/50"
+const amberLink = "inline-flex min-h-11 items-center gap-1 font-bold text-accent-500"
+
 export default function HomePage() {
+  const prices = computePrices(getBuildPricing().config)
   return (
-    <>
-      {/* فهرست خدمات — دقیقاً همان چیزی که در ServicesGrid دیده می‌شود */}
+    <div className="home-dark bg-[#0A0A0C] text-white">
+      {/* فهرست خدمات — همان چیزی که در بخش «خدمات ما» دیده می‌شود */}
       <JsonLd
         data={itemListSchema({
           name: "خدمات حمل و امداد خودرو خودروبر سیروان",
           items: services.map((s) => ({ name: s.title, href: serviceHref(s) })),
         })}
       />
-      <Hero prices={computePrices(getBuildPricing().config)} />
-      <ServicesGrid />
+      <Hero prices={prices} />
+      <WhySirvan />
+      <HomeServices />
+      <HomeTariff initial={prices} />
+      <RecentJobs />
+      <TrustBadges />
       <CustomerStories />
-      <TehranHelp />
-
-      {/* سرویس ویژه — همراه با کارشناس */}
-      <ExpertHomeSection />
+      <HomeCoverage />
 
       {/* سگمنت‌های تخصصی کفی خودروبر */}
-      <Section
-        title="هر خودرویی که ارزش مراقبت دارد، جایش روی کفی است"
-        lead="برای هر موقعیت، تجهیزات و روش بارگیری مخصوص همان موقعیت را داریم — از خودروی لوکس و صفر تا تصادفی و برقی."
-      >
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {segments.map((seg) => (
-            <li key={seg.slug}>
-              <Link
-                href={`/khodrobar/${seg.slug}/`}
-                className="flex h-full flex-col gap-2 rounded-xl border border-primary-900/10 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
-              >
-                <span className="font-black">{seg.title}</span>
-                <span className="text-sm text-primary-500">{seg.excerpt}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-6">
-          <Link
-            href="/khodrobar/"
-            className="inline-flex items-center gap-1 font-bold text-accent-700"
-          >
-            همه‌چیز درباره کفی خودروبر
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </Link>
+      <section aria-labelledby="segments-title" className={darkSection}>
+        <div className="mx-auto max-w-page">
+          <HomeHeading
+            id="segments-title"
+            title="هر خودرویی که ارزش مراقبت دارد، جایش روی کفی است"
+            lead="برای هر موقعیت، تجهیزات و روش بارگیری مخصوص همان موقعیت را داریم — از خودروی لوکس و صفر تا تصادفی و برقی."
+          />
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {segments.map((seg) => (
+              <li key={seg.slug}>
+                <Link href={`/khodrobar/${seg.slug}/`} className={darkCard}>
+                  <span className="font-black text-white">{seg.title}</span>
+                  <span className="text-sm leading-7 text-[#A1A1AA]">{seg.excerpt}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6">
+            <Link href="/khodrobar/" className={amberLink}>
+              همه‌چیز درباره کفی خودروبر
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
-      </Section>
+      </section>
 
       {/* آموزش چرا کفی + دعوت به برآوردگر */}
-      <div className="bg-primary-900 text-white">
-        <div className="mx-auto grid max-w-page gap-10 px-4 py-14 md:grid-cols-2 md:px-8 md:py-20">
-          <div>
-            <h2 className="text-2xl font-black md:text-3xl">
-              چرا حمل با کفی امن‌ترین روش است؟
-            </h2>
-            <ul className="mt-6 space-y-4 text-white/75">
+      <section aria-labelledby="why-flatbed-title" className={darkSection}>
+        <div className="mx-auto grid max-w-page gap-8 md:grid-cols-2">
+          <div className="min-w-0">
+            <HomeHeading id="why-flatbed-title" title="چرا حمل با کفی امن‌ترین روش است؟" />
+            <ul className="mt-6 space-y-4 text-[#D4D4D8]">
               <li className="flex items-start gap-3">
-                <ShieldCheck
-                  className="mt-1 h-5 w-5 shrink-0 text-accent-500"
-                  aria-hidden="true"
-                />
-                <span>
+                <ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-accent-500" strokeWidth={1.5} aria-hidden="true" />
+                <span className="leading-8">
                   هر چهار چرخ از زمین جدا می‌شود — هیچ فشاری به گیربکس، تعلیق یا بدنه وارد
                   نمی‌شود. برای خودروهای اتوماتیک و برقی، حمل با کفی توصیه‌شده‌ترین روش است.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <ShieldCheck
-                  className="mt-1 h-5 w-5 shrink-0 text-accent-500"
-                  aria-hidden="true"
-                />
-                <span>
+                <ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-accent-500" strokeWidth={1.5} aria-hidden="true" />
+                <span className="leading-8">
                   مهار فقط از طوقه چرخ انجام می‌شود؛ رنگ، سپر و بدنه در کل مسیر دست‌نخورده
                   می‌ماند.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <ShieldCheck
-                  className="mt-1 h-5 w-5 shrink-0 text-accent-500"
-                  aria-hidden="true"
-                />
-                <span>
+                <ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-accent-500" strokeWidth={1.5} aria-hidden="true" />
+                <span className="leading-8">
                   صورت‌جلسه وضعیت خودرو هنگام بارگیری و تحویل؛ برای مسیرهای بین‌شهری
                   بارنامه و بیمه‌نامه حمل صادر می‌شود.
                 </span>
               </li>
             </ul>
-            <Link
-              href="/khodrobar/"
-              className="mt-6 inline-flex items-center gap-1 font-bold text-accent-500"
-            >
+            <Link href="/khodrobar/" className={`mt-4 ${amberLink}`}>
               صفحه تخصصی کفی خودروبر
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <div className="flex flex-col justify-center gap-4 rounded-xl border border-white/10 bg-white/5 p-6 md:p-8">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-500 text-primary-900">
-              <Calculator className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <h3 className="text-xl font-black">قیمت حمل خودروی شما چقدر می‌شود؟</h3>
-            <p className="text-sm leading-7 text-white/70">
+          <div className="flex min-w-0 flex-col justify-center gap-4 rounded-2xl border border-white/10 bg-[#151518] p-5 md:p-8">
+            <Calculator className="h-8 w-8 text-accent-500" strokeWidth={1.5} aria-hidden="true" />
+            <h3 className="text-xl font-black text-white">قیمت حمل خودروی شما چقدر می‌شود؟</h3>
+            <p className="text-sm leading-7 text-[#A1A1AA]">
               مبدأ و مقصد را روی نقشه ایران انتخاب کنید، نوع و وضعیت خودرو را مشخص کنید و
               در چند ثانیه مسافت، زمان حمل، زمان رسیدن کفی و بازه قیمت را ببینید — به
               همراه سرویس پیشنهادی مخصوص خودروی شما.
             </p>
-            <StartingPrices tone="dark" initial={computePrices(getBuildPricing().config)} />
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/estimate/"
@@ -156,86 +144,93 @@ export default function HomePage() {
                 تعرفه‌ها
               </Link>
             </div>
-            <p className="flex items-center gap-2 text-xs text-white/50">
-              <MapPin className="h-4 w-4" aria-hidden="true" />
+            <p className="flex items-center gap-2 text-xs text-[#A1A1AA]">
+              <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
               پوشش تهران، کرج و مسیرهای بین‌شهری سراسر کشور
             </p>
           </div>
         </div>
-      </div>
+      </section>
 
       <HowItWorks />
-      <RecentJobs />
-      <WhySirvan />
-      <CoverageSection />
-      <Section
-        title="کفی خودرو بین‌شهری — مسیرهای پرتردد"
-        lead="از تهران به تمام مراکز استان و شهرستان‌ها — با بارنامه رسمی، بیمه حمل و قیمت قطعی قبل از حرکت."
-      >
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {routes.slice(0, 8).map((r) => (
-            <li key={r.slug}>
-              <Link
-                href={`/routes/${r.slug}/`}
-                className="flex h-full flex-col gap-1 rounded-xl border border-primary-900/10 p-4 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
-              >
-                <span className="font-bold">{r.title}</span>
-                <span className="text-sm text-primary-500">
-                  {r.distance} · {r.duration}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-6">
-          <Link
-            href="/routes/"
-            className="inline-flex items-center gap-1 font-bold text-accent-700"
-          >
-            همه مسیرها و شرایط حمل
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-      </Section>
-      <Section title="سوالات متداول" tone="soft">
-        <div className="max-w-content">
-          <FaqAccordion faqs={generalFaqs.slice(0, 5)} withSchema />
+
+      {/* مسیرهای بین‌شهری */}
+      <section aria-labelledby="routes-title" className={darkSection}>
+        <div className="mx-auto max-w-page">
+          <HomeHeading
+            id="routes-title"
+            title="کفی خودرو بین‌شهری — مسیرهای پرتردد"
+            lead="از تهران به تمام مراکز استان و شهرستان‌ها — با بارنامه رسمی، بیمه حمل و قیمت قطعی قبل از حرکت."
+          />
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {routes.slice(0, 8).map((r) => (
+              <li key={r.slug}>
+                <Link href={`/routes/${r.slug}/`} className={darkCard}>
+                  <span className="font-bold text-white">{r.title}</span>
+                  <span className="text-sm text-[#A1A1AA]">
+                    {r.distance} · {r.duration}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
           <div className="mt-6">
-            <Link
-              href="/faq/"
-              className="inline-flex items-center gap-1 font-bold text-accent-700"
-            >
+            <Link href="/routes/" className={amberLink}>
+              همه مسیرها و شرایط حمل
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* سوالات متداول — کارت روشن برای خوانایی آکاردئون مشترک */}
+      <section aria-labelledby="home-faq-title" className={darkSection}>
+        <div className="mx-auto max-w-content">
+          <HomeHeading id="home-faq-title" title="سوالات متداول" />
+          <div className="mt-6 rounded-2xl bg-white p-3 text-primary-900 md:p-5">
+            <FaqAccordion faqs={generalFaqs.slice(0, 5)} withSchema />
+          </div>
+          <div className="mt-6">
+            <Link href="/faq/" className={amberLink}>
               همه سوالات متداول
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>
-      </Section>
-      <Section
-        title="مجله سیروان"
-        lead="راهنماهای کاربردی برای رانندگان — از حمل امن خودروی لوکس تا خرابی در جاده."
-      >
-        <ul className="grid gap-6 md:grid-cols-3">
-          {posts.slice(0, 3).map((p) => (
-            <li key={p.slug}>
-              <Link
-                href={`/blog/${p.slug}/`}
-                className="flex h-full flex-col gap-3 rounded-xl border border-primary-900/10 p-6 transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
-              >
-                <span className="text-xs font-bold text-accent-700">{p.cluster}</span>
-                <h3 className="text-lg">{p.title}</h3>
-                <p className="text-sm text-primary-500">{p.excerpt}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Section>
-      <section id="expert-service-banner" aria-label="معرفی حمل همراه با کارشناس" className="scroll-mt-24 bg-white px-4 pb-12 pt-4 md:px-8 md:pb-16">
+      </section>
+
+      {/* مجله */}
+      <section aria-labelledby="home-blog-title" className={darkSection}>
+        <div className="mx-auto max-w-page">
+          <HomeHeading
+            id="home-blog-title"
+            title="مجله سیروان"
+            lead="راهنماهای کاربردی برای رانندگان — از حمل امن خودروی لوکس تا خرابی در جاده."
+          />
+          <ul className="mt-6 grid gap-3 md:grid-cols-3">
+            {posts.slice(0, 3).map((p) => (
+              <li key={p.slug}>
+                <Link href={`/blog/${p.slug}/`} className={darkCard}>
+                  <span className="text-xs font-bold text-accent-500">{p.cluster}</span>
+                  <h3 className="text-lg font-bold text-white">{p.title}</h3>
+                  <p className="text-sm leading-7 text-[#A1A1AA]">{p.excerpt}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* سرویس ویژه — همراه با کارشناس */}
+      <div className="bg-white text-primary-900">
+        <ExpertHomeSection />
+      </div>
+      <section id="expert-service-banner" aria-label="معرفی حمل همراه با کارشناس" className="scroll-mt-24 bg-[#0A0A0C] px-4 pb-12 pt-4 md:px-8 md:pb-16">
         <div className="mx-auto max-w-page">
           <ExpertCtaBanner />
         </div>
       </section>
       <CtaBand />
-    </>
+    </div>
   )
 }

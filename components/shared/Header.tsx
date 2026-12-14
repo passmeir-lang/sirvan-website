@@ -1,46 +1,56 @@
 import Link from "next/link"
 import { Phone } from "lucide-react"
-import { Logo } from "@/components/shared/Logo"
+import { LogoMark } from "@/components/shared/Logo"
 import { site, telLink } from "@/config/site"
 import { HeaderNav } from "@/components/shared/HeaderNav"
 import { MobileNav } from "@/components/shared/MobileNav"
 
 /**
- * هدر تیره مطابق هویت برند — شماره تماس همیشه در دید.
- *
- * ممیزی ۱۴۰۵: نسخه قبلی عمداً منوی موبایل نداشت؛ در نتیجه مجله، تعرفه‌ها،
- * پرسش‌های پرتکرار و صفحات دیگر روی موبایل و تبلت فقط از فوتر در دسترس بودند.
- * اکنون:
- *   • زیر ۱۰۲۴px: لوگو + دکمه «منو» (کشویی، دسترس‌پذیر) + دکمه تماس
- *   • ۱۰۲۴ تا ۱۲۷۹px: ۵ لینک اصلی + «منو» برای بقیه
- *   • ۱۲۸۰px به بالا: همه لینک‌ها، بدون دکمه منو
- * در موبایل، هدر فقط لوگو و منو دارد؛ تماس و واتساپ در نوار پایین‌اند.
- * در دسکتاپ که نوار پایین پنهان است، تماس در هدر باقی می‌ماند.
+ * Slim dark header (2026-12 redesign), one row:
+ *   • right (RTL): hamburger (below 1280px) + flatbed mark + stacked «سیروان» / «خودروبر»
+ *   • middle (≥1024px): HeaderNav
+ *   • left: below 1024px a compact outlined «تماس» pill; from 1024px the amber number button
+ *     (the mobile sticky bar is hidden there).
+ * It sits in normal flow (sticky), so pages need no top offset under it.
  */
 export function Header() {
   return (
-    <header className="glass-header sticky top-0 z-40 text-white">
-      <div className="glass-header-inner mx-auto flex h-16 max-w-page items-center justify-between gap-3 px-4 md:px-8">
-        <Link
-          href="/"
-          aria-label={site.name}
-          className="flex shrink-0 items-center rounded-lg py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70"
-        >
-          <Logo />
-        </Link>
+    <header className="site-header sticky top-0 z-40 border-b border-white/10 bg-[#0A0A0C]/95 text-white backdrop-blur-md print:static">
+      <div className="mx-auto flex h-14 max-w-page items-center justify-between gap-2 px-2 sm:px-4 md:h-16 md:px-8">
+        <div className="flex min-w-0 items-center gap-1">
+          <MobileNav />
+          <Link
+            href="/"
+            aria-label={site.name}
+            className="flex shrink-0 items-center gap-2 rounded-lg px-1 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70"
+          >
+            <LogoMark className="h-7 w-auto text-white md:h-8" />
+            <span className="flex flex-col items-start" aria-hidden="true">
+              <span className="font-display text-lg font-black leading-none text-accent-500 md:text-xl">
+                سیروان
+              </span>
+              <span className="mt-1 text-xs font-bold leading-none text-white">خودروبر</span>
+            </span>
+          </Link>
+        </div>
         <HeaderNav />
         <div className="flex shrink-0 items-center gap-2">
-          <MobileNav />
+          <a
+            href={telLink()}
+            data-analytics="call-click-header"
+            aria-label={`تماس با سیروان: ${site.primaryPhone.display}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-4 text-sm font-bold text-white transition-colors hover:border-accent-500/60 lg:hidden"
+          >
+            <Phone className="h-4 w-4 shrink-0 text-accent-500" aria-hidden="true" />
+            تماس
+          </a>
           <a
             href={telLink()}
             data-analytics="call-click-header"
             className="hidden min-h-11 items-center gap-2 rounded-full bg-accent-500 px-4 py-2 font-black text-primary-900 transition-colors hover:bg-accent-600 lg:inline-flex"
           >
             <Phone className="h-4 w-4" aria-hidden="true" />
-            <span className="ltr-numbers hidden sm:inline">
-              {site.primaryPhone.display}
-            </span>
-            <span className="sm:hidden">تماس</span>
+            <span className="ltr-numbers">{site.primaryPhone.display}</span>
           </a>
         </div>
       </div>

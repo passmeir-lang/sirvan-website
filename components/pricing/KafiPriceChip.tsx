@@ -15,7 +15,7 @@ import { usePricingConfigState } from "@/lib/use-pricing-config"
 import { computePrices, type PriceModel } from "./price-model"
 
 /** همان عبارت واحد زمان رسیدن که همهٔ صفحه‌های تهران (content/cities.ts) استفاده می‌کنند */
-const TEHRAN_ETA = "معمولاً ۲۰ تا ۴۵ دقیقه"
+import { TEHRAN_ETA } from "./eta"
 
 export function KafiPriceChip({
   initial,

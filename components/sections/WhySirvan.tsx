@@ -1,63 +1,61 @@
-import { Clock4, FileCheck2, HandCoins, Headset, ShieldCheck, Truck } from "lucide-react"
-import { Section } from "@/components/shared/Section"
+import { Car, Headset, ShieldCheck, Zap } from 'lucide-react'
+import { HomeHeading } from '@/components/sections/HomeHeading'
+import { cn } from '@/lib/utils'
 
 const REASONS = [
   {
-    icon: Clock4,
-    title: "واقعاً شبانه‌روزی",
-    text: "نیمه‌شب یا تعطیلات، خطوط ما همیشه پاسخگو است و اعزام در تمام ساعات انجام می‌شود.",
-  },
-  {
-    icon: HandCoins,
-    title: "قیمت شفاف قبل از اعزام",
-    text: "هزینه را پشت تلفن و پیش از حرکت اعلام می‌کنیم؛ در مقصد مبلغ غیرمنتظره‌ای در کار نیست.",
+    icon: Zap,
+    title: 'اعزام سریع در سراسر تهران',
+    text: 'شبانه‌روزی و در تعطیلات؛ نزدیک‌ترین کفی آزاد به محل شما اعزام می‌شود.',
   },
   {
     icon: ShieldCheck,
-    title: "مستندسازی و بیمه‌نامه بین‌شهری",
-    text: "وضعیت خودرو پیش از بارگیری و هنگام تحویل ثبت می‌شود؛ برای حمل بین‌شهری بارنامه و بیمه‌نامه حمل صادر می‌شود.",
+    title: 'حمل ایمن با بیمه‌نامه و بارنامه',
+    text: 'وضعیت خودرو پیش از بارگیری ثبت می‌شود؛ برای حمل بین‌شهری بارنامه و بیمه‌نامه حمل صادر می‌شود.',
   },
   {
-    icon: Truck,
-    title: "ناوگان کفی مجهز",
-    text: "حمل با کفی استاندارد و مهاربند تسمه‌ای — امن‌ترین روش برای خودروهای دنده اتوماتیک و لوکس.",
+    icon: Car,
+    title: 'ناوگان مجهز و مدرن',
+    text: 'کفی استاندارد با مهاربند تسمه‌ای؛ مناسب خودروهای دنده اتوماتیک، برقی و لوکس.',
   },
   {
     icon: Headset,
-    title: "همراهی تا پایان کار",
-    text: "از لحظه تماس تا تحویل خودرو، یک کارشناس مشخص پاسخگوی شماست.",
-  },
-  {
-    icon: FileCheck2,
-    title: "مجوز و قرارداد رسمی",
-    text: "فعالیت شفاف با مدارک رسمی — برخلاف امدادهای متفرقه و بدون هویت کنار جاده.",
+    title: 'پشتیبانی ۲۴ ساعته',
+    text: 'قیمت پیش از اعزام اعلام می‌شود و از تماس تا تحویل، یک کارشناس مشخص پاسخگوی شماست.',
   },
 ]
 
-/** چرا سیروان — پاسخ به اصلی‌ترین نگرانی بازار: اعتماد */
+/** چرا سیروان — کارت ۲×۲ تیره با خطوط جداکنندهٔ ظریف و آیکن‌های خطی کهربایی */
 export function WhySirvan() {
   return (
-    <Section
-      title="چرا خودروبر سیروان؟"
-      lead="در بازاری که پر از امدادهای متفرقه و قیمت‌های غیرشفاف است، ما با شفافیت و مسئولیت‌پذیری کار می‌کنیم."
-    >
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {REASONS.map((r) => {
-          const Icon = r.icon
-          return (
-            <li
-              key={r.title}
-              className="glass-card rounded-xl border border-primary-900/10 bg-white p-6 shadow-ambient"
-            >
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-100 text-accent-700">
-                <Icon className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <h3 className="mt-4 text-lg">{r.title}</h3>
-              <p className="mt-2 text-sm text-primary-500">{r.text}</p>
-            </li>
-          )
-        })}
-      </ul>
-    </Section>
+    <section aria-labelledby='why-sirvan-title' className='bg-[#0A0A0C] px-4 py-10 text-white md:px-8 md:py-14'>
+      <div className='mx-auto max-w-page'>
+        <HomeHeading
+          id='why-sirvan-title'
+          title='چرا سیروان؟'
+          lead='در بازاری پر از امدادهای متفرقه و قیمت‌های غیرشفاف، ما با شفافیت و مسئولیت‌پذیری کار می‌کنیم.'
+        />
+        <ul className='mt-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-white/10 bg-[#151518] lg:grid-cols-4'>
+          {REASONS.map((r, i) => {
+            const Icon = r.icon
+            return (
+              <li
+                key={r.title}
+                className={cn(
+                  'flex min-w-0 flex-col gap-2 p-4 md:p-6',
+                  i % 2 === 1 && 'border-s border-white/10',
+                  i >= 2 && 'border-t border-white/10 lg:border-t-0',
+                  i === 2 && 'lg:border-s',
+                )}
+              >
+                <Icon className='h-7 w-7 text-accent-500' strokeWidth={1.5} aria-hidden='true' />
+                <h3 className='text-sm font-bold leading-6 text-white md:text-base'>{r.title}</h3>
+                <p className='text-xs leading-6 text-[#A1A1AA] md:text-sm md:leading-7'>{r.text}</p>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </section>
   )
 }

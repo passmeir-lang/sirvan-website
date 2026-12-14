@@ -1,13 +1,18 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import { Calculator, House, MessageCircle, Phone, Truck } from "lucide-react"
+import { Phone } from "lucide-react"
 import { site, telLink, waLink } from "@/config/site"
+import { WhatsAppIcon } from "./WhatsAppIcon"
 import { NAV_TOGGLE_EVENT } from "./nav-items"
 
-/** پنج مسیر اصلی، همیشه در دسترس موبایل؛ جایگزین نوار شناور قبلی. */
+/**
+ * Mobile sticky bar (2026-12 redesign): two conversion actions only —
+ * amber «تماس فوری» (right, RTL) and green WhatsApp request (left).
+ * Hidden (and inert) while the mobile menu drawer is open or a form field is focused;
+ * body bottom padding in globals.css keeps footer links and FAQs uncovered.
+ */
 export function StickyActionBar() {
   const pathname = usePathname()
   const [navOpen, setNavOpen] = useState(false)
@@ -38,71 +43,38 @@ export function StickyActionBar() {
 
   if (pathname?.startsWith("/admin")) return null
   const visible = !navOpen && !editing
-  const servicesActive = ["/services", "/khodrobar", "/expert"].some((path) =>
-    pathname?.startsWith(path),
-  )
-  const linkClass =
-    "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500"
-  const iconClass = "h-5 w-5 shrink-0"
   const onPricing = ["/pricing", "/estimate"].some((path) => pathname?.startsWith(path))
+  const pill =
+    "flex min-h-[52px] min-w-0 items-center justify-center gap-2 rounded-full px-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
 
   return (
     <nav
-      aria-label="دسترسی سریع پایین صفحه"
+      aria-label="تماس سریع"
       aria-hidden={!visible}
       inert={!visible}
       data-bottom-nav
-      className={`glass-dock-wrap fixed inset-x-0 bottom-0 z-50 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 text-white lg:hidden print:hidden ${visible ? "" : "pointer-events-none invisible"}`}
+      className={`sticky-bar fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#0E0E11]/95 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 text-white backdrop-blur-md lg:hidden print:hidden ${visible ? "" : "pointer-events-none invisible"}`}
     >
-      <div className="glass-dock mx-auto grid max-w-xl grid-cols-5 gap-1">
-        <Link
-          href="/"
-          aria-current={pathname === "/" ? "page" : undefined}
-          className={`${linkClass} ${pathname === "/" ? "bg-white/10 text-accent-500" : "text-white hover:bg-white/10"}`}
+      <div className="mx-auto grid max-w-xl grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-2">
+        <a
+          href={telLink()}
+          data-analytics="call-click-bottom-nav"
+          aria-label={`تماس فوری با سیروان: ${site.primaryPhone.display}`}
+          className={`${pill} bg-accent-500 text-[15px] font-black text-[#0A0A0C] hover:bg-accent-600`}
         >
-          <House className={iconClass} aria-hidden="true" />
-          خانه
-        </Link>
-        <Link
-          href="/services/"
-          aria-current={servicesActive ? "location" : undefined}
-          className={`${linkClass} ${servicesActive ? "bg-white/10 text-accent-500" : "text-white hover:bg-white/10"}`}
-        >
-          <Truck className={iconClass} aria-hidden="true" />
-          خدمات
-        </Link>
-        <Link
-          href="/estimate/"
-          aria-label="برآورد آنلاین قیمت"
-          aria-current={pathname?.startsWith("/estimate") ? "page" : undefined}
-          className={`${linkClass} ${pathname?.startsWith("/estimate") ? "bg-white/10 text-accent-500" : "text-white hover:bg-white/10"}`}
-        >
-          <Calculator className={iconClass} aria-hidden="true" />
-          قیمت
-        </Link>
+          <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="truncate">تماس فوری</span>
+        </a>
         <a
           href={waLink(onPricing ? site.whatsappPricingPrefill : undefined)}
           target="_blank"
           rel="noopener noreferrer"
           data-analytics="whatsapp-click-bottom-nav"
-          aria-label="پیام در واتساپ (در تب جدید)"
-          className={`${linkClass} dock-action dock-action-whatsapp`}
+          aria-label="درخواست از طریق واتساپ (در تب جدید)"
+          className={`${pill} bg-[#15803D] text-[clamp(12px,3.4vw,14px)] font-bold text-white hover:bg-[#166534]`}
         >
-          <span className="dock-action-icon" aria-hidden="true">
-            <MessageCircle className={iconClass} />
-          </span>
-          واتساپ
-        </a>
-        <a
-          href={telLink()}
-          data-analytics="call-click-bottom-nav"
-          aria-label={`تماس فوری با سیروان: ${site.primaryPhone.display}`}
-          className={`${linkClass} dock-action dock-action-call`}
-        >
-          <span className="dock-action-icon" aria-hidden="true">
-            <Phone className={iconClass} />
-          </span>
-          تماس
+          <WhatsAppIcon className="h-5 w-5 shrink-0" />
+          <span className="whitespace-nowrap">درخواست از طریق واتساپ</span>
         </a>
       </div>
     </nav>

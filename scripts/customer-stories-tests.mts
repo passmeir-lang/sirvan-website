@@ -32,7 +32,7 @@ const contactRule=css.slice(css.indexOf('a.call-with-number,'),css.indexOf('a.ca
 check(contactRule.includes('margin-inline: auto'),false)
 check(contactRule.includes('margin-inline: 0'),true)
 check(contactRule.includes('width: fit-content'),true)
-check(css.includes('.glass-copy .hero-actions > a'),true)
+check(css.includes('.glass-header'),false);check(css.includes('body { padding-bottom: calc(52px + 1.5rem'),true)
 check(read('components/shared/LeadForm.tsx').includes('در صورت فعال‌بودن اعلان'),false)
 check(read('components/shared/LeadForm.tsx').includes('اطلاعات شما فقط برای بررسی و پیگیری همین درخواست'),true)
 check(/Resend|Cloudflare Email|تلگرام/.test(read('app/privacy/page.tsx')),false)
