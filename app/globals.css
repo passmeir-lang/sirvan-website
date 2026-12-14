@@ -296,8 +296,8 @@ body > a.sr-only:not(:focus) { left: 0; right: auto; }
   .call-with-number > .call-number { flex-basis: 100%; text-align: center; }
 }
 @media (max-width: 1023px) {
-  /* Match the rail's rem-based minimum height when the browser font size grows. */
-  body { padding-bottom: calc(52px + 1.5rem + max(env(safe-area-inset-bottom, 0px), 0.5rem)); }
+  /* Floating dock = 52px buttons + 14px padding/border + 12px offset; 2.5rem leaves ~14px clearance and grows with font size. */
+  body { padding-bottom: calc(52px + 2.5rem + env(safe-area-inset-bottom, 0px)); }
   body:has(.admin-shell) { padding-bottom: 0; }
 }
 @media print { body { padding-bottom: 0; } }
@@ -315,3 +315,11 @@ body > a.sr-only:not(:focus) { left: 0; right: auto; }
 .home-stories details[open] summary { margin-bottom: 8px; }
 .home-stories :is(button,a,summary):focus-visible { outline: 2px solid #b36b00; outline-offset: 4px; }
 #nemoone-haml { scroll-margin-top: 110px; }
+
+/* Floating glass dock (mobile sticky bar): Safari prefix, and an opaque surface where backdrop-filter is unsupported. */
+.glass-dock {
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-dock { background-color: rgba(17, 17, 21, 0.94); }
+}

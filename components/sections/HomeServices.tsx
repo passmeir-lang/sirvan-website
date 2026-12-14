@@ -5,8 +5,12 @@ import { getPhoto, heroPhoto } from "@/content/gallery"
 import { orderedServices, serviceHref } from "@/content/services"
 import { HomeHeading } from "./HomeHeading"
 
-/** A real fleet photo not used by the hero, proof gallery or recent jobs — no repeated image. */
-const photo = getPhoto("audi-electric-new-2026") ?? heroPhoto
+/**
+ * Banner photo: the VW ID.4 on a Sirvan flatbed reads clearly in the narrow mobile slot (dark
+ * body, wheel and amber deck edge, little background). It is not used by the hero, the proof
+ * gallery or recent jobs, so no photo repeats on the homepage.
+ */
+const photo = getPhoto("id4-new-operation-2026") ?? getPhoto("id4-barghi") ?? heroPhoto
 
 /**
  * Services banner — last block of the dark showcase band (mockup). One dark card: the real
@@ -29,18 +33,23 @@ export function HomeServices() {
           <div className="absolute inset-y-0 end-0 w-[42%] md:w-[44%]">
             <SirvanImage
               photo={photo}
-              sizes="(min-width: 768px) 28rem, 45vw"
+              sizes="(min-width: 768px) 34rem, 80vw"
               className="h-full w-full"
               imgClassName="h-full w-full object-cover"
+              objectPosition="38% 58%"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_left,#141417_0%,rgba(20,20,23,.85)_22%,rgba(20,20,23,.4)_58%,rgba(20,20,23,.08)_100%)]"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_100%_at_35%_55%,transparent_50%,rgba(20,20,23,.6)_100%)]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#141417] from-0% via-[#141417]/75 via-25% to-transparent to-65%"
             />
           </div>
-          <div className="relative z-10 flex w-[68%] flex-col items-start gap-3 p-5 sm:w-[64%] md:w-[58%] md:gap-4 md:p-10">
+          <div className="relative z-10 flex w-[68%] flex-col items-start gap-3 px-4 py-5 min-[380px]:p-5 sm:w-[64%] md:w-[58%] md:gap-4 md:p-10">
             <HomeHeading id="home-services-title" title="خدمات ما" />
-            <p className="text-sm leading-7 text-[#D4D4D8] md:text-base md:leading-8">
+            <p className="text-[clamp(13px,3.6vw,14px)] leading-7 text-[#D4D4D8] md:text-base md:leading-8">
               حمل انواع خودروهای سبک و سنگین با کفی استاندارد و تجهیزات کامل
             </p>
             <Link

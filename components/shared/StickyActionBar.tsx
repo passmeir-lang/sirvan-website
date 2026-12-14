@@ -8,12 +8,14 @@ import { WhatsAppIcon } from "./WhatsAppIcon"
 import { NAV_TOGGLE_EVENT } from "./nav-items"
 
 /**
- * Mobile sticky bar: two conversion actions only — amber «تماس فوری» (right in RTL, 44%)
- * and the green WhatsApp request (left, 56%), both single-line (whitespace-nowrap).
- * A near-opaque dark rail with a soft top shadow keeps contrast over the dark showcase band
- * and over the light page below it.
+ * Mobile sticky bar as a floating glass dock: detached from the screen edges (12px sides,
+ * 12px + safe-area bottom), smoked translucent surface with backdrop blur + saturation, a
+ * hairline specular border and a soft shadow, so it reads over the dark showcase band and
+ * over the light page below. Two single-line actions only — amber «تماس فوری» (right in RTL,
+ * 44%) and the green WhatsApp request (left, 56%). `.glass-dock` in globals.css adds the
+ * Safari prefix and an opaque fallback where backdrop-filter is unsupported.
  * Hidden (and inert) while the mobile menu drawer is open or a form field is focused;
- * body bottom padding in globals.css keeps footer links and FAQs uncovered.
+ * body bottom padding in globals.css keeps the last footer link clear of the dock.
  */
 export function StickyActionBar() {
   const pathname = usePathname()
@@ -55,9 +57,9 @@ export function StickyActionBar() {
       aria-hidden={!visible}
       inert={!visible}
       data-bottom-nav
-      className={`sticky-bar fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#0E0E11]/95 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 text-white shadow-[0_-8px_24px_rgba(0,0,0,.22)] backdrop-blur-md lg:hidden print:hidden ${visible ? "" : "pointer-events-none invisible"}`}
+      className={`sticky-bar glass-dock fixed inset-x-3 bottom-[calc(12px_+_env(safe-area-inset-bottom,0px))] z-50 mx-auto max-w-md rounded-full border border-white/15 bg-[#111115]/65 p-1.5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl backdrop-saturate-150 lg:hidden print:hidden ${visible ? "" : "pointer-events-none invisible"}`}
     >
-      <div className="mx-auto grid max-w-xl grid-cols-[minmax(0,44fr)_minmax(0,56fr)] gap-2">
+      <div className="grid grid-cols-[minmax(0,44fr)_minmax(0,56fr)] gap-1.5">
         <a
           href={telLink()}
           data-analytics="call-click-bottom-nav"
@@ -73,7 +75,7 @@ export function StickyActionBar() {
           rel="noopener noreferrer"
           data-analytics="whatsapp-click-bottom-nav"
           aria-label="درخواست از طریق واتساپ (در تب جدید)"
-          className={`${pill} bg-[#15803D] text-[clamp(11.5px,3.25vw,14px)] font-bold text-white hover:bg-[#166534]`}
+          className={`${pill} bg-[#15803D] text-[clamp(11px,3.1vw,14px)] font-bold text-white hover:bg-[#166534]`}
         >
           <WhatsAppIcon className="h-5 w-5 shrink-0" />
           <span className="whitespace-nowrap">درخواست از طریق واتساپ</span>

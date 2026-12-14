@@ -11,6 +11,8 @@ type Props = {
   className?: string
   /** کلاس روی تگ img */
   imgClassName?: string
+  /** object-position for this slot; defaults to the photo's registered focalPoint */
+  objectPosition?: string
 }
 
 /**
@@ -27,6 +29,7 @@ export function SirvanImage({
   priority = false,
   className,
   imgClassName,
+  objectPosition,
 }: Props) {
   return (
     <picture className={cn("block", className)}>
@@ -44,7 +47,7 @@ export function SirvanImage({
         decoding={priority ? "sync" : "async"}
         fetchPriority={priority ? "high" : "auto"}
         className={imgClassName}
-        style={{ objectPosition: photo.focalPoint }}
+        style={{ objectPosition: objectPosition ?? photo.focalPoint }}
       />
     </picture>
   )
