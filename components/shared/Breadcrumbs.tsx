@@ -24,7 +24,7 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
                 </span>
               ) : (
                 <>
-                  <Link href={item.href} className="inline-flex min-h-6 items-center hover:text-primary-900">
+                  <Link href={item.href} className="-my-3 inline-flex min-h-6 items-center py-3 hover:text-primary-900">
                     {item.name}
                   </Link>
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />

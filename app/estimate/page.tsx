@@ -1,3 +1,7 @@
+import { CallButton } from "@/components/shared/CallButton"
+import { KafiPriceChip } from "@/components/pricing/KafiPriceChip"
+import { getBuildPricing } from "@/lib/build-pricing"
+import { computePrices } from "@/components/pricing/price-model"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
@@ -15,6 +19,7 @@ export const metadata: Metadata = pageMetadata({
 })
 
 export default function EstimatePage() {
+  const prices = computePrices(getBuildPricing().config)
   return (
     <>
       {/* مسیر راهبری روی پس‌زمینه‌ی روشن layout رندر می‌شود (خوانا) و BreadcrumbList را هم تولید می‌کند */}
@@ -40,6 +45,8 @@ export default function EstimatePage() {
               سرویس را انتخاب کنید و مبدأ و مقصد را روی نقشه بگذارید تا مسافت واقعی و ریز
               برآورد را همان لحظه ببینید. قیمت نهایی پیش از اعزام تأیید می‌شود.
             </p>
+            <KafiPriceChip initial={prices} tone="dark" showEta showLink={false} className="mt-4 justify-center" />
+            <CallButton showNumber className="mt-4" analytics="call-click-estimate-top" />
           </div>
 
           <div className="mx-auto max-w-4xl">

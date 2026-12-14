@@ -64,7 +64,13 @@ export default function PricingPage() {
           می‌کنیم و در مقصد تغییر نمی‌کند.
         </p>
         <StartingPrices initial={prices} className="mt-6 max-w-content md:grid-cols-4" />
-        <div className="mt-6 flex flex-wrap gap-3">
+        <p className="mt-4 text-sm leading-7 text-primary-500">
+          شبانه‌روزی، ۷ روز هفته · رسیدن در تهران معمولاً {site.avgResponseTehran} ·{" "}
+          <Link href="/estimate/" className="font-bold text-accent-700 underline">
+            برآورد آنلاین مسیر
+          </Link>
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
           <CallButton size="lg" showNumber label="استعلام قیمت" />
           <WhatsAppButton
             size="lg"
@@ -72,12 +78,6 @@ export default function PricingPage() {
             href={waLink(site.whatsappPricingPrefill)}
           />
         </div>
-        <p className="mt-3 text-sm leading-7 text-primary-500">
-          شبانه‌روزی، ۷ روز هفته · رسیدن در تهران {site.avgResponseTehran} ·{" "}
-          <Link href="/estimate/" className="font-bold text-accent-700 underline">
-            برآورد آنلاین مسیر
-          </Link>
-        </p>
         <nav aria-label="بخش‌های صفحهٔ تعرفه" className="mt-8 flex flex-wrap gap-2">
           {jumpLinks.map((j) => (
             <a

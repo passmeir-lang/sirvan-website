@@ -139,12 +139,12 @@ export function StartingPrices({
         <div
           key={item.label}
           className={cn(
-            "rounded-xl p-3",
+            "relative rounded-xl p-3",
             dark ? "border border-white/10 bg-white/5" : "border border-primary-900/10 bg-white",
           )}
         >
           <dt className={cn("text-xs", dark ? "text-white/60" : "text-primary-500")}>
-            <Link href={item.href} className="hover:underline">
+            <Link href={item.href} className="after:absolute after:inset-0 after:rounded-xl hover:underline">
               {item.label}
             </Link>
           </dt>
@@ -311,7 +311,7 @@ export function PriceTables({ initial }: { initial?: PriceModel } = {}) {
             head={["مسیر", "مبلغ کل مسیر"]}
             rows={p.routes.map((r) => ({
               label: (
-                <Link href={r.href} className="hover:text-accent-700 hover:underline">
+                <Link href={r.href} className="inline-flex min-h-11 items-center hover:text-accent-700 hover:underline">
                   تهران ← {r.city}
                 </Link>
               ),

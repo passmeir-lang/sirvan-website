@@ -1,3 +1,4 @@
+import Image from "next/image"
 import { cn } from "@/lib/utils"
 
 /**
@@ -62,10 +63,12 @@ export function Logo({
     return (
       <span className={cn("inline-flex h-9 items-center md:h-10", className)}>
         {/* فایل لوگو: object-contain = هرگز برش نمی‌خورد، نسبت تصویر حفظ می‌شود */}
-        <img
+        <Image
           src={src}
           alt="خودروبر سیروان"
-          decoding="async"
+          width={160}
+          height={40}
+          unoptimized
           className="h-full w-auto max-w-none object-contain"
         />
       </span>

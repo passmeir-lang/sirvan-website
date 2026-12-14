@@ -1,3 +1,5 @@
+import { WhatsAppButton } from "@/components/shared/WhatsAppButton"
+import { CallButton } from "@/components/shared/CallButton"
 import type { Metadata } from "next"
 import { pageMetadata } from "@/lib/seo"
 import Link from "next/link"
@@ -61,7 +63,11 @@ export default async function SegmentPage({ params }: Props) {
       />
       <div className="mx-auto max-w-page px-4 pt-6 md:px-8">
         <h1 className="text-3xl md:text-4xl">{seg.h1}</h1>
-        <KafiPriceChip initial={prices} className="mt-5 max-w-content" />
+        <KafiPriceChip initial={prices} showEta className="mt-5 max-w-content" />
+        <div className="mt-4 flex flex-wrap gap-3">
+          <CallButton size="lg" showNumber analytics="call-click-segment" />
+          <WhatsAppButton size="lg" />
+        </div>
         <div className="mt-6 max-w-content space-y-4 text-primary-500">
           {seg.intro.map((p) => (
             <p key={p.slice(0, 24)}>{p}</p>

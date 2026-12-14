@@ -132,9 +132,6 @@ body:has(.admin-shell) > main {
 
 /* فضای مستقل برای نوار پایین: هیچ محتوا یا کنترل انتهایی پشت آن نمی‌ماند. */
 @media (max-width: 1023px) {
-  body {
-    padding-bottom: calc(65px + max(env(safe-area-inset-bottom, 0px), 8px));
-  }
   html {
     scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   }
@@ -323,11 +320,6 @@ a[data-analytics="call-click-drawer"] {
 @media (min-width: 768px) {
   .glass-header { padding-inline: 24px; }
   .glass-photo { padding: 12px; border-radius: 32px; }
-}
-@media (max-width: 1023px) {
-  /* 8 top + 56 control + 12 inset + 2 border + bottom safe area. */
-  body { padding-bottom: calc(78px + max(env(safe-area-inset-bottom, 0px), 8px)); }
-  body:has(.admin-shell) { padding-bottom: 0; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass-header-inner, .glass-dock, .glass-drawer {

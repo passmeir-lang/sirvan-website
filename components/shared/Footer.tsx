@@ -21,12 +21,12 @@ export function Footer() {
           </div>
           <nav aria-label="خدمات">
             <h2 className="text-xs font-black uppercase text-white/50">خدمات</h2>
-            <ul className="mt-4 space-y-2 text-sm">
+            <ul className="mt-3 space-y-0 text-sm">
               {services.map((s) => (
                 <li key={s.slug}>
                   <Link
                     href={serviceHref(s)}
-                    className="inline-block py-1 text-white/80 transition-colors hover:text-white"
+                    className="inline-flex min-h-11 items-center text-white/80 transition-colors hover:text-white"
                   >
                     {s.title}
                   </Link>
@@ -35,7 +35,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/estimate/"
-                  className="inline-block py-1 font-bold text-accent-500 hover:text-accent-100"
+                  className="inline-flex min-h-11 items-center font-bold text-accent-500 hover:text-accent-100"
                 >
                   برآورد آنلاین قیمت حمل
                 </Link>
@@ -43,7 +43,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/pricing/"
-                  className="inline-block py-1 text-white/80 transition-colors hover:text-white"
+                  className="inline-flex min-h-11 items-center text-white/80 transition-colors hover:text-white"
                 >
                   تعرفه‌ها
                 </Link>
@@ -51,16 +51,16 @@ export function Footer() {
               <li>
                 <Link
                   href="/compare/"
-                  className="inline-block py-1 text-white/80 transition-colors hover:text-white"
+                  className="inline-flex min-h-11 items-center text-white/80 transition-colors hover:text-white"
                 >
                   مقایسه خدمات
                 </Link>
               </li>
-              <li><Link href="/reviews/" className="inline-block py-1 text-white/80 hover:text-white">دیدگاه‌ها و تجربه کاربران</Link></li>
+              <li><Link href="/reviews/" className="inline-flex min-h-11 items-center text-white/80 hover:text-white">دیدگاه‌ها و تجربه کاربران</Link></li>
               <li>
                 <Link
                   href="/gallery/"
-                  className="inline-block py-1 text-white/80 transition-colors hover:text-white"
+                  className="inline-flex min-h-11 items-center text-white/80 transition-colors hover:text-white"
                 >
                   نمونه حمل‌های انجام‌شده
                 </Link>
@@ -69,12 +69,12 @@ export function Footer() {
           </nav>
           <nav aria-label="مناطق پوشش">
             <h2 className="text-xs font-black uppercase text-white/50">مناطق پوشش</h2>
-            <ul className="mt-4 space-y-2 text-sm">
+            <ul className="mt-3 space-y-0 text-sm">
               {cities.map((c) => (
                 <li key={c.slug}>
                   <Link
                     href={`/coverage/${c.slug}/`}
-                    className="inline-block py-1 text-white/80 transition-colors hover:text-white"
+                    className="inline-flex min-h-11 items-center text-white/80 transition-colors hover:text-white"
                   >
                     {c.title}
                   </Link>
@@ -83,7 +83,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/coverage/"
-                  className="inline-block py-1 font-bold text-accent-500 hover:text-accent-100"
+                  className="inline-flex min-h-11 items-center font-bold text-accent-500 hover:text-accent-100"
                 >
                   همه مناطق ←
                 </Link>
@@ -93,12 +93,12 @@ export function Footer() {
           {/* مسیرهای پرتردد — خوشه‌ی حمل بین‌شهری تا پیش از این هیچ لینک سراسری نداشت */}
           <nav aria-label="مسیرهای حمل خودرو">
             <h2 className="text-xs font-black uppercase text-white/50">مسیرهای پرتردد</h2>
-            <ul className="mt-4 space-y-2 text-sm">
+            <ul className="mt-3 space-y-0 text-sm">
               {popularRoutes().map((r) => (
                 <li key={r.slug}>
                   <Link
                     href={`/routes/${r.slug}/`}
-                    className="inline-block py-1 text-white/80 transition-colors hover:text-white"
+                    className="inline-flex min-h-11 items-center text-white/80 transition-colors hover:text-white"
                   >
                     {r.title}
                   </Link>
@@ -107,7 +107,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/routes/"
-                  className="inline-block py-1 font-bold text-accent-500 hover:text-accent-100"
+                  className="inline-flex min-h-11 items-center font-bold text-accent-500 hover:text-accent-100"
                 >
                   همه مسیرها ←
                 </Link>
@@ -116,12 +116,12 @@ export function Footer() {
           </nav>
           <div>
             <h2 className="text-xs font-black uppercase text-white/50">تماس با ما</h2>
-            <ul className="mt-4 space-y-2 text-sm text-white/80">
+            <ul className="mt-3 space-y-0 text-sm text-white/80">
               {site.phones.map((p) => (
                 <li key={p.e164}>
                   <a
                     href={`tel:${p.e164}`}
-                    className="ltr-numbers inline-block py-1 font-bold hover:text-white"
+                    className="ltr-numbers inline-flex min-h-11 items-center font-bold hover:text-white"
                   >
                     {p.display}
                   </a>
@@ -132,7 +132,7 @@ export function Footer() {
                   href={waLink()}
                   target="_blank"
                   rel="noopener"
-                  className="inline-block py-1 transition-colors hover:text-white"
+                  className="inline-flex min-h-11 items-center transition-colors hover:text-white"
                 >
                   پیام در واتساپ
                 </a>
@@ -159,13 +159,13 @@ export function Footer() {
             © {new Date().getFullYear()} {site.name} — همه حقوق محفوظ است.
           </p>
           <div className="flex gap-5">
-            <Link href="/about/" className="inline-block py-1 transition-colors hover:text-white">
+            <Link href="/about/" className="inline-flex min-h-11 items-center transition-colors hover:text-white">
               درباره ما
             </Link>
-            <Link href="/faq/" className="inline-block py-1 transition-colors hover:text-white">
+            <Link href="/faq/" className="inline-flex min-h-11 items-center transition-colors hover:text-white">
               سوالات متداول
             </Link>
-            <Link href="/privacy/" className="inline-block py-1 transition-colors hover:text-white">
+            <Link href="/privacy/" className="inline-flex min-h-11 items-center transition-colors hover:text-white">
               حریم خصوصی
             </Link>
           </div>
