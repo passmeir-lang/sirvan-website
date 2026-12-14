@@ -225,6 +225,25 @@ for (const needle of [
   "pointer-events-none fixed inset-x-0 bottom-0 z-40",
 ])
   check(nav.includes(needle), true)
+// Symmetric enter/exit on the layers (never on the zone, never via visibility/display toggles)
+for (const needle of [
+  "transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+  "will-change-[opacity,transform]",
+  '"translate-y-0 opacity-100" : "translate-y-4 opacity-0"',
+])
+  check(nav.includes(needle), true)
+for (const needle of ["invisible translate-y-4", "transition-[opacity,transform,visibility]"])
+  check(nav.includes(needle), false)
+// Subtle header glass via utilities (no .glass-header class)
+const header = readFileSync("components/shared/Header.tsx", "utf8")
+for (const needle of [
+  "bg-[#0A0A0C]/80",
+  "backdrop-blur-md",
+  "backdrop-saturate-[1.25]",
+  "[-webkit-backdrop-filter:blur(12px)_saturate(1.25)]",
+  "border-b border-white/10",
+])
+  check(header.includes(needle), true)
 const stickyCss = readFileSync("app/globals.css", "utf8")
 for (const needle of [
   ".sticky-blur {",

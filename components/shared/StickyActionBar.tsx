@@ -46,7 +46,8 @@ function ctaRatioInView(el: Element): number {
  * progressive (feathered) backdrop blur — strongest at the screen edge, fading to none upward —
  * over both the dark showcase band and the light sections below (see globals.css).
  *
- * Hidden (inert + aria-hidden; blur and dock fade/slide out together) while:
+ * Always mounted. Hidden (opacity 0 + 16px down, pointer-events none, inert + aria-hidden; blur
+ * and dock fade/slide together over 300ms, identically in and out) while:
  *  - any button-sized Call / WhatsApp CTA inside <main> is in view (IntersectionObserver,
  *    re-scanned on route change, DOM changes and resize; header/footer/drawer are never observed),
  *  - the mobile menu drawer is open, or a form field is focused.
@@ -136,8 +137,11 @@ export function StickyActionBar() {
   if (pathname?.startsWith("/admin")) return null
   const visible = !navOpen && !editing && !ctaInView
   const onPricing = ["/pricing", "/estimate"].some((path) => pathname?.startsWith(path))
-  const motion = `transition-[opacity,transform,visibility] duration-300 ease-out motion-reduce:transition-none ${
-    visible ? "visible translate-y-0 opacity-100" : "invisible translate-y-4 opacity-0"
+  // Symmetric enter/exit on each layer (not on the zone: opacity/will-change on a parent becomes a
+  // backdrop root and kills the children's blur). No `visibility` toggle, so the blur layers stay
+  // composited while hidden and never re-rasterize (pop) on the first frame of the entrance.
+  const motion = `transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform] motion-reduce:transition-none ${
+    visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
   }`
   const pill =
     "flex min-h-[52px] min-w-0 items-center justify-center gap-1.5 rounded-full px-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
