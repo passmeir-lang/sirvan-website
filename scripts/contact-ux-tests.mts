@@ -210,6 +210,28 @@ check(nav.includes("window.scrollY"), false)
 check(nav.includes("grid-cols-5"), false)
 check(nav.includes("grid-cols-[minmax(0,44fr)_minmax(0,56fr)]"), true)
 check(nav.includes("inert={!visible}"), true)
+// CTA-aware auto-hide (scoped to <main>, button-sized CTAs only) + progressive glass backdrop
+for (const needle of [
+  "IntersectionObserver",
+  "MutationObserver",
+  "usePathname",
+  'getElementById("main-content")',
+  "CTA_THRESHOLD = 0.15",
+  "MIN_CTA_HEIGHT = 38",
+  "[data-bottom-nav]",
+  "useState(true)",
+  "sticky-blur",
+  "motion-reduce:transition-none",
+  "pointer-events-none fixed inset-x-0 bottom-0 z-40",
+])
+  check(nav.includes(needle), true)
+const stickyCss = readFileSync("app/globals.css", "utf8")
+for (const needle of [
+  ".sticky-blur {",
+  "backdrop-filter: blur(18px) saturate(150%)",
+  "-webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 1) 0%",
+])
+  check(stickyCss.includes(needle), true)
 const home = readFileSync("app/page.tsx", "utf8")
 check(home.includes("pb-12 pt-4"), true)
 check(readFileSync("app/admin/leads/page.tsx", "utf8").includes("index: false"), true)
