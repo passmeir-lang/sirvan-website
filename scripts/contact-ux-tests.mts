@@ -208,7 +208,7 @@ for (const name of ["تماس فوری", "واتساپ", "call-click-bottom-nav"
   check(nav.includes(name), true)
 check(nav.includes("window.scrollY"), false)
 check(nav.includes("grid-cols-5"), false)
-check(nav.includes("grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]"), true)
+check(nav.includes("grid-cols-[minmax(0,44fr)_minmax(0,56fr)]"), true)
 check(nav.includes("inert={!visible}"), true)
 const home = readFileSync("app/page.tsx", "utf8")
 check(home.includes("pb-12 pt-4"), true)

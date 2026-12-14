@@ -9,72 +9,104 @@ import { HomeHeading } from "./HomeHeading"
 const photo = getPhoto("audi-electric-new-2026") ?? heroPhoto
 
 /**
- * «خدمات ما» on the dark homepage: split card (copy + softly blended real photo) and a compact
- * list linking every service page. The light ServicesGrid stays in use on /services/.
+ * Services banner — last block of the dark showcase band (mockup). One dark card: the real
+ * photo fills the end side (~42%, left in RTL) and fades into the card through a wide
+ * horizontal gradient; the copy takes ~68% from the start side and overlaps the faded edge.
+ * Only the heading, a two-line description and a single-line outlined pill to /services/.
  */
 export function HomeServices() {
   return (
     <section
       id="khadamat"
       aria-labelledby="home-services-title"
-      className="scroll-mt-24 px-4 py-12 md:px-8 md:py-20"
+      className="scroll-mt-24 bg-[#0A0A0C] px-4 pb-10 pt-4 text-white md:px-8 md:pb-14 md:pt-6"
     >
       <div className="mx-auto max-w-page">
-        <div className="relative grid min-h-[15rem] grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] overflow-hidden rounded-2xl border border-white/10 bg-[#151518] md:min-h-[20rem] md:grid-cols-2">
-          <div className="relative z-10 flex flex-col justify-center p-4 sm:p-6 md:p-10">
-            <HomeHeading id="home-services-title" title="خدمات ما" />
-            <p className="mt-4 text-sm leading-7 text-[#A1A1AA] md:text-base md:leading-8">
-              حمل انواع خودروهای سبک و سنگین با کفی استاندارد و تجهیزات کامل
-            </p>
-            <Link
-              href="/services/"
-              className="mt-5 inline-flex min-h-11 w-fit max-w-full items-center gap-2 rounded-full border border-accent-500/70 px-4 text-sm font-bold text-white transition-colors hover:bg-accent-500 hover:text-[#0A0A0C]"
-            >
-              مشاهده همه خدمات
-              <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/khodrobar/"
-              className="mt-2 inline-flex min-h-11 w-fit items-center text-sm font-bold text-accent-500 underline-offset-4 hover:underline"
-            >
-              کفی خودروبر تهران
-            </Link>
-          </div>
-          <div className="relative">
+        <div
+          data-services-banner
+          className="relative flex min-h-[13.5rem] items-center overflow-hidden rounded-2xl border border-white/10 bg-[#141417] md:min-h-[19rem]"
+        >
+          <div className="absolute inset-y-0 end-0 w-[42%] md:w-[44%]">
             <SirvanImage
               photo={photo}
-              sizes="(min-width: 768px) 38rem, 40vw"
-              className="absolute inset-0 h-full w-full"
+              sizes="(min-width: 768px) 28rem, 45vw"
+              className="h-full w-full"
               imgClassName="h-full w-full object-cover"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#151518]/20 via-[#151518]/30 to-[#151518]"
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_left,#141417_0%,rgba(20,20,23,.85)_22%,rgba(20,20,23,.4)_58%,rgba(20,20,23,.08)_100%)]"
             />
           </div>
+          <div className="relative z-10 flex w-[68%] flex-col items-start gap-3 p-5 sm:w-[64%] md:w-[58%] md:gap-4 md:p-10">
+            <HomeHeading id="home-services-title" title="خدمات ما" />
+            <p className="text-sm leading-7 text-[#D4D4D8] md:text-base md:leading-8">
+              حمل انواع خودروهای سبک و سنگین با کفی استاندارد و تجهیزات کامل
+            </p>
+            <Link
+              href="/services/"
+              data-services-cta
+              className="mt-1 inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/20 bg-[#0A0A0C]/70 px-4 text-[13px] font-bold text-white transition-colors hover:border-accent-500 hover:text-accent-500 sm:text-sm"
+            >
+              مشاهده همه خدمات
+              <ChevronLeft className="h-4 w-4 shrink-0 text-accent-500" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
+      </div>
+    </section>
+  )
+}
 
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+/**
+ * First light section under the dark band: every service page as a light card (pre-redesign
+ * look), the copy that used to sit inside the «چرا سیروان؟» cells, and the /khodrobar/ link
+ * that moved out of the banner.
+ */
+export function HomeServiceList() {
+  return (
+    <section
+      aria-labelledby="home-service-list-title"
+      className="bg-white px-4 py-12 text-primary-900 md:px-8 md:py-16"
+    >
+      <div className="mx-auto max-w-page">
+        <HomeHeading
+          tone="light"
+          id="home-service-list-title"
+          title="خدمات خودروبر سیروان"
+          lead="شبانه‌روزی و حتی در تعطیلات، نزدیک‌ترین کفی آزاد به محل شما اعزام می‌شود. کفی استاندارد با مهاربند تسمه‌ای برای خودروهای دنده اتوماتیک، برقی و لوکس؛ وضعیت خودرو پیش از بارگیری ثبت می‌شود و برای حمل بین‌شهری بارنامه و بیمه‌نامه حمل صادر می‌شود. قیمت را پیش از اعزام اعلام می‌کنیم و از تماس تا تحویل، یک کارشناس مشخص پاسخگوی شماست."
+        />
+        <ul className="mt-8 grid items-stretch gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(4,minmax(0,1fr))]">
           {orderedServices.map((s) => {
             const Icon = s.icon
             return (
-              <li key={s.slug}>
+              <li key={s.slug} className="min-w-0">
                 <Link
                   href={serviceHref(s)}
-                  className="flex h-full items-start gap-3 rounded-xl border border-white/10 bg-[#111114] p-4 transition-colors hover:border-accent-500/50"
+                  className="flex h-full items-start gap-3 rounded-xl border border-primary-900/10 bg-white p-4 shadow-ambient transition duration-300 hover:-translate-y-0.5 hover:border-primary-900/20 hover:shadow-raised motion-reduce:transform-none"
                 >
-                  <Icon className="mt-1 h-5 w-5 shrink-0 text-accent-500" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-100 text-accent-700">
+                    <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
                   <span className="min-w-0">
-                    <span className="block font-bold text-white">{s.title}</span>
-                    <span className="mt-1 line-clamp-2 block text-sm leading-6 text-[#A1A1AA]">
-                      {s.excerpt}
-                    </span>
+                    <span className="block font-bold text-primary-900">{s.title}</span>
+                    <span className="mt-1 line-clamp-2 block text-sm leading-6 text-primary-500">{s.excerpt}</span>
                   </span>
                 </Link>
               </li>
             )
           })}
         </ul>
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-1">
+          <Link href="/services/" className="inline-flex min-h-11 items-center gap-1 font-bold text-accent-700">
+            همه خدمات و شرایط هر سرویس
+            <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </Link>
+          <Link href="/khodrobar/" className="inline-flex min-h-11 items-center gap-1 font-bold text-accent-700">
+            کفی خودروبر تهران
+            <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   )

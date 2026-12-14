@@ -134,23 +134,23 @@ export function StartingPrices({
 
   const dark = tone === "dark"
   return (
-    <dl className={cn("grid grid-cols-2 gap-2", className)}>
+    <dl className={cn("grid grid-cols-[repeat(2,minmax(0,1fr))] items-stretch gap-2", className)}>
       {items.map((item) => (
         <div
           key={item.label}
           className={cn(
-            "relative rounded-xl p-3",
+            "relative h-full min-w-0 rounded-xl px-2 py-3 sm:p-3",
             dark ? "border border-white/10 bg-white/5" : "border border-primary-900/10 bg-white",
           )}
         >
-          <dt className={cn("text-xs", dark ? "text-white/60" : "text-primary-500")}>
+          <dt className={cn("whitespace-nowrap text-[clamp(10px,2.75vw,12px)]", dark ? "text-white/60" : "text-primary-500")}>
             <Link href={item.href} className="after:absolute after:inset-0 after:rounded-xl hover:underline">
               {item.label}
             </Link>
           </dt>
           <dd
             className={cn(
-              "mt-1 text-base font-black",
+              "mt-1 whitespace-nowrap text-[clamp(11.5px,3.3vw,16px)] font-black",
               dark ? "text-accent-500" : "text-primary-900",
             )}
           >

@@ -7,10 +7,14 @@ import { site, telLink } from "@/config/site"
 import { heroPhoto } from "@/content/gallery"
 import { cn } from "@/lib/utils"
 
+/**
+ * Short micro-labels so all three sit on exactly one line in equal columns; the full
+ * «بیمه و بارنامه رسمی» wording stays in TrustBadges and the light sections below.
+ */
 const TRUST = [
   { icon: Clock, label: "۲۴ ساعته" },
   { icon: Truck, label: "کفی مجهز" },
-  { icon: ShieldCheck, label: "بیمه و بارنامه رسمی" },
+  { icon: ShieldCheck, label: "بیمه‌نامه حمل" },
 ]
 
 /**
@@ -79,7 +83,7 @@ export function Hero({ prices }: { prices: PriceModel }) {
                 className="flex min-h-[52px] w-full items-center gap-3 rounded-full bg-accent-500 px-5 py-3 font-black text-[#0A0A0C] shadow-[0_10px_28px_rgba(245,166,35,.25)] transition-colors hover:bg-accent-600"
               >
                 <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span className="flex-1 text-center text-[15px] leading-6 sm:text-base">
+                <span className="flex-1 whitespace-nowrap text-center text-[15px] leading-6 sm:text-base">
                   تماس فوری و درخواست خودروبر
                 </span>
                 <ChevronLeft className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -90,24 +94,29 @@ export function Hero({ prices }: { prices: PriceModel }) {
                 className="flex min-h-[52px] w-full items-center gap-3 rounded-full border border-white/25 px-5 py-3 font-bold text-white transition-colors hover:border-accent-500 hover:text-accent-500"
               >
                 <Calculator className="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span className="flex-1 text-center text-[15px] leading-6 sm:text-base">
+                <span className="flex-1 whitespace-nowrap text-center text-[15px] leading-6 sm:text-base">
                   محاسبه آنلاین هزینه حمل
                 </span>
                 <ChevronLeft className="h-5 w-5 shrink-0" aria-hidden="true" />
               </Link>
             </div>
 
-            <ul className="mt-6 grid grid-cols-3 border-t border-white/10 pt-5">
+            <ul
+              data-hero-trust
+              className="mt-6 grid grid-cols-[repeat(3,minmax(0,1fr))] items-stretch border-t border-white/10 pt-5"
+            >
               {TRUST.map(({ icon: Icon, label }, i) => (
                 <li
                   key={label}
                   className={cn(
-                    "flex flex-col items-center gap-2 px-1 text-center",
+                    "flex h-full min-w-0 flex-col items-center gap-2 px-1 text-center",
                     i > 0 && "border-s border-white/10",
                   )}
                 >
                   <Icon className="h-6 w-6 text-accent-500" strokeWidth={1.75} aria-hidden="true" />
-                  <span className="text-[13px] font-bold leading-5 text-white">{label}</span>
+                  <span className="whitespace-nowrap text-[clamp(12px,3.5vw,14px)] font-bold leading-5 text-white">
+                    {label}
+                  </span>
                 </li>
               ))}
             </ul>
