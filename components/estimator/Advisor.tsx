@@ -19,31 +19,6 @@ type QuestionId =
   | "longDistance"
   | "dealer"
 
-const QUESTIONS: Array<{ id: QuestionId; text: string; hint?: string }> = [
-  { id: "starts", text: "خودرو روشن می‌شود و حرکت می‌کند؟" },
-  { id: "offroad", text: "خودرو در گل، برف، کانال یا خارج از جاده گیر کرده؟" },
-  { id: "accident", text: "خودرو تصادف کرده یا آسیب بدنه جدی دارد؟" },
-  {
-    id: "lockedWheels",
-    text: "چرخ‌ها قفل شده یا فرمان قفل است؟",
-    hint: "مثلاً ترمز دستی گیر کرده یا دنده پارک آزاد نمی‌شود",
-  },
-  { id: "automatic", text: "گیربکس اتوماتیک است؟" },
-  { id: "electric", text: "خودرو برقی یا هیبریدی است؟" },
-  {
-    id: "lowClearance",
-    text: "ارتفاع خودرو از زمین کم است؟",
-    hint: "اسپرتی، کیت بدنه، کف‌خواب",
-  },
-  { id: "luxury", text: "خودرو لوکس، کلاسیک یا کم‌یاب است؟" },
-  { id: "longDistance", text: "جابه‌جایی بین‌شهری یا مسافت طولانی است؟" },
-  {
-    id: "dealer",
-    text: "تحویل به نمایندگی یا خریدار است؟",
-    hint: "خودروی صفر یا فروخته‌شده",
-  },
-]
-
 export type AdvisorResult = {
   serviceId: EstimatorServiceId
   reason: string
@@ -118,102 +93,95 @@ export type AdvisorProps = {
   onRecommend: (result: AdvisorResult) => void
 }
 
+const SITUATION_BUTTON_CLASS =
+  "min-h-12 w-full rounded-xl border border-primary-900/12 bg-white px-3.5 py-2.5 text-start text-xs sm:text-sm font-bold text-primary-900 transition hover:border-accent-500 hover:bg-accent-100/40 active:scale-[0.99]"
+
 /**
- * راهنمای هوشمند انتخاب سرویس — چند سوال کوتاه بله/خیر، سپس توصیه
- * امن‌ترین سرویس با دلیل فنی و اعتمادساز.
+ * تریاژ هوشمند یک‌لمسی — کاربر وضعیت خودرو را با یک لمس انتخاب می‌کند و
+ * امن‌ترین سرویس با دلیل فنی و صادقانه بلافاصله نمایش داده می‌شود.
  */
 export function Advisor({ onRecommend }: AdvisorProps) {
   const config = usePricingConfig()
-  const [index, setIndex] = useState(0)
-  const [answers, setAnswers] = useState<Partial<Record<QuestionId, boolean>>>({})
   const [result, setResult] = useState<AdvisorResult | null>(null)
-
-  function answer(value: boolean) {
-    const q = QUESTIONS[index]
-    const next = { ...answers, [q.id]: value }
-    setAnswers(next)
-    if (index + 1 >= QUESTIONS.length) {
-      setResult(adviseService(next))
-    } else {
-      setIndex(index + 1)
-    }
-  }
-
-  function reset() {
-    setIndex(0)
-    setAnswers({})
-    setResult(null)
-  }
 
   if (result) {
     const model = findService(config.services, result.serviceId)
     return (
-      <div className="animate-step-in rounded-3xl border border-success-600/30 bg-primary-800 p-5">
-        <p className="flex items-center gap-2 text-xs font-bold text-success-100">
+      <div
+        className="animate-step-in rounded-2xl border border-success-600/30 bg-success-100/50 p-4"
+        role="status"
+        aria-live="polite"
+      >
+        <p className="flex items-center gap-1.5 text-xs font-bold text-success-800">
           <Sparkles className="h-4 w-4" aria-hidden="true" />
           سرویس پیشنهادی برای شرایط شما
         </p>
-        <h3 className="mt-2 text-lg font-black text-surface">
+        <h3 className="mt-2 text-base font-black text-primary-900">
           {model?.title ?? "سرویس پیشنهادی"}
         </h3>
-        <p className="mt-2 text-sm leading-7 text-primary-300">{result.reason}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <p className="mt-1.5 text-xs sm:text-sm leading-6 text-primary-700">{result.reason}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => onRecommend(result)}
-            className="flex min-h-12 items-center gap-2 rounded-full bg-accent-500 px-6 text-sm font-black text-primary-900 transition hover:bg-accent-600 active:scale-95"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-500 px-5 text-xs sm:text-sm font-black text-[#0A0A0C] transition hover:bg-accent-600"
           >
-            محاسبه قیمت همین سرویس
+            انتخاب همین سرویس
             <ArrowRight className="h-4 w-4 rotate-180" aria-hidden="true" />
           </button>
           <button
             type="button"
-            onClick={reset}
-            className="flex min-h-12 items-center gap-1.5 rounded-full px-4 text-xs font-bold text-primary-300 transition hover:text-surface"
+            onClick={() => setResult(null)}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-primary-500 hover:text-primary-900"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            شروع دوباره
+            تغییر وضعیت
           </button>
         </div>
       </div>
     )
   }
 
-  const q = QUESTIONS[index]
   return (
-    <div className="animate-step-in rounded-3xl border border-primary-700 bg-primary-800 p-5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-bold text-accent-100/80">راهنمای انتخاب سرویس</p>
-        <p className="ltr-numbers text-xs font-bold text-primary-300">
-          {index + 1} / {QUESTIONS.length}
-        </p>
-      </div>
-      {/* نوار پیشرفت */}
-      <div
-        className="mt-3 h-1.5 overflow-hidden rounded-full bg-primary-700"
-        aria-hidden="true"
-      >
-        <div
-          className="h-full rounded-full bg-accent-500 transition-all duration-300"
-          style={{ width: `${((index + 1) / QUESTIONS.length) * 100}%` }}
-        />
-      </div>
-      <h3 className="mt-4 text-base font-black leading-8 text-surface">{q.text}</h3>
-      {q.hint ? <p className="mt-1 text-xs text-primary-300">{q.hint}</p> : null}
-      <div className="mt-4 grid grid-cols-2 gap-2">
+    <div className="animate-step-in rounded-2xl border border-primary-900/10 bg-surface p-4">
+      <h3 className="text-sm font-black text-primary-900 sm:text-base">
+        وضعیت خودروی شما کدام است؟
+      </h3>
+      <div className="mt-3 grid gap-2">
         <button
           type="button"
-          onClick={() => answer(true)}
-          className="min-h-12 rounded-2xl border border-primary-600 bg-primary-900 text-sm font-bold text-surface transition hover:border-accent-500/60 active:scale-95"
+          onClick={() => setResult(adviseService({ starts: false, automatic: true }))}
+          className={SITUATION_BUTTON_CLASS}
         >
-          بله
+          خودرو اتوماتیک یا برقی است و روشن نمی‌شود
         </button>
         <button
           type="button"
-          onClick={() => answer(false)}
-          className="min-h-12 rounded-2xl border border-primary-600 bg-primary-900 text-sm font-bold text-surface transition hover:border-accent-500/60 active:scale-95"
+          onClick={() => setResult(adviseService({ accident: true, lockedWheels: true }))}
+          className={SITUATION_BUTTON_CLASS}
         >
-          خیر
+          تصادف کرده یا چرخ / فرمان قفل شده است
+        </button>
+        <button
+          type="button"
+          onClick={() => setResult(adviseService({ offroad: true }))}
+          className={SITUATION_BUTTON_CLASS}
+        >
+          در گل، برف، جدول یا رمپ گیر کرده است
+        </button>
+        <button
+          type="button"
+          onClick={() => setResult(adviseService({ starts: false }))}
+          className={SITUATION_BUTTON_CLASS}
+        >
+          فقط استارت نمی‌خورد (مشکل باتری یا برق در محل)
+        </button>
+        <button
+          type="button"
+          onClick={() => setResult(adviseService({ luxury: true, longDistance: true }))}
+          className={SITUATION_BUTTON_CLASS}
+        >
+          خودروی صفر، لوکس یا جابه‌جایی به شهر دیگر
         </button>
       </div>
     </div>

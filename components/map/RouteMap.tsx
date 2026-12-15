@@ -25,6 +25,10 @@ export type RouteMapProps = {
   onDropPin?: (lat: number, lon: number) => void
   /** جابه‌جایی مارکر با درگ — محاسبه لحظه‌ای مجدد */
   onMoveMarker?: (kind: "origin" | "destination", lat: number, lon: number) => void
+  /** خروج از حالت انتخاب نقطه — اگر داده شود، دکمه «انصراف» کنار دکمه تأیید نمایش داده می‌شود */
+  onCancelPin?: () => void
+  /** کلاس ارتفاع ظرف نقشه — پیش‌فرض h-60 sm:h-72 (مناسب کارت‌های فضای کاری روشن) */
+  heightClass?: string
   className?: string
 }
 
@@ -82,6 +86,8 @@ export function RouteMap({
   pinMode,
   onDropPin,
   onMoveMarker,
+  onCancelPin,
+  heightClass = "h-60 sm:h-72",
   className,
 }: RouteMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -182,8 +188,17 @@ export function RouteMap({
       })
     })
 
+    // ظرف نقشه ممکن است پنهان/نمایان شود یا اندازه‌اش تغییر کند (موبایل/دسکتاپ)؛
+    // بدون resize بوم WebGL اندازه قبلی را نگه می‌دارد و تایل‌ها بریده می‌شوند
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => map.resize())
+        : null
+    ro?.observe(containerRef.current)
+
     mapRef.current = map
     return () => {
+      ro?.disconnect()
       loadedRef.current = false
       originMarkerRef.current = null
       destMarkerRef.current = null
@@ -367,10 +382,12 @@ export function RouteMap({
   const pinText = pinMode ? MARKER_TEXT[pinMode] : ""
 
   return (
-    <div className={cn("relative", className)}>
+    // Height lives on the wrapper: MapLibre adds its own classes to the container, so the
+    // container's className must stay static or a re-render would strip them (e.g. pin mode).
+    <div className={cn("relative", heightClass, className)}>
       <div
         ref={containerRef}
-        className="h-80 w-full overflow-hidden rounded-3xl border border-primary-700 bg-primary-800 sm:h-96"
+        className="h-full w-full overflow-hidden rounded-2xl border border-primary-900/15 bg-surface"
         role="region"
         aria-label={
           pinMode
@@ -379,7 +396,7 @@ export function RouteMap({
         }
       />
       {mapError ? (
-        <div className="absolute inset-0 flex items-center justify-center rounded-3xl bg-primary-800 p-6 text-center text-xs font-bold leading-6 text-primary-300">
+        <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-surface p-6 text-center text-xs font-bold leading-6 text-primary-500">
           نمایش نقشه روی این مرورگر ممکن نشد. از جست‌وجوی نشانی یا «موقعیت من» استفاده
           کنید.
         </div>
@@ -389,7 +406,7 @@ export function RouteMap({
         <>
           {/* سنجاق ثابت وسط نقشه — نوک سنجاق دقیقاً روی مرکز است */}
           <div
-            className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-full flex-col items-center"
+            className="pointer-events-none absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-full flex-col items-center"
             aria-hidden="true"
           >
             <span
@@ -412,20 +429,32 @@ export function RouteMap({
             </svg>
           </div>
 
-          <div className="absolute inset-x-3 bottom-3 flex flex-col items-stretch gap-2 sm:inset-x-auto sm:left-1/2 sm:w-96 sm:-translate-x-1/2">
+          <div className="absolute inset-x-3 bottom-3 z-10 flex flex-col items-stretch gap-2 sm:inset-x-auto sm:left-1/2 sm:w-96 sm:-translate-x-1/2">
             <p
-              className="rounded-2xl bg-primary-900/90 px-4 py-2 text-center text-xs font-bold leading-5 text-surface shadow-overlay backdrop-blur"
+              className="rounded-2xl bg-[#141417]/90 px-4 py-2 text-center text-xs font-bold leading-5 text-white shadow-overlay backdrop-blur"
               aria-live="polite"
             >
               {centerLabel ?? "نقشه را جابه‌جا کنید تا سنجاق روی محل دقیق قرار گیرد"}
             </p>
-            <button
-              type="button"
-              onClick={confirmCenter}
-              className="min-h-12 rounded-2xl bg-accent-500 px-5 text-sm font-black text-primary-950 shadow-raised transition hover:bg-accent-600 active:scale-[0.98]"
-            >
-              تأیید این نقطه به‌عنوان {pinText}
-            </button>
+            <div className="flex items-stretch gap-2">
+              <button
+                type="button"
+                onClick={confirmCenter}
+                className="min-h-12 flex-1 rounded-2xl bg-accent-500 px-4 text-sm font-black text-[#0A0A0C] shadow-raised transition hover:bg-accent-600 active:scale-[0.98]"
+              >
+                تأیید این نقطه به‌عنوان {pinText}
+              </button>
+              {onCancelPin ? (
+                <button
+                  type="button"
+                  onClick={onCancelPin}
+                  aria-label={`انصراف از انتخاب ${pinText}`}
+                  className="min-h-12 rounded-2xl border border-white/15 bg-[#141417]/90 px-4 text-xs font-bold text-white shadow-raised backdrop-blur transition hover:bg-[#1E212A]"
+                >
+                  انصراف
+                </button>
+              ) : null}
+            </div>
           </div>
         </>
       ) : null}
