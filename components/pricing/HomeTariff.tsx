@@ -103,7 +103,7 @@ export function HomeTariff({ initial }: { initial: PriceModel }) {
             href="/pricing/"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary-900/20 px-6 font-bold text-primary-900 transition-colors hover:border-accent-700 hover:text-accent-700"
           >
-            جدول کامل قیمت‌ها و تعرفه‌ها
+            قیمت کفی خودروبر و جدول کامل تعرفه‌ها
             <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
         </div>

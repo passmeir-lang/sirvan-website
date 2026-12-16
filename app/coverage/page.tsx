@@ -14,8 +14,8 @@ import { itemListSchema } from "@/lib/schema"
 import { cities, coverageAreas, childAreas } from "@/content/cities"
 
 export const metadata: Metadata = pageMetadata({
-  title: "مناطق خودروبر تهران و اطراف | هماهنگی اعزام سیروان",
-  description: "خودروبر در غرب، شرق، شمال و جنوب تهران و شهرهای اطراف؛ بررسی دسترسی پارکینگ، وضعیت خودرو و مقصد پیش از اعزام. تماس و درخواست هماهنگی حمل.",
+  title: "خودروبر در همه مناطق تهران و اطراف | اعزام کفی ۲۴ ساعته",
+  description: "اعزام کفی خودروبر به غرب، شرق، شمال و جنوب تهران و شهرهای اطراف؛ رسیدن معمولاً ۲۰ تا ۴۵ دقیقه بسته به ترافیک و محل. قیمت را پیش از تماس ببینید.",
   path: "/coverage/",
 })
 

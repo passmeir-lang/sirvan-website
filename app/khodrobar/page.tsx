@@ -19,8 +19,8 @@ import { SirvanImage } from "@/components/media/SirvanImage"
 import { captionFor, proofPhotos } from "@/content/gallery"
 
 export const metadata: Metadata = pageMetadata({
-  title: "کفی خودروبر تهران و بین‌شهری | حمل خودرو با کفی | سیروان",
-  description: "حمل خودرو با کفی خودروبر در تهران و بین‌شهری، شبانه‌روزی: خودروی لوکس، صفر، تصادفی، اسپرت و برقی با مهار از طوقه چرخ و وینچ هیدرولیک. برآورد آنلاین قیمت.",
+  title: "حمل خودرو با کفی | لوکس، صفر، تصادفی و برقی | سیروان",
+  description: "حمل خودرو با کفی در تهران و بین‌شهری: خودرو کامل روی کفی و با مهار از طوقه چرخ جابه‌جا می‌شود؛ نرخ هر کیلومتر در سایت است و قیمت قطعی پیش از اعزام اعلام می‌شود.",
   path: "/khodrobar/",
 })
 
@@ -158,6 +158,16 @@ export default function KhodrobarPage() {
             </Link>
           ))}
         </div>
+        <p className="mt-6 max-w-content text-sm text-primary-500">
+          برای حمل خودروهای سنگین و ماشین‌آلات، شرایط و تجهیزات را در صفحهٔ{" "}
+          <Link
+            href="/khodrobar/haml-mashinalat-va-khodro-sangin/"
+            className="font-bold text-accent-700 underline underline-offset-4"
+          >
+            خودروبر سنگین
+          </Link>{" "}
+          ببینید.
+        </p>
       </Section>
 
       <Section

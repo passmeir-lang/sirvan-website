@@ -2,7 +2,7 @@ import { CommentSection } from "@/components/comments/CommentSection"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, ExternalLink } from "lucide-react"
+import { ArrowLeft, Download, ExternalLink } from "lucide-react"
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs"
 import { CtaBand } from "@/components/shared/CtaBand"
 import { FaqAccordion } from "@/components/shared/FaqAccordion"
@@ -109,6 +109,19 @@ export default async function BlogPostPage({ params }: Props) {
           زمان مطالعه: {faDigits(String(post.readingMinutes))} دقیقه
         </p>
         <p className="mt-6 text-lg text-primary-500">{post.excerpt}</p>
+        {post.download && (
+          <div className="mt-6 flex flex-col items-start gap-2 rounded-xl border border-primary-900/10 bg-surface p-5">
+            <a
+              href={post.download.file}
+              download
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent-500 px-6 py-3 font-black text-primary-900 transition-colors hover:bg-accent-600"
+            >
+              <Download className="h-5 w-5 shrink-0" aria-hidden="true" />
+              {post.download.label}
+            </a>
+            {post.download.note && <p className="text-sm text-primary-500">{post.download.note}</p>}
+          </div>
+        )}
 
         {leadPhoto && (
           <PhotoFigure

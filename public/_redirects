@@ -7,3 +7,7 @@
 # صفحه خدمت کفی به پیلار اختصاصی منتقل شد
 /services/khodrobar/ /khodrobar/ 301
 /services/khodrobar /khodrobar/ 301
+
+# سرویس حمل موتورسیکلت در 5f27a63 حذف شد؛ URL ایندکس‌شده (۱۳۹ ایمپرشن) به فهرست خدمات می‌رود
+/services/haml-motorsiklet/ /services/ 301
+/services/haml-motorsiklet /services/ 301

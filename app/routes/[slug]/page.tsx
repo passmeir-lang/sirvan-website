@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: from
       ? inclusive
         ? `${route.title} | ${from}، ${route.priceIncludesShort}`
-        : `${route.title} با کفی | از ${from}`
+        : `${route.seoTitle ?? route.title} با کفی | از ${from}`
       : route.metaTitle,
     description: from
       ? inclusive
@@ -157,6 +157,38 @@ export default async function RoutePage({ params }: Props) {
           </div>
         </Section>
       )}
+      {route.extraSections?.map((sec, i) => (
+        <Section key={sec.heading} title={sec.heading} tone={i % 2 === 0 ? "soft" : undefined}>
+          <div className="max-w-content space-y-4 text-primary-500">
+            {sec.paragraphs.map((p) => (
+              <p key={p.slice(0, 24)}>{p}</p>
+            ))}
+          </div>
+          {sec.list && sec.list.length > 0 && (
+            <ul className="mt-4 grid max-w-content gap-3">
+              {sec.list.map((item) => (
+                <li key={item.slice(0, 24)} className="flex items-start gap-3">
+                  <Check className="mt-1 h-5 w-5 shrink-0 text-success-600" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {sec.links && sec.links.length > 0 && (
+            <p className="mt-6 flex flex-wrap gap-4">
+              {sec.links.map((l) => (
+                <Link
+                  key={l.href + l.label}
+                  href={l.href}
+                  className="font-bold text-accent-700 underline underline-offset-4"
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </p>
+          )}
+        </Section>
+      ))}
       {/* روند واقعی سفارش بین‌شهری — از قواعد موتور قیمت (pricing/document-fees.ts) */}
       <Section
         title={`از برآورد تا تحویل در مسیر ${route.destination}`}

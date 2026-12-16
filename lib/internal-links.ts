@@ -99,7 +99,7 @@ export function anchorFor(target: LinkTarget, sourceKey: string): string {
 
 function serviceAnchors(slug: string, title: string): string[] {
   if (slug === "khodrobar")
-    return ["کفی خودروبر تهران", "حمل خودرو با کفی", "خودروبر کفی شبانه‌روزی"]
+    return ["حمل خودرو با کفی خودروبر", "حمل خودرو با کفی", "انواع حمل خودرو با کفی"]
   if (slug === "haml-beynshahri")
     return ["حمل خودرو بین‌شهری", "خودروبر بین‌شهری از تهران", "ارسال خودرو به شهرستان"]
   if (slug === "expert-flatbed")
@@ -249,6 +249,17 @@ const toolTargets: LinkTarget[] = [
     ],
     serviceSlugs: ["khodrobar", "haml-beynshahri", "expert-flatbed"],
     geo: [],
+  },
+  {
+    kind: "tool",
+    slug: "home",
+    href: "/",
+    title: "کفی خودروبر تهران",
+    blurb: "قیمت کفی خودروبر تهران پیش از تماس و اعزام شبانه‌روزی.",
+    cluster: "flatbed",
+    anchors: ["کفی خودروبر تهران", "خودروبر تهران"],
+    serviceSlugs: ["khodrobar", "emdad-khodro", "yadak-kesh"],
+    geo: ["tehran"],
   },
 ]
 

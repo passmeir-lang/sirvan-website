@@ -60,8 +60,12 @@ export const tehranGuides: BlogPost[] = [
         ],
         "links": [
           {
-            "label": "راهنمای تعرفه و عوامل هزینه",
+            "label": "قیمت کفی خودروبر تهران",
             "href": "/pricing/"
+          },
+          {
+            "label": "خودروبر تهران",
+            "href": "/"
           }
         ]
       },

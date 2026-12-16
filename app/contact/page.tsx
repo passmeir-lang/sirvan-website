@@ -11,8 +11,8 @@ import { JsonLd } from "@/components/seo/JsonLd"
 import { webPageSchema } from "@/lib/schema"
 
 export const metadata: Metadata = pageMetadata({
-  title: "تماس با ما | خودروبر سیروان",
-  description: "تماس با خودروبر سیروان — پاسخگویی شبانه‌روزی برای امداد خودرو و حمل خودرو در تهران و سراسر کشور.",
+  title: "تماس با خودروبر سیروان | ۰۹۱۰۲۵۵۷۰۹۲ | پاسخگویی ۲۴ ساعته",
+  description: "تماس تلفنی و واتساپ با خودروبر سیروان، شبانه‌روزی: کفی خودروبر، یدک‌کش و امداد خودرو در تهران و حمل خودرو بین‌شهری. شماره تماس: ۰۹۱۰۲۵۵۷۰۹۲",
   path: "/contact/",
 })
 

@@ -144,7 +144,7 @@ export default function HomePage() {
                 href="/pricing/"
                 className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary-900/20 px-6 py-2.5 font-bold text-primary-900 transition-colors hover:border-accent-700 hover:text-accent-700"
               >
-                تعرفه‌ها
+                قیمت کفی خودروبر
               </Link>
             </div>
             <p className="flex items-center gap-2 text-xs text-primary-500">

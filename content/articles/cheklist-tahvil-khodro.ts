@@ -7,19 +7,22 @@ import type { BlogPost } from "../blog"
 export const cheklistTahvilKhodro: BlogPost = {
   slug: "cheklist-tahvil-khodro",
   title: "چک لیست تحویل خودرو؛ قدم به قدم پیش از امضا",
-  metaTitle: "چک لیست تحویل خودرو هنگام خرید | قدم به قدم پیش از امضا",
+  metaTitle: "چک لیست تحویل خودرو (نسخه PDF قابل چاپ) | پیش از امضا",
   metaDescription:
-    "چک لیست تحویل خودرو هنگام خرید در هشت دسته: مدارک، بدنه و رنگ، موتور و گیربکس، شاسی، برق، اقلام تحویل، خودروی وارداتی و لحظه امضا؛ برای خودروی صفر و کارکرده.",
+    "چک لیست تحویل خودرو هنگام خرید در پنج دسته: مدارک، بدنه و رنگ، موتور و گیربکس، شاسی و برق؛ همراه با نسخه PDF قابل چاپ برای روز تحویل خودروی صفر و کارکرده.",
   h1: "چک لیست تحویل خودرو؛ هر چیزی که باید پیش از امضا ببینید",
   excerpt:
     "یک چک لیست عملیاتی که می‌توانید همان روز تحویل دستتان بگیرید: هشت دسته، ده‌ها نقطه‌ی بازرسی و ترتیبی که جلوی جا افتادن موارد مهم را می‌گیرد.",
   cluster: "کفی خودروبر",
   publishDate: "2026-08-11",
+  dateModified: "2026-12-16",
   readingMinutes: 17,
   relatedService: "khodrobar",
   conversionCta: { variant: "delivery", afterSections: [0, 5] },
+  download: { file: "/downloads/cheklist-tahvil-khodro.pdf", label: "دانلود نسخهٔ PDF قابل چاپ چک لیست", note: "فایل PDF در اندازهٔ A4؛ پرینت بگیرید و روز تحویل همراه ببرید." },
   ctaTitle: "چک لیست را کارشناس ما برایتان پر کند",
   relatedPosts: [
+    "checklist-tahvil-khodro-be-khodrobar",
     "chera-ghabl-az-tahvil-karshenasi",
     "tahvil-khodro-sefr-az-nemayandegi",
     "eshtebahat-rayej-tahvil-khodro",
@@ -37,6 +40,7 @@ export const cheklistTahvilKhodro: BlogPost = {
   sections: [
     {
       heading: "پیش از رفتن: چهار کاری که از خانه انجام می‌دهید",
+      links: [{ label: "کارشناسی خودرو صفر در نمایندگی", href: "/expert/zero-km-inspection/" }, { label: "چک‌لیست سپردن خودرو به خودروبر", href: "/blog/checklist-tahvil-khodro-be-khodrobar/" }],
       paragraphs: [
         "کیفیت تحویل، پیش از رسیدن به محل تعیین می‌شود. چند کار ساده قبل از حرکت، احتمال اشتباه را به شدت کم می‌کند.",
       ],
