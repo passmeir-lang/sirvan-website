@@ -32,7 +32,7 @@ export function migrateConfig(raw: unknown): PricingConfig {
     ...base,
     ...stored,
     schemaVersion: SCHEMA_VERSION,
-    flatbedPricingVersion: 2,
+    flatbedPricingVersion: 3,
     general: { ...base.general, ...(stored.general ?? {}) },
     insurance: {
       ...base.insurance,
@@ -248,9 +248,12 @@ function mergeServices(
   // فقط میدان‌های قیمت کفی و بخش حمل همراه با کارشناس، یک بار برگردانده می‌شوند.
   // نام، توضیح، نمایش، سایر خدمات و ویرایش‌های بعدی مالک محفوظ می‌مانند.
   // v2 (owner-confirmed 2026-12): kafi/expert 55k per km, intercity 45k per km,
-  // yadak union rate 1.6M + 60k. Applied once to stored services; after the next
-  // admin save (which persists flatbedPricingVersion 2) owner edits are left alone.
-  if ((stored.flatbedPricingVersion ?? 0) < 2) {
+  // yadak union rate 1.6M + 60k.
+  // v3 (owner-confirmed 2026-12, updated reference sheet): kafi/expert-flatbed
+  // base 4.5M + 100k per km, independent of the 5 yadak tow-truck groups.
+  // intercity/yadak values unchanged from v2. Applied once to stored services; after the next
+  // admin save (which persists flatbedPricingVersion 3) owner edits are left alone.
+  if ((stored.flatbedPricingVersion ?? 0) < 3) {
     for (const service of merged) {
       if (!["kafi", "expert-flatbed", "intercity", "yadak"].includes(service.id)) continue
       const reference = base.services.find((s) => s.id === service.id)

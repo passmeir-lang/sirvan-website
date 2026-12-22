@@ -13,3 +13,7 @@ backups/
 # Build-time live pricing snapshot (scripts/fetch-live-pricing.mjs)
 .pricing-snapshot.json
 .pricing-snapshot.json.tmp
+
+# Reference tariff source photos — keep untracked/excluded (per owner instruction)
+1000054302.jpg
+photo_2026-12-14_02-23-06.jpg

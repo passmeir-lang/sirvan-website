@@ -55,9 +55,9 @@ export const defaultGeneral: GeneralSettings = {
   currency: "تومان",
 
   // نرخ تأییدشدهٔ مالک (۱۴۰۵/۰۹): کفی داخل تهران ۵۵ هزار، بین‌شهری ۴۵ هزار، حداقل فاکتور حمل ۳٫۵ میلیون
-  cityPerKm: 55_000,
+  cityPerKm: 100_000,
   intercityPerKm: 45_000,
-  minimumCharge: 3_500_000,
+  minimumCharge: 4_500_000,
   maxDistanceKm: 1_500,
 
   nightCoefficient: 1.25,
@@ -111,9 +111,9 @@ export const defaultServices: ServiceDefinition[] = [
     title: "کفی خودروبر",
     description: "امن‌ترین روش حمل — خودرو کاملاً روی کفی، بدون تماس با جاده",
     href: "/khodrobar/",
-    basePrice: 3_500_000,
-    perKm: 55_000,
-    minPrice: 3_500_000,
+    basePrice: 4_500_000,
+    perKm: 100_000,
+    minPrice: 4_500_000,
     maxPrice: 0,
     coefficient: 1,
     visible: true,
@@ -137,9 +137,9 @@ export const defaultServices: ServiceDefinition[] = [
     title: "همراه با کارشناس",
     description: "کفی خودروبر + کارشناس خودرو — خودرو پیش از حمل کارشناسی و مستند می‌شود",
     href: "/services/expert-flatbed/",
-    basePrice: 3_500_000,
-    perKm: 55_000,
-    minPrice: 3_500_000,
+    basePrice: 4_500_000,
+    perKm: 100_000,
+    minPrice: 4_500_000,
     maxPrice: 0,
     coefficient: 1,
     visible: true,
@@ -1224,7 +1224,7 @@ export const defaultYadakKesh: YadakKeshRules = {
 export function createDefaultConfig(): PricingConfig {
   return structuredClone({
     schemaVersion: SCHEMA_VERSION,
-    flatbedPricingVersion: 2,
+    flatbedPricingVersion: 3,
     updatedAt: new Date(0).toISOString(),
     label: "پیش‌فرض کارخانه",
     general: defaultGeneral,

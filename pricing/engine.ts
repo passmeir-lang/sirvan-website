@@ -21,6 +21,7 @@ import {
   CAP_INCLUDES_SEPARATE_SERVICES,
   TEHRAN_LOCAL_PRICE_CAP,
   tehranCapApplies,
+  tehranLocalTransportCap,
 } from "./local-rules"
 import { compareTariffWithDistance, lookupCityTariff } from "./tariff-table"
 import type { TripScope } from "./trip-scope"
@@ -255,7 +256,7 @@ export function estimate(
   }
 
   result.tripScope = tripScope
-  applyTehranCap(result, service.id, tripScope, config.general.currency)
+  applyTehranCap(result, service.id, tripScope, config.general.currency, request.distanceKm)
 
   return result
 }
@@ -274,8 +275,9 @@ export function applyTehranCap(
   serviceId: string,
   scope: TripScope,
   currency: string,
+  distanceKm: number = 0,
 ): void {
-  const cap = TEHRAN_LOCAL_PRICE_CAP
+  const cap = tehranLocalTransportCap(distanceKm)
   const eligible = tehranCapApplies(serviceId, scope)
   const base = {
     eligible,

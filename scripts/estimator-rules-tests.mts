@@ -303,7 +303,7 @@ check(capped > 0, "سقف در ترکیب‌های گران واقعاً اعم�
   const r = run({
     serviceId: "yadak",
     distanceKm: 90,
-    vehicleModelId: "samand",
+    vehicleModelId: "sonata",
     tripScope: "tehran-local",
     selectedAddOns: [],
   })
