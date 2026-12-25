@@ -6,6 +6,7 @@ import type { BlogPost } from "../blog"
  */
 export const tahvilKhodroSefrNemayandegi: BlogPost = {
   slug: "tahvil-khodro-sefr-az-nemayandegi",
+  dateModified: "2026-12-23",
   title: "تحویل خودرو صفر از نمایندگی با کارشناس و کفی؛ راهنمای کامل خریداران خودروی نو",
   metaTitle: "چک لیست تحویل خودرو صفر از نمایندگی | راهنمای خریدار — سیروان",
   metaDescription:
@@ -48,6 +49,8 @@ export const tahvilKhodroSefrNemayandegi: BlogPost = {
           label: "خدمت کارشناسی و تحویل خودرو صفر",
           href: "/khodrobar/tahvil-khodro-sefr-nemayandegi/",
         },
+        { label: "کارشناسی خودرو صفر در نمایندگی", href: "/expert/zero-km-inspection/" },
+        { label: "یدککش یا خودروبر کفی؟ کدام درست است", href: "/blog/yadak-kesh-ya-khodrobar-kafi/" },
       ],
     },
     {
@@ -130,6 +133,7 @@ export const tahvilKhodroSefrNemayandegi: BlogPost = {
           label: "برآورد آنلاین هزینه حمل",
           href: "/estimate/",
         },
+        { label: "چکلیست کامل تحویل خودرو", href: "/blog/cheklist-tahvil-khodro/" },
       ],
     },
     {

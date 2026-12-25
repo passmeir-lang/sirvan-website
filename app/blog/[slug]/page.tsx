@@ -166,6 +166,32 @@ export default async function BlogPostPage({ params }: Props) {
                 {p}
               </p>
             ))}
+            {section.table && (
+              <div className="mt-4 overflow-x-auto rounded-xl border border-primary-900/10">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="bg-surface">
+                      {section.table.headers.map((h) => (
+                        <th key={h} className="border-b border-primary-900/10 px-4 py-2 text-right font-black text-primary-900">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {section.table.rows.map((row, ri) => (
+                      <tr key={row.join("-") + ri} className="odd:bg-white even:bg-surface/50">
+                        {row.map((cell, ci) => (
+                          <td key={ci} className="border-b border-primary-900/5 px-4 py-2 text-right text-primary-500">
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
             {section.list && section.list.length > 0 && (
               <ul className="mt-4 list-disc space-y-2 pr-6 text-primary-500">
                 {section.list.map((item) => (
