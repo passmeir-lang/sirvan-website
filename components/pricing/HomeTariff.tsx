@@ -101,9 +101,9 @@ export function HomeTariff({ initial }: { initial: PriceModel }) {
           </Link>
           <Link
             href="/pricing/"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary-900/20 px-6 font-bold text-primary-900 transition-colors hover:border-accent-700 hover:text-accent-700"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-primary-900/20 px-6 text-center font-bold text-primary-900 transition-colors hover:border-accent-700 hover:text-accent-700 sm:w-auto"
           >
-            قیمت کفی خودروبر و جدول کامل تعرفه‌ها
+            جدول کامل تعرفه‌ها و قیمت کفی
             <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
         </div>

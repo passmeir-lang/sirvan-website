@@ -7,7 +7,7 @@
 
 import { useMemo, useState, type ReactNode } from "react"
 import dynamic from "next/dynamic"
-import { ArrowUpDown, ChevronDown, CircleHelp, Info, LoaderCircle, RotateCcw, Ruler } from "lucide-react"
+import { ArrowUpDown, ChevronDown, CircleHelp, Info, LoaderCircle, MapPin, RotateCcw, Ruler } from "lucide-react"
 
 import { servicesInCategory } from "@/pricing/service-tree"
 import { supportsInspection } from "@/pricing/services"
@@ -80,14 +80,14 @@ function ServiceCard({ svc, selected, currency, onPick }: { svc: ServiceDefiniti
       type="button"
       onClick={onPick}
       aria-pressed={selected ? "true" : "false"}
-      className={`min-w-0 rounded-2xl border p-3.5 text-start transition active:scale-[0.99] ${
+      className={`flex h-full min-w-0 flex-col rounded-2xl border p-3.5 text-start transition active:scale-[0.99] ${
         selected ? "border-accent-500 bg-accent-100/50 shadow-ambient" : "border-primary-900/12 bg-surface hover:border-primary-900/25 hover:bg-white"
       }`}
     >
-      <span className="flex flex-wrap items-center justify-between gap-1.5">
-        <span className="text-sm font-black text-primary-900">{svc.title}</span>
+      <span className="flex flex-col gap-1">
+        <span className="text-sm font-black leading-5 text-primary-900">{svc.title}</span>
         {svc.id === "kafi" ? (
-          <span className="rounded-full bg-accent-500/15 px-2 py-0.5 text-[10px] font-bold text-accent-700">پیشنهاد سیروان</span>
+          <span className="self-start rounded-full bg-accent-500/15 px-2 py-0.5 text-[10px] font-bold text-accent-700">پیشنهاد سیروان</span>
         ) : null}
       </span>
       <span className="mt-1 block text-[11px] font-bold text-primary-600">{`از ${faNum(svc.basePrice)} ${currency}`}</span>
@@ -107,6 +107,7 @@ export function Estimator() {
   const roadsideList = s.roadsideServices.length > 0 ? s.roadsideServices : servicesInCategory(s.config.services, "roadside")
   const activeServices = s.mode === "roadside" ? roadsideList : s.transportServices
   const hasSpecial = s.specialCategories.length > 0
+  const selectedService = activeServices.find((x) => x.id === s.serviceId) ?? null
 
   function pickMode(m: EstimatorMode) {
     s.setMode(m)
@@ -175,7 +176,7 @@ export function Estimator() {
                 onBack={() => s.setMode("transport")}
               />
             ) : (
-              <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2.5">
+              <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] items-stretch gap-2.5">
                 {activeServices.map((svc) => (
                   <ServiceCard key={svc.id} svc={svc} selected={svc.id === s.serviceId} currency={currency} onPick={() => s.selectService(svc.id)} />
                 ))}
@@ -241,10 +242,16 @@ export function Estimator() {
                 type="button"
                 onClick={() => { if (mapOpen) { s.setShowMap(false); s.setPinMode(null) } else s.setShowMap(true) }}
                 aria-expanded={mapOpen}
-                className="flex min-h-11 w-full items-center justify-between rounded-2xl border border-primary-900/12 bg-surface px-4 text-xs font-bold text-primary-900 sm:text-sm"
+                className="flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 border-accent-500/50 bg-accent-100/30 px-4 py-2.5 text-start transition hover:border-accent-500 hover:bg-accent-100/50 active:scale-[0.99]"
               >
-                انتخاب یا مشاهده مسیر روی نقشه
-                <ChevronDown className={`h-4 w-4 transition ${mapOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-500 text-[#0A0A0C]">
+                  <MapPin className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-black text-primary-900 sm:text-sm">انتخاب یا مشاهده مسیر روی نقشه</span>
+                  <span className="mt-0.5 block text-[11px] font-medium text-primary-600">مبدأ و مقصد را روی نقشه ببینید یا با انگشت جابهجا کنید</span>
+                </span>
+                <ChevronDown className={`h-4 w-4 shrink-0 text-primary-700 transition ${mapOpen ? "rotate-180" : ""}`} aria-hidden="true" />
               </button>
 
               {mapOpen ? (
@@ -305,6 +312,11 @@ export function Estimator() {
                       <Option key={o.id} selected={s.vehicle === o.id} label={o.label} hint={o.hint} onClick={() => s.setVehicle(o.id)} />
                     ))}
                   </div>
+                  {selectedService?.useCityTariff ? (
+                    <p className="text-[11px] leading-5 text-primary-500">
+                      نوع خودرو فقط جنبه اطلاعاتی دارد و روی قیمت کفی خودروبر تأثیری ندارد؛ قیمت از جدول تعرفه شهرها تعیین میشود.
+                    </p>
+                  ) : null}
                 </Field>
               ) : null}
 

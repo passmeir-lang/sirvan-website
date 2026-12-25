@@ -21,8 +21,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "آبسرد",
     province: "تهران",
-    basePrice: 7000000,
-    priceMax: 8000000,
+    basePrice: 17000000,
+    priceMax: 18000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -32,8 +32,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "آبعلی",
     province: "تهران",
-    basePrice: 8000000,
-    priceMax: 10000000,
+    basePrice: 18000000,
+    priceMax: 20000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -43,7 +43,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "احمدآباد مستوفی",
     province: "تهران",
-    basePrice: 4000000,
+    basePrice: 14000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -53,7 +53,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اسلامشهر",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -63,7 +63,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اندیشه",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -73,7 +73,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "باغستان",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -83,7 +83,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "باقرشهر",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -93,7 +93,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بومهن",
     province: "تهران",
-    basePrice: 6000000,
+    basePrice: 16000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -103,7 +103,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "تجریش",
     province: "تهران",
-    basePrice: 4000000,
+    basePrice: 14000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -113,7 +113,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "جوادآباد",
     province: "تهران",
-    basePrice: 6000000,
+    basePrice: 16000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -123,7 +123,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "حسن‌آباد",
     province: "تهران",
-    basePrice: 6000000,
+    basePrice: 16000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -133,7 +133,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "دماوند",
     province: "تهران",
-    basePrice: 7000000,
+    basePrice: 17000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -143,7 +143,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "رباط‌کریم",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -153,7 +153,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "رودهن",
     province: "تهران",
-    basePrice: 6000000,
+    basePrice: 16000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -163,7 +163,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ری",
     province: "تهران",
-    basePrice: 4000000,
+    basePrice: 14000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -173,7 +173,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شاهدشهر",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -183,7 +183,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شریف‌آباد",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -193,7 +193,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شهریار",
     province: "تهران",
-    basePrice: 6000000,
+    basePrice: 16000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -203,7 +203,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "صباشهر",
     province: "تهران",
-    basePrice: 6000000,
+    basePrice: 16000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -213,7 +213,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "صفادشت",
     province: "تهران",
-    basePrice: 6000000,
+    basePrice: 16000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -223,7 +223,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فردوسیه",
     province: "تهران",
-    basePrice: 6000000,
+    basePrice: 16000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -233,7 +233,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فرون‌آباد",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -243,7 +243,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فشم",
     province: "تهران",
-    basePrice: 7000000,
+    basePrice: 17000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -253,7 +253,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فیروزکوه",
     province: "تهران",
-    basePrice: 12000000,
+    basePrice: 28000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -263,7 +263,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قدس",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -273,7 +273,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قرچک",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -283,8 +283,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "لواسان",
     province: "تهران",
-    basePrice: 5000000,
-    priceMax: 6000000,
+    basePrice: 15000000,
+    priceMax: 16000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -294,7 +294,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ملارد",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -304,7 +304,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نسیم‌شهر",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -314,7 +314,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نصیرشهر",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -324,7 +324,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نمنک",
     province: "تهران",
-    basePrice: 7000000,
+    basePrice: 17000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "low",
@@ -335,7 +335,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "وحیدیه",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -345,7 +345,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ورامین",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -355,7 +355,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "پاکدشت",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -365,7 +365,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "پردیس",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -375,7 +375,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "پرند",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -385,7 +385,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "پیشوا",
     province: "تهران",
-    basePrice: 6000000,
+    basePrice: 16000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -395,7 +395,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "چهاردانگه",
     province: "تهران",
-    basePrice: 4000000,
+    basePrice: 14000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -405,7 +405,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "کهریزک",
     province: "تهران",
-    basePrice: 4000000,
+    basePrice: 14000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -415,7 +415,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "کیلان",
     province: "تهران",
-    basePrice: 6000000,
+    basePrice: 16000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -425,7 +425,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "گلتون",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "low",
@@ -436,7 +436,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "گلستان",
     province: "تهران",
-    basePrice: 5000000,
+    basePrice: 15000000,
     zone: "tehran-province",
     enabled: true,
     confidence: "high",
@@ -446,7 +446,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اهر",
     province: "آذربایجان شرقی",
-    basePrice: 18000000,
+    basePrice: 28000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -456,7 +456,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ایپک",
     province: "آذربایجان شرقی",
-    basePrice: 7000000,
+    basePrice: 17000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -467,7 +467,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "تبریز",
     province: "آذربایجان شرقی",
-    basePrice: 25000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -477,7 +477,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "توپراقلو",
     province: "آذربایجان شرقی",
-    basePrice: 23000000,
+    basePrice: 33000000,
     zone: "intercity",
     aliases: ["توبرقان"],
     enabled: true,
@@ -489,7 +489,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "جلفا",
     province: "آذربایجان شرقی",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -499,7 +499,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سراب",
     province: "آذربایجان شرقی",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -509,7 +509,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شبستر",
     province: "آذربایجان شرقی",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -519,7 +519,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "مراغه",
     province: "آذربایجان شرقی",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -529,8 +529,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "مرند",
     province: "آذربایجان شرقی",
-    basePrice: 25000000,
-    priceMax: 27000000,
+    basePrice: 35000000,
+    priceMax: 37000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -540,7 +540,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ملکان",
     province: "آذربایجان شرقی",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -550,7 +550,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "میانه",
     province: "آذربایجان شرقی",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -560,7 +560,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "هشترود",
     province: "آذربایجان شرقی",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -570,7 +570,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ارومیه",
     province: "آذربایجان غربی",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -580,7 +580,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بازرگان",
     province: "آذربایجان غربی",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -590,7 +590,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بوکان",
     province: "آذربایجان غربی",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -600,7 +600,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "تکاب",
     province: "آذربایجان غربی",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -610,7 +610,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "خوی",
     province: "آذربایجان غربی",
-    basePrice: 27000000,
+    basePrice: 37000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -620,7 +620,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سردشت",
     province: "آذربایجان غربی",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -630,7 +630,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سلوه",
     province: "آذربایجان غربی",
-    basePrice: 12000000,
+    basePrice: 22000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -641,7 +641,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شاهین‌دژ",
     province: "آذربایجان غربی",
-    basePrice: 23000000,
+    basePrice: 33000000,
     zone: "intercity",
     aliases: ["شاهین دژ"],
     enabled: true,
@@ -652,7 +652,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ماکو",
     province: "آذربایجان غربی",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -662,7 +662,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "مهاباد",
     province: "آذربایجان غربی",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -672,7 +672,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "میاندوآب",
     province: "آذربایجان غربی",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -682,7 +682,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نقده",
     province: "آذربایجان غربی",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -692,7 +692,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "پلدشت",
     province: "آذربایجان غربی",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -703,7 +703,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "پیرانشهر",
     province: "آذربایجان غربی",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -713,7 +713,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اردبیل",
     province: "اردبیل",
-    basePrice: 25000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -723,7 +723,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بیله‌سوار",
     province: "اردبیل",
-    basePrice: 32000000,
+    basePrice: 42000000,
     zone: "intercity",
     aliases: ["بیله سوار"],
     enabled: true,
@@ -734,7 +734,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "خلخال",
     province: "اردبیل",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -744,7 +744,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "مشکین‌شهر",
     province: "اردبیل",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -755,7 +755,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "پارس‌آباد",
     province: "اردبیل",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["پارس آباد"],
     enabled: true,
@@ -766,7 +766,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "گرمی",
     province: "اردبیل",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     aliases: ["گرمی اردبیل"],
     enabled: true,
@@ -777,7 +777,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اردستان",
     province: "اصفهان",
-    basePrice: 18000000,
+    basePrice: 28000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -787,8 +787,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اصفهان",
     province: "اصفهان",
-    basePrice: 18000000,
-    priceMax: 20000000,
+    basePrice: 37000000,
+    priceMax: 39000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -798,7 +798,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بوئین‌میاندشت",
     province: "اصفهان",
-    basePrice: 12000000,
+    basePrice: 22000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -809,7 +809,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "خوانسار",
     province: "اصفهان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -819,7 +819,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "خور و بیابانک",
     province: "اصفهان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["خور بیابانک", "خور"],
     enabled: true,
@@ -830,7 +830,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "خوروبیابانک",
     province: "اصفهان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["خور و بیابانک"],
     enabled: true,
@@ -842,7 +842,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "داران",
     province: "اصفهان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -852,7 +852,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "زرین‌شهر",
     province: "اصفهان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     aliases: ["زرین شهر"],
     enabled: true,
@@ -863,8 +863,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سمیرم",
     province: "اصفهان",
-    basePrice: 25000000,
-    priceMax: 30000000,
+    basePrice: 35000000,
+    priceMax: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -874,7 +874,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شاهین‌شهر",
     province: "اصفهان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     aliases: ["شاهین شهر"],
     enabled: true,
@@ -885,7 +885,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شهرضا",
     province: "اصفهان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -895,7 +895,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فریدان",
     province: "اصفهان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -906,7 +906,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فریدون‌شهر",
     province: "اصفهان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     aliases: ["فریدون شهر"],
     enabled: true,
@@ -917,7 +917,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فلاورجان",
     province: "اصفهان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -927,7 +927,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "مبارکه",
     province: "اصفهان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -937,7 +937,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نائین",
     province: "اصفهان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     aliases: ["تائین"],
     enabled: true,
@@ -948,7 +948,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نجف‌آباد",
     province: "اصفهان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     aliases: ["نجف آباد"],
     enabled: true,
@@ -959,7 +959,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نطنز",
     province: "اصفهان",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     aliases: ["نظنز"],
     enabled: true,
@@ -970,7 +970,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "کاشان",
     province: "اصفهان",
-    basePrice: 15000000,
+    basePrice: 28000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -980,7 +980,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "گلپایگان",
     province: "اصفهان",
-    basePrice: 15000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -990,7 +990,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "طالقان",
     province: "البرز",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1000,7 +1000,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "کرج",
     province: "البرز",
-    basePrice: 4000000,
+    basePrice: 14000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -1011,7 +1011,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "آبدانان",
     province: "ایلام",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1021,7 +1021,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ایلام",
     province: "ایلام",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1031,7 +1031,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ایلام شهر",
     province: "ایلام",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     aliases: ["ملکشاهی"],
     enabled: true,
@@ -1043,7 +1043,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بدره",
     province: "ایلام",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1053,7 +1053,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "دره‌شهر",
     province: "ایلام",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     aliases: ["درهشهر"],
     enabled: true,
@@ -1064,7 +1064,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "مهران",
     province: "ایلام",
-    basePrice: 40000000,
+    basePrice: 50000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1074,7 +1074,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اهرم",
     province: "بوشهر",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1084,7 +1084,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بالرگان",
     province: "بوشهر",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -1095,7 +1095,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "برازجان",
     province: "بوشهر",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1105,7 +1105,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندر بوشهر",
     province: "بوشهر",
-    basePrice: 35000000,
+    basePrice: 60000000,
     zone: "intercity",
     aliases: ["بوشهر", "بندربوشهر"],
     enabled: true,
@@ -1116,7 +1116,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندر دیر",
     province: "بوشهر",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["بندردیر", "دیر"],
     enabled: true,
@@ -1127,7 +1127,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندر کنگان",
     province: "بوشهر",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["بندرکنگان", "کنگان"],
     enabled: true,
@@ -1138,7 +1138,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندربوشهر",
     province: "بوشهر",
-    basePrice: 35000000,
+    basePrice: 60000000,
     zone: "intercity",
     aliases: ["بندر بوشهر"],
     enabled: true,
@@ -1150,7 +1150,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندرجهبهان",
     province: "بوشهر",
-    basePrice: 70000000,
+    basePrice: 80000000,
     zone: "intercity",
     aliases: ["بندر جهبهان", "جهبهان"],
     enabled: true,
@@ -1162,7 +1162,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندردیر",
     province: "بوشهر",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["بندر دیر"],
     enabled: true,
@@ -1174,7 +1174,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "جم",
     province: "بوشهر",
-    basePrice: 40000000,
+    basePrice: 50000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1184,7 +1184,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "خورموج",
     province: "بوشهر",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1194,7 +1194,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "عسلویه",
     province: "بوشهر",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1204,7 +1204,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "گناوه",
     province: "بوشهر",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -1215,7 +1215,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بیرجند",
     province: "خراسان جنوبی",
-    basePrice: 40000000,
+    basePrice: 50000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1225,7 +1225,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سرایان",
     province: "خراسان جنوبی",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -1236,7 +1236,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "طبس",
     province: "خراسان جنوبی",
-    basePrice: 40000000,
+    basePrice: 50000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1246,7 +1246,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فردوس",
     province: "خراسان جنوبی",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1256,7 +1256,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نهبندان",
     province: "خراسان جنوبی",
-    basePrice: 45000000,
+    basePrice: 55000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1266,8 +1266,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "تایباد",
     province: "خراسان رضوی",
-    basePrice: 35000000,
-    priceMax: 40000000,
+    basePrice: 45000000,
+    priceMax: 50000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1277,7 +1277,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "تربت جام",
     province: "خراسان رضوی",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     aliases: ["تربت‌جام"],
     enabled: true,
@@ -1288,7 +1288,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "تربت حیدریه",
     province: "خراسان رضوی",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     aliases: ["تربت‌حیدریه"],
     enabled: true,
@@ -1299,7 +1299,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "خواف",
     province: "خراسان رضوی",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1309,8 +1309,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سبزوار",
     province: "خراسان رضوی",
-    basePrice: 23000000,
-    priceMax: 25000000,
+    basePrice: 33000000,
+    priceMax: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1320,7 +1320,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سرخس",
     province: "خراسان رضوی",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -1330,7 +1330,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فریمان",
     province: "خراسان رضوی",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1340,7 +1340,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قوچان",
     province: "خراسان رضوی",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1350,7 +1350,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "مشهد",
     province: "خراسان رضوی",
-    basePrice: 30000000,
+    basePrice: 50000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1360,7 +1360,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نیشابور",
     province: "خراسان رضوی",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1370,7 +1370,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "چناران",
     province: "خراسان رضوی",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1380,7 +1380,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بجنورد",
     province: "خراسان شمالی",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1390,7 +1390,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "آبادان",
     province: "خوزستان",
-    basePrice: 35000000,
+    basePrice: 60000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1400,7 +1400,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اسلامیه",
     province: "خوزستان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -1411,7 +1411,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "امیدیه",
     province: "خوزستان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1421,7 +1421,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اندیمشک",
     province: "خوزستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1431,7 +1431,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اهواز",
     province: "خوزستان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1441,7 +1441,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ایذه",
     province: "خوزستان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1451,7 +1451,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندر امام خمینی",
     province: "خوزستان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["بندرامام", "بندر امام"],
     enabled: true,
@@ -1462,7 +1462,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندر ماهشهر",
     province: "خوزستان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["بندرماهشهر", "ماهشهر"],
     enabled: true,
@@ -1473,7 +1473,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندرامام خمینی",
     province: "خوزستان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["بندرامام", "بندر امام"],
     enabled: true,
@@ -1485,7 +1485,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندرماهشهر",
     province: "خوزستان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["بندر ماهشهر"],
     enabled: true,
@@ -1497,7 +1497,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بهبهان",
     province: "خوزستان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1507,7 +1507,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بورکان",
     province: "خوزستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -1518,7 +1518,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "خرمشهر",
     province: "خوزستان",
-    basePrice: 35000000,
+    basePrice: 60000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1528,7 +1528,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "دزفول",
     province: "خوزستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1538,7 +1538,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "رامشیر",
     province: "خوزستان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1548,7 +1548,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "رامهرمز",
     province: "خوزستان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1558,7 +1558,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شوش",
     province: "خوزستان",
-    basePrice: 28000000,
+    basePrice: 38000000,
     zone: "intercity",
     aliases: ["شوش دانیال"],
     enabled: true,
@@ -1570,7 +1570,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شوشتر",
     province: "خوزستان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1580,7 +1580,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "مسجد سلیمان",
     province: "خوزستان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["مسجدسلیمان"],
     enabled: true,
@@ -1591,8 +1591,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "هفت‌تپه",
     province: "خوزستان",
-    basePrice: 28000000,
-    priceMax: 30000000,
+    basePrice: 38000000,
+    priceMax: 40000000,
     zone: "intercity",
     aliases: ["هفت تپه"],
     enabled: true,
@@ -1603,7 +1603,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "هندیجان",
     province: "خوزستان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1613,7 +1613,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "آب‌بر",
     province: "زنجان",
-    basePrice: 18000000,
+    basePrice: 28000000,
     zone: "intercity",
     aliases: ["آب بر"],
     enabled: true,
@@ -1624,7 +1624,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ابهر",
     province: "زنجان",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1634,7 +1634,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "خرمدره",
     province: "زنجان",
-    basePrice: 17000000,
+    basePrice: 27000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -1645,7 +1645,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "خرم‌دره",
     province: "زنجان",
-    basePrice: 17000000,
+    basePrice: 27000000,
     zone: "intercity",
     aliases: ["خرمدره"],
     enabled: true,
@@ -1656,7 +1656,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "زنجان",
     province: "زنجان",
-    basePrice: 17000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1666,7 +1666,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سلطانیه",
     province: "زنجان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -1676,7 +1676,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قیدار",
     province: "زنجان",
-    basePrice: 17000000,
+    basePrice: 27000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1686,7 +1686,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ماه‌نشان",
     province: "زنجان",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     aliases: ["ماه نشان"],
     enabled: true,
@@ -1697,8 +1697,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "دامغان",
     province: "سمنان",
-    basePrice: 15000000,
-    priceMax: 17000000,
+    basePrice: 25000000,
+    priceMax: 27000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1708,7 +1708,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "دامقان",
     province: "سمنان",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -1719,7 +1719,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سمنان",
     province: "سمنان",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1729,8 +1729,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شاهرود",
     province: "سمنان",
-    basePrice: 18000000,
-    priceMax: 20000000,
+    basePrice: 28000000,
+    priceMax: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1740,7 +1740,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "میامی",
     province: "سمنان",
-    basePrice: 22000000,
+    basePrice: 32000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1750,7 +1750,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "گرمسار",
     province: "سمنان",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1760,7 +1760,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندر چابهار",
     province: "سیستان و بلوچستان",
-    basePrice: 70000000,
+    basePrice: 80000000,
     zone: "intercity",
     aliases: ["چابهار", "بندرچابهار"],
     enabled: true,
@@ -1772,7 +1772,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "زابل",
     province: "سیستان و بلوچستان",
-    basePrice: 55000000,
+    basePrice: 65000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1782,7 +1782,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "زاهدان",
     province: "سیستان و بلوچستان",
-    basePrice: 55000000,
+    basePrice: 65000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1792,7 +1792,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سراوان",
     province: "سیستان و بلوچستان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -1803,7 +1803,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ارزیستان",
     province: "فارس",
-    basePrice: 18000000,
+    basePrice: 28000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -1814,8 +1814,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "جهرم",
     province: "فارس",
-    basePrice: 35000000,
-    priceMax: 40000000,
+    basePrice: 45000000,
+    priceMax: 50000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1825,7 +1825,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "خنج",
     province: "فارس",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1835,7 +1835,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "داراب",
     province: "فارس",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1845,7 +1845,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شیراز",
     province: "فارس",
-    basePrice: 30000000,
+    basePrice: 50000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1855,7 +1855,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فراشبند",
     province: "فارس",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1865,7 +1865,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فسا",
     province: "فارس",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1875,7 +1875,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فیروزآباد",
     province: "فارس",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     aliases: ["فیروزآباد فارس", "فیروزاباد فارس"],
     enabled: true,
@@ -1886,7 +1886,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قیر",
     province: "فارس",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1896,7 +1896,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "لار",
     province: "فارس",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["لار شیراز"],
     enabled: true,
@@ -1907,7 +1907,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "لارستان",
     province: "فارس",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["لار"],
     enabled: true,
@@ -1919,7 +1919,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "لامرد",
     province: "فارس",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1929,7 +1929,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "مرودشت",
     province: "فارس",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1939,7 +1939,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نورآباد ممسنی",
     province: "فارس",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["ممسنی"],
     enabled: true,
@@ -1950,7 +1950,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "کازرون",
     province: "فارس",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1960,7 +1960,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "کوار",
     province: "فارس",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1970,7 +1970,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "گراش",
     province: "فارس",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1980,8 +1980,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "آبیک",
     province: "قزوین",
-    basePrice: 7000000,
-    priceMax: 10000000,
+    basePrice: 17000000,
+    priceMax: 20000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -1991,7 +1991,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بویین‌زهرا",
     province: "قزوین",
-    basePrice: 12000000,
+    basePrice: 22000000,
     zone: "intercity",
     aliases: ["بوئین زهرا"],
     enabled: true,
@@ -2002,7 +2002,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "تاکستان",
     province: "قزوین",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2012,7 +2012,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قزوین",
     province: "قزوین",
-    basePrice: 12000000,
+    basePrice: 28000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2022,7 +2022,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قم",
     province: "قم",
-    basePrice: 12000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2032,8 +2032,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ازنا",
     province: "لرستان",
-    basePrice: 18000000,
-    priceMax: 20000000,
+    basePrice: 28000000,
+    priceMax: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2043,8 +2043,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "الیگودرز",
     province: "لرستان",
-    basePrice: 18000000,
-    priceMax: 20000000,
+    basePrice: 28000000,
+    priceMax: 30000000,
     zone: "intercity",
     aliases: ["الیگا"],
     enabled: true,
@@ -2055,7 +2055,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بروجرد",
     province: "لرستان",
-    basePrice: 20000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2065,7 +2065,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "خرم‌آباد",
     province: "لرستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["خرم آباد"],
     enabled: true,
@@ -2076,7 +2076,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "علیگودرز",
     province: "لرستان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -2087,7 +2087,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نورآباد الشتر",
     province: "لرستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["الشتر"],
     enabled: true,
@@ -2098,7 +2098,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نورآباد لرستان",
     province: "لرستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["نورآباد الشتر"],
     enabled: true,
@@ -2110,7 +2110,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "پل دختر",
     province: "لرستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["پلدختر"],
     enabled: true,
@@ -2121,7 +2121,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "کوهدشت",
     province: "لرستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2131,7 +2131,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "کوهنانی",
     province: "لرستان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "low",
@@ -2142,7 +2142,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "آمل",
     province: "مازندران",
-    basePrice: 13000000,
+    basePrice: 23000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2152,7 +2152,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بابل",
     province: "مازندران",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2162,7 +2162,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بابلسر",
     province: "مازندران",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2172,7 +2172,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بهشهر",
     province: "مازندران",
-    basePrice: 22000000,
+    basePrice: 32000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2182,7 +2182,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "تنکابن",
     province: "مازندران",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2192,7 +2192,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "جوبار",
     province: "مازندران",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -2203,7 +2203,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "جویبار",
     province: "مازندران",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2213,7 +2213,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "رامسر",
     province: "مازندران",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2223,7 +2223,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ساری",
     province: "مازندران",
-    basePrice: 15000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2233,7 +2233,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "عباس‌آباد",
     province: "مازندران",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["عباس آباد"],
     enabled: true,
@@ -2244,7 +2244,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "علمده",
     province: "مازندران",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -2254,7 +2254,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فریدون‌کنار",
     province: "مازندران",
-    basePrice: 17000000,
+    basePrice: 27000000,
     zone: "intercity",
     aliases: ["فریدون کنار"],
     enabled: true,
@@ -2265,7 +2265,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قائمشهر",
     province: "مازندران",
-    basePrice: 14000000,
+    basePrice: 24000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -2276,7 +2276,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قائم‌شهر",
     province: "مازندران",
-    basePrice: 14000000,
+    basePrice: 24000000,
     zone: "intercity",
     aliases: ["قائمشهر"],
     enabled: true,
@@ -2287,7 +2287,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "متل قو",
     province: "مازندران",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     aliases: ["متل‌قو", "سلمان‌شهر"],
     enabled: true,
@@ -2298,7 +2298,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "محمودآباد",
     province: "مازندران",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     aliases: ["محمود آباد"],
     enabled: true,
@@ -2309,7 +2309,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نور",
     province: "مازندران",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2319,7 +2319,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نوشهر",
     province: "مازندران",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2329,7 +2329,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "چالوس",
     province: "مازندران",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["جلوس"],
     enabled: true,
@@ -2340,7 +2340,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "چمستان",
     province: "مازندران",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2350,7 +2350,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "آستانه",
     province: "مرکزی",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -2360,7 +2360,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اراک",
     province: "مرکزی",
-    basePrice: 15000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2370,7 +2370,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "تفرش",
     province: "مرکزی",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2380,7 +2380,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "خمین",
     province: "مرکزی",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2390,7 +2390,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "دلیجان",
     province: "مرکزی",
-    basePrice: 15000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2400,7 +2400,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ساوه",
     province: "مرکزی",
-    basePrice: 12000000,
+    basePrice: 28000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2410,8 +2410,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شازند",
     province: "مرکزی",
-    basePrice: 15000000,
-    priceMax: 17000000,
+    basePrice: 25000000,
+    priceMax: 27000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2421,7 +2421,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "محلات",
     province: "مرکزی",
-    basePrice: 15000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2431,7 +2431,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بستک",
     province: "هرمزگان",
-    basePrice: 45000000,
+    basePrice: 55000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2441,7 +2441,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندر آفتاب",
     province: "هرمزگان",
-    basePrice: 50000000,
+    basePrice: 60000000,
     zone: "intercity",
     aliases: ["بندرآفتاب"],
     enabled: true,
@@ -2452,7 +2452,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندر جاسک",
     province: "هرمزگان",
-    basePrice: 50000000,
+    basePrice: 60000000,
     zone: "intercity",
     aliases: ["بندرجاسک", "جاسک"],
     enabled: true,
@@ -2463,7 +2463,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندر سیریک",
     province: "هرمزگان",
-    basePrice: 50000000,
+    basePrice: 60000000,
     zone: "intercity",
     aliases: ["بندرسیریک", "سیریک"],
     enabled: true,
@@ -2474,8 +2474,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندر چارک",
     province: "هرمزگان",
-    basePrice: 45000000,
-    priceMax: 50000000,
+    basePrice: 55000000,
+    priceMax: 60000000,
     zone: "intercity",
     aliases: ["بندرچارک", "چارک"],
     enabled: true,
@@ -2486,7 +2486,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندرآفتاب",
     province: "هرمزگان",
-    basePrice: 50000000,
+    basePrice: 60000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -2497,7 +2497,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندرجاسک",
     province: "هرمزگان",
-    basePrice: 50000000,
+    basePrice: 60000000,
     zone: "intercity",
     aliases: ["بندر جاسک"],
     enabled: true,
@@ -2509,7 +2509,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندرسیرک",
     province: "هرمزگان",
-    basePrice: 50000000,
+    basePrice: 60000000,
     zone: "intercity",
     aliases: ["بندر سیرک"],
     enabled: true,
@@ -2521,7 +2521,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندرعباس",
     province: "هرمزگان",
-    basePrice: 45000000,
+    basePrice: 60000000,
     zone: "intercity",
     aliases: ["بندر عباس"],
     enabled: true,
@@ -2532,7 +2532,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندرلنگه",
     province: "هرمزگان",
-    basePrice: 50000000,
+    basePrice: 60000000,
     zone: "intercity",
     aliases: ["بندر لنگه"],
     enabled: true,
@@ -2543,8 +2543,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندرچارک",
     province: "هرمزگان",
-    basePrice: 45000000,
-    priceMax: 50000000,
+    basePrice: 55000000,
+    priceMax: 60000000,
     zone: "intercity",
     aliases: ["بندر چارک"],
     enabled: true,
@@ -2556,7 +2556,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "رودان",
     province: "هرمزگان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2566,7 +2566,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سرخون",
     province: "هرمزگان",
-    basePrice: 23000000,
+    basePrice: 33000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -2577,8 +2577,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قشم",
     province: "هرمزگان",
-    basePrice: 45000000,
-    priceMax: 50000000,
+    basePrice: 60000000,
+    priceMax: 60000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2589,7 +2589,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "میناب",
     province: "هرمزگان",
-    basePrice: 45000000,
+    basePrice: 55000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2599,7 +2599,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "مینب",
     province: "هرمزگان",
-    basePrice: 45000000,
+    basePrice: 55000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -2610,7 +2610,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "کیش",
     province: "هرمزگان",
-    basePrice: 60000000,
+    basePrice: 90000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2620,7 +2620,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اسدآباد",
     province: "همدان",
-    basePrice: 23000000,
+    basePrice: 33000000,
     zone: "intercity",
     aliases: ["اسحق آباد"],
     enabled: true,
@@ -2632,7 +2632,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "تویسرکان",
     province: "همدان",
-    basePrice: 23000000,
+    basePrice: 33000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2642,7 +2642,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "رزن",
     province: "همدان",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     aliases: ["رزن همدان"],
     enabled: true,
@@ -2653,8 +2653,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ملایر",
     province: "همدان",
-    basePrice: 17000000,
-    priceMax: 20000000,
+    basePrice: 27000000,
+    priceMax: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2664,7 +2664,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نهاوند",
     province: "همدان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2674,7 +2674,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "همدان",
     province: "همدان",
-    basePrice: 15000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2684,7 +2684,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بروجن",
     province: "چهارمحال و بختیاری",
-    basePrice: 22000000,
+    basePrice: 32000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2694,7 +2694,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شهرکرد",
     province: "چهارمحال و بختیاری",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2704,7 +2704,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "لردگان",
     province: "چهارمحال و بختیاری",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2714,7 +2714,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "باخه",
     province: "کردستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -2725,7 +2725,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بانه",
     province: "کردستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2735,7 +2735,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بنه",
     province: "کردستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -2746,7 +2746,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بیجار",
     province: "کردستان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2756,7 +2756,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "دهگلان",
     province: "کردستان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2766,7 +2766,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "دیواندره",
     province: "کردستان",
-    basePrice: 23000000,
+    basePrice: 33000000,
     zone: "intercity",
     aliases: ["دیوان دره"],
     enabled: true,
@@ -2777,7 +2777,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سقز",
     province: "کردستان",
-    basePrice: 23000000,
+    basePrice: 33000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2787,7 +2787,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سنندج",
     province: "کردستان",
-    basePrice: 20000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -2798,7 +2798,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قروه",
     province: "کردستان",
-    basePrice: 18000000,
+    basePrice: 28000000,
     zone: "intercity",
     aliases: ["قروه سنندج"],
     enabled: true,
@@ -2809,7 +2809,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "مریوان",
     province: "کردستان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2819,7 +2819,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "انار",
     province: "کرمان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2829,7 +2829,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بافت",
     province: "کرمان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     aliases: ["بافت کرمان"],
     enabled: true,
@@ -2840,7 +2840,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بم",
     province: "کرمان",
-    basePrice: 40000000,
+    basePrice: 50000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2850,7 +2850,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "جیرفت",
     province: "کرمان",
-    basePrice: 40000000,
+    basePrice: 60000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2860,8 +2860,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "رابر",
     province: "کرمان",
-    basePrice: 35000000,
-    priceMax: 40000000,
+    basePrice: 45000000,
+    priceMax: 50000000,
     zone: "intercity",
     aliases: ["رابر کرمان"],
     enabled: true,
@@ -2872,7 +2872,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "رفسنجان",
     province: "کرمان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2882,7 +2882,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ریگان",
     province: "کرمان",
-    basePrice: 40000000,
+    basePrice: 50000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2892,7 +2892,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "زرند",
     province: "کرمان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     aliases: ["زرند کرمان"],
     enabled: true,
@@ -2903,8 +2903,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سیرجان",
     province: "کرمان",
-    basePrice: 30000000,
-    priceMax: 35000000,
+    basePrice: 40000000,
+    priceMax: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2914,8 +2914,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "شهربابک",
     province: "کرمان",
-    basePrice: 28000000,
-    priceMax: 30000000,
+    basePrice: 38000000,
+    priceMax: 40000000,
     zone: "intercity",
     aliases: ["شهر بابک"],
     enabled: true,
@@ -2926,7 +2926,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "عنبرآباد",
     province: "کرمان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["عنبرآباد کرمان"],
     enabled: true,
@@ -2937,7 +2937,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "غدیرآباد",
     province: "کرمان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -2948,7 +2948,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فهرج",
     province: "کرمان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["فهرج کرمان"],
     enabled: true,
@@ -2959,7 +2959,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قلعه گنج",
     province: "کرمان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     aliases: ["قلعه‌گنج"],
     enabled: true,
@@ -2970,7 +2970,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ماهان",
     province: "کرمان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2980,7 +2980,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نرماشیر",
     province: "کرمان",
-    basePrice: 40000000,
+    basePrice: 50000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -2990,7 +2990,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "کهنوج",
     province: "کرمان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3000,7 +3000,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "کوهبنان",
     province: "کرمان",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -3011,7 +3011,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اسلام‌آباد غرب",
     province: "کرمانشاه",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     aliases: ["اسلام آباد غرب"],
     enabled: true,
@@ -3022,8 +3022,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "جوانرود",
     province: "کرمانشاه",
-    basePrice: 28000000,
-    priceMax: 30000000,
+    basePrice: 38000000,
+    priceMax: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3033,7 +3033,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سرپل ذهاب",
     province: "کرمانشاه",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     aliases: ["سرپل‌ذهاب", "سرول ذهاب"],
     enabled: true,
@@ -3044,7 +3044,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "سنقر",
     province: "کرمانشاه",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3054,7 +3054,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "صحنه",
     province: "کرمانشاه",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3064,7 +3064,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قصر شیرین",
     province: "کرمانشاه",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     aliases: ["قصرشیرین"],
     enabled: true,
@@ -3075,7 +3075,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "قصرشیرین",
     province: "کرمانشاه",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -3086,8 +3086,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "پاوه",
     province: "کرمانشاه",
-    basePrice: 28000000,
-    priceMax: 30000000,
+    basePrice: 38000000,
+    priceMax: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3097,7 +3097,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "کرمانشاه",
     province: "کرمانشاه",
-    basePrice: 20000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3107,7 +3107,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "گیلان غرب",
     province: "کرمانشاه",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     aliases: ["گیلانغرب"],
     enabled: true,
@@ -3118,7 +3118,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "گچساران",
     province: "کهگیلویه و بویراحمد",
-    basePrice: 35000000,
+    basePrice: 45000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3128,7 +3128,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "یاسوج",
     province: "کهگیلویه و بویراحمد",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3138,7 +3138,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "آزادشهر",
     province: "گلستان",
-    basePrice: 27000000,
+    basePrice: 37000000,
     zone: "intercity",
     aliases: ["آزاد شهر"],
     enabled: true,
@@ -3149,7 +3149,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندر ترکمن",
     province: "گلستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["بندرترکمن"],
     enabled: true,
@@ -3160,7 +3160,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندرترکمن",
     province: "گلستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["بندر ترکمن"],
     enabled: true,
@@ -3172,7 +3172,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "علی‌آباد کتول",
     province: "گلستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["علی آباد کتول"],
     enabled: true,
@@ -3183,8 +3183,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "کلاله",
     province: "گلستان",
-    basePrice: 25000000,
-    priceMax: 30000000,
+    basePrice: 35000000,
+    priceMax: 40000000,
     zone: "intercity",
     aliases: ["کلاله گنبد", "گنبدکاووس"],
     enabled: true,
@@ -3196,7 +3196,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "گرگان",
     province: "گلستان",
-    basePrice: 22000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3206,7 +3206,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "گنبد",
     province: "گلستان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     aliases: ["گنبد کاووس"],
     enabled: true,
@@ -3217,7 +3217,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "گنبد کاووس",
     province: "گلستان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -3228,7 +3228,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "آستانه اشرفیه",
     province: "گیلان",
-    basePrice: 23000000,
+    basePrice: 33000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3238,7 +3238,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ادل",
     province: "گیلان",
-    basePrice: 13000000,
+    basePrice: 23000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -3249,7 +3249,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "استارا",
     province: "گیلان",
-    basePrice: 28000000,
+    basePrice: 38000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -3260,7 +3260,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "املش",
     province: "گیلان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3270,7 +3270,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بندر انزلی",
     province: "گیلان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     aliases: ["بندرانزلی", "انزلی"],
     enabled: true,
@@ -3281,7 +3281,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "رستم‌آباد",
     province: "گیلان",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -3292,7 +3292,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "رشت",
     province: "گیلان",
-    basePrice: 18000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3302,7 +3302,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "رضوانشهر",
     province: "گیلان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["رضوان شهر"],
     enabled: true,
@@ -3313,7 +3313,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "رودسر",
     province: "گیلان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3323,8 +3323,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "صومعه‌سرا",
     province: "گیلان",
-    basePrice: 20000000,
-    priceMax: 22000000,
+    basePrice: 30000000,
+    priceMax: 32000000,
     zone: "intercity",
     aliases: ["صومعه سرا"],
     enabled: true,
@@ -3335,7 +3335,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "فومن",
     province: "گیلان",
-    basePrice: 19000000,
+    basePrice: 29000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3345,7 +3345,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "لاهیجان",
     province: "گیلان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3355,7 +3355,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "لشت‌نشا",
     province: "گیلان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     aliases: ["لشگرود"],
     enabled: true,
@@ -3367,7 +3367,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "لنگرود",
     province: "گیلان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     aliases: ["لوشان"],
     enabled: true,
@@ -3378,8 +3378,8 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "لوشان",
     province: "گیلان",
-    basePrice: 15000000,
-    priceMax: 17000000,
+    basePrice: 25000000,
+    priceMax: 27000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3389,7 +3389,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ماسال",
     province: "گیلان",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3399,7 +3399,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "منجیل",
     province: "گیلان",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3409,7 +3409,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "نویران",
     province: "گیلان",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     enabled: true,
     confidence: "low",
@@ -3420,7 +3420,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "هشتپر",
     province: "گیلان",
-    basePrice: 20000000,
+    basePrice: 30000000,
     zone: "intercity",
     aliases: ["تالش"],
     enabled: true,
@@ -3431,7 +3431,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "ابراهیم‌آباد",
     province: "یزد",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["ابراهیم آباد", "ابراهیم آباد مزه"],
     enabled: true,
@@ -3443,7 +3443,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "اردکان",
     province: "یزد",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["اردکان یزد"],
     enabled: true,
@@ -3454,7 +3454,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بافق",
     province: "یزد",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     aliases: ["بافق یزد"],
     enabled: true,
@@ -3465,7 +3465,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "بهاباد",
     province: "یزد",
-    basePrice: 25000000,
+    basePrice: 35000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",
@@ -3475,7 +3475,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "تافت",
     province: "یزد",
-    basePrice: 15000000,
+    basePrice: 25000000,
     zone: "intercity",
     aliases: ["تافتستان"],
     enabled: true,
@@ -3487,7 +3487,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "مروست",
     province: "یزد",
-    basePrice: 30000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "medium",
@@ -3498,7 +3498,7 @@ export const defaultCityTariffs: CityTariff[] = [
   {
     city: "یزد",
     province: "یزد",
-    basePrice: 25000000,
+    basePrice: 40000000,
     zone: "intercity",
     enabled: true,
     confidence: "high",

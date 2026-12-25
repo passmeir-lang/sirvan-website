@@ -589,7 +589,7 @@ export function LocationPicker({
       {/* انتخاب‌های آماده یک‌لمسی */}
       {showQuickPicks && quickPicks ? (
         <div
-          className="flex flex-wrap gap-1.5 pt-2"
+          className="grid grid-cols-2 gap-2 pt-2 sm:grid-cols-3"
           role="group"
           aria-label={`مکان‌های پیشنهادی برای ${label}`}
         >
@@ -598,7 +598,7 @@ export function LocationPicker({
               key={item.id}
               type="button"
               onClick={() => choose(item.point)}
-              className="min-h-9 rounded-full border border-primary-900/12 bg-surface px-3 py-1.5 text-xs font-bold text-primary-700 transition hover:border-accent-500 hover:bg-accent-100/60 hover:text-primary-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/25 active:scale-[0.98]"
+              className="min-h-9 w-full truncate rounded-full border border-primary-900/12 bg-surface px-3 py-1.5 text-xs font-bold text-primary-700 transition hover:border-accent-500 hover:bg-accent-100/60 hover:text-primary-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500/25 active:scale-[0.98]"
             >
               {item.label}
             </button>

@@ -548,7 +548,14 @@ export function buildEstimate(
   )
   surchargeBase = stack.total
 
-  const veh = vehicleCoefficient(config.coefficients, request.vehicle)
+  /*
+   * روی سرویسهای مبتنی بر جدول تعرفه (کفی خودروبر، همراه با کارشناس، حمل بینشهری)
+   * نوع/مدل خودرو هیچ اضافهبهایی ندارد — فقط برای یادداشت اعزام/واتساپ اطلاعاتی است.
+   * ضریب نوع خودرو فقط روی سرویسهایی که از جدول تعرفه استفاده نمیکنند (یدککش) فعال میماند.
+   */
+  const veh = service.useCityTariff
+    ? { value: 1 as const, entry: undefined, label: "بدون اضافهبها (فقط اطلاعاتی)", effective: false }
+    : vehicleCoefficient(config.coefficients, request.vehicle)
   applyFactor(
     "coef-vehicle",
     `نوع خودرو (${veh.label})`,
