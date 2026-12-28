@@ -7,7 +7,7 @@
 | 1 | Discovery and Audit | **COMPLETE** (with documented access limitations — live site network access and Search Console/Bing data were unavailable this session) | `seo-work/phase-01-audit.md` | 2026-12-27 |
 | 2 | SEO Strategy & Keyword-to-Page Architecture | **COMPLETE** (paper strategy only — no live changes; 4 new open questions raised, see below) | `seo-work/phase-02-keyword-page-map.md`, `seo-work/phase-02-strategy.md` | 2026-12-27 |
 | 3 | Technical SEO Implementation | **COMPLETE** (1 low-priority tooling enhancement explicitly deferred, not blocking — see Phase 3 summary below) | `seo-work/phase-03-technical-audit.md`, `seo-work/phase-03-implementation-log.md` | 2026-12-28 |
-| 4 | Content Architecture & On-Page Implementation | NOT_STARTED | — | — |
+| 4 | Content Architecture & On-Page Implementation | **IN_PROGRESS** (Workstreams A-D done, 6 commits; Workstream E deliberately deferred — see Phase 4 summary below) | `seo-work/phase-04-content-audit.md`, `seo-work/phase-04-content-plan.md`, `seo-work/phase-04-implementation-log.md` | 2026-12-28 |
 | 5 | Local SEO & Google Business Profile Optimization | NOT_STARTED | — | — |
 | 6 | Conversion Rate Optimization | NOT_STARTED | — | — |
 | 7 | Validation / QA | NOT_STARTED | — | — |
@@ -35,6 +35,26 @@
 - No URL, canonical, redirect, title, price, or business-claim was changed to implement any Phase 2 strategic recommendation (Karaj cannibalization, dealer-delivery differentiation, etc.) — those remain pending owner answers to open questions #4–#7, untouched this session, per the explicit "strategic recommendation, not implementation approval" instruction.
 - All work on branch `seo/phase3-technical-fixes`; `main` untouched; nothing deployed to production.
 
+## Phase 4 summary (session of 2026-12-28, branch `seo/phase4-content-architecture`, off `seo/phase3-technical-fixes` @ `2ff124f`; `main` untouched)
+
+- Full writeup: `seo-work/phase-04-content-audit.md` (per-page audit against the Phase 2 keyword-page map, 6 priority pages + 4 coverage hubs). Plan + final status: `seo-work/phase-04-content-plan.md`. Change log: `seo-work/phase-04-implementation-log.md`.
+- Business owner answered the Phase 2 handover's open questions #4-#7 at Phase 4 kickoff (binding decisions — see `seo-work/phase-04-content-plan.md` header and `seo-work/phase-04-implementation-log.md` for the verbatim text); all four are now resolved and acted on, not just answered on paper:
+  - **#4 (Karaj):** `/coverage/karaj/` confirmed as the primary commercial Karaj landing; `/routes/tehran-karaj/` sharpened toward a distinct intercity/relocation intent. Neither URL merged/redirected/deleted (commits `3aa0cfd`, `d29d2b8`).
+  - **#5 (geography priority):** Tehran -> Karaj -> other existing local areas (Pardis/Bumehen protected) -> intercity, applied as a prioritization, not a restriction; Pardis/Bumehen content re-verified untouched/undiminished.
+  - **#6 (dealer delivery/inspection):** the three-page cluster (`/khodrobar/tahvil-khodro-sefr-nemayandegi/`, `/expert/dealer-delivery/`, `/expert/dealer-to-home/`) confirmed as no-inspection / in-city-inspection / intercity-inspection respectively; near-duplicate copy removed, genuine reciprocal contextual links added, no URL change (commits `f6af50a`, `602f602`).
+  - **#7 (south Tehran):** `jonub-tehran` hub FAQs brought to parity with the other three Tehran quadrants (commit `56cc6a4`, following `9d4cb41` for shargh/shomal); `content/neighborhoods/jonub.ts`'s single entry found already at full per-entry depth parity with every comparator entry — the documented asymmetry is in entry *count*, not quality, and per the owner's explicit instruction no new neighborhood page was mass-produced to paper over it.
+- **6 content commits**, each its own auditable work unit (inspect -> implement -> verify -> commit), all verified against `node scripts/seo-audit.mjs` staying at 107 routes (17 static + 92 data-driven), 0 ERROR / 0 WARN throughout:
+  1. `9d4cb41` — shargh-tehran + shomal-tehran hub `localFaqs` enriched 1->5.
+  2. `3aa0cfd` — `/routes/tehran-karaj/` FAQs sharpened toward relocation/dealer-delivery intent.
+  3. `d29d2b8` — `/routes/tehran-karaj/` vs `/coverage/karaj/` intent distinction + reciprocal linking.
+  4. `f6af50a` — `/khodrobar/tahvil-khodro-sefr-nemayandegi/`: removed inspection-service language, added contextual link to `/expert/dealer-delivery/`.
+  5. `602f602` — `/expert/dealer-delivery/` tightened to in-city scope, reciprocal link to `/expert/dealer-to-home/`.
+  6. `56cc6a4` — jonub-tehran hub `localFaqs` enriched 1->5.
+- **No price number was added or changed anywhere** (content, pricing page, estimate calculator, or structured data) — `/pricing/` and `/estimate/` were both audited and left untouched; both already explain pricing logic in words with zero hardcoded price literals in their own source. Nothing is AWAITING_APPROVAL from this phase (no page needed a new price-adjacent claim).
+- **No URL created, merged, redirected, or deleted. No canonical changed. No navigation structure changed.** All changes were copy edits, FAQ additions, and new contextual (not navigational) internal links within existing pages.
+- **Workstream E (intercity/informational pages) deliberately NOT started** — lowest priority per the owner's stated execution order, and the guardrail for this workstream is explicitly "touch minimally, protect existing organic value." Deferring it carries no regression risk since nothing in it was touched. Recommended first action for a follow-up Phase 4 session.
+- Homepage, `/khodrobar/`, `/services/`, `/services/expert-flatbed/` were audited and found to already correctly resolve their Phase 2-flagged cannibalization risks in the live source — no change needed.
+
 ## Open items blocking full verification of Phase 1 (see `seo-work/phase-01-audit.md` §1 and §11)
 
 - [ ] Restore/verify outbound network access to `sirvankhodrobar.ir` from the execution environment (general internet egress worked; this specific domain's TLS handshake was reset).
@@ -52,6 +72,10 @@
 6. **[NEW, Phase 2]** Does the proposed differentiation between `/khodrobar/tahvil-khodro-sefr-nemayandegi/`, `/expert/dealer-delivery/`, and `/expert/dealer-to-home/` (no inspection / in-city inspection / intercity inspection) match how these services are actually delivered operationally? (`seo-work/phase-02-strategy.md` §3.3.)
 7. **[NEW, Phase 2]** Does south Tehran (`jonub-tehran`) genuinely have narrower operational coverage than the other three Tehran quadrants (it has 1 neighborhood sub-page vs. 3–5 for the others), or is `content/neighborhoods/jonub.ts` simply incomplete? (`seo-work/phase-02-strategy.md` §4.)
 
+**Questions 4-7 resolved at Phase 4 kickoff** by explicit, binding business-owner decisions (see `seo-work/phase-04-content-plan.md` header) and implemented in Phase 4 commits `3aa0cfd`, `d29d2b8`, `f6af50a`, `602f602`, `9d4cb41`, `56cc6a4` — see the Phase 4 summary above for what each resolved.
+
 ## Next agent should start at
 
-Phase 3 is **COMPLETE**. Phase 4 is **not** started automatically, per explicit instruction, and should not begin on the Karaj pages, the dealer-delivery cluster, or the south-Tehran coverage pages until the business owner answers open questions #4–#7 above — those are strategic/content decisions, not technical ones, and nothing in Phase 3 resolved them. Optional, non-blocking housekeeping before or during Phase 4: implement the deferred duplicate-title/description check for the 92 data-driven routes (`seo-work/phase-03-technical-audit.md` §3) as a low-priority tooling enhancement. Continue working on an isolated branch (a fresh branch off `seo/phase3-technical-fixes` or `main` as appropriate) for any Phase 4 work; never deploy to production; never change pricing, service availability, or business claims without explicit confirmation.
+Phase 4 is **IN_PROGRESS**, not COMPLETE — Workstreams A, B, C, and D are done (6 commits on `seo/phase4-content-architecture`, latest `56cc6a4`); Workstream E (intercity/informational pages) was deliberately not started this session (lowest priority, "touch minimally" guardrail, no regression risk from deferring it). The four required Phase 4 deliverables exist: `seo-work/phase-04-content-audit.md`, `seo-work/phase-04-content-plan.md` (with a "Final status" section), `seo-work/phase-04-implementation-log.md`, and this updated `seo-progress.md`.
+
+**Exact next action:** on `seo/phase4-content-architecture` (do not merge to `main` yet — Phase 3's work on `seo/phase3-technical-fixes` is also still unmerged), execute Workstream E per `seo-work/phase-04-content-plan.md`'s plan: spot-check 2-3 of the highest-impression `/routes/[slug]/` pages (besides `tehran-karaj`, already handled) for obvious thinness/metadata defects only, fix only if a clear low-risk defect is found, otherwise document "audited, protected, no change" per page. After Workstream E (or a documented decision to also defer it), re-verify `node scripts/seo-audit.mjs` stays at 107/0/0, then re-evaluate Phase 4's Section 13 acceptance criteria before considering it COMPLETE. Do not begin Phase 5. Never deploy to production; never change pricing, service availability, or business claims without explicit confirmation.
