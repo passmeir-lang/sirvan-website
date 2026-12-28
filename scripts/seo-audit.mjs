@@ -71,21 +71,35 @@ const staticRoutes = allRoutes.filter((r) => !r.includes("[") && !isAdmin(r))
 /** اسلاگ‌ها را از فایل داده بیرون می‌کشد. لنگر تورفتگی عمداً ندارد — سطح تورفتگی
  *  بین فایل‌های محتوا یکسان نیست و لنگر زدن به آن منجر به خطای کاذب می‌شود. */
 const slugsOf = (file) =>
-  [...read(file).matchAll(/\bslug:\s*"([^"]+)"/g)].map((m) => m[1])
+  [...read(file).matchAll(/\bslug"?:\s*"([^"]+)"/g)].map((m) => m[1])
 
 // خدمات: href اختیاری مسیر پیش‌فرض /services/<slug>/ را بازنویسی می‌کند
 const servicesSrc = read("content/services.ts") + "\n" + read("content/services-extra.ts")
 const serviceRoutes = []
-for (const m of servicesSrc.matchAll(/\bslug:\s*"([^"]+)"/g)) {
+for (const m of servicesSrc.matchAll(/\bslug"?:\s*"([^"]+)"/g)) {
   const tail = servicesSrc.slice(m.index, m.index + 220)
   const href = tail.match(/\bhref:\s*"([^"]+)"/)
   serviceRoutes.push(href ? href[1] : `/services/${m[1]}/`)
 }
 
-const articleSlugs = walk("content/articles")
-  .filter((f) => f.endsWith(".ts") && !f.endsWith("index.ts"))
-  .flatMap((f) => slugsOf(f))
-const seedSlugs = [...read("content/blog.ts").matchAll(/^\s{4}slug:\s*"([^"]+)"/gm)].map(
+const articleFiles = walk("content/articles").filter(
+  (f) => f.endsWith(".ts") && !f.endsWith("index.ts"),
+)
+const articleSlugs = articleFiles.flatMap((f) => slugsOf(f))
+// Regression guard (Phase 3, 2026-12-28): if a file declares at least one
+// BlogPost but slugsOf() extracted zero slugs, a new key-writing style has
+// slipped past the regex above — exactly how tehran-guides.ts quoted-key
+// style was missed before, causing a silent 103-vs-107 route undercount.
+for (const f of articleFiles) {
+  if (/BlogPost(\[\])?\s*=/.test(read(f)) && slugsOf(f).length === 0)
+    add(
+      "ERROR",
+      "slug-regex-miss",
+      "Article content file declares a BlogPost but no slug was extracted - check its key style",
+      f,
+    )
+}
+const seedSlugs = [...read("content/blog.ts").matchAll(/^\s{4}slug"?:\s*"([^"]+)"/gm)].map(
   (m) => m[1],
 )
 
