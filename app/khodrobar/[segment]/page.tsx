@@ -72,6 +72,15 @@ export default async function SegmentPage({ params }: Props) {
           {seg.intro.map((p) => (
             <p key={p.slice(0, 24)}>{p}</p>
           ))}
+          {seg.contextLinks?.map((l) => (
+            <p key={l.href}>
+              {l.before}
+              <Link href={l.href} className="font-bold text-accent-700 underline underline-offset-4">
+                {l.label}
+              </Link>
+              {l.after}
+            </p>
+          ))}
         </div>
         {photo && (
           <PhotoFigure
