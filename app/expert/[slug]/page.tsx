@@ -80,6 +80,19 @@ export default async function ExpertLandingPage({ params }: Props) {
         <p className="mt-4 max-w-content text-lg text-primary-500">{landing.excerpt}</p>
         <p className="mt-2 max-w-content text-sm text-primary-400">{landing.audience}</p>
 
+        {landing.contextLinks?.map((l) => (
+          <p key={l.href} className="mt-3 max-w-content text-sm text-primary-500">
+            {l.before}
+            <Link
+              href={l.href}
+              className="font-bold text-accent-700 underline underline-offset-4"
+            >
+              {l.label}
+            </Link>
+            {l.after}
+          </p>
+        ))}
+
         <ul className="mt-8 grid gap-3 sm:grid-cols-2">
           {landing.heroPoints.map((point) => (
             <li

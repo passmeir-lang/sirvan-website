@@ -34,6 +34,8 @@ export type ExpertLanding = {
   sellerType: SellerTypeId
   /** لندینگ‌های مرتبط (slug) */
   relatedSlugs: string[]
+  /** لینک داخلی به صفحه مرتبط خارج از این سرویس (مثلاً لندینگ خودروبر)، برای رفع همپوشانی محتوا (اختیاری) */
+  contextLinks?: Array<{ before: string; label: string; href: string; after?: string }>
   /** مقاله‌های مرتبط (slug) */
   relatedArticles: string[]
   keywords: string[]
@@ -246,9 +248,18 @@ expertLandings.push(
       {
         heading: "من در محل نیستم؛ چطور کار می‌کند؟",
         paragraphs: [
-          "بسیاری از مشتریان ما سر کار هستند یا در شهر دیگری زندگی می‌کنند. کارشناس در طول بازدید با شما در تماس است و عکس‌ها را همان لحظه می‌فرستد. تصمیم نهایی همیشه با شماست.",
+          "بسیاری از مشتریان ما سر کار هستند یا به هر دلیلی نمیتوانند شخصاً در محوطهی نمایندگی حاضر شوند. کارشناس در طول بازدید با شما در تماس است و عکسها را همان لحظه میفرستد. تصمیم نهایی همیشه با شماست.",
           "توجه کنید که امضای اسناد رسمی و تحویل قانونی خودرو، نیاز به خود شما یا وکالت‌نامه‌ی رسمی دارد؛ کارشناس ما وکیل شما نیست و فقط نقش فنی دارد.",
         ],
+      },
+    ],
+    contextLinks: [
+      {
+        before:
+          "این خدمت برای تحویل در همان شهر طراحی شده است. اگر خودرو را از شهر دیگری خریدهاید یا نمایندگی دور از محل زندگی شماست، خدمت ",
+        label: "از نمایندگی تا درب منزل، حتی از شهری دیگر",
+        href: "/expert/dealer-to-home/",
+        after: " را ببینید.",
       },
     ],
     faqs: [
@@ -363,6 +374,7 @@ expertLandings.push(
     inspectionType: "used",
     sellerType: "dealer",
     relatedSlugs: [
+      "dealer-delivery",
       "flatbed-with-expert",
       "zero-km-inspection",
       "used-vehicle-inspection",
