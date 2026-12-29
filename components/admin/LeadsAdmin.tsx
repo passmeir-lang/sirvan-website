@@ -9,6 +9,7 @@ import {
   MessageCircle,
   Phone,
   RefreshCw,
+  Send,
 } from "lucide-react"
 import { contactSourceLabel, summarizeContacts } from "@/lib/contact-summary"
 import type { NotificationReport, AlertState } from "@/server/lead-notifications"
@@ -155,6 +156,12 @@ export function LeadsAdmin() {
           value: summary.total.lead,
           Icon: ClipboardList,
           hint: "از رکوردهای ذخیره‌شده، بدون دوباره‌شماری",
+        },
+        {
+          label: "تلاش برای ثبت فرم",
+          value: summary.total["lead-submit"],
+          Icon: Send,
+          hint: "کلیک دکمه ارسال، پیش از نتیجه",
         },
         {
           label: "بازدید صفحه",

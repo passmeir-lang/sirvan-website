@@ -4,11 +4,12 @@ export const CONTACT_EVENTS = [
   "call",
   "whatsapp",
   "lead",
+  "lead-submit",
   "instagram",
 ] as const
 export type ContactCounts = Record<(typeof CONTACT_EVENTS)[number], number>
 export function emptyContactCounts(): ContactCounts {
-  return { pageview: 0, call: 0, whatsapp: 0, lead: 0, instagram: 0 }
+  return { pageview: 0, call: 0, whatsapp: 0, lead: 0, "lead-submit": 0, instagram: 0 }
 }
 export function summarizeContacts(stats: StatsResponse) {
   const total = emptyContactCounts()

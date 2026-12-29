@@ -22,6 +22,9 @@ const ALLOWED = new Set([
   "estimate-start",
   "estimate-done",
   "quote-request",
+  // کلیک دکمه ارسال فرم — پیش از نتیجه؛ شمارش جداگانه از «lead» (که فقط هنگام ثبت واقعی
+  // در سرور افزایش مییابد) تا نرخ تلاش به ثبت موفق قابل مقایسه باشد (Phase 6 CRO).
+  "lead-submit",
 ])
 
 const SAFE = /^[a-zA-Z0-9_\-.\u0600-\u06FF]{1,40}$/
