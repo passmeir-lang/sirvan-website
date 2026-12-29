@@ -106,3 +106,12 @@ Per-page fields follow the brief's required audit schema: URL, page type, primar
 - The other 7 `/services/[slug]/` pages (`haml-beynshahri`, `emdad-khodro`, `yadak-kesh`, `batri-be-dast`, `tamir-dar-mahal`, `rahasazi-va-winch`) — low individual cannibalization risk per Phase 2 §2, not named explicitly in Workstream A's page list, so not pulled into this session's scope.
 - `content/neighborhoods/{gharb,shargh,shomal}.ts` neighborhood-level detail (12 pages) — hub-level only was audited/enriched this session.
 - Everything in Workstreams B (Karaj), C (dealer-delivery 3-page cluster), D (south Tehran content/neighborhoods/jonub.ts, Pardis/Bumehen, Eslamshahr/Shahriar, airport), E (intercity routes, blog) — see `seo-work/phase-04-content-plan.md` for the queued work units and the evidence already gathered toward them (e.g. `content/expert/landings.ts` structure was partially read this session in preparation for Workstream C but no content change was made there).
+
+---
+
+## 9. Session 2 addendum (2026-12-29) — Decision 4 (FAQ) and Decision 5 (Workstream E) execution
+
+- **`eslamshahr-shahriar` coverage hub:** [IMPLEMENTED] `localFaqs` expanded from 0 to 5 entries (commit `4893b92`). See `seo-work/phase-04-implementation-log.md` Work unit 8 for the full before/after and guardrail check.
+- **Blog near-duplicate cluster and intercity routes (owner's Workstream E, Decision 5 — RUN NOW):** reviewed directly; see `seo-work/phase-04-content-plan.md` Session 2 addendum and `seo-work/phase-04-implementation-log.md` Work unit 9 for the full per-item findings. **No code change required** — the cluster was either already resolved in Workstream B or found non-duplicative on direct re-read. **[LIMITATION]** 2 blog posts Phase 2 referenced without naming were not individually re-identified this session.
+- **Three owner-approved claims (Decisions 1-3):** invoice/chassis matching, "most common request," and soft rim straps re-read in their current page context and found already within the owner-approved boundary (no unsupported promise, percentage, or universal-availability claim attached) — no content edit required; documented as OWNER_APPROVED per the owner's instruction, not as independently audited facts.
+- **Validation:** `node scripts/seo-audit.mjs` → 107 routes (17 static + 92 data-driven), 0 ERROR / 0 WARN, unchanged from Session 1.

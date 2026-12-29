@@ -66,25 +66,55 @@ Each work unit below followed the mandated cycle: read current source → compar
 
 ---
 
+## Session 2 — Owner-Approved Execution (2026-12-29)
+
+Continuing on the same branch. Mandatory bootstrap re-verified directly: branch is `seo/phase4-content-architecture` (confirmed via `git branch --show-current`), off `seo/phase3-technical-fixes` @ `2ff124f`, on top of `main` @ `3157cdd` (`main` unmoved — re-confirmed by `git rev-parse main`). 7 prior Phase 4 commits confirmed present (`9d4cb41`…`d4ee6af`). Working tree at session start had one pre-existing uncommitted change (`seo-progress.md`, the owner-review addendum paragraph) and one pre-existing untracked deliverable (`seo-work/phase-04-owner-review.md`) from a prior read-only review pass — both inspected, found to be legitimate in-scope prior work, and committed as-is in Work unit 7. Two untracked files unrelated to this project pass (`1000054500.jpg`, `1000054501.jpg`) and one unrelated doc (`docs/article-image-prompts.md`) were left untouched and unstaged throughout.
+
+The business owner's Decisions 1–5 were applied: Decision 1 (invoice/chassis matching) — APPROVED; Decision 2 ("most common request" claim) — APPROVED; Decision 3 (soft rim straps) — APPROVED; Decision 4 (Eslamshahr/Shahriar FAQ) — APPROVED, FIX NOW; Decision 5 (Workstream E) — APPROVED, RUN NOW.
+
+## Work unit 7 — Commit `068711d` (documentation, no content change)
+
+- Staged and committed the pre-existing `seo-work/phase-04-owner-review.md` (from an earlier read-only review pass this same day) together with its matching `seo-progress.md` addendum paragraph, already written but uncommitted. Verified both describe the same review and contain no pricing/URL/claim change before committing. No source or content file touched.
+
+## Work unit 8 — Commit `4893b92`
+
+- **Workstream:** B (Eslamshahr/Shahriar FAQ, Decision 4 — FIX NOW).
+- **Page:** `content/cities.ts` — `eslamshahr-shahriar` hub entry (`/coverage/eslamshahr-shahriar/`).
+- **Investigation first:** read the entry's full content and the shared template `app/coverage/[slug]/page.tsx`. Found `localFaqs: []` — confirmed empty. **Correction to the prior review's framing, verified by reading `lib/price-faqs.ts` and `pricing/data/city-tariffs.ts` directly:** the page was not rendering with *zero* FAQs — `eslamshahr-shahriar` is in `COVERAGE_TARIFF_CITIES`, so `coveragePriceFaq()` auto-generates a price FAQ merged in via `mergePriceFaq()`. The gap was specifically the absence of locally-specific FAQs every other hub has.
+- **Change:** added 5 FAQs reusing only this entry's own fields (`responseTime`, `landmarks`, the intro's intercity-transport statement) plus two sitewide policies already published identically on sibling hubs (night-rate table; official waybill for intercity transport). Topics: response time, coverage area, tow-vs-flatbed guidance, night dispatch, intercity transport.
+- **Guardrails checked:** no price/time/area/capability invented beyond existing fields and sitewide policy; useful to a real service decision, not word-count padding; place names kept page-specific to avoid literal duplication (the question *types* mirror the established 4-question pattern already used on 4 sibling hubs — a pre-existing pattern, flagged for transparency, not a new issue); Tehran-first tier unchanged; FAQPage schema is auto-generated from this same data by the existing `FaqAccordion`/`faqSchema()` mechanism — no new schema code needed.
+- **Verification:** `node scripts/seo-audit.mjs` → 107 routes (17 static + 92 data-driven), 0 ERROR / 0 WARN. `npx tsc --noEmit` → clean. `npm run lint` → no warnings/errors. `git diff --stat` → `content/cities.ts` only, 22 insertions / 1 deletion; no pricing/URL/redirect/canonical file touched.
+
+## Work unit 9 — Workstream C (owner's "Workstream E"): cannibalization cluster review — no code change required
+
+- **Scope (Decision 5):** resolve the blog near-duplicate cluster (`seo-work/phase-02-strategy.md` §3.4); review intercity route pages for differentiation; fix demonstrable duplication; preserve correctly-distinct pages.
+- **3.4a — `cheklist-tahvil-khodro` vs. `checklist-tahvil-khodro-be-khodrobar`:** read both in full. **[VERIFIED] Already genuinely differentiated.** First is a pre-*purchase* inspection checklist (buying a car); second is a pre-*shipment* checklist for handing your own car to a carrier before an intercity move. Different intent/audience/content; cross-linked, not overlapping. No rewrite needed.
+- **3.4b — the "همراه با کارشناس" cluster:** read the 4 most central posts in full (`chera-ghabl-az-tahvil-karshenasi`, `mazaya-haml-khodro-hamrah-karshenas`, `khodro-ra-ghabl-az-haml-karshenasi-konim`, `tafavot-karshenasi-sefr-va-karkarde`). **[VERIFIED for these 4] Each answers a genuinely distinct question** (why inspect; benefits of bundling; when to inspect; new-car vs used-car methodology). No shared FAQ/paragraph text found. **[LIMITATION]** the "two more in the same topic family" Phase 2 mentioned without naming were not individually identified/re-read this session.
+- **3.4c — `hazine-kafi-khodrobar` vs. `/pricing/`:** read in full. **[VERIFIED] Compliant** — explains price components only, defers the number to `/pricing/`/the estimator, zero hardcoded price literals.
+- **Intercity route differentiation:** all 11 `content/routes.ts` entries target a distinct destination — inherently non-competing by construction. `tehran-karaj` vs `/coverage/karaj/` (the one real risk) was already resolved in Work units 2–3; re-confirmed. `tehran-shomal` lacks `faqs`/`whyFlatbed` (thinner than its siblings) — a content-depth gap, not duplication, so out of this workstream's mandate; left unchanged, noted (not silently dropped) for a future pass.
+- **No code change required** — the logged cluster was already resolved (1 pair, prior session) or never actually duplicative (2 items, confirmed this session), a valid completion of "resolve the cluster." `node scripts/seo-audit.mjs` re-run: 107/0/0, unchanged.
+
+---
+
 ## Items AWAITING_APPROVAL
 
-None. No page in this session's scope required a new or changed price-adjacent claim, so nothing was marked `AWAITING_APPROVAL` in content.
+None from this session's code changes. The eslamshahr-shahriar FAQ fix (Work unit 8) used only pre-existing, already-published facts.
+
+Carried over from the prior owner-review and now resolved by the business owner's Decisions 1–3: the three previously-unflagged claims (invoice/chassis matching, "most common request," soft rim straps) are OWNER_APPROVED as of this session — see `seo-work/phase-04-final-validation.md` for the full record. They are owner-confirmed business facts, not independently audited technical/operational facts.
 
 ## Deferred work and reasons
 
-- **Workstream E (intercity/informational pages):** not started. Lowest priority per the owner's stated execution order (A→B→C→D→E); its own guardrail is "touch minimally, protect existing organic value." By the time Workstreams A–D were complete and verified, remaining session budget was spent on required documentation rather than a rushed, under-reviewed pass on pages that already carry organic traction. Deferring carries no regression risk — nothing in E was touched.
-- **The other 7 `/services/[slug]/` pages** and the 12 `/coverage/.../[neighborhood]/` pages beyond `jonub.ts`'s comparison: not individually content-audited this session (low cannibalization risk per Phase 2 §2 / already confirmed non-boilerplate in Phase 1 §3). Candidates for a future maintenance pass, not blockers.
-- **The duplicate-title/description check gap** for data-driven routes' real `generateMetadata()` output (`seo-work/phase-03-technical-audit.md` §3): a Phase 3 tooling item, not re-opened here; still deferred.
+- **`tehran-shomal` content depth** (missing `faqs`/`whyFlatbed`): identified in Work unit 9; not a duplication issue, out of this session's mandate; candidate for a future content-depth pass.
+- **The other 7 `/services/[slug]/` pages** and the 12 neighborhood pages beyond `jonub.ts`'s comparison: still not individually content-audited (unchanged from session 1).
+- **The duplicate-title/description check gap** for data-driven routes (`seo-work/phase-03-technical-audit.md` §3): still a Phase 3 tooling item.
+- **Two unnamed posts** in Phase 2's "6-post expert cluster" note: not individually identified/re-read — see Work unit 9, 3.4b.
 
 ## Files changed this session
 
-- `content/cities.ts` (3 commits: `9d4cb41`, `56cc6a4`, plus review-only reads elsewhere)
-- `content/routes.ts` (commits `3aa0cfd`, `d29d2b8`)
-- `content/segments.ts` / its `tahvil-khodro-sefr-nemayandegi` rendering usage (commit `f6af50a`)
-- `content/expert/landings.ts` and `app/expert/[slug]/page.tsx` (commit `602f602`)
-- `seo-work/phase-04-content-audit.md`, `seo-work/phase-04-content-plan.md`, `seo-work/phase-04-implementation-log.md` (new/updated, this documentation pass)
-- `seo-progress.md` (updated: Phase 4 row, Phase 4 summary, open-questions resolution notes, next-agent section)
+Session 1: `content/cities.ts` (`9d4cb41`, `56cc6a4`), `content/routes.ts` (`3aa0cfd`, `d29d2b8`), `content/segments.ts` (`f6af50a`), `content/expert/landings.ts` + `app/expert/[slug]/page.tsx` (`602f602`), docs (`d4ee6af`).
+
+Session 2: `seo-work/phase-04-owner-review.md` + `seo-progress.md` addendum (`068711d`); `content/cities.ts` `eslamshahr-shahriar` `localFaqs` (`4893b92`); this documentation pass — `seo-work/phase-04-content-audit.md`, `seo-work/phase-04-content-plan.md`, `seo-work/phase-04-implementation-log.md`, `seo-work/phase-04-owner-review.md` (follow-up section), `seo-work/phase-04-final-validation.md`, `seo-progress.md` (committed separately; see final report for hash).
 
 ## Next action
 
-Execute Workstream E (intercity/informational pages) per `seo-work/phase-04-content-plan.md`'s plan: spot-check 2–3 of the highest-impression `/routes/[slug]/` pages for clear, low-risk defects only; fix only what is found, otherwise document "audited, protected, no change." Re-run `node scripts/seo-audit.mjs` after. Then re-evaluate Phase 4 against Section 13's acceptance criteria before considering it COMPLETE. Do not begin Phase 5. Do not merge to `main`.
+Phase 4's mandatory scope (Workstreams A–E as re-scoped by the owner's Decisions 1–5) is now complete; see `seo-work/phase-04-final-validation.md` for the full acceptance-criteria determination. Recommended next: (1) owner review of the two lower-priority re-confirmation items in the prior owner-review §8 (restated warranty FAQ on `/routes/tehran-karaj/`; response-time/night-dispatch claims now repeated in FAQ form on 3 more pages); (2) a future content-depth pass on `tehran-shomal` and the 7 unaudited `/services/[slug]/` pages. **Do not begin Phase 5. Do not merge to `main`. Do not deploy.**

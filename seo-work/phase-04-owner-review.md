@@ -203,3 +203,31 @@ Both are small, bounded, low-risk pieces of work (a 2-3-page spot-check plus one
 ## Technical-health check (supporting evidence only - not a content-quality proxy)
 
 `node scripts/seo-audit.mjs` was re-run read-only for this review: **107 routes (17 static + 92 data-driven), 0 ERROR / 0 WARN** - unchanged from every commit's own reported baseline. This is cited as one input among several, per the task's instruction: it confirms nothing broke mechanically (titles, canonicals, sitemap, link integrity), but it says nothing about whether the Persian copy reads as intended or whether the four owner decisions were faithfully executed - that assessment rests on the direct source reads in sections 3-6 above, not on this script.
+
+---
+
+## Follow-up Review (Session 2, 2026-12-29) — response to Section 6 and Section 8 findings
+
+This follow-up was written after the business owner reviewed this document's Section 6 and Section 8 findings and issued explicit, binding decisions. It appends to, and does not alter, the original review above.
+
+### Response to Section 6 — empty `eslamshahr-shahriar` FAQ
+
+**Owner Decision 4: FIX NOW.** [IMPLEMENTED] `content/cities.ts`'s `eslamshahr-shahriar` entry gained 5 `localFaqs` entries (commit `4893b92`), built only from that entry's own existing fields (`responseTime`, `landmarks`) and two sitewide policies already published identically on sibling hubs (night-rate table; official waybill for intercity transport). No price, response time, coverage claim, or capability was invented. **Correction to this review's own Section 6 framing:** direct re-reading of `lib/price-faqs.ts` and `pricing/data/city-tariffs.ts` found the page was never rendering with literally zero FAQs — `eslamshahr-shahriar` is in `COVERAGE_TARIFF_CITIES`, so a price FAQ was already auto-merged in via `mergePriceFaq()`. The actual gap, now closed, was the absence of area-specific FAQs that every sibling hub has.
+
+### Response to Section 8 — unflagged operational/demand claims
+
+**Owner Decisions 1-3: APPROVED.** The business owner has confirmed, as the first-party source of their own operational facts, that: (1) invoice/chassis-number matching is genuine standard practice; (2) the "most common request" statement reflects actual operational experience; (3) soft rim straps are available and used. Per the owner's explicit instruction, these three facts are recorded as **OWNER_APPROVED** — a first-party-confirmed category, distinct from SOURCE_VERIFIED (independently confirmed against code/content) and from UNVERIFIED. No percentage, statistic, survey result, legal guarantee, or universal-applicability claim was added beyond the approved scope; the existing copy already matched this boundary on re-read, so no content edit was required for this item. See `seo-work/phase-04-final-validation.md` for the consolidated record.
+
+### Corrected acceptance-criteria basis
+
+The table in Section 7 above evaluated 15 criteria sourced from an execution-prompt document this review could not locate in the repository (see the [LIMITATION] note preceding that table). Direct reading of `seo-audit.md` §11 ("PHASE 4 — CONTENT ARCHITECTURE AND ON-PAGE IMPLEMENTATION") this session found that section's actual, documented Acceptance Criteria are only two:
+- "Every priority page's content matches its assigned Phase 2 intent and contains no unverified claims."
+- "No pricing is published without satisfying Section 5."
+
+Against these two, as of this session:
+- **Pricing criterion: VERIFIED.** No pricing file or value was touched in any Phase 4 commit; `git diff --stat 2ff124f..HEAD` names only `content/*.ts` and two `app/**/page.tsx` template files — no `pricing/` or `/estimate/` file appears.
+- **Content/intent criterion: substantially VERIFIED, with one named residual limitation.** Workstreams A-D's pages, the `eslamshahr-shahriar` FAQ, and the identified Workstream E cluster items all match their assigned intent and carry no claim beyond OWNER_APPROVED or SOURCE_VERIFIED facts. The residual gap is 2 unnamed blog posts (`phase-04-content-plan.md` Session 2 addendum) that Phase 2 referenced without naming — never shown to carry any actual issue, but not individually re-confirmed either. Carried forward as a documented, non-blocking limitation, not silently waived.
+
+### Items this follow-up does not re-open
+
+Section 3 (Karaj distinction), Section 4 (dealer-delivery boundaries), and Section 5 (south-Tehran hub parity) were already VERIFIED in the original review and are unaffected by this follow-up.
