@@ -55,6 +55,14 @@
 - **Workstream E (intercity/informational pages) deliberately NOT started** — lowest priority per the owner's stated execution order, and the guardrail for this workstream is explicitly "touch minimally, protect existing organic value." Deferring it carries no regression risk since nothing in it was touched. Recommended first action for a follow-up Phase 4 session.
 - Homepage, `/khodrobar/`, `/services/`, `/services/expert-flatbed/` were audited and found to already correctly resolve their Phase 2-flagged cannibalization risks in the live source — no change needed.
 
+## Phase 4 owner review (addendum, session of 2026-12-28)
+
+- A read-only, owner-facing review of Phase 4's implementation was produced: `seo-work/phase-04-owner-review.md`. No source/content file was modified, no commit was created, and `main` was not touched while producing it.
+- **Headline finding: partially faithful.** Decisions 4 (Karaj split), 6 (dealer-delivery inspection boundaries), and 7 (south-Tehran FAQ parity) were independently verified against the actual 7 commit diffs and the current page source — all three hold up. Decision 5 (Tehran-first prioritization) was also verified as followed in commit order, and Pardis/Bumehen protection was re-confirmed intact.
+- **Two new issues were found, not previously logged here:** (1) `eslamshahr-shahriar`, in the same Decision-5 priority tier as jonub-tehran, has an empty `localFaqs` array and was not reviewed, fixed, or documented as deferred anywhere in the Phase 4 docs. (2) Several new operational/demand claims in the updated copy (an invoice-matching process claim, an unverified "most common request" claim, and new equipment wording on `/khodrobar/tahvil-khodro-sefr-nemayandegi/` and `/routes/tehran-karaj/`) were not flagged `AWAITING_APPROVAL` despite being new assertions — the review recommends owner sign-off on these before the content is treated as final.
+- Cannibalization cluster 3.4 (blog near-duplicates, logged in `seo-work/phase-02-strategy.md` §3) remains open and unresolved by Phase 4; the other three logged clusters are now resolved.
+- Phase 4's status above remains **IN_PROGRESS**, unchanged from the summary recorded above; the review's recommendation is to resolve the two new findings and execute (or formally re-scope) Workstream E before Phase 4 is marked COMPLETE. Full detail, evidence, and a 15-point acceptance-criteria checklist are in the review file.
+
 ## Open items blocking full verification of Phase 1 (see `seo-work/phase-01-audit.md` §1 and §11)
 
 - [ ] Restore/verify outbound network access to `sirvankhodrobar.ir` from the execution environment (general internet egress worked; this specific domain's TLS handshake was reset).
